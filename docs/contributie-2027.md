@@ -1,6 +1,6 @@
 # Contributie 2027
 
-2026-tarieven blijven behouden; 2027: jeugd €57,50, senior €115.
+2026-tarieven blijven behouden; 2027: jeugd €58, senior €115.
 De tariefbron leest de bestaande serverconfiguratie in en past eenmalig de
 vastgestelde 2027-tarieven toe wanneer de tariefversie ontbreekt. Dit gebeurt
 zonder live data te schrijven vanuit een publiek verzoek. Opslaan in Beheer →

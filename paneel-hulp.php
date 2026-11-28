@@ -35,7 +35,7 @@ $rekentabelStandaard = [
   'jeugd_jaarbedrag' => 50,
   'senior_jaarbedrag' => 100,
   'jeugd_leeftijd_tot' => 15,
-  'jeugd_jaarbedrag_volgend' => 57.50,
+  'jeugd_jaarbedrag_volgend' => 58.0,
   'senior_jaarbedrag_volgend' => 115,
 ];
 
@@ -71,7 +71,7 @@ function rekentabelNormaliseer(array $data, $datum = null) {
   $basis = (int) $rt['jaar'];
   $sleutels = ['jeugd_jaarbedrag', 'senior_jaarbedrag'];
   $historie = [2026 => ['jeugd_jaarbedrag'=>50.0,'senior_jaarbedrag'=>100.0],
-               2027 => ['jeugd_jaarbedrag'=>57.50,'senior_jaarbedrag'=>115.0]];
+               2027 => ['jeugd_jaarbedrag'=>58.0,'senior_jaarbedrag'=>115.0]];
   if (isset($rt['jaarbedragen']) && is_array($rt['jaarbedragen'])) {
     foreach ($rt['jaarbedragen'] as $j => $waarden) {
       if (!is_array($waarden) || !preg_match('/^\d{4}$/D', (string) $j)) continue;
@@ -84,7 +84,7 @@ function rekentabelNormaliseer(array $data, $datum = null) {
     if (rekentabelGeldigBedrag($data[$s . '_volgend'] ?? null)) $historie[$basis+1][$s] = (float) $data[$s . '_volgend'];
   }
   if (($data['tariefversie'] ?? 0) < 2027) {
-    $historie[2027] = ['jeugd_jaarbedrag'=>57.50, 'senior_jaarbedrag'=>115.0];
+    $historie[2027] = ['jeugd_jaarbedrag'=>58.0, 'senior_jaarbedrag'=>115.0];
   }
   ksort($historie, SORT_NUMERIC);
   foreach ($sleutels as $s) {
