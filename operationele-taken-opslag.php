@@ -82,14 +82,14 @@ function otakenLeegBestand() {
 
 function otakenLees() {
   $pad = otaakBestandPad();
-  if (!is_file($pad)) return otakenLeegBestand();
+  if (!file_exists($pad)) return otakenLeegBestand();
   $ruw = file_get_contents($pad);
-  if ($ruw === false) return otakenLeegBestand();
+  if ($ruw === false) dataLeesFout($pad);
   $start = strpos($ruw, '{');
-  if ($start === false) return otakenLeegBestand();
+  if ($start === false) dataLeesFout($pad);
   $json = json_decode(substr($ruw, $start), true);
   if (!is_array($json) || !isset($json['taken']) || !is_array($json['taken'])) {
-    return otakenLeegBestand();
+    dataLeesFout($pad);
   }
   $json['volgnummer'] = isset($json['volgnummer']) ? (int) $json['volgnummer'] : 0;
   return $json;
@@ -98,31 +98,15 @@ function otakenLees() {
 // Tijdgestempelde kopie in dezelfde map en met dezelfde bewaartermijn als
 // de andere back-ups, zodat een per ongeluk gewiste taak terug te halen is.
 function otakenMaakBackup($bewaardagen = 90, $maxAantal = 200) {
-  $pad = otaakBestandPad();
-  if (!is_file($pad)) return;
-  $map = ledenBackupMap();
-  if (!is_dir($map) && !@mkdir($map, 0755, true)) return;
-  @copy($pad, $map . '/' . date('Ymd-His') . '_operationele-taken-data.php');
-
-  $bestanden = @glob($map . '/*_operationele-taken-data.php');
-  if ($bestanden === false || count($bestanden) === 0) return;
-  sort($bestanden);
-  $grens = time() - $bewaardagen * 24 * 60 * 60;
-  $over = [];
-  foreach ($bestanden as $b) {
-    $tijd = @filemtime($b);
-    if ($tijd !== false && $tijd >= $grens) { $over[] = $b; } else { @unlink($b); }
-  }
-  $teveel = count($over) - $maxAantal;
-  for ($i = 0; $i < $teveel; $i++) { @unlink($over[$i]); }
+  return dataBackupKopie(otaakBestandPad(), ledenBackupMap(), $bewaardagen, $maxAantal);
 }
 
 function otakenSchrijf($data, $maakBackup = true) {
-  if ($maakBackup) otakenMaakBackup();
+  if ($maakBackup && !otakenMaakBackup()) return false;
   $data['updated'] = date('c');
   $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
   if ($json === false) return false;
-  return file_put_contents(otaakBestandPad(), OTAKEN_VOORLOOP . $json, LOCK_EX) !== false;
+  return dataSchrijfAtomair(otaakBestandPad(), OTAKEN_VOORLOOP . $json);
 }
 
 // ===== Kleine hulpjes =====

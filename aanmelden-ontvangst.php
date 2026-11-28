@@ -64,7 +64,7 @@ function pogingenLezen($pad) {
 
 function pogingenSchrijven($pad, $pogingen) {
   $json = json_encode((object) $pogingen, JSON_UNESCAPED_UNICODE);
-  return $json !== false && file_put_contents($pad, "<?php exit; ?>\n" . $json, LOCK_EX) !== false;
+  return $json !== false && dataSchrijfAtomair($pad, "<?php exit; ?>\n" . $json);
 }
 
 $ip = $_SERVER['REMOTE_ADDR'] ?? 'onbekend';

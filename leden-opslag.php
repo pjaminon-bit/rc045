@@ -420,15 +420,15 @@ function ledenLeegBestand() {
 
 function ledenLees() {
   $pad = ledenBestandPad();
-  if (!is_file($pad)) return ledenLeegBestand();
+  if (!file_exists($pad)) return ledenLeegBestand();
   $ruw = file_get_contents($pad);
-  if ($ruw === false) return ledenLeegBestand();
+  if ($ruw === false) dataLeesFout($pad);
   // De PHP-voorloopregel eraf halen: alles vanaf de eerste accolade is JSON.
   $start = strpos($ruw, '{');
-  if ($start === false) return ledenLeegBestand();
+  if ($start === false) dataLeesFout($pad);
   $json = json_decode(substr($ruw, $start), true);
   if (!is_array($json) || !isset($json['leden']) || !is_array($json['leden'])) {
-    return ledenLeegBestand();
+    dataLeesFout($pad);
   }
   $json['volgnummer'] = isset($json['volgnummer']) ? (int) $json['volgnummer'] : 0;
   return $json;
@@ -438,31 +438,15 @@ function ledenLees() {
 // import of verwijdering terug te draaien is. Zelfde map en zelfde
 // bewaartermijn als de back-ups van de andere databestanden.
 function ledenMaakBackup($bewaardagen = 90, $maxAantal = 200) {
-  $pad = ledenBestandPad();
-  if (!is_file($pad)) return;
-  $map = ledenBackupMap();
-  if (!is_dir($map) && !@mkdir($map, 0755, true)) return;
-  @copy($pad, $map . '/' . date('Ymd-His') . '_leden-data.php');
-
-  $bestanden = @glob($map . '/*_leden-data.php');
-  if ($bestanden === false || count($bestanden) === 0) return;
-  sort($bestanden);
-  $grens = time() - $bewaardagen * 24 * 60 * 60;
-  $over = [];
-  foreach ($bestanden as $b) {
-    $tijd = @filemtime($b);
-    if ($tijd !== false && $tijd >= $grens) { $over[] = $b; } else { @unlink($b); }
-  }
-  $teveel = count($over) - $maxAantal;
-  for ($i = 0; $i < $teveel; $i++) { @unlink($over[$i]); }
+  return dataBackupKopie(ledenBestandPad(), ledenBackupMap(), $bewaardagen, $maxAantal);
 }
 
 function ledenSchrijf($data, $maakBackup = true) {
-  if ($maakBackup) ledenMaakBackup();
+  if ($maakBackup && !ledenMaakBackup()) return false;
   $data['updated'] = date('c');
   $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
   if ($json === false) return false;
-  return file_put_contents(ledenBestandPad(), LEDEN_VOORLOOP . $json, LOCK_EX) !== false;
+  return dataSchrijfAtomair(ledenBestandPad(), LEDEN_VOORLOOP . $json);
 }
 
 // ===== Kleine hulpjes =====

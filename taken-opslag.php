@@ -43,14 +43,14 @@ function takenLeegBestand() {
 
 function takenLees() {
   $pad = takenBestandPad();
-  if (!is_file($pad)) return takenLeegBestand();
+  if (!file_exists($pad)) return takenLeegBestand();
   $ruw = file_get_contents($pad);
-  if ($ruw === false) return takenLeegBestand();
+  if ($ruw === false) dataLeesFout($pad);
   $start = strpos($ruw, '{');
-  if ($start === false) return takenLeegBestand();
+  if ($start === false) dataLeesFout($pad);
   $json = json_decode(substr($ruw, $start), true);
   if (!is_array($json) || !isset($json['taken']) || !is_array($json['taken'])) {
-    return takenLeegBestand();
+    dataLeesFout($pad);
   }
   $json['volgnummer'] = isset($json['volgnummer']) ? (int) $json['volgnummer'] : 0;
   return $json;
@@ -59,31 +59,15 @@ function takenLees() {
 // Tijdgestempelde kopie in dezelfde map en met dezelfde bewaartermijn als
 // de andere back-ups, zodat een per ongeluk gewiste taak terug te halen is.
 function takenMaakBackup($bewaardagen = 90, $maxAantal = 200) {
-  $pad = takenBestandPad();
-  if (!is_file($pad)) return;
-  $map = ledenBackupMap();
-  if (!is_dir($map) && !@mkdir($map, 0755, true)) return;
-  @copy($pad, $map . '/' . date('Ymd-His') . '_taken-data.php');
-
-  $bestanden = @glob($map . '/*_taken-data.php');
-  if ($bestanden === false || count($bestanden) === 0) return;
-  sort($bestanden);
-  $grens = time() - $bewaardagen * 24 * 60 * 60;
-  $over = [];
-  foreach ($bestanden as $b) {
-    $tijd = @filemtime($b);
-    if ($tijd !== false && $tijd >= $grens) { $over[] = $b; } else { @unlink($b); }
-  }
-  $teveel = count($over) - $maxAantal;
-  for ($i = 0; $i < $teveel; $i++) { @unlink($over[$i]); }
+  return dataBackupKopie(takenBestandPad(), ledenBackupMap(), $bewaardagen, $maxAantal);
 }
 
 function takenSchrijf($data, $maakBackup = true) {
-  if ($maakBackup) takenMaakBackup();
+  if ($maakBackup && !takenMaakBackup()) return false;
   $data['updated'] = date('c');
   $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
   if ($json === false) return false;
-  return file_put_contents(takenBestandPad(), TAKEN_VOORLOOP . $json, LOCK_EX) !== false;
+  return dataSchrijfAtomair(takenBestandPad(), TAKEN_VOORLOOP . $json);
 }
 
 // ===== Kleine hulpjes =====
