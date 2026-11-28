@@ -180,7 +180,9 @@
     .pricing-comparison tbody td.pricing-member, .pricing-details-item.pricing-member { background: var(--teal-light); border-left: 1px solid var(--border); }
     .pricing-age { display: block; color: var(--text); font-size: 14px; font-weight: 600; margin-bottom: 3px; }
     .pricing-amount { display: block; font-family: 'Poppins', sans-serif; font-size: clamp(27px, 4vw, 42px); line-height: 1.2; letter-spacing: -.035em; color: var(--heading); font-weight: 700; }
-    .pricing-member .pricing-amount { color: var(--teal-dark); }
+    .pricing-member .pricing-amount { color: var(--teal-dark); display: inline-block; }
+    .pricing-price-unit { display: inline-block; margin-left: 6px; color: var(--muted); font-size: 13px; font-weight: 500; white-space: nowrap; }
+    @media (max-width: 600px) { .pricing-price-unit { font-size: 11px; margin-left: 4px; } }
     .pricing-extra-row td { color: var(--text); font-size: 14px; vertical-align: middle; font-weight: 600; }
     .pricing-extra-icon { display: inline-block; font-family: 'Poppins', sans-serif; font-weight: 700; color: var(--gold-text); margin-right: 6px; }
     .pricing-extra-amount { color: var(--teal-dark); margin-left: 8px; white-space: nowrap; }

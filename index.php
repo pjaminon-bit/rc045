@@ -230,22 +230,22 @@ function rc045PrijsRegel($rt, $jeugd, $twee) {
       <table class="pricing-comparison" aria-labelledby="hp-pricing-title">
         <thead><tr>
           <th scope="col" class="pricing-guest">
-            <div class="pricing-eyebrow"><span id="hp-guest-tag" data-i18n="guest.tag">Gastrijden</span><span class="pricing-unit" data-i18n="pricing.day">Per dag</span></div>
+            <div class="pricing-eyebrow"><span id="hp-guest-tag" data-i18n="guest.tag">Gastrijden</span></div>
             <h3 id="hp-guest-title" data-i18n="guest.title">Kom eens gastrijden!</h3>
           </th>
           <th scope="col" class="pricing-member">
-            <div class="pricing-eyebrow"><span id="hp-member-tag" data-i18n="member.tag">Lidmaatschap</span><span class="pricing-unit"><span data-i18n="pricing.year">Per jaar</span> · <?php echo $kaartTariefJaar; ?></span></div>
+            <div class="pricing-eyebrow"><span id="hp-member-tag" data-i18n="member.tag">Lidmaatschap</span><span class="pricing-unit"><?php echo $kaartTariefJaar; ?></span></div>
             <h3 id="hp-member-title" data-i18n="member.title">Word lid van RC045</h3>
           </th>
         </tr></thead>
         <tbody>
           <tr class="pricing-rate-row">
             <td><span class="pricing-age" id="hp-guest-adult" data-i18n="guest.adult">Volwassene (16+)</span><strong class="pricing-amount">€10</strong></td>
-            <td class="pricing-member"><span class="pricing-age" id="hp-member-senior" data-i18n="member.senior">Seniorlid (16+)</span><strong class="pricing-amount" id="prijs-senior"><?php echo euro(rekentabelJaarbedrag($tarief, false, $kaartTariefJaar)); ?></strong></td>
+            <td class="pricing-member"><span class="pricing-age" id="hp-member-senior" data-i18n="member.senior">Lid (16+)</span><strong class="pricing-amount" id="prijs-senior"><?php echo euro(rekentabelJaarbedrag($tarief, false, $kaartTariefJaar)); ?></strong><span class="pricing-price-unit" data-i18n="pricing.year">per jaar</span></td>
           </tr>
           <tr class="pricing-rate-row">
             <td><span class="pricing-age" id="hp-guest-youth" data-i18n="guest.youth">Jeugd (t/m 15 jaar)</span><strong class="pricing-amount">€5</strong></td>
-            <td class="pricing-member"><span class="pricing-age" id="hp-member-youth" data-i18n="member.youth">Jeugdlid (t/m 15 jaar)</span><strong class="pricing-amount" id="prijs-jeugd"><?php echo euro(rekentabelJaarbedrag($tarief, true, $kaartTariefJaar)); ?></strong></td>
+            <td class="pricing-member"><span class="pricing-age" id="hp-member-youth" data-i18n="member.youth">Jeugdlid (t/m 15 jaar)</span><strong class="pricing-amount" id="prijs-jeugd"><?php echo euro(rekentabelJaarbedrag($tarief, true, $kaartTariefJaar)); ?></strong><span class="pricing-price-unit" data-i18n="pricing.year">per jaar</span></td>
           </tr>
           <tr class="pricing-extra-row">
             <td><span class="pricing-extra-icon" aria-hidden="true">%</span><span id="hp-guest-group" data-i18n="guest.group">Groepen krijgen korting!</span></td>
@@ -262,7 +262,7 @@ function rc045PrijsRegel($rt, $jeugd, $twee) {
             <li>Begeleiding door ouder/verzorger verplicht voor -16 jaar.</li>
             <li>Tijdens besloten- of ledenevenementen is gastrijden niet mogelijk.</li>
           </ul>
-          <a href="#contact" class="btn pricing-guest-action" id="hp-guest-btn" data-i18n="guest.btn">Stuur ons een berichtje →</a>
+          <a href="#contact" class="btn pricing-guest-action" id="hp-guest-btn" data-i18n="guest.btn">Stuur ons een berichtje</a>
         </div>
         <div class="pricing-details-item pricing-member">
           <h4 data-i18n="pricing.join">Het hele jaar rijden</h4>
@@ -270,7 +270,7 @@ function rc045PrijsRegel($rt, $jeugd, $twee) {
           <ul class="price-notes" id="hp-member-notes">
             <li>Contributie pro-rata: je betaalt alleen voor de resterende maanden van het jaar.</li>
           </ul>
-          <a href="aanmelden.html" class="btn btn-primary" id="hp-member-btn" data-i18n="member.btn">Ik wil graag lid worden! →</a>
+          <a href="aanmelden.html" class="btn btn-primary" id="hp-member-btn" data-i18n="member.btn">Lid worden!</a>
         </div>
       </div>
     </div>
