@@ -1,6 +1,12 @@
 /* RC045: pagina-specifieke opmaak index. De algemene stijlen staan in styles.css. */
 /* Ankers landen onder de vaste navigatiebalk in plaats van eronder te verdwijnen. */
     .hero, .section, .photo-strip { scroll-margin-top: 80px; }
+    /* Land met de eerste inhoud (inclusief sectielabel) 24px onder het menu.
+       De eerder afgestemde titelpositie van #lidmaatschap blijft apart. */
+    #nieuws, #over-ons, #baan, #activiteiten, #locatie, #contact { scroll-margin-top: calc(73px + 24px - var(--section-space)); }
+    @media (max-width: 700px) {
+      #nieuws, #over-ons, #baan, #activiteiten, #locatie, #contact { scroll-margin-top: calc(73px + 24px - var(--section-space-mobile)); }
+    }
     
     /* De mededelingsbalk was een massief gouden vlak. Dat viel op als een
        waarschuwing, terwijl het meestal gewoon een mededeling is. De kleur zit
@@ -49,7 +55,7 @@
     
     #announce-text { white-space: pre-line; }
     
-    .actueel-hours { display: none; background: var(--gold-light); border: 1px solid var(--teal); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; line-height: 1.6; }
+    .actueel-hours { display: none; background: var(--gold-light); border: 1px solid var(--teal); border-radius: var(--control-radius); padding: 10px 14px; margin-bottom: 14px; font-size: 14px; line-height: 1.6; }
     
     .actueel-hours strong { color: var(--teal-dark); }
     
@@ -129,7 +135,7 @@
     
     .about-features { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 32px; }
     
-    .about-story-link { display: block; width: fit-content; margin-top: 28px; color: var(--teal-dark); font-weight: 600; font-size: 17px; border-bottom: 1.5px solid var(--teal); padding-bottom: 2px; transition: border-color 0.2s, color 0.2s; }
+    .about-story-link { display: block; width: fit-content; margin-top: 28px; color: var(--teal-dark); font-weight: 600; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--teal); transition: border-color 0.2s, color 0.2s; }
     
     .about-story-link:hover { color: var(--teal); }
     
@@ -139,7 +145,7 @@
     
     .feature-card:hover { transform: translateY(-2px); box-shadow: var(--panel-shadow-hover); border-color: var(--teal-light); }
     
-    .feature-card-icon { font-size: 24px; margin-bottom: 8px; }
+    .feature-card-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--control-radius); background: var(--teal-light); color: var(--teal-dark); font-size: 23px; margin-bottom: 12px; }
     
     .feature-card h4 { font-size: 14px; font-weight: 600; color: var(--heading); margin-bottom: 4px; }
     
@@ -274,13 +280,13 @@
     
     .agenda-card:hover { transform: translateY(-2px); box-shadow: var(--panel-shadow-hover); }
     
-    .agenda-card-date { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 56px; height: 56px; background: var(--teal-light); border-radius: 10px; margin-bottom: 16px; flex-shrink: 0; }
+    .agenda-card-date { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 56px; height: 56px; background: var(--teal-light); border-radius: var(--control-radius); margin-bottom: 16px; flex-shrink: 0; }
     
     .agenda-card-day { font-family: 'Poppins', sans-serif; font-size: 22px; font-weight: 800; color: var(--teal-dark); line-height: 1; }
     
     .agenda-card-month { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal-dark); }
     
-    .agenda-card-tag { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 10px; border-radius: 100px; margin-bottom: 10px; }
+    .agenda-card-tag { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 10px; border-radius: 100px; margin-bottom: 10px; align-self: flex-start; }
     
     .agenda-card-tag.open-dag { background: var(--teal-light); color: var(--teal-dark); }
     
@@ -290,7 +296,7 @@
     
     .agenda-card h3 { font-size: 16px; font-weight: 700; color: var(--heading); margin-bottom: 6px; }
     
-    .agenda-card p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+    .agenda-card p { font-size: 14px; color: var(--muted); line-height: 1.65; }
     
     .agenda-card-time { font-size: 13px; font-weight: 600; color: var(--teal-dark); margin-top: auto; padding-top: 12px; display: flex; align-items: center; gap: 4px; }
     
@@ -298,11 +304,11 @@
     
     .agenda-card.afgelopen:hover { transform: none; box-shadow: none; }
     
-    .agenda-card.afgelopen .agenda-card-date { background: var(--bg); opacity: 0.3; }
+    .agenda-card.afgelopen .agenda-card-date { background: var(--bg); opacity: 0.7; }
     
-    .agenda-card.afgelopen .agenda-card-tag { background: var(--bg); color: var(--muted); opacity: 0.3; }
+    .agenda-card.afgelopen .agenda-card-tag { background: var(--bg); color: var(--muted); opacity: 1; }
 
-    .nieuws { background: var(--bg); padding-top: 56px; padding-bottom: 56px; }
+    .nieuws { background: var(--bg);  }
 
     .nieuws-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
 
@@ -312,17 +318,17 @@
 
     .nieuws-card-date { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold-text); margin-bottom: 8px; }
 
-    .nieuws-card h3 { font-size: 17px; font-weight: 700; color: var(--heading); margin-bottom: 8px; }
+    .nieuws-card h3 { font-size: 16px; font-weight: 700; color: var(--heading); margin-bottom: 8px; }
 
-    .nieuws-card p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+    .nieuws-card p { font-size: 14px; color: var(--muted); line-height: 1.65; }
 
-    .nieuws-card-link { display: inline-block; margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--teal-dark); }
+    .nieuws-card-link { display: inline-block; margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--teal-dark); text-decoration: underline; text-underline-offset: 4px; }
 
     .nieuws-card-link:hover { color: var(--teal); }
 
     .agenda-card.afgelopen h3,
         .agenda-card.afgelopen p,
-        .agenda-card.afgelopen .agenda-card-time { opacity: 0.3; }
+        .agenda-card.afgelopen .agenda-card-time { color: var(--muted); }
     
     .agenda-card-past-badge { position: absolute; top: 14px; right: 14px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 3px 10px; border-radius: 100px; background: var(--gold-light); color: var(--rust); }
     
@@ -330,39 +336,43 @@
     
     .rules .section-title { color: white; }
     
-    .rules .section-sub { color: rgba(255,255,255,0.6); }
+    .rules .section-sub { color: rgba(255,255,255,0.76); }
     
-    .rules-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .rules-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
     
     .rule-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--panel-radius); padding: var(--panel-padding); transition: background 0.2s, transform 0.2s; }
     
+    .rule-card { grid-column: span 2; min-width: 0; overflow-wrap: anywhere; }
+    .rule-card:nth-child(-n+4) { grid-column: span 3; }
     .rule-card:hover { background: rgba(255,255,255,0.09); transform: translateY(-2px); }
     
-    .rule-card-num { font-family: 'Poppins', sans-serif; font-size: 36px; font-weight: 800; color: #E8C76A; line-height: 1; margin-bottom: 12px; }
+    .rule-card-num { font-family: 'Poppins', sans-serif; font-size: 26px; font-weight: 700; color: #E8C76A; line-height: 1; margin-bottom: 10px; }
     
     .rule-card h4 { font-size: 16px; font-weight: 600; margin-bottom: 8px; color: white; }
     
     .rule-card p { font-size: 14px; color: rgba(255,255,255,0.76); line-height: 1.6; }
     
-    .rules-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 40px; color: #E8C76A; font-weight: 600; font-size: 17px; border-bottom: 1.5px solid rgba(200,154,26,0.4); padding-bottom: 2px; transition: border-color 0.2s; }
+    .rules-link { display: inline-flex; align-items: center; gap: 8px; margin-top: var(--section-heading-gap); color: #E8C76A; font-weight: 600; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(200,154,26,0.5); transition: border-color 0.2s; }
     
-    .rules-link:hover { border-color: #E8C76A; }
+    .rules-link:hover { text-decoration-color: #E8C76A; }
     
     .location { background: var(--bg); }
     
-    .location-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+    .location-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 1050px; margin: 0 auto; align-items: stretch; background: var(--white); border: 1px solid var(--border); border-radius: var(--panel-radius); box-shadow: var(--panel-shadow); }
     
-    .location-map { border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); aspect-ratio: 4/3; background: #E5E3DF; display: flex; align-items: center; justify-content: center; position: relative; }
+    .location-visit, .location-details { min-width: 0; padding: var(--panel-padding); display: flex; flex-direction: column; gap: 20px; }
+    .location-details { border-left: 1px solid var(--border); }
+    .location-map { border-radius: var(--control-radius); overflow: hidden; border: 1px solid var(--border); flex: 1 1 300px; min-height: 300px; background: var(--cream); display: flex; align-items: center; justify-content: center; position: relative; }
     
     .location-map iframe { width: 100%; height: 100%; border: none; position: absolute; inset: 0; }
     
-    .opening-hours { background: var(--white); border: 1px solid var(--border); border-radius: var(--panel-radius); padding: 28px; margin-bottom: 24px;  box-shadow: var(--panel-shadow); }
+    .opening-hours { min-width: 0; }
     
     .opening-hours h3 { font-size: 18px; color: var(--heading); font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
     
     .hours-intro-note { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0 0 16px; }
     
-    .hours-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
+    .hours-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
     
     .hours-row:last-child { border-bottom: none; }
     
@@ -373,14 +383,12 @@
     /* Openingstijden die via beheer.php op een gesloten-stand staan (gewoon
        gesloten, onderhoud of slecht weer). De tijd blijft zichtbaar (doorgestreept en gedempt) zodat duidelijk is
        dat het om een tijdelijke afwijking gaat, met de reden eronder. De
-       negatieve marges laten de markering doorlopen tot de rand van de kaart
-       (.opening-hours heeft 28px padding); 3px rand + 25px padding houdt de
-       tekst op dezelfde lijn als de andere regels. */
-    .hours-time-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+       markering blijft binnen het nieuwe locatiepaneel. */
+    .hours-time-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 0; text-align: right; overflow-wrap: anywhere; }
     
     .hours-closed-note { display: none; font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 100px; background: var(--rust); color: var(--white); text-align: center; }
     
-    .hours-row.is-gesloten { align-items: flex-start; background: rgba(139,51,25,0.09); border-left: 3px solid var(--rust); margin-left: -28px; margin-right: -28px; padding-left: 25px; padding-right: 28px; }
+    .hours-row.is-gesloten { align-items: flex-start; background: rgba(139,51,25,0.09); border-left: 3px solid var(--rust); padding-left: 9px; padding-right: 10px; border-radius: 0 var(--control-radius) var(--control-radius) 0; }
     
     .hours-row.is-gesloten .hours-time { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--rust); text-decoration-thickness: 2px; }
     
@@ -390,7 +398,7 @@
        maar niet voor gasten. De tijd blijft daarom leesbaar staan (geen
        doorhaling) en de markering is teal in plaats van rust, zodat het
        zichtbaar iets anders is dan een gesloten dag. */
-    .hours-row.is-leden { align-items: flex-start; background: rgba(58,122,119,0.08); border-left: 3px solid var(--teal); margin-left: -28px; margin-right: -28px; padding-left: 25px; padding-right: 28px; }
+    .hours-row.is-leden { align-items: flex-start; background: rgba(58,122,119,0.08); border-left: 3px solid var(--teal); padding-left: 9px; padding-right: 10px; border-radius: 0 var(--control-radius) var(--control-radius) 0; }
     
     .hours-row.is-leden .hours-closed-note { display: block; background: var(--teal); }
     
@@ -399,7 +407,7 @@
        zo ziet hij er ook uit: geen gevuld vlak zoals bij gesloten (rust) en
        alleen leden (teal), maar een open randje in goud. De tijd blijft
        leesbaar, want de dag is niet afgelast. */
-    .hours-row.is-animo { align-items: flex-start; background: rgba(200,154,26,0.06); border-left: 3px solid var(--gold); margin-left: -28px; margin-right: -28px; padding-left: 25px; padding-right: 28px; }
+    .hours-row.is-animo { align-items: flex-start; background: rgba(200,154,26,0.06); border-left: 3px solid var(--gold); padding-left: 9px; padding-right: 10px; border-radius: 0 var(--control-radius) var(--control-radius) 0; }
     
     .hours-row.is-animo .hours-closed-note { display: block; background: transparent; color: var(--text); border: 1px solid var(--gold); font-weight: 600; }
     
@@ -412,12 +420,10 @@
     /* Als beide weekenddagen nog onbekend zijn, verschijnt één gezamenlijke
        melding onder beide dagen in plaats van twee badges. */
     .hours-row.is-weekend-samen .hours-closed-note { display: none; }
-    .hours-weekend-note { display: none; width: fit-content; max-width: 100%; margin: 10px 0 8px; padding: 7px 11px; box-sizing: border-box; font-size: 12px; font-weight: 600; line-height: 1.5; border: 1px solid var(--gold); border-radius: 10px; color: var(--text); }
+    .hours-weekend-note { display: none; width: fit-content; max-width: 100%; margin: 10px 0 8px; padding: 7px 11px; box-sizing: border-box; font-size: 12px; font-weight: 600; line-height: 1.5; border: 1px solid var(--gold); border-radius: var(--control-radius); color: var(--text); }
     .hours-weekend-note.is-visible { display: block; }
     
-    /* Zelfde melding in de info-balk bovenaan. Daar is bewust geen achtergrond
-       en randje gebruikt: dat blok is een smalle strook van drie kolommen en
-       wordt daar te zwaar van. */
+    /* Dezelfde statusmeldingen in de compacte bezoekersbalk bovenaan. */
     .info-value .tijd-gesloten { text-decoration: line-through; text-decoration-color: var(--rust); text-decoration-thickness: 2px; color: var(--muted); }
     
     .info-closed-note { display: block; width: fit-content; margin-top: 4px; font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 100px; background: var(--rust); color: var(--white); }
@@ -433,25 +439,25 @@
     
     /* Openingstijden-notities: zelfde opsommingsstijl als de notities onder de
        prijskaarten (.price-notes), zodat beide blokken er gelijk uitzien. */
-    .hours-note { list-style: none; font-size: 13px; color: var(--muted); margin: 14px 0 0; padding: 12px; background: var(--teal-light); border-radius: 8px; line-height: 1.5; display: grid; gap: 8px; }
+    .hours-note { list-style: none; font-size: 13px; color: var(--muted); margin: 14px 0 0; padding: 12px; background: var(--teal-light); border-radius: var(--control-radius); line-height: 1.5; display: grid; gap: 8px; }
 
     .hours-note li { position: relative; padding-left: 16px; }
 
     .hours-note li::before { content: ''; position: absolute; left: 0; top: 7px; width: 5px; height: 5px; border-radius: 50%; background: var(--teal); opacity: 0.5; }
     
-    .address-card { background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 20px 28px; display: flex; gap: 16px; align-items: flex-start; }
+    .address-card { padding: 0; min-width: 0; display: flex; gap: 16px; align-items: flex-start; }
     
-    .address-card-icon { font-size: 24px; margin-top: 2px; }
+    .address-card-icon { width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; border-radius: var(--control-radius); background: var(--teal-light); color: var(--teal-dark); font-size: 23px; }
     
-    .address-card h4 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .address-card h4 { font-size: 17px; color: var(--heading); font-weight: 700; margin-bottom: 4px; }
     
     .address-card p { font-size: 14px; color: var(--muted); line-height: 1.6; }
     
-    .weather-card { background: var(--teal-light); border: 1.5px solid var(--teal-light); border-radius: var(--panel-radius); padding: 20px 28px; margin-bottom: 24px; display: flex; align-items: center; gap: 20px; }
+    .weather-card { background: var(--teal-light); border: 1px solid var(--border); border-radius: var(--control-radius); padding: 16px; display: flex; align-items: center; gap: 16px; }
     
-    .weather-icon-big { font-size: 48px; line-height: 1; flex-shrink: 0; }
+    .weather-icon-big { font-size: 36px; line-height: 1; flex-shrink: 0; }
     
-    .weather-temp-big { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 36px; color: var(--teal-dark); line-height: 1; }
+    .weather-temp-big { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 30px; color: var(--teal-dark); line-height: 1; }
     
     .weather-desc-text { font-size: 14px; color: var(--muted); margin-top: 4px; }
     
@@ -463,7 +469,7 @@
     
     .contact { background: var(--white); }
     
-    .contact-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 64px; align-items: start; }
+    .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 32px; max-width: 1050px; margin: 0 auto; align-items: start; }
     
     .contact-info p { font-size: 16px; color: var(--muted); line-height: 1.7; margin-bottom: 32px; }
     
@@ -471,22 +477,32 @@
     
     .channel { display: flex; align-items: center; gap: 16px; padding: 16px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--panel-radius); transition: border-color 0.2s, transform 0.2s; }
     
-    .channel:hover { border-color: var(--teal); transform: translateX(4px); }
+    a.channel:hover { border-color: var(--teal); transform: translateX(2px); }
+    .channel-unavailable { cursor: default; }
+    .channel-unavailable .channel-value { color: var(--muted); }
+    .channel-unavailable .channel-icon { opacity: .6; }
     
-    .channel-icon { width: 44px; text-align: center; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    .channel-icon { width: 44px; height: 44px; flex-shrink: 0; border-radius: var(--control-radius); background: var(--teal-light); text-align: center; display: flex; align-items: center; justify-content: center; font-size: 22px; }
     
     .channel-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
     
     .channel-value { font-size: 15px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
     
-    .contact-form { display: flex; flex-direction: column; gap: 16px; }
+    .contact-form { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: var(--panel-padding-large); background: var(--white); border: 1px solid var(--border); border-radius: var(--panel-radius); box-shadow: var(--panel-shadow); }
     
     .form-group input, .form-group textarea, .form-group select { padding: 12px 16px; border: 1.5px solid var(--border); border-radius: var(--control-radius); font-family: 'Inter', sans-serif; font-size: 16px; color: var(--text); background: var(--bg); transition: border-color 0.2s, box-shadow 0.2s; outline: none; }
     
     /* In de telefoonrij blijft de landcode 110px; het invoerveld
        moet op telefoons wel kleiner mogen worden dan de standaard
        min-content-breedte van een HTML-input. */
-    #telefoon { min-width: 0; }
+    .contact-phone-row { display: flex; gap: 8px; min-width: 0; }
+    #landcode { width: 110px; flex-shrink: 0; padding-inline: 8px; }
+    #telefoon { min-width: 0; flex: 1; width: 0; }
+    .contact-form .melding { padding: 12px 14px; border: 1px solid currentColor; border-radius: var(--control-radius); font-size: 14px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+    .contact-form .melding.warning { background: var(--gold-light); color: var(--gold-text); }
+    .contact-form .melding.error { background: rgba(239,68,68,.08); color: #B91C1C; }
+    .contact-form .melding.success { background: var(--teal-light); color: var(--teal-dark); }
+    :root[data-thema="donker"] .contact-form .melding.error { color: #F19393; }
 
     .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--teal); box-shadow: var(--focus-ring); }
     
@@ -510,7 +526,12 @@
           .info-item { padding: 16px 20px; }
           .info-item:first-child { border-right: none; border-bottom: 1px solid var(--border); border-radius: 15px 15px 0 0; }
           .info-item:last-child { border-radius: 0 0 15px 15px; }
-          .rules-grid { grid-template-columns: 1fr; gap: 12px; }
+          .location-grid { grid-template-columns: minmax(0, 1fr); max-width: 680px; }
+          .location-details { border-left: 0; border-top: 1px solid var(--border); }
+          .location-map { flex: none; min-height: 0; aspect-ratio: 4/3; }
+          .rules-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+          .rule-card, .rule-card:nth-child(-n+4) { grid-column: span 1; }
+          .rule-card:last-child { grid-column: 1 / -1; }
           .track-layout { grid-template-columns: 1fr; }
           .about-img-secondary { display: none; }
           .about-features { grid-template-columns: 1fr; }
@@ -525,6 +546,14 @@
           .info-icon { width: 42px; height: 42px; }
           .info-days { column-gap: 10px; }
           .info-action-icon { width: 18px; height: 18px; }
+          .rules-grid { grid-template-columns: minmax(0, 1fr); }
+          .rule-card, .rule-card:nth-child(-n+4), .rule-card:last-child { grid-column: 1 / -1; }
+          .location-visit, .location-details { padding: 16px; gap: 16px; }
+          .contact-form { padding: 16px; border-radius: var(--panel-radius-mobile); }
+          .contact-grid { gap: 24px; }
+          #landcode { width: 90px; }
+          .hours-row { flex-wrap: wrap; }
+          .hours-time-wrap { margin-left: auto; }
           .hero-content { padding: 64px 20px; }
           .track-grid { grid-template-columns: 1fr; grid-template-rows: auto; }
           .about-photos-grid { grid-template-columns: 1fr 1fr; }
@@ -541,5 +570,5 @@
 #hp-track-p1, #hp-track-p2 { color: var(--muted); line-height: 1.8; margin-bottom: 28px; }
 .track-feature-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
 .track-feature-list li { display: flex; align-items: center; gap: 10px; font-size: 15px; }
-.track-feature-list li > span:first-child { color: var(--green); font-size: 18px; }
-#hp-addr-route { display: inline-block; margin-top: 12px; color: var(--teal); font-weight: 600; font-size: 14px; }
+.track-feature-list li > span:first-child { color: var(--teal-dark); background: var(--teal-light); width: 26px; height: 26px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; font-size: 16px; font-weight: 700; }
+#hp-addr-route { display: inline-block; margin-top: 12px; color: var(--teal-dark); text-decoration: underline; text-underline-offset: 4px; font-weight: 600; font-size: 14px; }

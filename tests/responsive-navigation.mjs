@@ -122,6 +122,15 @@ if(!diagnostic){
     const anchor = await evaluate("(()=>({gap:document.getElementById('hp-pricing-title').getBoundingClientRect().top-document.getElementById('main-nav').getBoundingClientRect().bottom,hashTarget:document.querySelector('#lidmaatschap')!==null}))()");
     assert.ok(anchor.hashTarget && anchor.gap>=12 && anchor.gap<=45,'Anchorpositie lidmaatschap bij '+width+'px: '+JSON.stringify(anchor));
   }
+  for (const width of [390,1440]) {
+    await viewport(width);
+    for(const id of ['baan','activiteiten','locatie','contact']){
+      await evaluate("document.getElementById("+JSON.stringify(id)+").scrollIntoView({block:'start',behavior:'instant'})");
+      await delay(800);
+      const gap=await evaluate("(()=>{const el=document.getElementById("+JSON.stringify(id)+");return el.getBoundingClientRect().top+parseFloat(getComputedStyle(el).paddingTop)-document.getElementById('main-nav').getBoundingClientRect().bottom})()");
+      assert.ok(gap>=12 && gap<=45,'Anchor '+id+' / '+width+': '+gap);
+    }
+  }
   await evaluate("window.scrollTo({top:0,behavior:'instant'})");
   for(const width of [320,375,700,900,1100,1200]){
     await viewport(width);
@@ -255,6 +264,8 @@ for(let i=0;i<60;i++){
   if(homeReady)break;
 }
 assert.ok(homeReady,'Homepage of contactformulier ontbreekt');
+const contactValidation=await evaluate(`(()=>{const form=document.getElementById('contact-form'),email=document.getElementById('email'),tel=document.getElementById('telefoon');const visible=id=>getComputedStyle(document.getElementById(id)).display!=='none';const submit=()=>form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));email.value='';tel.value='';submit();const missing=visible('contact-warning');email.value='not-an-email';submit();const badEmail=visible('email-warning');email.value='';tel.value='123';submit();const badPhone=visible('phone-warning');form.reset();form.querySelectorAll('.melding').forEach(el=>el.style.display='none');return {missing,badEmail,badPhone};})()`);
+assert.deepEqual(contactValidation,{missing:true,badEmail:true,badPhone:true},'Contactvalidatie blijft werken zonder externe inzending');
 for(const language of ['nl','en','de']){
   await evaluate("setLang("+JSON.stringify(language)+")");
   for(const theme of ['licht','donker']){
@@ -266,6 +277,15 @@ for(const language of ['nl','en','de']){
         'Horizontale scroll '+language+'/'+theme+'/'+width+'px: '+JSON.stringify(result));
       assert.ok(result.phoneLeft>=-1 && result.phoneRight<=result.client+1,
         'Telefoonveld buiten scherm '+language+'/'+theme+'/'+width+'px: '+JSON.stringify(result));
+      const layout=await evaluate(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect();const panel=q('.location-grid'),form=q('#contact-form'),rules=[...document.querySelectorAll('.rule-card')];const visit=r('.location-visit'),details=r('.location-details');const formRect=r('#contact-form'),phone=r('#telefoon');return {locationOverflow:panel.scrollWidth-panel.clientWidth,formOverflow:form.scrollWidth-form.clientWidth,stacked:details.top>visit.top+1,phoneWidth:phone.width,phoneContained:phone.left>=formRect.left&&phone.right<=formRect.right,ruleCount:rules.length,columns:getComputedStyle(q('.rules-grid')).gridTemplateColumns.split(' ').length,map:!!q('.location-visit .location-map iframe'),address:!!q('.location-visit #addr-straat'),hours:!!q('.location-details #hp-hours-title'),weather:!!q('.location-details #weather-icon'),messages:[...form.querySelectorAll('.melding')].length,formAction:form.getAttribute('action')}})()`);
+      assert.ok(layout.locationOverflow<=1 && layout.formOverflow<=1,'Paneel loopt buiten beeld: '+JSON.stringify(layout));
+      assert.ok(layout.phoneWidth>=45 && layout.phoneContained,'Telefoonveld te klein of buiten paneel: '+JSON.stringify(layout));
+      assert.equal(layout.stacked,width<=900,'Locatiepaneel breakpoint');
+      assert.equal(layout.ruleCount,7);
+      assert.equal(layout.columns,width<=700?1:width<=900?2:6);
+      assert.ok(layout.map && layout.address && layout.hours && layout.weather,'Locatie-inhoud behouden');
+      assert.equal(layout.messages,5);
+      assert.equal(layout.formAction,'https://formspree.io/f/xbdevlzw');
     }
     await viewport(320);
     await evaluate("document.querySelector('#hamburger').click()");

@@ -443,23 +443,21 @@ $kaartTariefJaar = $tariefJaar;
       <div class="section-label" id="hp-loc-label" data-i18n="loc.label">Bezoek ons</div>
       <h2 class="section-title" id="hp-loc-title" data-i18n="loc.title">Hoe vind je ons?</h2>
     </div>
-    <div class="location-grid">
-      <div class="location-map reveal">
-        <iframe src="https://www.openstreetmap.org/export/embed.html?bbox=6.0694%2C50.8879%2C6.0744%2C50.8909&layer=mapnik&marker=50.889462%2C6.071899" allowfullscreen loading="lazy" title="RC045 locatie"></iframe>
-      </div>
-      <div class="reveal reveal-delay-2">
-        <div class="weather-card">
-          <div class="weather-icon-big" id="weather-icon">🌤️</div>
+    <div class="location-grid reveal">
+      <div class="location-visit">
+        <div class="location-map">
+          <iframe src="https://www.openstreetmap.org/export/embed.html?bbox=6.0694%2C50.8879%2C6.0744%2C50.8909&layer=mapnik&marker=50.889462%2C6.071899" allowfullscreen loading="lazy" title="RC045 locatie"></iframe>
+        </div>
+        <div class="address-card">
+          <div class="address-card-icon">📍</div>
           <div>
-            <div class="weather-label" id="hp-info-weather" data-i18n="info.weather">Weer in Eygelshoven</div>
-            <div class="weather-temp-big" id="weather-temp">—</div>
-            <div class="weather-desc-text" id="weather-desc">Laden...</div>
-            <div class="weather-details">
-              <div class="weather-detail">💨 <span id="weather-wind">—</span></div>
-              <div class="weather-detail">💧 <span id="weather-humid">—</span></div>
-            </div>
+            <h4 id="hp-addr-title" data-i18n="addr.title">Adres</h4>
+            <p><span id="addr-straat">Wijngaardsberg 26</span><br><span id="addr-postcode-plaats">6464 EZ Eygelshoven</span><br><br><span id="hp-addr-text" data-i18n="addr.text">Onze baan ligt op het terrein van Kok Lexmond, bij aankomst volg je de pijlen RC045.</span></p>
+            <a href="https://www.openstreetmap.org/search?lat=50.889462&lon=6.071899&zoom=19#map=19/50.889461/6.071900" target="_blank" id="hp-addr-route" data-i18n="addr.route">Routebeschrijving openen →</a>
           </div>
         </div>
+      </div>
+      <div class="location-details">
         <div class="opening-hours">
           <h3 id="hp-hours-title" data-i18n="hours.title">🕐 Openingstijden</h3>
           <p class="hours-intro-note" data-i18n="info.hours.note">Op vrijdag passen we onze actuele openingstijden aan.</p>
@@ -493,12 +491,16 @@ $kaartTariefJaar = $tariefJaar;
             <li id="hp-hours-weather" data-i18n="hours.weather">Bij slecht weer kunnen we besluiten eerder te sluiten of helemaal niet open te gaan.</li>
           </ul>
         </div>
-        <div class="address-card">
-          <div class="address-card-icon">📍</div>
+        <div class="weather-card">
+          <div class="weather-icon-big" id="weather-icon">🌤️</div>
           <div>
-            <h4 id="hp-addr-title" data-i18n="addr.title">Adres</h4>
-            <p><span id="addr-straat">Wijngaardsberg 26</span><br><span id="addr-postcode-plaats">6464 EZ Eygelshoven</span><br><br><span id="hp-addr-text" data-i18n="addr.text">Onze baan ligt op het terrein van Kok Lexmond, bij aankomst volg je de pijlen RC045.</span></p>
-            <a href="https://www.openstreetmap.org/search?lat=50.889462&lon=6.071899&zoom=19#map=19/50.889461/6.071900" target="_blank" id="hp-addr-route" data-i18n="addr.route">Routebeschrijving openen →</a>
+            <div class="weather-label" id="hp-info-weather" data-i18n="info.weather">Weer in Eygelshoven</div>
+            <div class="weather-temp-big" id="weather-temp">—</div>
+            <div class="weather-desc-text" id="weather-desc">Laden...</div>
+            <div class="weather-details">
+              <div class="weather-detail">💨 <span id="weather-wind">—</span></div>
+              <div class="weather-detail">💧 <span id="weather-humid">—</span></div>
+            </div>
           </div>
         </div>
       </div>
@@ -529,7 +531,7 @@ $kaartTariefJaar = $tariefJaar;
               <div class="channel-value" id="contact-facebook-value">facebook.com/rc045</div>
             </div>
           </a>
-          <div class="channel" style="opacity: 0.4; cursor: default; pointer-events: none;">
+          <div class="channel channel-unavailable" aria-disabled="true">
             <div class="channel-icon"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png" alt="" width="28" height="28" aria-hidden="true" loading="lazy" decoding="async"></div>
             <div>
               <div class="channel-label">Instagram</div>
@@ -551,24 +553,24 @@ $kaartTariefJaar = $tariefJaar;
           <label for="email" id="hp-form-email" data-i18n="form.email">E-mailadres</label>
           <input type="email" id="email" name="email">
         </div>
-        <div id="email-warning" data-i18n="warn.email" style="display:none; padding:12px 16px; background:#FEF3C7; border-radius:8px; color:#92400E; font-size:14px; font-weight:500;">
+        <div id="email-warning" data-i18n="warn.email" class="melding warning" role="alert" style="display:none;">
           ⚠️ Vul een geldig e-mailadres in (bijv. naam@voorbeeld.nl)
         </div>
         <div class="form-group">
           <label for="telefoon" id="hp-form-phone" data-i18n="form.phone">Telefoonnummer</label>
-          <div style="display:flex; gap:8px;">
-            <select id="landcode" style="width:110px; flex-shrink:0;">
+          <div class="contact-phone-row">
+            <select id="landcode" aria-labelledby="hp-form-phone">
               <option value="+31">🇳🇱 +31</option>
               <option value="+32">🇧🇪 +32</option>
               <option value="+49">🇩🇪 +49</option>
             </select>
-            <input type="tel" id="telefoon" style="flex:1;"><input type="hidden" id="telefoon-combined" name="telefoon">
+            <input type="tel" id="telefoon"><input type="hidden" id="telefoon-combined" name="telefoon">
           </div>
         </div>
-        <div id="phone-warning" data-i18n="warn.phone" style="display:none; padding:12px 16px; background:#FEF3C7; border-radius:8px; color:#92400E; font-size:14px; font-weight:500;">
+        <div id="phone-warning" data-i18n="warn.phone" class="melding warning" role="alert" style="display:none;">
           ⚠️ Vul een geldig telefoonnummer in (minimaal 9 cijfers)
         </div>
-        <div id="contact-warning" data-i18n="warn.contact" style="display:none; padding:12px 16px; background:#FEF3C7; border-radius:8px; color:#92400E; font-size:14px; font-weight:500;">
+        <div id="contact-warning" data-i18n="warn.contact" class="melding warning" role="alert" style="display:none;">
           ⚠️ We hebben een e-mailadres of telefoonnummer van je nodig om contact op te nemen.
         </div>
         <div class="form-group">
@@ -584,10 +586,10 @@ $kaartTariefJaar = $tariefJaar;
           <label for="bericht" id="hp-form-message" data-i18n="form.message">Bericht *</label>
           <textarea id="bericht" name="bericht" data-i18n-placeholder="form.message.ph" placeholder="Schrijf hier je vraag of bericht..." required></textarea>
         </div>
-        <div id="form-success" data-i18n="form.success" style="display:none; padding:16px; background:var(--teal-light); border-radius:8px; color:var(--teal-dark); font-weight:600; text-align:center;">
+        <div id="form-success" data-i18n="form.success" class="melding success" role="status" style="display:none;">
           ✅ Bericht verzonden! We nemen zo snel mogelijk contact op.
         </div>
-        <div id="form-error" data-i18n="form.error" style="display:none; padding:16px; background:#FEE2E2; border-radius:8px; color:#DC2626; font-weight:600; text-align:center;">
+        <div id="form-error" data-i18n="form.error" class="melding error" role="alert" style="display:none;">
           ❌ Er ging iets mis. Probeer het opnieuw of mail naar bestuur@rc045.nl
         </div>
         <div class="form-submit">
