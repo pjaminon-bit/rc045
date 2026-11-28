@@ -160,6 +160,8 @@ $tarieven = [
       <input type="hidden" name="totaalbedrag">
       <input type="hidden" name="volgend_jaar">
       <input type="hidden" name="volgend_bedrag">
+      <input type="hidden" name="volgend_jeugdlid">
+      <input type="hidden" name="volgend_nu_te_betalen">
 
       <!-- Akkoord -->
       <div class="form-section-title" id="am-form-agreement" data-i18n="form.agreement">Akkoordverklaring</div>
@@ -274,6 +276,7 @@ $tarieven = [
       </div>
     </div>
 
+    <div class="iban-card" id="bd-contributie-samenvatting" hidden></div>
     <div class="iban-card">
       <h4 id="bd-iban-title" data-i18n="iban.title">Betalingsgegevens</h4>
       <div class="iban-copy-wrap">
@@ -488,9 +491,17 @@ $tarieven = [
   // HTML-tekst tonen: nodig omdat setLang('nl') bij eerste load bewust wordt
   // overgeslagen (zie "if (currentLang !== 'nl')" verderop), dus die
   // elementen krijgen hun tokens pas hier vervangen.
+  function contributieKop(tekst) {
+    if (tarieven.maand === 12) {
+      const voeg = {nl:' en ', en:' and ', de:' und '}[currentLang] || ' en ';
+      if (tekst.includes('{jaar}') && !tekst.includes('{jaarnext}')) tekst = tekst.replace('{jaar}', '{jaar}' + voeg + '{jaarnext}');
+      else if (!tekst.includes('{jaarnext}')) tekst += ' ' + rekentabelJaar + voeg + String(Number(rekentabelJaar) + 1);
+    }
+    return vulRekentabelTokens(tekst);
+  }
   function vulTokensInDOM() {
     document.querySelectorAll('[data-i18n]').forEach(el => {
-      el.textContent = vulRekentabelTokens(el.textContent);
+      el.textContent = el.id === 'am-contrib-title' ? contributieKop(el.textContent) : vulRekentabelTokens(el.textContent);
     });
   }
 
@@ -499,7 +510,7 @@ $tarieven = [
     const t = i18n[lang];
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
-      if (t[key]) el.textContent = vulRekentabelTokens(t[key]);
+      if (t[key]) el.textContent = el.id === 'am-contrib-title' ? contributieKop(t[key]) : vulRekentabelTokens(t[key]);
     });
     document.querySelectorAll('.lang-flag').forEach(btn => { btn.classList.remove('active'); btn.setAttribute('aria-pressed', 'false'); });
     const activeBtn = document.querySelector(`.lang-flag[onclick="setLang('${lang}')"]`);
@@ -538,7 +549,7 @@ $tarieven = [
       var tekst = (bron[currentLang] && String(bron[currentLang]).trim()) ? bron[currentLang] : (bron.nl || '');
       if (!tekst) return;
       var el = document.getElementById('am-' + veld.replace(/_/g, '-'));
-      if (el) el.textContent = vulRekentabelTokens(tekst);
+      if (el) el.textContent = veld === 'contrib_title' ? contributieKop(tekst) : vulRekentabelTokens(tekst);
     });
   }
   fetch('data/aanmelden.json', { cache: 'no-store' })
@@ -557,9 +568,11 @@ $tarieven = [
   // van twee plekken die uit elkaar kunnen gaan lopen. ibanRaw (zonder
   // spaties) wordt ook gebruikt door de kopieerknoppen hieronder.
   var bedanktModalData = null;
+  var ontvangenContributie = null;
   var ibanGeformatteerd = 'NL51 RABO 0367 6153 63';
   var bedanktModalVelden = ['sub', 'stap1', 'stap2', 'stap3', 'iban_title', 'iban_name', 'iban_ref', 'btn_home', 'btn_location'];
   function renderBedanktModalTekst() {
+    renderBetaalsamenvatting();
     if (!bedanktModalData) return;
     if (bedanktModalData.iban_number) {
       ibanGeformatteerd = bedanktModalData.iban_number;
@@ -609,67 +622,79 @@ $tarieven = [
     if (scrollY < window.innerHeight * 1.2) heroBg.style.transform = `translateY(${scrollY * 0.5}px)`;
   }, { passive: true });
 
+  function bedragTekst(bedrag) {
+    const locale = {nl:'nl-NL',en:'en-GB',de:'de-DE'}[currentLang] || 'nl-NL';
+    return new Intl.NumberFormat(locale, {style:'currency',currency:'EUR', minimumFractionDigits:Number.isInteger(Number(bedrag)) ? 0 : 2, maximumFractionDigits:2}).format(Number(bedrag));
+  }
+
+  function contributieRegels(q) {
+    const t = i18n[currentLang];
+    const volgendCategorie = q.volgend_jeugd ? t['contrib.jeugd'] : t['contrib.senior'];
+    return [
+      t['contrib.label'] + ' ' + q.jaar + ': ' + bedragTekst(q.contributie),
+      t['contrib.inschrijfkosten'] + ': ' + bedragTekst(q.inschrijfgeld),
+      t['contrib.totaal'] + ' (' + q.jaar + '): ' + bedragTekst(q.totaal),
+      t['contrib.label'] + ' ' + q.volgend_jaar + ' (' + volgendCategorie + '): ' + bedragTekst(q.volgend_bedrag) + ' (' + t['contrib.niet_overmaken'] + ')'
+    ];
+  }
+  function renderBetaalsamenvatting() {
+    const el = document.getElementById('bd-contributie-samenvatting');
+    if (!el || !ontvangenContributie) return;
+    el.hidden = false;
+    el.replaceChildren();
+    contributieRegels(ontvangenContributie).forEach((regel,i) => {
+      const rij = document.createElement(i === 2 ? 'strong' : 'div');
+      rij.textContent = regel;
+      el.appendChild(rij);
+    });
+  }
+
   function berekenContributie() {
     const t = i18n[currentLang];
     const maandNamen = getMaandNamen();
     const geboortedatum = document.getElementById('geboortedatum').value;
     const contentEl = document.getElementById('contributie-content');
-
+    const badge = document.getElementById('jeugdlid-badge');
     if (!geboortedatum || geboortedatum > tarieven.vandaag) {
-      const badge = document.getElementById('jeugdlid-badge');
       badge.className = 'jeugdlid-badge';
       badge.textContent = '';
-      contentEl.innerHTML = `<p class="contributie-placeholder">${t['contrib.placeholder']}</p>`;
+      contentEl.innerHTML = '<p class="contributie-placeholder">' + t['contrib.placeholder'] + '</p>';
       document.getElementById('jeugdlid-hidden').value = '';
       document.getElementById('contributiebedrag-hidden').value = '';
       return;
     }
-
     const jaar = tarieven.jaar;
     const maand = tarieven.maand;
     const leeftijdOpPeildatum = y => Math.max(0, y - Number(geboortedatum.slice(0,4)) - (geboortedatum.slice(5) === '01-01' ? 0 : 1));
     const isJeugd = leeftijdOpPeildatum(jaar) <= rekentabelLeeftijdGrens;
     const isJeugdVolgend = leeftijdOpPeildatum(jaar + 1) <= rekentabelLeeftijdGrens;
     const tabel = isJeugd ? tabelJeugd : tabelSenior;
-    const contributie = tabel[maand];
-
-    // Update badge
-    const badge = document.getElementById('jeugdlid-badge');
+    const contributie = tabel[maand] ?? 0;
+    const totaal = Math.round((contributie + rekentabelInschrijfkosten) * 100) / 100;
+    const q = {jaar, jeugd:isJeugd, contributie, inschrijfgeld:rekentabelInschrijfkosten, totaal,
+      volgend_jaar:jaar+1, volgend_jeugd:isJeugdVolgend, volgend_bedrag:contributieVolgendJaar(isJeugdVolgend)};
     badge.className = 'jeugdlid-badge ' + (isJeugd ? 'jeugd' : 'senior');
     badge.textContent = vulRekentabelTokens(isJeugd ? t['jeugd.badge'] : t['senior.badge']);
-
     document.getElementById('jeugdlid-hidden').value = isJeugd ? 'Ja' : 'Nee';
-
-    if (contributie === null) {
-      const volledigeContributie = contributieVolgendJaar(isJeugdVolgend);
-      document.getElementById('contributiebedrag-hidden').value = `€${rekentabelInschrijfkosten} (${t['contrib.inschrijfkosten']}, nu) + €${volledigeContributie} (${vulRekentabelTokens(t['contrib.volledig'])}, ${t['contrib.niet_overmaken']})`;
-
-      contentEl.innerHTML = `
-        <div class="contributie-bedrag">€${rekentabelInschrijfkosten},-</div>
-        <div class="contributie-sub">${isJeugd ? t['contrib.jeugd'] : t['contrib.senior']} · ${t['contrib.inschrijving']} december</div>
-        <div class="contributie-breakdown">
-          ${t['contrib.inschrijfkosten']}: €${rekentabelInschrijfkosten}<br>
-          <strong style="font-size:16px;">${t['contrib.totaal']}: €${rekentabelInschrijfkosten}</strong><br><br>
-          ${vulRekentabelTokens(t['contrib.volledig'])}: €${volledigeContributie} (${t['contrib.niet_overmaken']})
-        </div>
-      `;
-      return;
-    }
-
-    const totaal = contributie + rekentabelInschrijfkosten;
-    const volledigeContributie = contributieVolgendJaar(isJeugdVolgend);
-    document.getElementById('contributiebedrag-hidden').value = `€${contributie} + €${rekentabelInschrijfkosten} = €${totaal} (${t['contrib.totaal']}) + €${volledigeContributie} (${vulRekentabelTokens(t['contrib.volledig'])}, ${t['contrib.niet_overmaken']})`;
-
-    contentEl.innerHTML = `
-      <div class="contributie-bedrag">€${totaal},-</div>
-      <div class="contributie-sub">${isJeugd ? t['contrib.jeugd'] : t['contrib.senior']} · ${t['contrib.inschrijving']} ${maandNamen[maand - 1]} ${jaar}</div>
-      <div class="contributie-breakdown">
-        ${t['contrib.label']}: €${contributie} (${t['contrib.prorata']} ${maandNamen[maand] || maandNamen[0]})<br>
-        ${t['contrib.inschrijfkosten']}: €${rekentabelInschrijfkosten}<br>
-        <strong style="font-size:16px;">${t['contrib.totaal']}: €${totaal}</strong><br><br>
-        ${vulRekentabelTokens(t['contrib.volledig'])}: €${volledigeContributie} (${t['contrib.niet_overmaken']})
-      </div>
-    `;
+    const regels = contributieRegels(q);
+    document.getElementById('contributiebedrag-hidden').value = regels.join('; ');
+    contentEl.replaceChildren();
+    const bedrag = document.createElement('div');
+    bedrag.className = 'contributie-bedrag';
+    bedrag.textContent = bedragTekst(totaal);
+    const sub = document.createElement('div');
+    sub.className = 'contributie-sub';
+    sub.textContent = (isJeugd ? t['contrib.jeugd'] : t['contrib.senior']) + ' · ' + t['contrib.inschrijving'] + ' ' + maandNamen[maand-1] + ' ' + jaar;
+    const details = document.createElement('div');
+    details.className = 'contributie-breakdown';
+    regels.forEach((regel,i) => {
+      const rij = document.createElement(i === 2 ? 'strong' : 'div');
+      rij.textContent = regel;
+      if (i === 0 && maand !== 12) rij.textContent += ' (' + t['contrib.prorata'] + ' ' + maandNamen[maand] + ')';
+      if (i === 3) rij.style.display = 'block';
+      details.appendChild(rij);
+    });
+    contentEl.append(bedrag, sub, details);
   }
 
   document.getElementById('geboortedatum').addEventListener('change', berekenContributie);
@@ -787,13 +812,17 @@ $tarieven = [
       const q = registratie.contributie;
       const gegevens = new FormData(form);
       gegevens.set('contributiejaar', q.jaar);
-      gegevens.set('contributie', q.contributie);
-      gegevens.set('inschrijfgeld', q.inschrijfgeld);
-      gegevens.set('totaalbedrag', q.totaal);
+      gegevens.set('contributie', Number(q.contributie).toFixed(2));
+      gegevens.set('inschrijfgeld', Number(q.inschrijfgeld).toFixed(2));
+      gegevens.set('totaalbedrag', Number(q.totaal).toFixed(2));
       gegevens.set('volgend_jaar', q.volgend_jaar);
-      gegevens.set('volgend_bedrag', q.volgend_bedrag);
+      gegevens.set('volgend_bedrag', Number(q.volgend_bedrag).toFixed(2));
+      gegevens.set('volgend_jeugdlid', q.volgend_jeugd ? 'Ja' : 'Nee');
+      gegevens.set('volgend_nu_te_betalen', 'Nee');
       gegevens.set('jeugdlid', q.jeugd ? 'Ja' : 'Nee');
-      gegevens.set('contributiebedrag', '€' + q.contributie + ' + €' + q.inschrijfgeld + ' = €' + q.totaal + ' (' + q.jaar + '); ' + q.volgend_jaar + ': €' + q.volgend_bedrag);
+      gegevens.set('contributiebedrag', contributieRegels(q).join('; '));
+      ontvangenContributie = q;
+      renderBetaalsamenvatting();
       const res = await fetch(form.action, {
         method: 'POST',
         body: gegevens,

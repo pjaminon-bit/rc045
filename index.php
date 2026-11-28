@@ -4,6 +4,14 @@ require_once __DIR__ . '/site-css-version.php';
 require_once __DIR__ . '/site-contact.php';
 $contact = rc045ContactLees();
 $uren = $contact['openingstijden'];
+require_once __DIR__ . '/paneel-hulp.php';
+$tarief = rekentabelLees();
+$tariefJaar = (int) $tarief['jaar'];
+$toonTweeJaren = (new DateTimeImmutable('today', new DateTimeZone('Europe/Amsterdam')))->format('n') === '12';
+function rc045PrijsRegel($rt, $jeugd, $twee) {
+  $jaar = (int) $rt['jaar'];
+  return euro(rekentabelJaarbedrag($rt, $jeugd, $jaar)) . ' (' . $jaar . ')' . ($twee ? ' · ' . euro(rekentabelJaarbedrag($rt, $jeugd, $jaar + 1)) . ' (' . ($jaar + 1) . ')' : '');
+}
 ?><!DOCTYPE html>
 <html lang="<?php echo rc045Taal(); ?>">
 <head>
@@ -129,7 +137,7 @@ $uren = $contact['openingstijden'];
       </div>
       <div>
         <div class="info-label" id="hp-info-membership" data-i18n="info.membership">Lidmaatschap</div>
-        <div class="info-value" id="info-membership-value">Vanaf €50/jaar</div>
+        <div class="info-value" id="info-membership-value"><?php echo htmlspecialchars(rc045PrijsRegel($tarief, true, $toonTweeJaren)); ?></div>
       </div>
     </div>
   </div>
@@ -236,9 +244,9 @@ $uren = $contact['openingstijden'];
         <h3 id="hp-member-title" data-i18n="member.title">Word lid van RC045</h3>
         <p id="hp-member-text" data-i18n="member.text">Onbeperkt rijden op alle banen, toegang tot de groepsapp, kennis delen met medehobbyisten en altijd iemand om je mee te helpen.</p>
         <ul class="price-list">
-          <li><span id="hp-member-youth" data-i18n="member.youth">Jeugdlid (t/m 15 jaar)</span><span class="price-amount" id="prijs-jeugd">€50/jaar</span></li>
-          <li><span id="hp-member-senior" data-i18n="member.senior">Seniorlid (16+)</span><span class="price-amount" id="prijs-senior">€100/jaar</span></li>
-          <li><span id="hp-member-fee" data-i18n="member.fee">Eenmalige inschrijfkosten</span><span class="price-amount" id="prijs-inschrijf">€10</span></li>
+          <li><span id="hp-member-youth" data-i18n="member.youth">Jeugdlid (t/m 15 jaar)</span><span class="price-amount" id="prijs-jeugd"><?php echo htmlspecialchars(rc045PrijsRegel($tarief, true, $toonTweeJaren)); ?></span></li>
+          <li><span id="hp-member-senior" data-i18n="member.senior">Seniorlid (16+)</span><span class="price-amount" id="prijs-senior"><?php echo htmlspecialchars(rc045PrijsRegel($tarief, false, $toonTweeJaren)); ?></span></li>
+          <li><span id="hp-member-fee" data-i18n="member.fee">Eenmalige inschrijfkosten</span><span class="price-amount" id="prijs-inschrijf"><?php echo euro($tarief['inschrijfkosten']); ?></span></li>
         </ul>
         <ul class="price-notes" id="hp-member-notes">
           <li>Contributie pro-rata: je betaalt alleen voor de resterende maanden van het jaar.</li>

@@ -994,11 +994,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ingelogd) {
     // De rekentabel wordt pas verderop in dit bestand ingelezen, na de
     // afhandeling van formulieren. Voor de kolom "Jeugdlid" hebben we de
     // leeftijdsgrens hier al nodig, dus die halen we los op.
-    $exportRekentabel = $rekentabelStandaard;
-    if (file_exists($rekentabelBestand)) {
-      $exportJson = json_decode(file_get_contents($rekentabelBestand), true);
-      if (is_array($exportJson)) $exportRekentabel = array_merge($rekentabelStandaard, $exportJson);
-    }
+    $exportRekentabel = rekentabelLees($rekentabelBestand);
     $exportJeugdTot = (int) $exportRekentabel['jeugd_leeftijd_tot'];
     $exportFuncties = ledenBestuursfuncties();
     $exportCommissies = ledenCommissies($ledenData);

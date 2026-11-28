@@ -172,6 +172,13 @@ $lid = ledenZetContributie($lid, $quote['jaar'], [
   'betaald_op' => '', 'opmerking' => 'Serverberekening bij aanmelding; te verifiëren.'
 ]);
 
+// December: leg ook het afzonderlijke, nog niet betaalde volgende jaar vast.
+if ((int) date('n') === 12) {
+  $lid = ledenZetContributie($lid, $quote['volgend_jaar'], [
+    'status'=>'open', 'bedrag'=>$quote['volgend_bedrag'], 'inschrijfgeld'=>0,
+    'betaald_op'=>'', 'opmerking'=>'Jaarcontributie volgend jaar; nog niet overmaken.'
+  ]);
+}
 $data['leden'][] = $lid;
 $data['volgnummer'] = $lid['nummer'];
 
