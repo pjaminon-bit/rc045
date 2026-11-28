@@ -1,15 +1,15 @@
 /* RC045: pagina-specifieke opmaak media. De algemene stijlen staan in styles.css. */
 .page-hero-bg { background-image: url('images/crawlergroep.jpg'); }
     
-    .main { max-width: 990px; margin: 0 auto; padding: 56px 24px 80px; }
+    .main { max-width: 990px; margin: 0 auto; padding: var(--section-space-mobile) 24px var(--section-space); }
     
-    .intro-text { font-size: 16px; color: var(--muted); line-height: 1.8; margin-bottom: 48px; }
+    .intro-text { font-size: 16px; color: var(--muted); line-height: 1.8; margin-bottom: var(--section-heading-gap); }
     
     .media-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
     
-    .media-card { background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); display: flex; align-items: flex-start; gap: 16px; transition: transform 0.2s, box-shadow 0.2s; }
+    .media-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--panel-radius); padding: 22px; box-shadow: var(--panel-shadow); display: flex; align-items: flex-start; gap: 16px; transition: transform 0.2s, box-shadow 0.2s; }
     
-    .media-card:hover { transform: translateY(-3px); box-shadow: 0 8px 32px rgba(0,0,0,0.12); }
+    .media-card:hover { transform: translateY(-2px); box-shadow: var(--panel-shadow-hover); }
     
     .media-logo { flex-shrink: 0; width: 44px; height: 44px; border-radius: 10px; background: var(--teal-light); display: flex; align-items: center; justify-content: center; font-size: 20px; }
     
@@ -19,7 +19,7 @@
     
     .media-source { font-size: 12px; font-weight: 700; color: var(--teal-dark); margin-bottom: 8px; }
     
-    .media-title { font-family: 'Poppins', sans-serif; font-size: 16px; font-weight: 700; color: var(--dark); margin-bottom: 6px; }
+    .media-title { font-family: 'Poppins', sans-serif; font-size: 16px; font-weight: 700; color: var(--heading); margin-bottom: 6px; }
     
     .media-desc { font-size: 14px; color: var(--muted); line-height: 1.7; margin-bottom: 16px; }
     
