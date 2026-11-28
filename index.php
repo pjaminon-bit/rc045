@@ -9,13 +9,6 @@ $tarief = rekentabelLees();
 $tariefJaar = (int) $tarief['jaar'];
 // Kondig de vastgestelde 2027-tarieven nu al aan op de lidmaatschapskaart.
 $kaartTariefJaar = max(2027, $tariefJaar);
-$toonTweeJaren = (new DateTimeImmutable('today', new DateTimeZone('Europe/Amsterdam')))->format('n') === '12';
-function rc045PrijsRegel($rt, $jeugd, $twee) {
-  $jaar = (int) $rt['jaar'];
-  $regel = '<span class="prijs-jaar">' . euro(rekentabelJaarbedrag($rt, $jeugd, $jaar)) . ' (' . $jaar . ')</span>';
-  if ($twee) $regel .= '<span class="prijs-jaar">' . euro(rekentabelJaarbedrag($rt, $jeugd, $jaar + 1)) . ' (' . ($jaar + 1) . ')</span>';
-  return $regel;
-}
 ?><!DOCTYPE html>
 <html lang="<?php echo rc045Taal(); ?>">
 <head>
@@ -133,15 +126,6 @@ function rc045PrijsRegel($rt, $jeugd, $twee) {
         <div class="info-value">
           <a href="#locatie" class="info-location-link"><span id="info-adres-straat">Wijngaardsberg 26</span> <small id="info-adres-plaats">Kerkrade (Eygelshoven)</small></a>
         </div>
-      </div>
-    </div>
-    <div class="info-item">
-      <div class="info-icon">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3A7A77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      </div>
-      <div>
-        <div class="info-label" id="hp-info-membership" data-i18n="info.membership">Lidmaatschap</div>
-        <div class="info-value" id="info-membership-value"><?php echo rc045PrijsRegel($tarief, true, $toonTweeJaren); ?></div>
       </div>
     </div>
   </div>
