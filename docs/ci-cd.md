@@ -7,8 +7,7 @@ Alle pull requests krijgen de administratie- en navigatiecontroles. De workflow
 die naar productie gaat. Alleen een geslaagde run op main kan uploaden; een
 verouderde commit wordt vlak voor de upload geweigerd. De handmatige FTP-test
 is alleen op main beschikbaar en deelt het productieslot met de deployment.
-Radio-smoketests zonder externe diensten zijn onderdeel van de administratiecheck.
-Externe radio-stream- en artworkcontroles blijven diagnostisch (niet blokkerend).
+Radio staat buiten deze audit. De bestaande afzonderlijke radioworkflows blijven ongewijzigd en zijn geen voorwaarde in de nieuwe administratie- en navigatiechecks.
 
 ## Eenmalig in GitHub instellen
 
