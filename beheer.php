@@ -3336,11 +3336,7 @@ $nieuwsData[] = ['date' => '', 'title' => ['nl' => '', 'en' => '', 'de' => ''], 
 // Rekentabel contributie: bedragen inlezen en meteen omzetten naar de
 // pro-rata maandtabellen die de rest van dit bestand (tabblad Rekentabel)
 // gebruikt. Zie $rekentabelStandaard hierboven voor de uitleg.
-$rekentabelData = $rekentabelStandaard;
-if (file_exists($rekentabelBestand)) {
-  $json = json_decode(file_get_contents($rekentabelBestand), true);
-  if (is_array($json)) $rekentabelData = array_merge($rekentabelStandaard, $json);
-}
+$rekentabelData = rekentabelLees($rekentabelBestand);
 $inschrijfkosten = (float) $rekentabelData['inschrijfkosten'];
 $tabelJeugd  = rekentabelProRata((float) $rekentabelData['jeugd_jaarbedrag']);
 $tabelSenior = rekentabelProRata((float) $rekentabelData['senior_jaarbedrag']);

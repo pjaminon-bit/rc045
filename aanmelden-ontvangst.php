@@ -2,13 +2,9 @@
 // ============================================================
 // RC045 aanmeldingen ontvangen
 // ------------------------------------------------------------
-// aanmelden.html stuurt het formulier eerst naar Formspree (daar komt
-// de mail aan het bestuur vandaan) en daarna nog een keer hierheen.
-// Deze pagina zet de aanmelding in het ledenbestand met de status
-// "Nieuw", want of er betaald is weten we op dat moment nog
-// niet. Gaat het hier mis, dan staat de aanmelding nog steeds in de
-// mail van Formspree; er raakt dus nooit iets kwijt.
-//
+// De aanmelding wordt eerst opgeslagen. Daarna verstuurt de browser
+// de e-mail via Formspree. Herhaalde inzendingen worden herkend.
+
 // Dit is een openbaar bereikbaar adres. Er is geen inlog en dus ook
 // geen csrf-token mogelijk. De afscherming zit in: alleen POST, het
 // verborgen honeypotveld, een limiet per ip-adres, harde lengte-
@@ -21,14 +17,15 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
 require_once __DIR__ . '/leden-opslag.php';
+require_once __DIR__ . '/paneel-hulp.php';
 
 $pogingenBestand = __DIR__ . '/aanmelden-pogingen.php';
 $maxPerUurPerIp  = 5;
 $dubbelVenster   = 24 * 60 * 60; // zelfde mailadres binnen een dag: niet nog eens toevoegen
 
-function antwoord($status, $tekst) {
+function antwoord($status, $tekst, $extra = []) {
   http_response_code($status);
-  echo json_encode(['ok' => $status < 400, 'melding' => $tekst], JSON_UNESCAPED_UNICODE);
+  echo json_encode(array_merge(['ok' => $status < 400, 'melding' => $tekst], $extra), JSON_UNESCAPED_UNICODE);
   exit;
 }
 
@@ -127,17 +124,23 @@ if (($_POST['akkoord_reglement'] ?? '') !== 'ja' || ($_POST['akkoord_betaling'] 
 // slot valt vanzelf weg als dit script eindigt, ook via antwoord().
 $data = ledenLees();
 
-// ===== Dubbele inzending =====
-// Iemand die twee keer op verzenden drukt, of het formulier opnieuw
-// invult, mag niet twee regels opleveren.
-if ($email !== '') {
-  $emailKlein = strtolower($email);
-  foreach ($data['leden'] as $lid) {
-    if (strtolower(trim((string) ($lid['email'] ?? ''))) !== $emailKlein) continue;
-    $aangemaakt = strtotime($lid['aangemaakt'] ?? '');
-    if ($aangemaakt !== false && $aangemaakt > $nu - $dubbelVenster) {
-      antwoord(200, 'Ontvangen.');
-    }
+// Tarieven worden nooit uit door de bezoeker aanpasbare bedragen afgeleid.
+$quote = rekentabelAanmelding(rekentabelLees(), $geboortedatum);
+if ($quote === null) antwoord(400, 'Contributie kan niet worden berekend.');
+
+// Herhaalde inzending van dezelfde persoon binnen een dag is idempotent,
+// ook zonder e-mail. Een gezinslid met hetzelfde contactadres is geen dubbel.
+$klein = function ($s) { return function_exists('mb_strtolower') ? mb_strtolower(trim((string) $s), 'UTF-8') : strtolower(trim((string) $s)); };
+$cijfers = function ($s) { return preg_replace('/\D/', '', (string) $s); };
+foreach ($data['leden'] as $lid) {
+  $aangemaakt = strtotime($lid['aangemaakt'] ?? '');
+  if ($aangemaakt === false || $aangemaakt <= $nu - $dubbelVenster || ($lid['bron'] ?? '') !== 'aanmeldformulier') continue;
+  if ($klein($lid['voornaam'] ?? '') !== $klein($voornaam) || $klein($lid['achternaam'] ?? '') !== $klein($achternaam)
+      || ($lid['geboortedatum'] ?? '') !== $geboortedatum) continue;
+  $zelfdeMail = $email !== '' && $klein($lid['email'] ?? '') === $klein($email);
+  $zelfdeTelefoon = $telefoon !== '' && $cijfers($lid['telefoon'] ?? '') === $cijfers($telefoon);
+  if ($zelfdeMail || $zelfdeTelefoon) {
+    antwoord(200, 'Ontvangen.', ['contributie' => $lid['aanmelding_contributie'] ?? $quote]);
   }
 }
 
@@ -162,16 +165,12 @@ $lid['nummer'] = ledenVolgendNummer($data);
 $lid['bron'] = 'aanmeldformulier';
 $lid['aanmelding_akkoord'] = ['reglement' => true, 'betaling' => true, 'tijd' => date('c')];
 
-// Het bedrag dat de calculator op de aanmeldpagina heeft laten zien,
-// alleen als het een plausibel getal is. Het staat op "open": het
-// bestuur bepaalt bij de verificatie wat er werkelijk moet komen.
-$bedrag = str_replace(',', '.', trim($_POST['contributiebedrag'] ?? ''));
-$bedrag = preg_replace('/[^0-9.]/', '', $bedrag);
-$contributieRegel = ['status' => 'open', 'bedrag' => '', 'inschrijfgeld' => '', 'betaald_op' => '', 'opmerking' => 'Bedrag uit de calculator op aanmelden.html.'];
-if ($bedrag !== '' && is_numeric($bedrag) && (float) $bedrag >= 0 && (float) $bedrag <= 999) {
-  $contributieRegel['bedrag'] = (float) $bedrag;
-}
-$lid = ledenZetContributie($lid, (int) date('Y'), $contributieRegel);
+// Bewaar contributie en inschrijfgeld afzonderlijk, nog niet betaald.
+$lid['aanmelding_contributie'] = $quote;
+$lid = ledenZetContributie($lid, $quote['jaar'], [
+  'status' => 'open', 'bedrag' => $quote['contributie'], 'inschrijfgeld' => $quote['inschrijfgeld'],
+  'betaald_op' => '', 'opmerking' => 'Serverberekening bij aanmelding; te verifiëren.'
+]);
 
 $data['leden'][] = $lid;
 $data['volgnummer'] = $lid['nummer'];
@@ -183,4 +182,4 @@ if (!$opgeslagen) {
   antwoord(500, 'Opslaan mislukt.');
 }
 
-antwoord(200, 'Ontvangen.');
+antwoord(200, 'Ontvangen.', ['contributie' => $quote]);

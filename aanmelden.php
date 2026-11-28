@@ -1,4 +1,18 @@
-<?php require_once __DIR__ . '/seo-head.php'; require_once __DIR__ . '/site-css-version.php'; ?><!DOCTYPE html>
+<?php
+require_once __DIR__ . '/seo-head.php';
+require_once __DIR__ . '/site-css-version.php';
+require_once __DIR__ . '/paneel-hulp.php';
+date_default_timezone_set('Europe/Amsterdam');
+$rt = rekentabelLees();
+$jaar = (int) date('Y');
+$tarieven = [
+  'jaar' => $jaar, 'maand' => (int) date('n'), 'vandaag' => date('Y-m-d'),
+  'grens' => (int) $rt['jeugd_leeftijd_tot'], 'inschrijfgeld' => round((float) $rt['inschrijfkosten'], 2),
+  'senior' => rekentabelJaarbedrag($rt, false, $jaar), 'jeugd' => rekentabelJaarbedrag($rt, true, $jaar),
+  'seniorVolgend' => rekentabelJaarbedrag($rt, false, $jaar + 1), 'jeugdVolgend' => rekentabelJaarbedrag($rt, true, $jaar + 1),
+  'tabelSenior' => rekentabelProRata(rekentabelJaarbedrag($rt, false, $jaar)), 'tabelJeugd' => rekentabelProRata(rekentabelJaarbedrag($rt, true, $jaar)),
+];
+?><!DOCTYPE html>
 <html lang="<?php echo rc045Taal(); ?>">
 <head>
   <meta charset="UTF-8">
@@ -140,6 +154,12 @@
       <!-- Verborgen velden voor Formspree -->
       <input type="hidden" id="jeugdlid-hidden" name="jeugdlid">
       <input type="hidden" id="contributiebedrag-hidden" name="contributiebedrag">
+      <input type="hidden" name="contributiejaar">
+      <input type="hidden" name="contributie">
+      <input type="hidden" name="inschrijfgeld">
+      <input type="hidden" name="totaalbedrag">
+      <input type="hidden" name="volgend_jaar">
+      <input type="hidden" name="volgend_bedrag">
 
       <!-- Akkoord -->
       <div class="form-section-title" id="am-form-agreement" data-i18n="form.agreement">Akkoordverklaring</div>
@@ -431,41 +451,17 @@
     return currentLang === 'en' ? maandNamenEN : currentLang === 'de' ? maandNamenDE : maandNamenNL;
   }
 
-  // ===== REKENTABEL CONTRIBUTIE (data/rekentabel.json, bewerkbaar via beheer.php) =====
-  // Startwaarden hieronder zijn gelijk aan wat voorheen hardcoded stond, dus
-  // er verandert niets vóórdat de fetch verderop is teruggekomen (of als
-  // data/rekentabel.json nog niet bestaat). Moet vóór de eerste mogelijke
-  // aanroep van setLang()/berekenContributie() staan (zie "if (currentLang
-  // !== 'nl') setLang(...)" verderop), anders zijn deze nog niet
-  // geïnitialiseerd op het moment dat ze voor het eerst gebruikt worden.
-  let rekentabelJaar = '2026';
-  let rekentabelLeeftijdGrens = 15;
-  let rekentabelInschrijfkosten = 10;
-  let volledigeContributieSenior = 100;
-  let volledigeContributieJeugd = 50;
-  // Jaarcontributie voor het jaar na rekentabelJaar. null = nog niet
-  // vastgesteld door de ledenvergadering; dan blijft het bedrag van dit jaar
-  // staan, precies zoals het ging voordat deze velden bestonden.
-  let volgendJaarContributieSenior = null;
-  let volgendJaarContributieJeugd = null;
-  let tabelSenior = {
-    1: 92, 2: 83, 3: 75, 4: 67, 5: 58, 6: 50,
-    7: 42, 8: 33, 9: 25, 10: 17, 11: 8, 12: null
-  };
-  let tabelJeugd = {
-    1: 46, 2: 42, 3: 38, 4: 33, 5: 29, 6: 25,
-    7: 21, 8: 17, 9: 13, 10: 8, 11: 4.16, 12: null
-  };
-
-  // Zelfde afronding als rekentabelProRata() in beheer.php: pro-rata deel
-  // van het jaarbedrag, naar hele euro's afgerond. Maand 12 (december)
-  // blijft altijd het speciale geval (alleen inschrijfkosten).
-  function rekentabelProRataJS(jaarbedrag) {
-    const tabel = {};
-    for (let m = 1; m <= 11; m++) tabel[m] = Math.round(jaarbedrag * (12 - m) / 12);
-    tabel[12] = null;
-    return tabel;
-  }
+  // Tarieven komen rechtstreeks uit dezelfde PHP-rekentabel als de administratie.
+  const tarieven = <?php echo json_encode($tarieven, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+  let rekentabelJaar = String(tarieven.jaar);
+  let rekentabelLeeftijdGrens = tarieven.grens;
+  let rekentabelInschrijfkosten = tarieven.inschrijfgeld;
+  let volledigeContributieSenior = tarieven.senior;
+  let volledigeContributieJeugd = tarieven.jeugd;
+  let volgendJaarContributieSenior = tarieven.seniorVolgend;
+  let volgendJaarContributieJeugd = tarieven.jeugdVolgend;
+  let tabelSenior = tarieven.tabelSenior;
+  let tabelJeugd = tarieven.tabelJeugd;
 
   // Het bedrag dat een nieuw lid volgend jaar betaalt: het apart ingestelde
   // bedrag voor dat jaar, of anders dat van dit jaar.
@@ -635,17 +631,17 @@
       return;
     }
 
-    const geb = new Date(geboortedatum);
-    const nu = new Date();
-    const maand = nu.getMonth() + 1; // 1-12
-    const jaar = nu.getFullYear();
-
-    // Leeftijd berekenen
-    let leeftijd = jaar - geb.getFullYear();
-    const verjaardag = new Date(jaar, geb.getMonth(), geb.getDate());
-    if (nu < verjaardag) leeftijd--;
-
-    const isJeugd = leeftijd <= rekentabelLeeftijdGrens;
+    if (geboortedatum > tarieven.vandaag) {
+      contentEl.textContent = t['contrib.placeholder'];
+      document.getElementById('jeugdlid-hidden').value = '';
+      document.getElementById('contributiebedrag-hidden').value = '';
+      return;
+    }
+    const jaar = tarieven.jaar;
+    const maand = tarieven.maand;
+    const leeftijdOpPeildatum = y => Math.max(0, y - Number(geboortedatum.slice(0,4)) - (geboortedatum.slice(5) === '01-01' ? 0 : 1));
+    const isJeugd = leeftijdOpPeildatum(jaar) <= rekentabelLeeftijdGrens;
+    const isJeugdVolgend = leeftijdOpPeildatum(jaar + 1) <= rekentabelLeeftijdGrens;
     const tabel = isJeugd ? tabelJeugd : tabelSenior;
     const contributie = tabel[maand];
 
@@ -657,7 +653,7 @@
     document.getElementById('jeugdlid-hidden').value = isJeugd ? 'Ja' : 'Nee';
 
     if (contributie === null) {
-      const volledigeContributie = contributieVolgendJaar(isJeugd);
+      const volledigeContributie = contributieVolgendJaar(isJeugdVolgend);
       document.getElementById('contributiebedrag-hidden').value = `€${rekentabelInschrijfkosten} (${t['contrib.inschrijfkosten']}, nu) + €${volledigeContributie} (${vulRekentabelTokens(t['contrib.volledig'])}, ${t['contrib.niet_overmaken']})`;
 
       contentEl.innerHTML = `
@@ -673,7 +669,7 @@
     }
 
     const totaal = contributie + rekentabelInschrijfkosten;
-    const volledigeContributie = contributieVolgendJaar(isJeugd);
+    const volledigeContributie = contributieVolgendJaar(isJeugdVolgend);
     document.getElementById('contributiebedrag-hidden').value = `€${contributie} + €${rekentabelInschrijfkosten} = €${totaal} (${t['contrib.totaal']}) + €${volledigeContributie} (${vulRekentabelTokens(t['contrib.volledig'])}, ${t['contrib.niet_overmaken']})`;
 
     contentEl.innerHTML = `
@@ -773,6 +769,7 @@
     setInputError('mobiel', false);
 
     // Combineer landcode + mobiel
+    document.getElementById('mobiel-combined').value = '';
     if (mobielInput) {
       const landcode = document.getElementById('landcode').value;
       document.getElementById('mobiel-combined').value = landcode + ' ' + mobielInput;
@@ -791,10 +788,27 @@
     btn.textContent = (i18n[currentLang] || i18n.nl)['form.sending'];
     btn.disabled = true;
 
+    let opgeslagen = false;
     try {
+      const lokaal = await fetch('aanmelden-ontvangst.php', {
+        method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' }
+      });
+      const registratie = await lokaal.json();
+      if (!lokaal.ok || !registratie.ok || !registratie.contributie) throw new Error('Opslaan mislukt');
+      opgeslagen = true;
+      const q = registratie.contributie;
+      const gegevens = new FormData(form);
+      gegevens.set('contributiejaar', q.jaar);
+      gegevens.set('contributie', q.contributie);
+      gegevens.set('inschrijfgeld', q.inschrijfgeld);
+      gegevens.set('totaalbedrag', q.totaal);
+      gegevens.set('volgend_jaar', q.volgend_jaar);
+      gegevens.set('volgend_bedrag', q.volgend_bedrag);
+      gegevens.set('jeugdlid', q.jeugd ? 'Ja' : 'Nee');
+      gegevens.set('contributiebedrag', '€' + q.contributie + ' + €' + q.inschrijfgeld + ' = €' + q.totaal + ' (' + q.jaar + '); ' + q.volgend_jaar + ': €' + q.volgend_bedrag);
       const res = await fetch(form.action, {
         method: 'POST',
-        body: new FormData(form),
+        body: gegevens,
         headers: { 'Accept': 'application/json' }
       });
       if (res.ok) {
@@ -811,18 +825,15 @@
           window.goatcounter.count({ path: 'aanmelding-verzonden', title: 'Aanmelding verzonden', event: true });
         }
         openBedankt();
-        // Daarnaast naar onze eigen server, zodat de aanmelding meteen in het
-        // ledenbestand komt met de status "in verificatie". Bewust pas hier,
-        // na Formspree: gaat dit mis, dan staat de aanmelding nog steeds in de
-        // mail aan het bestuur en merkt de bezoeker er niets van.
-        fetch('aanmelden-ontvangst.php', {
-          method: 'POST',
-          body: new FormData(form)
-        }).catch(function() { /* stil falen, de mail is al onderweg */ });
       } else {
         throw new Error();
       }
     } catch {
+      const fout = formError.querySelector('span');
+      if (fout) {
+        const berichten = {nl:'Je aanmelding is opgeslagen, maar de e-mail aan het bestuur kon niet worden verzonden. Probeer opnieuw of mail bestuur@rc045.nl.',en:'Your registration was saved, but the email to the board could not be sent. Please retry or email bestuur@rc045.nl.',de:'Deine Anmeldung wurde gespeichert, aber die E-Mail an den Vorstand konnte nicht gesendet werden. Bitte erneut versuchen oder an bestuur@rc045.nl schreiben.'};
+        fout.textContent = opgeslagen ? (berichten[currentLang] || berichten.nl) : (i18n[currentLang] || i18n.nl)['warn.error'];
+      }
       formError.style.display = 'block';
       btn.textContent = (i18n[currentLang] || i18n.nl)['form.submit'];
       btn.disabled = false;
@@ -903,28 +914,7 @@
     })
     .catch(function() { faqData = []; });
 
-  // ===== REKENTABEL (data/rekentabel.json, bewerkbaar via beheer.php) =====
-  // Overschrijft de startwaarden hierboven zodra dit bestand er is. Blijft
-  // dat achterwege (bestand bestaat nog niet, of fetch mislukt), dan werkt
-  // de calculator gewoon door met de eerder gezette standaardwaarden.
-  fetch('data/rekentabel.json', { cache: 'no-store' })
-    .then(function(r) { return r.ok ? r.json() : null; })
-    .then(function(rt) {
-      if (!rt) return;
-      rekentabelJaar = String(rt.jaar || rekentabelJaar);
-      rekentabelLeeftijdGrens = Number(rt.jeugd_leeftijd_tot) || rekentabelLeeftijdGrens;
-      rekentabelInschrijfkosten = Number(rt.inschrijfkosten);
-      if (isNaN(rekentabelInschrijfkosten)) rekentabelInschrijfkosten = 10;
-      volledigeContributieJeugd = Number(rt.jeugd_jaarbedrag) || volledigeContributieJeugd;
-      volledigeContributieSenior = Number(rt.senior_jaarbedrag) || volledigeContributieSenior;
-      volgendJaarContributieJeugd = rekentabelGetalOfNull(rt.jeugd_jaarbedrag_volgend);
-      volgendJaarContributieSenior = rekentabelGetalOfNull(rt.senior_jaarbedrag_volgend);
-      tabelJeugd = rekentabelProRataJS(volledigeContributieJeugd);
-      tabelSenior = rekentabelProRataJS(volledigeContributieSenior);
-      vulTokensInDOM();
-      berekenContributie();
-    })
-    .catch(function() { /* standaardwaarden blijven gelden */ });
+
 
   // ===== INPUT ERROR STYLING =====
   function setInputError(id, hasError) {

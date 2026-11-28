@@ -508,7 +508,12 @@ function ledenLeeftijd($geboortedatum, $peildatum = null) {
 // categorie wisselt.
 function ledenIsJeugd($lid, $jeugdLeeftijdTot, $jaar) {
   $leeftijd = ledenLeeftijd($lid['geboortedatum'] ?? '', $jaar . '-01-01');
-  if ($leeftijd === null) return null;
+  if ($leeftijd === null) {
+    $geb = $lid['geboortedatum'] ?? '';
+    // Geboren na 1 januari van het contributiejaar: leeftijd nul.
+    if (!is_string($geb) || !ledenGeldigeDatum($geb) || $geb > date('Y-m-d') || substr($geb, 0, 4) !== (string) $jaar) return null;
+    $leeftijd = 0;
+  }
   return $leeftijd <= (int) $jeugdLeeftijdTot;
 }
 

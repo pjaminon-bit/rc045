@@ -1149,11 +1149,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ingelogd) {
 
 // Contributiebedragen. Het bestuur beheert ze in beheer.php (tabblad
 // Rekentabel); hier worden ze alleen gelezen, voor de contributie per lid.
-$rekentabelData = $rekentabelStandaard;
-if (file_exists($rekentabelBestand)) {
-  $json = json_decode(file_get_contents($rekentabelBestand), true);
-  if (is_array($json)) $rekentabelData = array_merge($rekentabelStandaard, $json);
-}
+$rekentabelData = rekentabelLees($rekentabelBestand);
 $inschrijfkosten = (float) $rekentabelData['inschrijfkosten'];
 $tabelJeugd  = rekentabelProRata((float) $rekentabelData['jeugd_jaarbedrag']);
 $tabelSenior = rekentabelProRata((float) $rekentabelData['senior_jaarbedrag']);
