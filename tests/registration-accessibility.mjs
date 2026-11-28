@@ -73,6 +73,18 @@ try{
     if(ready)break;
   }
   assert.ok(ready,'Aanmeldpagina en drie FAQ-testitems niet correct geladen');
+  assert.equal(await evaluate("document.getElementById('geboortedatum').placeholder"),'dd / mm / jjjj');
+  assert.equal(await evaluate("document.getElementById('geboortedatum').type"),'text');
+  const datumTest = async (value) => evaluate("(()=>{const f=document.getElementById('geboortedatum');f.value="+JSON.stringify(value)+";f.dispatchEvent(new Event('input',{bubbles:true}));return {iso:new FormData(document.getElementById('aanmeld-form')).get('geboortedatum'),contributie:document.querySelector('.contributie-bedrag')?.textContent||null}})()");
+  assert.equal((await datumTest('31 / 12 / 2000')).iso,'2000-12-31');
+  assert.ok((await datumTest('29022000')).contributie,'Geldige schrikkeldatum berekent contributie');
+  assert.equal((await datumTest('29/02/2001')).iso,'');
+  assert.equal((await datumTest('31/04/2000')).contributie,null);
+  assert.equal((await datumTest('01/01/9999')).iso,'');
+  assert.equal((await datumTest('1-2-2000')).iso,'2000-02-01');
+  assert.equal(await evaluate("(()=>{const f=document.getElementById('geboortedatum');f.dispatchEvent(new Event('blur'));return f.value})()"),'01 / 02 / 2000');
+  assert.equal(await evaluate("(()=>{const k=document.getElementById('geboortedatum-kalender');k.value='2000-03-04';k.dispatchEvent(new Event('change'));return document.getElementById('geboortedatum').value})()"),'04 / 03 / 2000');
+  await datumTest('');
   function formMetrics(){
     const fields=[...document.querySelectorAll('.form-group input:not([type="hidden"]):not([type="checkbox"]),.form-group select')];
     return {width:innerWidth,fonts:fields.map(el=>({id:el.id,font:getComputedStyle(el).fontSize})),
