@@ -41,21 +41,28 @@
     <strong id="br-intro-bold" data-i18n="intro.bold">Belangrijk:</strong> <span id="br-intro-text" data-i18n="intro.text">Er zal niet worden gediscussieerd over de inhoud van dit reglement. Het niet correct opvolgen van deze regels kan leiden tot een reprimande van het bestuur in welke aard dan ook (e.e.a. conform de notarieel vastgelegde statuten).</span>
   </div>
 
-  <div class="artikel">
-    <div class="artikel-header">
-      <div class="artikel-num">01</div>
-      <div class="artikel-title" id="br-a1-title" data-i18n="a1.title">Openingstijden van de baan</div>
-    </div>
+  <div class="artikel-actions" hidden>
+    <button type="button" class="artikel-action" id="br-open-all" data-i18n="articles.expand">Alles uitklappen</button>
+    <button type="button" class="artikel-action" id="br-close-all" data-i18n="articles.collapse">Alles inklappen</button>
+  </div>
+
+  <details class="artikel" id="artikel-1" open>
+    <summary class="artikel-header">
+      <span class="artikel-num">01</span>
+      <span class="artikel-title" id="br-a1-title" data-i18n="a1.title">Openingstijden van de baan</span>
+      <svg class="artikel-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
     <div class="artikel-body" id="br-a1-body">
       <div id="br-a1-text"></div>
     </div>
-  </div>
+  </details>
 
-  <div class="artikel">
-    <div class="artikel-header">
-      <div class="artikel-num">02</div>
-      <div class="artikel-title" id="br-a2-title" data-i18n="a2.title">Veiligheid</div>
-    </div>
+  <details class="artikel" id="artikel-2">
+    <summary class="artikel-header">
+      <span class="artikel-num">02</span>
+      <span class="artikel-title" id="br-a2-title" data-i18n="a2.title">Veiligheid</span>
+      <svg class="artikel-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
     <div class="artikel-body" id="br-a2-body">
       <div class="sub-artikel sub-artikel-no-divider">
         <div class="sub-artikel-title" data-i18n="a2.1.title">2.1 Rijderspodium</div>
@@ -88,64 +95,70 @@
         <p data-i18n="a2.7.p1">Ieder lid is verantwoordelijk voor het gedrag en de acties van zijn/haar gasten en/of bezoekers.</p>
       </div>
     </div>
-  </div>
+  </details>
 
-  <div class="artikel">
-    <div class="artikel-header">
-      <div class="artikel-num">03</div>
-      <div class="artikel-title" id="br-a3-title" data-i18n="a3.title">Gastrijders</div>
-    </div>
+  <details class="artikel" id="artikel-3">
+    <summary class="artikel-header">
+      <span class="artikel-num">03</span>
+      <span class="artikel-title" id="br-a3-title" data-i18n="a3.title">Gastrijders</span>
+      <svg class="artikel-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
     <div class="artikel-body" id="br-a3-body">
       <p data-i18n="a3.p1">Een gastrijder moet zich altijd aanmelden bij een bestuurslid of sleuteldrager. De baanregels moeten worden besproken met de gastrijder. Ieder verenigingslid moet zorgdragen dat een gastrijder op de hoogte is van de geldende regels. Gastrijders krijgen het reglement.</p>
     </div>
-  </div>
+  </details>
 
-  <div class="artikel">
-    <div class="artikel-header">
-      <div class="artikel-num">04</div>
-      <div class="artikel-title" id="br-a4-title" data-i18n="a4.title">Baanmeester</div>
-    </div>
+  <details class="artikel" id="artikel-4">
+    <summary class="artikel-header">
+      <span class="artikel-num">04</span>
+      <span class="artikel-title" id="br-a4-title" data-i18n="a4.title">Baanmeester</span>
+      <svg class="artikel-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
     <div class="artikel-body" id="br-a4-body">
       <p data-i18n="a4.p1">De aangewezen baanmeester is herkenbaar door een oranje hesje en heeft op het moment dat hij op de baan staat de leiding. Dat wil zeggen dat alles wat hij zegt moet worden uitgevoerd. Het stil leggen van een race dient per direct opgevolgd te worden.</p>
       <p data-i18n="a4.p2">De baanmeester kan uit meerdere personen bestaan. Het is een roulerende taak en ieder lid zal zijn rol hierin nemen.</p>
     </div>
-  </div>
+  </details>
 
-  <div class="artikel">
-    <div class="artikel-header">
-      <div class="artikel-num">05</div>
-      <div class="artikel-title" id="br-a5-title" data-i18n="a5.title">Rijden en gebruik van brandstof</div>
-    </div>
+  <details class="artikel" id="artikel-5">
+    <summary class="artikel-header">
+      <span class="artikel-num">05</span>
+      <span class="artikel-title" id="br-a5-title" data-i18n="a5.title">Rijden en gebruik van brandstof</span>
+      <svg class="artikel-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
     <div class="artikel-body" id="br-a5-body">
       <p data-i18n="a5.p1">Nitro en benzine zijn niet toegestaan. Alleen elektrisch aangedreven voertuigen zijn welkom op ons terrein.</p>
     </div>
-  </div>
+  </details>
 
-  <div class="artikel">
-    <div class="artikel-header">
-      <div class="artikel-num">06</div>
-      <div class="artikel-title" id="br-a6-title" data-i18n="a6.title">Verdovende middelen</div>
-    </div>
+  <details class="artikel" id="artikel-6">
+    <summary class="artikel-header">
+      <span class="artikel-num">06</span>
+      <span class="artikel-title" id="br-a6-title" data-i18n="a6.title">Verdovende middelen</span>
+      <svg class="artikel-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
     <div class="artikel-body" id="br-a6-body">
       <p data-i18n="a6.p1">Het is verboden op en rond de baan verdovende middelen te gebruiken.</p>
     </div>
-  </div>
+  </details>
 
-  <div class="artikel">
-    <div class="artikel-header">
-      <div class="artikel-num">07</div>
-      <div class="artikel-title" id="br-a7-title" data-i18n="a7.title">Roken en drank</div>
-    </div>
+  <details class="artikel" id="artikel-7">
+    <summary class="artikel-header">
+      <span class="artikel-num">07</span>
+      <span class="artikel-title" id="br-a7-title" data-i18n="a7.title">Roken en drank</span>
+      <svg class="artikel-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
     <div class="artikel-body" id="br-a7-body">
       <p data-i18n="a7.p1">Het is niet toegestaan te roken of te drinken op de baan. Alcoholhoudende dranken zijn tijdens openingstijden verboden op het gehele terrein.</p>
     </div>
-  </div>
+  </details>
 
-  <div class="artikel">
-    <div class="artikel-header">
-      <div class="artikel-num">08</div>
-      <div class="artikel-title" id="br-a8-title" data-i18n="a8.title">Opruimen</div>
-    </div>
+  <details class="artikel" id="artikel-8">
+    <summary class="artikel-header">
+      <span class="artikel-num">08</span>
+      <span class="artikel-title" id="br-a8-title" data-i18n="a8.title">Opruimen</span>
+      <svg class="artikel-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
     <div class="artikel-body" id="br-a8-body">
       <div class="sub-artikel sub-artikel-no-divider">
         <div class="sub-artikel-title" data-i18n="a8.1.title">8.1 Terrein netjes houden</div>
@@ -156,27 +169,29 @@
         <p data-i18n="a8.2.p1">Elke rijder is verplicht milieubelastende materialen mee naar huis te nemen en zelf in te leveren als chemisch afval (bv. een defecte accu).</p>
       </div>
     </div>
-  </div>
+  </details>
 
-  <div class="artikel">
-    <div class="artikel-header">
-      <div class="artikel-num">09</div>
-      <div class="artikel-title" id="br-a9-title" data-i18n="a9.title">AVG</div>
-    </div>
+  <details class="artikel" id="artikel-9">
+    <summary class="artikel-header">
+      <span class="artikel-num">09</span>
+      <span class="artikel-title" id="br-a9-title" data-i18n="a9.title">AVG</span>
+      <svg class="artikel-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
     <div class="artikel-body" id="br-a9-body">
       <p data-i18n="a9.p1">Bij het betreden van het RC045-terrein stem je in met het delen van foto's en video's op social media.</p>
     </div>
-  </div>
+  </details>
 
-  <div class="artikel">
-    <div class="artikel-header">
-      <div class="artikel-num">10</div>
-      <div class="artikel-title" id="br-a10-title" data-i18n="a10.title">Het bestuur</div>
-    </div>
+  <details class="artikel" id="artikel-10">
+    <summary class="artikel-header">
+      <span class="artikel-num">10</span>
+      <span class="artikel-title" id="br-a10-title" data-i18n="a10.title">Het bestuur</span>
+      <svg class="artikel-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
     <div class="artikel-body" id="br-a10-body">
       <p data-i18n="a10.p1">Indien er een geschil ontstaat over bovengenoemde regels moet dit met het bestuur worden besproken. Een uitspraak van het bestuur is bindend en niet discutabel. Eventuele wijzigingen worden gecommuniceerd via de nieuwsbrief of in een ALV.</p>
     </div>
-  </div>
+  </details>
 
 </main>
 
@@ -396,7 +411,26 @@ const i18n = {
 
   
 
+  Object.assign(i18n.nl, {'articles.expand':'Alles uitklappen','articles.collapse':'Alles inklappen'});
+  Object.assign(i18n.en, {'articles.expand':'Expand all','articles.collapse':'Collapse all'});
+  Object.assign(i18n.de, {'articles.expand':'Alle ausklappen','articles.collapse':'Alle einklappen'});
   let currentLang = getInitialLang();
+
+  const artikelen = [...document.querySelectorAll('details.artikel')];
+  document.querySelector('.artikel-actions').hidden = false;
+  document.getElementById('br-open-all').addEventListener('click',()=>artikelen.forEach(el=>el.open=true));
+  document.getElementById('br-close-all').addEventListener('click',()=>artikelen.forEach(el=>el.open=false));
+  function openArtikelHash() {
+    const id = location.hash.slice(1);
+    const doel = id && document.getElementById(id);
+    const artikel = doel && doel.closest('details.artikel');
+    if (artikel) { artikel.open=true; requestAnimationFrame(()=>doel.scrollIntoView({block:'start'})); }
+  }
+  openArtikelHash();
+  window.addEventListener('hashchange',openArtikelHash);
+  let printStand;
+  window.addEventListener('beforeprint',()=>{printStand=artikelen.map(el=>el.open);artikelen.forEach(el=>el.open=true);});
+  window.addEventListener('afterprint',()=>{if(printStand)artikelen.forEach((el,i)=>el.open=printStand[i]);printStand=null;});
 
 function setLang(lang) {
   currentLang = lang;

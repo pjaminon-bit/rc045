@@ -83,6 +83,7 @@ for(const width of widths){
     assert.deepEqual(info.links,['#hp-hours-title','#locatie']);
     assert.ok(info.targets && info.days && info.status,'Dynamische openingstijden en bestemmingen behouden');
     assert.equal(info.stacked,width<=900,'Infobalk responsive bij '+width+'px');
+    assert.ok(await evaluate("!!document.querySelector('#status-indicator[role=status]') && !!document.querySelector('.feature-card-icon svg.rc045-ui-icon') && !!document.querySelector('#weather-icon svg.rc045-ui-icon')"),'Baanstatus en SVG-interface-iconen zichtbaar');
     assert.equal(prijzen.panels,1,'Prijzen horen in één paneel');
     assert.equal(prijzen.columns,2,'Twee vergelijkbare tariefkolommen');
     assert.equal(prijzen.rows,3,'Beide leeftijdsgroepen en extra kosten');
@@ -186,6 +187,10 @@ if(!diagnostic){
       JSON.stringify(selector)+'); return el ? getComputedStyle(el).getPropertyValue('+
       JSON.stringify(property)+').trim() : null; })()');
     assert.equal(actual,expected,page+': pagina-CSS niet actief ('+selector+'/'+property+')');
+    if(page==='baanreglement'){
+      const reglement = await evaluate("(()=>{const a=[...document.querySelectorAll('details.artikel')];document.getElementById('br-open-all').click();const all=a.every(x=>x.open);document.getElementById('br-close-all').click();const closed=a.every(x=>!x.open);a[1].querySelector('summary').click();return {count:a.length,all,closed,single:a[1].open,body:!!a[1].querySelector('#br-a2-body')};})()");
+      assert.deepEqual(reglement,{count:10,all:true,closed:true,single:true,body:true},'Alle artikelen blijven leesbaar en uitklapbaar');
+    }
     for(const width of [320,768,1200,1201,1440]){
       await viewport(width);
       const m=await metrics();
