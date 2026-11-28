@@ -29,7 +29,8 @@
     
     .form-section-title:first-child { margin-top: 0; }
     
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .form-grid > * { min-width: 0; }
     
     .form-group.full { grid-column: 1 / -1; }
     
@@ -84,7 +85,7 @@
     
     .melding.success { background: var(--teal-light); color: var(--teal-dark); font-size: 16px; font-weight: 700; text-align: center; padding: 20px; }
     
-    .iban-copy-wrap { display: flex; align-items: center; gap: 10px; }
+    .iban-copy-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
     
     .iban-copy-btn { background: none; border: 1.5px solid var(--teal); border-radius: 6px; padding: 3px 10px; font-size: 12px; font-weight: 600; color: var(--teal-dark); cursor: pointer; transition: background 0.15s; flex-shrink: 0; }
     
@@ -127,7 +128,7 @@
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
     
     @media (max-width: 600px) {
-          .form-grid { grid-template-columns: 1fr; }
+          .form-grid { grid-template-columns: minmax(0, 1fr); }
           .form-card, .faq-card { padding: 24px 20px; border-radius: var(--panel-radius-mobile); }
         }
 
@@ -141,7 +142,7 @@
     /* ===== BEDANKT-OVERLAY (verschijnt na een geslaagde aanmelding) ===== */
     /* Dit is een laag binnen de pagina zelf, geen nieuw browservenster,
        dus popupblokkers spelen hier geen rol. */
-    .modal-overlay { display: none; position: fixed; inset: 0; z-index: 2000; background: rgba(30,44,19,0.55); backdrop-filter: blur(3px); align-items: center; justify-content: center; padding: 24px; }
+    .modal-overlay { display: none; position: fixed; inset: 0; z-index: 2000; background: rgba(30,44,19,0.55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); align-items: center; justify-content: center; padding: 24px; }
 
     .modal-overlay.open { display: flex; }
 
@@ -187,8 +188,8 @@
     .modal-btn-outline:hover { background: var(--bg); }
 
     @media (max-width: 560px) {
-          .modal-overlay { padding: 14px calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left)); }
-          .modal-card { padding: 28px 20px 24px; max-height: calc(100vh - 28px); max-height: calc(100svh - 28px); }
+          .modal-overlay { padding: 14px; padding: calc(14px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px)); }
+          .modal-card { padding: 28px 20px 24px; max-height: calc(100vh - 28px); max-height: calc(100svh - 28px); max-height: calc(100svh - 28px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
           .modal-icon { font-size: 42px; margin-bottom: 10px; }
           .modal-card h2 { font-size: 22px; margin-bottom: 10px; }
           .modal-sub { font-size: 14px; line-height: 1.6; }
