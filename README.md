@@ -13,7 +13,6 @@ en JavaScript, zonder apart applicatieframework.
 | Leden | leden.php, leden-hulp.php, leden-opslag.php |
 | Overige administratie | vergaderingen-opslag.php, taken-opslag.php, operationele-taken-opslag.php, evenementen-opslag.php |
 | Auth en opslag | auth.php, data-slot.php, paneel-hulp.php |
-| Radio | radio.html, radio-sw.js, be-nowplaying.php, vrt-nowplaying.php, radio-artwork.php |
 | Tests | tests/, .github/workflows/ |
 
 ## Lokaal ontwikkelen

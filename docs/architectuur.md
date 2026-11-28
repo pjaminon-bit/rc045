@@ -12,8 +12,9 @@
 - De twee identieke bochtfoto's kwamen dubbel in de carousel voor. De dubbele
   slide is verwijderd. De oude bestandsnaam blijft voorlopig beschikbaar:
   CMS-inhoud en externe links op de host zijn niet vanuit Git te controleren.
-- Grote templates en radiocode zijn nog niet volledig opgesplitst. Vermijd een
+- Grote templates zijn nog niet volledig opgesplitst. Vermijd een
   alles-in-één herschrijving; splits per functioneel onderdeel, met regressietests.
+- Radio.html en de bijbehorende radiocode vallen buiten deze audit; behoud de afzonderlijke radioworkflows.
 - Wijzig de intervalberekening voor terugkerende taken pas nadat is vastgesteld
   of kalendermaanden of vaste dagintervallen de bedoelde bedrijfsregel zijn.
 - Serverbeheer: scherm ook de nieuwe interne CMS-modules af in de server-side
