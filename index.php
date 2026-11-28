@@ -102,32 +102,35 @@ $kaartTariefJaar = max(2027, $tariefJaar);
 <!-- ===== INFO BAR ===== -->
 <div class="info-bar">
   <div class="info-bar-inner">
-    <div class="info-item">
-      <div class="info-icon">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3A7A77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-      </div>
-      <div>
+    <a href="#hp-hours-title" class="info-item info-item-hours" aria-labelledby="hp-info-hours">
+      <span class="info-icon" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      </span>
+      <div class="info-content">
         <div class="info-label" id="hp-info-hours" data-i18n="info.hours">Openingstijden</div>
-        <div class="info-value" id="info-sat-value">Zaterdag <?php echo htmlspecialchars(rc045ContactTijd($uren['zaterdag'])); ?></div>
-        <div class="info-value" id="info-sun-value">Zondag <?php echo htmlspecialchars(rc045ContactTijd($uren['zondag'])); ?></div>
+        <div class="info-days">
+          <div class="info-value" id="info-sat-value">Zaterdag <?php echo htmlspecialchars(rc045ContactTijd($uren['zaterdag'])); ?></div>
+          <div class="info-value" id="info-sun-value">Zondag <?php echo htmlspecialchars(rc045ContactTijd($uren['zondag'])); ?></div>
+        </div>
         <div class="info-closed-note is-animo info-weekend-unknown" id="info-weekend-unknown" role="status"></div>
         <div id="status-indicator"></div>
         <div class="info-hours-note" id="info-hours-note">
           <span data-i18n="info.hours.note">Op vrijdag passen we onze actuele openingstijden aan.</span>
         </div>
       </div>
-    </div>
-    <div class="info-item">
-      <div class="info-icon">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3A7A77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-      </div>
-      <div>
+      <svg class="info-action-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </a>
+    <a href="#locatie" class="info-item info-item-location info-location-link" aria-labelledby="hp-info-location info-adres-straat info-adres-plaats">
+      <span class="info-icon" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      </span>
+      <div class="info-content">
         <div class="info-label" id="hp-info-location" data-i18n="info.location">Locatie</div>
-        <div class="info-value">
-          <a href="#locatie" class="info-location-link"><span id="info-adres-straat">Wijngaardsberg 26</span> <small id="info-adres-plaats">Kerkrade (Eygelshoven)</small></a>
-        </div>
+        <div class="info-value info-address" id="info-adres-straat">Wijngaardsberg 26</div>
+        <div class="info-address-place" id="info-adres-plaats">Kerkrade (Eygelshoven)</div>
       </div>
-    </div>
+      <svg class="info-action-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 19-9-9 19-2-8-8-2z"/></svg>
+    </a>
   </div>
 </div>
 
