@@ -76,6 +76,8 @@ for(const width of widths){
   const m=await metrics();
   if (!diagnostic) {
     const prijzen = await evaluate(`(()=>{const panel=document.querySelector('#lidmaatschap .pricing-panel');const table=panel?.querySelector('.pricing-comparison');return {panels:document.querySelectorAll('#lidmaatschap .pricing-panel').length,width:panel?.clientWidth,scroll:panel?.scrollWidth,columns:table?.tHead.rows[0].cells.length,rows:table?.tBodies[0].rows.length,senior:document.querySelector('#prijs-senior')?.textContent,jeugd:document.querySelector('#prijs-jeugd')?.textContent,guest:document.querySelector('#hp-guest-btn')?.getAttribute('href'),member:document.querySelector('#hp-member-btn')?.getAttribute('href')}})()`);
+    assert.equal(await evaluate("document.querySelectorAll('.info-bar-inner > .info-item').length"),2,'Alleen openingstijden en locatie in infobalk');
+    assert.equal(await evaluate("document.getElementById('info-membership-value') === null"),true,'Geen contributiebedrag in infobalk');
     assert.equal(prijzen.panels,1,'Prijzen horen in één paneel');
     assert.equal(prijzen.columns,2,'Twee vergelijkbare tariefkolommen');
     assert.equal(prijzen.rows,3,'Beide leeftijdsgroepen en extra kosten');
