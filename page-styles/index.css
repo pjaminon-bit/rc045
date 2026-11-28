@@ -166,6 +166,13 @@
     .about-photo-wrap { overflow: hidden; }
     
     .pricing { background: var(--bg); }
+    /* Sticky menu 73px, sectiepadding 80px en label ca. 31px.
+       Bij een anchorlandingspositie begint de titel circa 24px onder het menu.
+       De gewone sectiepadding blijft ongewijzigd. */
+    #lidmaatschap { scroll-margin-top: calc(73px + 24px - 80px - 31px); }
+    @media (max-width: 700px) {
+      #lidmaatschap { scroll-margin-top: calc(73px + 24px - 60px - 31px); }
+    }
     
     /* Eén vergelijkingspaneel, met doorlopende kolommen in plaats van losse kaarten. */
     .pricing-panel { max-width: 1000px; margin: 0 auto; border: 1px solid var(--border); border-radius: 20px; overflow: hidden; background: var(--white); box-shadow: var(--shadow); }

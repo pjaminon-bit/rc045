@@ -5,8 +5,9 @@ require_once __DIR__ . '/paneel-hulp.php';
 date_default_timezone_set('Europe/Amsterdam');
 $rt = rekentabelLees();
 $jaar = (int) date('Y');
+$toonContributiejaren = $jaar === 2026 || (int) date('n') === 12;
 $tarieven = [
-  'jaar' => $jaar, 'maand' => (int) date('n'), 'vandaag' => date('Y-m-d'),
+  'jaar' => $jaar, 'maand' => (int) date('n'), 'vandaag' => date('Y-m-d'), 'toonContributiejaren' => $toonContributiejaren,
   'grens' => (int) $rt['jeugd_leeftijd_tot'], 'inschrijfgeld' => round((float) $rt['inschrijfkosten'], 2),
   'senior' => rekentabelJaarbedrag($rt, false, $jaar), 'jeugd' => rekentabelJaarbedrag($rt, true, $jaar),
   'seniorVolgend' => rekentabelJaarbedrag($rt, false, $jaar + 1), 'jeugdVolgend' => rekentabelJaarbedrag($rt, true, $jaar + 1),
@@ -56,7 +57,7 @@ $tarieven = [
 
   <!-- Contributie berekening -->
   <div class="contributie-card" id="contributie-card">
-    <h3 id="am-contrib-title" data-i18n="contrib.title">Jouw contributie {jaar}</h3>
+    <h3 id="am-contrib-title" data-i18n="contrib.title">Jouw contributie <?php echo $jaar; ?><?php if ($toonContributiejaren) echo ' en ' . ($jaar + 1); ?></h3>
     <div id="contributie-content">
       <p class="contributie-placeholder" id="am-contrib-placeholder" data-i18n="contrib.placeholder">Vul je geboortedatum in om de contributie te berekenen.</p>
     </div>
@@ -161,6 +162,7 @@ $tarieven = [
       <input type="hidden" id="jeugdlid-hidden" name="jeugdlid">
       <input type="hidden" id="contributiebedrag-hidden" name="contributiebedrag">
       <input type="hidden" name="contributiejaar">
+      <input type="hidden" name="contributiejaren">
       <input type="hidden" name="contributie">
       <input type="hidden" name="inschrijfgeld">
       <input type="hidden" name="totaalbedrag">
@@ -501,7 +503,7 @@ $tarieven = [
   // overgeslagen (zie "if (currentLang !== 'nl')" verderop), dus die
   // elementen krijgen hun tokens pas hier vervangen.
   function contributieKop(tekst) {
-    if (tarieven.maand === 12) {
+    if (tarieven.toonContributiejaren) {
       const voeg = {nl:' en ', en:' and ', de:' und '}[currentLang] || ' en ';
       if (tekst.includes('{jaar}') && !tekst.includes('{jaarnext}')) tekst = tekst.replace('{jaar}', '{jaar}' + voeg + '{jaarnext}');
       else if (!tekst.includes('{jaarnext}')) {
@@ -651,6 +653,22 @@ $tarieven = [
       t['contrib.totaal'] + ' (' + q.jaar + '): ' + bedragTekst(q.totaal),
       t['contrib.label'] + ' ' + q.volgend_jaar + ' (' + volgendCategorie + '): ' + bedragTekst(q.volgend_bedrag) + ' (' + t['contrib.niet_overmaken'] + ')'
     ];
+  }
+  // Gebruik uitsluitend de door de server berekende bedragen voor Formspree.
+  function formspreeGegevens(form, q) {
+    const gegevens = new FormData(form);
+    gegevens.set('contributiejaar', q.jaar);
+    gegevens.set('contributiejaren', q.jaar + ' en ' + q.volgend_jaar);
+    gegevens.set('contributie', Number(q.contributie).toFixed(2));
+    gegevens.set('inschrijfgeld', Number(q.inschrijfgeld).toFixed(2));
+    gegevens.set('totaalbedrag', Number(q.totaal).toFixed(2));
+    gegevens.set('volgend_jaar', q.volgend_jaar);
+    gegevens.set('volgend_bedrag', Number(q.volgend_bedrag).toFixed(2));
+    gegevens.set('volgend_jeugdlid', q.volgend_jeugd ? 'Ja' : 'Nee');
+    gegevens.set('volgend_nu_te_betalen', 'Nee');
+    gegevens.set('jeugdlid', q.jeugd ? 'Ja' : 'Nee');
+    gegevens.set('contributiebedrag', contributieRegels(q).join('; '));
+    return gegevens;
   }
   function renderBetaalsamenvatting() {
     const el = document.getElementById('bd-contributie-samenvatting');
@@ -875,17 +893,7 @@ $tarieven = [
       if (!lokaal.ok || !registratie.ok || !registratie.contributie) throw new Error('Opslaan mislukt');
       opgeslagen = true;
       const q = registratie.contributie;
-      const gegevens = new FormData(form);
-      gegevens.set('contributiejaar', q.jaar);
-      gegevens.set('contributie', Number(q.contributie).toFixed(2));
-      gegevens.set('inschrijfgeld', Number(q.inschrijfgeld).toFixed(2));
-      gegevens.set('totaalbedrag', Number(q.totaal).toFixed(2));
-      gegevens.set('volgend_jaar', q.volgend_jaar);
-      gegevens.set('volgend_bedrag', Number(q.volgend_bedrag).toFixed(2));
-      gegevens.set('volgend_jeugdlid', q.volgend_jeugd ? 'Ja' : 'Nee');
-      gegevens.set('volgend_nu_te_betalen', 'Nee');
-      gegevens.set('jeugdlid', q.jeugd ? 'Ja' : 'Nee');
-      gegevens.set('contributiebedrag', contributieRegels(q).join('; '));
+      const gegevens = formspreeGegevens(form, q);
       ontvangenContributie = q;
       renderBetaalsamenvatting();
       const res = await fetch(form.action, {

@@ -73,6 +73,18 @@ try{
     if(ready)break;
   }
   assert.ok(ready,'Aanmeldpagina en drie FAQ-testitems niet correct geladen');
+  const jaren = await evaluate("(()=>({jaar:tarieven.jaar,maand:tarieven.maand,tekst:document.getElementById('am-contrib-title').textContent}))()");
+  assert.ok(jaren.tekst.includes(String(jaren.jaar)));
+  if (jaren.jaar===2026 || jaren.maand===12) assert.ok(jaren.tekst.includes(String(jaren.jaar+1)), 'Beide jaren in contributiekop');
+  const bericht = await evaluate("(()=>{const q={jaar:2026,jeugd:true,contributie:0,inschrijfgeld:10,totaal:10,volgend_jaar:2027,volgend_jeugd:true,volgend_bedrag:58};return Object.fromEntries(formspreeGegevens(document.getElementById('aanmeld-form'),q))})()");
+  assert.equal(bericht.contributiejaren,'2026 en 2027');
+  assert.equal(bericht.contributiejaar,'2026');
+  assert.equal(bericht.contributie,'0.00');
+  assert.equal(bericht.totaalbedrag,'10.00');
+  assert.equal(bericht.volgend_jaar,'2027');
+  assert.equal(bericht.volgend_bedrag,'58.00');
+  assert.equal(bericht.volgend_nu_te_betalen,'Nee');
+  assert.ok(bericht.contributiebedrag.includes('2026') && bericht.contributiebedrag.includes('2027') && bericht.contributiebedrag.includes('58'));
   assert.equal(await evaluate("document.getElementById('geboortedatum').placeholder"),'dd / mm / jjjj');
   assert.equal(await evaluate("document.getElementById('geboortedatum').type"),'text');
   const datumTest = async (value) => evaluate("(()=>{const f=document.getElementById('geboortedatum');f.value="+JSON.stringify(value)+";f.dispatchEvent(new Event('input',{bubbles:true}));return {iso:new FormData(document.getElementById('aanmeld-form')).get('geboortedatum'),contributie:document.querySelector('.contributie-bedrag')?.textContent||null}})()");
