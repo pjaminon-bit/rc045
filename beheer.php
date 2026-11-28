@@ -1227,20 +1227,18 @@ function datumNaarIso($tekst) {
 // Zet een tijdgestempelde kopie van $pad in $backupMap voordat schrijfJson()
 // de huidige inhoud overschrijft, en ruimt daarna oude kopieën van datzelfde
 // bestand op (ouder dan $bewaardagen, met $maxPerBestand als hardstop).
-// Stil falen (@) is bewust: een mislukte back-up mag het opslaan van de
-// eigenlijke wijziging nooit blokkeren.
+// Een mislukte back-up blokkeert de wijziging om herstel mogelijk te houden.
 // maakDataBackup() staat in auth.php: schrijfGebruikers() heeft hem daar ook
 // nodig en die functie hoort bij de inlogafhandeling.
 
 function schrijfJson($pad, $data) {
   global $dataBackupMap, $dataBackupBewaardagen, $dataBackupMaxPerBestand;
-  maakDataBackup($pad, $dataBackupMap, $dataBackupBewaardagen, $dataBackupMaxPerBestand);
-  $map = dirname($pad);
-  if (!is_dir($map)) {
-    mkdir($map, 0755, true);
-  }
   $inhoud = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
-  return file_put_contents($pad, $inhoud, LOCK_EX) !== false;
+  if ($inhoud === false) return false;
+  if (!maakDataBackup($pad, $dataBackupMap, $dataBackupBewaardagen, $dataBackupMaxPerBestand)) return false;
+  $map = dirname($pad);
+  if (!is_dir($map) && !@mkdir($map, 0755, true) && !is_dir($map)) return false;
+  return dataSchrijfAtomair($pad, $inhoud, 0644);
 }
 
 // Geeft de beschikbare back-ups van precies één bestand terug (nieuwste
@@ -3338,11 +3336,7 @@ $nieuwsData[] = ['date' => '', 'title' => ['nl' => '', 'en' => '', 'de' => ''], 
 // Rekentabel contributie: bedragen inlezen en meteen omzetten naar de
 // pro-rata maandtabellen die de rest van dit bestand (tabblad Rekentabel)
 // gebruikt. Zie $rekentabelStandaard hierboven voor de uitleg.
-$rekentabelData = $rekentabelStandaard;
-if (file_exists($rekentabelBestand)) {
-  $json = json_decode(file_get_contents($rekentabelBestand), true);
-  if (is_array($json)) $rekentabelData = array_merge($rekentabelStandaard, $json);
-}
+$rekentabelData = rekentabelLees($rekentabelBestand);
 $inschrijfkosten = (float) $rekentabelData['inschrijfkosten'];
 $tabelJeugd  = rekentabelProRata((float) $rekentabelData['jeugd_jaarbedrag']);
 $tabelSenior = rekentabelProRata((float) $rekentabelData['senior_jaarbedrag']);

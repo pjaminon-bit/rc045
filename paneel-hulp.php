@@ -9,6 +9,8 @@
 // de contributie van een lid.
 // ============================================================
 
+require_once __DIR__ . '/data-slot.php';
+
 // jjjj-mm-dd naar dd-mm-jjjj. Ongeldig of leeg blijft leeg.
 function datumWeergave($iso) {
   if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', (string) $iso, $m)) {
@@ -67,4 +69,40 @@ function rekentabelProRata($jaarbedrag) {
   }
   $tabel[12] = null;
   return $tabel;
+}
+
+
+// Dezelfde tariefbron voor aanmeldpagina, administratie en ontvangst.
+function rekentabelLees($pad = null) {
+  global $rekentabelStandaard;
+  $pad = $pad ?? (__DIR__ . '/data/rekentabel.json');
+  if (!file_exists($pad)) return $rekentabelStandaard;
+  $inhoud = @file_get_contents($pad);
+  $data = is_string($inhoud) ? json_decode($inhoud, true) : null;
+  if (!is_array($data)) dataLeesFout($pad);
+  $rt = array_merge($rekentabelStandaard, $data);
+  foreach (['inschrijfkosten', 'jeugd_jaarbedrag', 'senior_jaarbedrag'] as $veld) {
+    if (!is_numeric($rt[$veld]) || (float) $rt[$veld] < 0 || !is_finite((float) $rt[$veld])) dataLeesFout($pad);
+  }
+  foreach (['jeugd_jaarbedrag_volgend', 'senior_jaarbedrag_volgend'] as $veld) {
+    if ($rt[$veld] !== '' && $rt[$veld] !== null && (!is_numeric($rt[$veld]) || (float) $rt[$veld] < 0 || !is_finite((float) $rt[$veld]))) dataLeesFout($pad);
+  }
+  if (!filter_var($rt['jaar'], FILTER_VALIDATE_INT) || !filter_var($rt['jeugd_leeftijd_tot'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 99]])) dataLeesFout($pad);
+  return $rt;
+}
+
+function rekentabelAanmelding($rt, $geboortedatum, $datum = null) {
+  $datum = $datum ?? new DateTimeImmutable('today', new DateTimeZone('Europe/Amsterdam'));
+  $jaar = (int) $datum->format('Y');
+  $maand = (int) $datum->format('n');
+  $lid = ['geboortedatum' => $geboortedatum];
+  $jeugd = ledenIsJeugd($lid, $rt['jeugd_leeftijd_tot'], $jaar);
+  $jeugdVolgend = ledenIsJeugd($lid, $rt['jeugd_leeftijd_tot'], $jaar + 1);
+  if ($jeugd === null || $jeugdVolgend === null) return null;
+  $tabel = rekentabelProRata(rekentabelJaarbedrag($rt, $jeugd, $jaar));
+  $contributie = (float) ($tabel[$maand] ?? 0);
+  $inschrijfkosten = round((float) $rt['inschrijfkosten'], 2);
+  return ['jaar' => $jaar, 'jeugd' => $jeugd, 'contributie' => $contributie,
+    'inschrijfgeld' => $inschrijfkosten, 'totaal' => round($contributie + $inschrijfkosten, 2),
+    'volgend_jaar' => $jaar + 1, 'volgend_bedrag' => rekentabelJaarbedrag($rt, $jeugdVolgend, $jaar + 1)];
 }
