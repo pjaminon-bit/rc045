@@ -1,35 +1,9 @@
 name: RC045 publieke navigatie testen
 
 on:
-  push:
-    branches:
-      - main
-      - feature/shared-public-navigation-20261029
-      - fix/unified-css-no-cache-20261029
-      - fix/contrast-wcag-public-panel-20261030
-      - fix/responsive-public-nav-20261030
-      - fix/mobile-page-overflow-20261030
-      - fix/registration-mobile-faq-accessibility-20261030
-      - refactor/centralized-public-page-css-20261030
-      - fix/bedankt-footer-css-version-cache-20261030
-    paths:
-      - 'site-nav.php'
-      - 'site-styles.php'
-      - 'site-css-version.php'
-      - 'styles.css'
-      - 'page-styles/**'
-      - 'page-styles.php'
-      - 'paneel.css'
-      - 'tests/contrast-styles.test.cjs'
-      - 'tests/public-css-centralization.test.cjs'
-      - '*.php'
-      - 'site-i18n.js'
-      - 'tests/shared-navigation.test.cjs'
-      - 'tests/responsive-navigation.mjs'
-      - 'tests/registration-accessibility.mjs'
-      - 'tests/registration-faq-fixture.json'
-      - '.github/workflows/site-navigation-check.yml'
+  pull_request:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -37,6 +11,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Repository ophalen
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -98,12 +73,13 @@ jobs:
 
   viewport:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Repository ophalen
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Node 22 beschikbaar maken
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
 

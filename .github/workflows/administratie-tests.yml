@@ -2,16 +2,30 @@ name: RC045 administratie regressietests
 on:
   pull_request:
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
   administratie:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
       - name: Controleer alle eigen PHP-bestanden
         run: find . -type f -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n 1 php -l
       - name: Controleer opslag en contributie
         run: php tests/administratie-regressie.php
       - name: Controleer JavaScript syntax
-        run: node --check paneel.js
+        run: |
+          set -euo pipefail
+          for file in *.js; do node --check "$file"; done
+      - name: Test HTTP-aanmeldingen, sessies en rechten met fictieve data
+        run: python3 tests/administratie-http.py
+      - name: Test radiocode zonder live netwerkafhankelijkheid
+        run: |
+          node --test tests/radio-technical.test.cjs tests/radio-local-assets.test.cjs tests/radio-spotify-link.test.cjs tests/radio-artwork.test.cjs tests/radio-artwork-catalog.test.cjs
+          php tests/radio-artwork-release-select.php
+          php tests/radio-artwork-photo-select.php

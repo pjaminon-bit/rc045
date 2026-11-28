@@ -33,3 +33,13 @@ evenementen-data.php
 
 # macOS
 .DS_Store
+
+# Server-only aanvraaglimiet en tijdelijke opslagbestanden
+/aanmelden-pogingen.php
+.rc045-*
+
+# Lokale testartefacten
+node_modules/
+__pycache__/
+radio-layout-screenshots/
+radio-artwork-audit.json

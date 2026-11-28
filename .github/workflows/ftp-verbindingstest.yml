@@ -1,20 +1,21 @@
 name: RC045 - FTP verbindingstest
 
+# Alleen handmatig: geen tweede automatische upload naast de deployment.
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'ftp-test/rc045-ftp-verificatietest-20261029.txt'
-      - '.github/workflows/ftp-verbindingstest.yml'
   workflow_dispatch:
+
+concurrency:
+  group: rc045-production
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
   ftp-test:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout testbestand
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
