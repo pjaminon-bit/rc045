@@ -484,3 +484,9 @@ body { font-family: 'Inter', sans-serif; font-size: 16px; line-height: 1.6; colo
 
 /* Gedeelde, nog niet beschikbare Instagram-link in de publieke footers. */
 .footer-social-soon { opacity: 0.3; display: flex; align-items: center; }
+
+
+/* Eén lijnstijl voor publieke interface-iconen, zonder externe iconenfont. */
+.rc045-ui-icon { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -.2em; flex-shrink: 0; color: currentColor; }
+.feature-card-icon,.address-card-icon,.channel-icon,.weather-icon-big,.media-logo,.modal-icon,.bedankt-icon { color: var(--teal-dark); }
+.feature-card-icon .rc045-ui-icon,.address-card-icon .rc045-ui-icon,.channel-icon .rc045-ui-icon,.media-logo .rc045-ui-icon,.weather-icon-big .rc045-ui-icon,.modal-icon .rc045-ui-icon,.bedankt-icon .rc045-ui-icon { width: 1em; height: 1em; vertical-align: middle; }

@@ -419,11 +419,10 @@
     }
     function updateStatus() {
       const t = i18n[currentLang];
-      const now = new Date();
-      const day = now.getDay();
-      const hour = now.getHours();
-      const minute = now.getMinutes();
-      const time = hour + minute / 60;
+      // Baanstatus gebruikt altijd de lokale tijd van de vereniging.
+      const klok = Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Amsterdam',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(p=>[p.type,p.value]));
+      const day = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(klok.weekday);
+      const time = Number(klok.hour) + Number(klok.minute)/60;
       const oh = (contactData && contactData.openingstijden) || {};
       const woensdag = vanTotUren(oh.woensdag) || { van: 19, tot: 22 };
       const zaterdag = vanTotUren(oh.zaterdag) || { van: 10, tot: 15 };
@@ -444,16 +443,19 @@
       const standVandaag = day === 3 ? woensdagStand : day === 6 ? zaterdagStand : day === 0 ? zondagStand : 'open';
       const voorbehoud = isOpen && (standVandaag === 'leden' || isAnimo(standVandaag) || isOnbekend(standVandaag));
       const el = document.getElementById('status-indicator');
-      if (voorbehoud) {
-        el.className = isAnimo(standVandaag) || isOnbekend(standVandaag) ? 'status-animo' : 'status-members';
-        el.textContent = isOnbekend(standVandaag) ? t['status.unknown'] : standVandaag === 'animo_leden' ? t['status.animo.members'] : standVandaag === 'animo' ? t['status.animo'] : t['status.members'];
+      let klasse, tekst;
+      if (!contactData || !contactData.openingstijden) {
+        klasse = 'status-animo'; tekst = t['status.unknown'];
+      } else if (voorbehoud) {
+        klasse = isAnimo(standVandaag) || isOnbekend(standVandaag) ? 'status-animo' : 'status-members';
+        tekst = isOnbekend(standVandaag) ? t['status.unknown'] : standVandaag === 'animo_leden' ? t['status.animo.members'] : standVandaag === 'animo' ? t['status.animo'] : t['status.members'];
       } else if (isOpen) {
-        el.className = 'status-open';
-        el.textContent = t['status.open'];
+        klasse = 'status-open'; tekst = t['status.open'];
       } else {
-        el.className = 'status-closed';
-        el.textContent = t['status.closed'];
+        klasse = 'status-closed'; tekst = t['status.closed'];
       }
+      if (el.className !== klasse) el.className = klasse;
+      if (el.textContent !== tekst) el.textContent = tekst;
     }
     updateStatus();
     // Elke minuut opnieuw: zo verdwijnt een gesloten-melding vanzelf zodra het

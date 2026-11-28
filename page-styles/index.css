@@ -77,22 +77,16 @@
     #hp-hours-title { scroll-margin-top: 96px; }
     @media (prefers-reduced-motion: reduce) { .info-item, .info-action-icon { transition: none; } }
     
-    .status-open { display: inline-flex; align-items: center; gap: 6px; color: #147D37; font-size: 13px; font-weight: 600; margin-top: 2px; }
-    
-    .status-open::before { content: ''; width: 7px; height: 7px; background: var(--green); border-radius: 50%; }
-    
-    .status-closed { display: inline-flex; align-items: center; gap: 6px; color: #DC2626; font-size: 13px; font-weight: 600; margin-top: 2px; }
-    
-    .status-closed::before { content: ''; width: 7px; height: 7px; background: #EF4444; border-radius: 50%; }
-    
-    .status-members { display: inline-flex; align-items: center; gap: 6px; color: var(--teal-dark); font-size: 13px; font-weight: 600; margin-top: 2px; }
-    
-    .status-members::before { content: ''; width: 7px; height: 7px; background: var(--teal); border-radius: 50%; }
-    
-    .status-animo { display: inline-flex; align-items: center; gap: 6px; color: #8A6A12; font-size: 13px; font-weight: 600; margin-top: 2px; }
-    
-    .status-animo::before { content: ''; width: 7px; height: 7px; background: var(--gold); border-radius: 50%; }
-    
+    #status-indicator { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; width: fit-content; padding: 6px 11px; border: 1px solid currentColor; border-radius: 100px; font-size: 13px; font-weight: 700; line-height: 1.35; margin: 2px 0 9px; }
+    #status-indicator:empty { display: none; }
+    #status-indicator::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+    .status-open { color: #147D37; background: rgba(34,197,94,.08); }
+    .status-closed { color: #B91C1C; background: rgba(239,68,68,.08); }
+    .status-members { color: var(--teal-dark); background: var(--teal-light); }
+    .status-animo { color: var(--gold-text); background: var(--gold-light); }
+    :root[data-thema="donker"] #status-indicator.status-open { color: #4ADE80; }
+    :root[data-thema="donker"] #status-indicator.status-closed { color: #F19393; }
+
     .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.6s ease, transform 0.6s ease; }
     
     .reveal.visible { opacity: 1; transform: translateY(0); }

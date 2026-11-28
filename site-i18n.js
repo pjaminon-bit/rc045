@@ -417,3 +417,48 @@ function renderNavFooterTeksten() {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+// Publieke interface-iconen. Alleen bekende voorvoegsels in UI-elementen worden
+// vervangen; vrije inhoud, sponsorlogo's, foto's, vlaggen en galerijen blijven intact.
+(function () {
+  const shapes = {"📣":"<path d='m3 11 14-5v12L3 13v-2zM17 8l4-2v12l-4-2M6 14l2 6h3l-2-5'/>","🕐":"<circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/>","🕙":"<circle cx='12' cy='12' r='9'/><path d='M12 7v5l-4-2'/>","⚡":"<path d='m13 2-9 12h7l-1 8 10-12h-7l1-8z'/>","🏔":"<path d='m2 20 7-13 4 7 3-5 6 11H2zM6 12l3 2 2-2'/>","🚀":"<path d='M12 15 9 12c2-6 7-9 12-9 0 5-3 10-9 12zM9 12 4 13l-2 4 7-1M12 15l-1 7 4-2 1-5M4 20l3-3'/><circle cx='16' cy='8' r='1.5'/>","👨‍👩‍👧":"<circle cx='8' cy='7' r='3'/><circle cx='17' cy='8' r='2.5'/><path d='M2 21v-3a6 6 0 0 1 12 0v3M16 14a5 5 0 0 1 6 5v2'/>","👥":"<circle cx='8' cy='7' r='3'/><circle cx='17' cy='8' r='2.5'/><path d='M2 21v-3a6 6 0 0 1 12 0v3M16 14a5 5 0 0 1 6 5v2'/>","☀":"<circle cx='12' cy='12' r='4'/><path d='M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2'/>","🌤":"<path d='M12 3v2M5 5l2 2M3 11h2M17 5l-2 2M8 11a4 4 0 0 1 7-3'/><path d='M7 20h12a3 3 0 0 0 0-6 5 5 0 0 0-10-1A3.5 3.5 0 0 0 7 20z'/>","⛅":"<path d='M12 3v2M5 5l2 2M3 11h2M17 5l-2 2M8 11a4 4 0 0 1 7-3'/><path d='M7 20h12a3 3 0 0 0 0-6 5 5 0 0 0-10-1A3.5 3.5 0 0 0 7 20z'/>","☁":"<path d='M6 19h13a4 4 0 0 0 0-8 7 7 0 0 0-13-1 4.5 4.5 0 0 0 0 9z'/>","🌫":"<path d='M5 13h14a3 3 0 0 0 0-6 5 5 0 0 0-10-1 4 4 0 0 0-4 7zM3 17h18M5 21h14'/>","🌦":"<path d='M6 13h13a3 3 0 0 0 0-6 5 5 0 0 0-10-1 3.5 3.5 0 0 0-3 7zM8 16l-2 4m7-4-2 4m7-4-2 4'/>","🌧":"<path d='M6 13h13a3 3 0 0 0 0-6 5 5 0 0 0-10-1 3.5 3.5 0 0 0-3 7zM8 16l-2 4m7-4-2 4m7-4-2 4'/>","❄":"<path d='M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 3l3 3 3-3M9 21l3-3 3 3M3 11l4-1-1-4M21 13l-4 1 1 4M3 13l4 1-1 4M21 11l-4-1 1-4'/>","⛈":"<path d='M6 13h13a3 3 0 0 0 0-6 5 5 0 0 0-10-1 3.5 3.5 0 0 0-3 7zM12 15l-3 4h4l-1 3'/>","💨":"<path d='M3 8h13a3 3 0 1 0-3-3M2 12h18a2 2 0 1 1-2 2M4 16h9a3 3 0 1 1-3 3'/>","💧":"<path d='M12 3c3 5 6 8 6 12a6 6 0 0 1-12 0c0-4 3-7 6-12z'/>","🤝":"<path d='m2 10 5-5 4 3m11 2-5-5-4 2-5 5 3 3 3-3 6 6-3 3-9-5-6-6zM17 17l-3 3'/>","⛔":"<circle cx='12' cy='12' r='9'/><path d='M6 12h12'/>","🔧":"<path d='M15 3a6 6 0 0 0-6 8L3 17a3 3 0 0 0 4 4l6-6a6 6 0 0 0 8-7l-4 4-4-4z'/>","📍":"<path d='M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z'/><circle cx='12' cy='10' r='3'/>","✉":"<rect x='3' y='5' width='18' height='14' rx='2'/><path d='m3 7 9 6 9-6'/>","⚠":"<path d='M12 3 2 20h20L12 3zM12 9v5m0 3v.1'/>","✅":"<circle cx='12' cy='12' r='9'/><path d='m8 12 3 3 5-6'/>","✓":"<path d='m5 12 4 4L19 6'/>","❌":"<circle cx='12' cy='12' r='9'/><path d='m9 9 6 6m0-6-6 6'/>","⏳":"<path d='M6 3h12M6 21h12M7 3v4l10 10v4M17 3v4L7 17v4'/>","📅":"<rect x='3' y='5' width='18' height='16' rx='2'/><path d='M7 3v4m10-4v4M3 10h18'/>","📋":"<rect x='6' y='5' width='13' height='16' rx='2'/><rect x='9' y='3' width='7' height='4' rx='1'/>","🏎":"<path d='M3 15v-3l3-5h12l3 5v3M3 15h18v4h-3v-2H6v2H3v-4zM7 12h.1m9.9 0h.1M6 7l-1 5h14l-1-5'/>","🏠":"<path d='m3 11 9-8 9 8M5 10v11h14V10M10 21v-7h4v7'/>","🎯":"<circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5'/><circle cx='12' cy='12' r='1'/>","📺":"<rect x='3' y='6' width='18' height='14' rx='2'/><path d='m8 2 4 4 4-4M9 23h6'/>","📰":"<rect x='4' y='3' width='16' height='18' rx='2'/><path d='M8 7h8M8 11h3m3 0h2M8 15h3m3 0h2M8 18h8'/>"};
+  const keys = Object.keys(shapes).sort((a,b)=>b.length-a.length);
+  const targets = '.announce-bar-icon,.feature-card-icon,#weather-icon,.weather-detail,#hp-hours-title,#hp-update-label,.hours-closed-note,.info-closed-note,.address-card-icon,.channel-icon,.agenda-card-time,.melding,.melding [data-i18n],#form-btn,#submit-btn,.geboortedatum-kalender,.iban-copy-btn,.modal-icon,.bedankt-icon,.modal-btn,.bedankt-card .btn,.jeugdlid-badge,.media-logo';
+  const ns = 'http://www.w3.org/2000/svg';
+  function convert(el) {
+    if (!el || !el.matches(targets)) return;
+    const first = Array.from(el.childNodes).find(n=>n.nodeType===3 && n.nodeValue.trim());
+    if (!first) return;
+    const raw = first.nodeValue.trimStart();
+    const key = keys.find(k=>raw.startsWith(k));
+    if (!key) return;
+    const rest = raw.slice(key.length).replace(/^\uFE0F?\s*/, '');
+    const existing = el.querySelector(':scope > svg.rc045-ui-icon');
+    if (existing) existing.remove();
+    const svg = document.createElementNS(ns,'svg');
+    svg.setAttribute('class','rc045-ui-icon'); svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('aria-hidden','true'); svg.setAttribute('focusable','false');
+    svg.setAttribute('fill','none'); svg.setAttribute('stroke','currentColor');
+    svg.setAttribute('stroke-width','1.8'); svg.setAttribute('stroke-linecap','round'); svg.setAttribute('stroke-linejoin','round');
+    // Uitsluitend vaste, hierboven gedefinieerde SVG-paden, nooit CMS-inhoud.
+    svg.innerHTML = shapes[key];
+    first.nodeValue = rest ? ' '+rest : '';
+    el.insertBefore(svg,first);
+  }
+  function scan(node) {
+    if (node.nodeType===3) { convert(node.parentElement); return; }
+    if (node.nodeType!==1) return;
+    convert(node);
+    node.querySelectorAll(targets).forEach(convert);
+  }
+  function init() {
+    document.querySelectorAll(targets).forEach(convert);
+    // Vertalingen en dynamische gegevens zetten textContent opnieuw. Beperk de
+    // verwerking tot gewijzigde nodes en de expliciete lijst UI-elementen.
+    new MutationObserver(records=>records.forEach(r=>{
+      convert(r.target.nodeType===1?r.target:r.target.parentElement);
+      if (r.type==='childList') r.addedNodes.forEach(scan);
+    })).observe(document.body,{subtree:true,childList:true,characterData:true});
+  }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
+})();

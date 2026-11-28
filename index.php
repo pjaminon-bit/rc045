@@ -108,12 +108,12 @@ $kaartTariefJaar = max(2027, $tariefJaar);
       </span>
       <div class="info-content">
         <div class="info-label" id="hp-info-hours" data-i18n="info.hours">Openingstijden</div>
+        <div id="status-indicator" class="status-animo" role="status" aria-live="polite"></div>
         <div class="info-days">
           <div class="info-value" id="info-sat-value">Zaterdag <?php echo htmlspecialchars(rc045ContactTijd($uren['zaterdag'])); ?></div>
           <div class="info-value" id="info-sun-value">Zondag <?php echo htmlspecialchars(rc045ContactTijd($uren['zondag'])); ?></div>
         </div>
         <div class="info-closed-note is-animo info-weekend-unknown" id="info-weekend-unknown" role="status"></div>
-        <div id="status-indicator"></div>
         <div class="info-hours-note" id="info-hours-note">
           <span data-i18n="info.hours.note">Op vrijdag passen we onze actuele openingstijden aan.</span>
         </div>
@@ -649,7 +649,7 @@ $kaartTariefJaar = max(2027, $tariefJaar);
 </footer>
 
 <script src="site-i18n.js"></script>
-<script src="homepage.js?v=20261029-weekendmelding-boven-onder"></script>
+<script src="homepage.js?v=<?= rc045CssVersion('homepage.js') ?>"></script>
 
 
 </body>
