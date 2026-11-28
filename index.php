@@ -226,36 +226,52 @@ function rc045PrijsRegel($rt, $jeugd, $twee) {
       <h2 class="section-title" id="hp-pricing-title" data-i18n="pricing.title">Lid worden of een keer komen kijken?</h2>
       <p class="section-sub" id="hp-pricing-sub" data-i18n="pricing.sub">Je kunt altijd eerst als gast komen rijden om te ervaren of het iets voor jou is. Daarna kun je eventueel lid worden en volop genieten van onze banen.</p>
     </div>
-    <div class="pricing-grid">
-      <div class="price-card reveal reveal-delay-1">
-        <div class="price-card-tag" id="hp-guest-tag" data-i18n="guest.tag">Gastrijden</div>
-        <h3 id="hp-guest-title" data-i18n="guest.title">Kom eens gastrijden!</h3>
-        <p id="hp-guest-text" data-i18n="guest.text">Rij een hele dag mee op onze baan zonder lidmaatschap. Check onze openingstijden en kom gewoon langs, meld je wel even bij een (bestuurs)lid als je er bent!</p>
-        <ul class="price-list">
-          <li><span id="hp-guest-adult" data-i18n="guest.adult">Volwassene (16+)</span><span class="price-amount">€10</span></li>
-          <li><span id="hp-guest-youth" data-i18n="guest.youth">Jeugd (t/m 15 jaar)</span><span class="price-amount">€5</span></li>
-          <li><span id="hp-guest-group" data-i18n="guest.group">Groepen krijgen korting!</span><span class="price-amount">%</span></li>
-        </ul>
-        <ul class="price-notes" id="hp-guest-notes">
-          <li>Kom je met 4 of meer personen? Meld je dan van te voren via het <a href="#contact">contactformulier</a> of <a href="mailto:bestuur@rc045.nl">bestuur@rc045.nl</a></li>
-          <li>Begeleiding door ouder/verzorger verplicht voor -16 jaar.</li>
-          <li>Tijdens besloten- of ledenevenementen is gastrijden niet mogelijk.</li>
-        </ul>
-        <a href="#contact" class="btn btn-primary" id="hp-guest-btn" data-i18n="guest.btn">Stuur ons een berichtje →</a>
-      </div>
-      <div class="price-card featured reveal reveal-delay-2">
-        <div class="price-card-tag" id="hp-member-tag" data-i18n="member.tag">Lidmaatschap</div>
-        <h3 id="hp-member-title" data-i18n="member.title">Word lid van RC045</h3>
-        <p id="hp-member-text" data-i18n="member.text">Onbeperkt rijden op alle banen, toegang tot de groepsapp, kennis delen met medehobbyisten en altijd iemand om je mee te helpen.</p>
-        <ul class="price-list">
-          <li><span id="hp-member-youth" data-i18n="member.youth">Jeugdlid (t/m 15 jaar)</span><span class="price-amount" id="prijs-jeugd"><?php echo euro(rekentabelJaarbedrag($tarief, true, $kaartTariefJaar)); ?> (<?php echo $kaartTariefJaar; ?>)</span></li>
-          <li><span id="hp-member-senior" data-i18n="member.senior">Seniorlid (16+)</span><span class="price-amount" id="prijs-senior"><?php echo euro(rekentabelJaarbedrag($tarief, false, $kaartTariefJaar)); ?> (<?php echo $kaartTariefJaar; ?>)</span></li>
-          <li><span id="hp-member-fee" data-i18n="member.fee">Eenmalige inschrijfkosten</span><span class="price-amount" id="prijs-inschrijf"><?php echo euro($tarief['inschrijfkosten']); ?></span></li>
-        </ul>
-        <ul class="price-notes" id="hp-member-notes">
-          <li>Contributie pro-rata: je betaalt alleen voor de resterende maanden van het jaar.</li>
-        </ul>
-        <a href="aanmelden.html" class="btn btn-white" id="hp-member-btn" data-i18n="member.btn">Ik wil graag lid worden! →</a>
+    <div class="pricing-panel reveal" aria-labelledby="hp-pricing-title">
+      <table class="pricing-comparison" aria-labelledby="hp-pricing-title">
+        <thead><tr>
+          <th scope="col" class="pricing-guest">
+            <div class="pricing-eyebrow"><span id="hp-guest-tag" data-i18n="guest.tag">Gastrijden</span><span class="pricing-unit" data-i18n="pricing.day">Per dag</span></div>
+            <h3 id="hp-guest-title" data-i18n="guest.title">Kom eens gastrijden!</h3>
+          </th>
+          <th scope="col" class="pricing-member">
+            <div class="pricing-eyebrow"><span id="hp-member-tag" data-i18n="member.tag">Lidmaatschap</span><span class="pricing-unit"><span data-i18n="pricing.year">Per jaar</span> · <?php echo $kaartTariefJaar; ?></span></div>
+            <h3 id="hp-member-title" data-i18n="member.title">Word lid van RC045</h3>
+          </th>
+        </tr></thead>
+        <tbody>
+          <tr class="pricing-rate-row">
+            <td><span class="pricing-age" id="hp-guest-adult" data-i18n="guest.adult">Volwassene (16+)</span><strong class="pricing-amount">€10</strong></td>
+            <td class="pricing-member"><span class="pricing-age" id="hp-member-senior" data-i18n="member.senior">Seniorlid (16+)</span><strong class="pricing-amount" id="prijs-senior"><?php echo euro(rekentabelJaarbedrag($tarief, false, $kaartTariefJaar)); ?></strong></td>
+          </tr>
+          <tr class="pricing-rate-row">
+            <td><span class="pricing-age" id="hp-guest-youth" data-i18n="guest.youth">Jeugd (t/m 15 jaar)</span><strong class="pricing-amount">€5</strong></td>
+            <td class="pricing-member"><span class="pricing-age" id="hp-member-youth" data-i18n="member.youth">Jeugdlid (t/m 15 jaar)</span><strong class="pricing-amount" id="prijs-jeugd"><?php echo euro(rekentabelJaarbedrag($tarief, true, $kaartTariefJaar)); ?></strong></td>
+          </tr>
+          <tr class="pricing-extra-row">
+            <td><span class="pricing-extra-icon" aria-hidden="true">%</span><span id="hp-guest-group" data-i18n="guest.group">Groepen krijgen korting!</span></td>
+            <td class="pricing-member"><span id="hp-member-fee" data-i18n="member.fee">Eenmalige inschrijfkosten</span><strong class="pricing-extra-amount" id="prijs-inschrijf"><?php echo euro($tarief['inschrijfkosten']); ?></strong></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="pricing-details">
+        <div class="pricing-details-item">
+          <h4 data-i18n="pricing.visit">Een dag kennismaken</h4>
+          <p id="hp-guest-text" data-i18n="guest.text">Rij een hele dag mee op onze baan zonder lidmaatschap. Check onze openingstijden en kom gewoon langs, meld je wel even bij een (bestuurs)lid als je er bent!</p>
+          <ul class="price-notes" id="hp-guest-notes">
+            <li>Kom je met 4 of meer personen? Meld je dan van te voren via het <a href="#contact">contactformulier</a> of <a href="mailto:bestuur@rc045.nl">bestuur@rc045.nl</a></li>
+            <li>Begeleiding door ouder/verzorger verplicht voor -16 jaar.</li>
+            <li>Tijdens besloten- of ledenevenementen is gastrijden niet mogelijk.</li>
+          </ul>
+          <a href="#contact" class="btn pricing-guest-action" id="hp-guest-btn" data-i18n="guest.btn">Stuur ons een berichtje →</a>
+        </div>
+        <div class="pricing-details-item pricing-member">
+          <h4 data-i18n="pricing.join">Het hele jaar rijden</h4>
+          <p id="hp-member-text" data-i18n="member.text">Onbeperkt rijden op alle banen, toegang tot de groepsapp, kennis delen met medehobbyisten en altijd iemand om je mee te helpen.</p>
+          <ul class="price-notes" id="hp-member-notes">
+            <li>Contributie pro-rata: je betaalt alleen voor de resterende maanden van het jaar.</li>
+          </ul>
+          <a href="aanmelden.html" class="btn btn-primary" id="hp-member-btn" data-i18n="member.btn">Ik wil graag lid worden! →</a>
+        </div>
       </div>
     </div>
   </div>

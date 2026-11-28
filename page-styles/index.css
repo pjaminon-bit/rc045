@@ -167,60 +167,50 @@
     
     .pricing { background: var(--bg); }
     
-    .pricing-grid { display: grid; grid-template-columns: 1fr; gap: 24px; max-width: 600px; margin: 0 auto; }
-    
-    .price-card { background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 36px; transition: transform 0.2s, box-shadow 0.2s; }
-    
-    .price-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
-    
-    .price-card.featured { background: var(--dark); border-color: var(--dark); color: white; position: relative; overflow: hidden; }
-    
-    .price-card.featured::before { content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent); animation: shimmer 4s infinite; pointer-events: none; }
-    
-    @keyframes shimmer { 0% { left: -100%; } 100% { left: 200%; } }
-    
-    .price-card-tag { display: inline-block; background: var(--teal-light); color: var(--teal-dark); padding: 4px 12px; border-radius: 100px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 20px; }
-    
-    .price-card.featured .price-card-tag { background: rgba(200,154,26,0.2); color: #E8C76A; }
-    
-    .price-card h3 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
-    
-    .price-card.featured h3 { color: white; }
-    
-    .price-list { list-style: none; margin: 20px 0 28px; }
-    
-    .price-list li { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
-    
-    .price-card.featured .price-list li { border-bottom-color: rgba(255,255,255,0.1); }
-    
-    .price-list li:last-child { border-bottom: none; }
-    
-    .price-list .price-amount { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 17px; color: var(--teal); text-align: right; }
-    .price-list li { gap: 12px; }
-    .price-amount .prijs-jaar { display: block; white-space: nowrap; }
-    
-    .price-card .btn-primary { width: 100%; justify-content: center; }
-    
-    .price-card.featured .btn-white { width: 100%; justify-content: center; }
-    
-    .price-notes { list-style: none; margin: 0 0 24px; display: grid; gap: 9px; }
-    
+    /* Eén vergelijkingspaneel, met doorlopende kolommen in plaats van losse kaarten. */
+    .pricing-panel { max-width: 1000px; margin: 0 auto; border: 1px solid var(--border); border-radius: 20px; overflow: hidden; background: var(--white); box-shadow: var(--shadow); }
+    .pricing-comparison { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left; }
+    .pricing-comparison th, .pricing-comparison td { width: 50%; padding: 18px clamp(16px, 3.2vw, 36px); vertical-align: top; overflow-wrap: anywhere; }
+    .pricing-comparison thead th { padding-top: 26px; padding-bottom: 24px; background: var(--dark); color: #fff; font-weight: 400; }
+    .pricing-comparison thead th.pricing-member { background: #294239; border-left: 1px solid rgba(255,255,255,.17); }
+    .pricing-eyebrow { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 5px 12px; color: #E8C76A; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 9px; }
+    .pricing-unit { font-weight: 500; text-transform: none; letter-spacing: 0; color: #E4E8DE; }
+    .pricing-comparison h3 { font-family: 'Poppins', sans-serif; font-size: clamp(17px, 2.4vw, 26px); line-height: 1.3; color: #fff; margin: 0; }
+    .pricing-comparison tbody td { border-bottom: 1px solid var(--border); }
+    .pricing-comparison tbody td.pricing-member, .pricing-details-item.pricing-member { background: var(--teal-light); border-left: 1px solid var(--border); }
+    .pricing-age { display: block; color: var(--text); font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+    .pricing-amount { display: block; font-family: 'Poppins', sans-serif; font-size: clamp(27px, 4vw, 42px); line-height: 1.2; letter-spacing: -.035em; color: var(--heading); font-weight: 700; }
+    .pricing-member .pricing-amount { color: var(--teal-dark); }
+    .pricing-extra-row td { color: var(--text); font-size: 14px; vertical-align: middle; font-weight: 600; }
+    .pricing-extra-icon { display: inline-block; font-family: 'Poppins', sans-serif; font-weight: 700; color: var(--gold-text); margin-right: 6px; }
+    .pricing-extra-amount { color: var(--teal-dark); margin-left: 8px; white-space: nowrap; }
+    .pricing-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pricing-details-item { display: flex; flex-direction: column; min-width: 0; padding: 26px clamp(16px, 3.2vw, 36px) 30px; overflow-wrap: anywhere; }
+    .pricing-details-item h4 { font-family: 'Poppins', sans-serif; font-size: 17px; color: var(--heading); margin-bottom: 8px; }
+    .pricing-details-item > p { font-size: 14px; color: var(--muted); line-height: 1.65; margin: 0 0 15px; }
+    .pricing-details-item .btn { display: flex; align-items: center; justify-content: center; text-align: center; white-space: normal; width: 100%; min-height: 48px; margin-top: auto; padding: 12px 14px; }
+    .pricing-guest-action { color: var(--teal-dark); border: 1px solid var(--teal); background: var(--white); }
+    .pricing-guest-action:hover { background: var(--teal-light); }
+    .price-notes { list-style: none; margin: 0 0 22px; display: grid; gap: 9px; }
     .price-notes li { position: relative; padding-left: 16px; font-size: 13px; color: var(--muted); line-height: 1.55; }
-    
-    .price-notes li::before { content: ''; position: absolute; left: 0; top: 7px; width: 5px; height: 5px; border-radius: 50%; background: var(--teal); opacity: 0.5; }
-    
+    .price-notes li::before { content: ''; position: absolute; left: 0; top: 7px; width: 5px; height: 5px; border-radius: 50%; background: var(--teal); }
     .price-notes a { color: inherit; text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
-    
-    .price-notes a:hover { color: var(--teal); }
-    
-    .price-card.featured .price-notes li { color: rgba(255,255,255,0.5); }
-    
-    .price-card.featured .price-notes li::before { background: #E8C76A; opacity: 0.6; }
-    
-    .price-card.featured .price-notes a:hover { color: #E8C76A; }
-    
+    .price-notes a:hover { color: var(--teal-dark); }
     .price-notes:empty { display: none; }
-    
+    @media (max-width: 600px) {
+      .pricing-panel { border-radius: 14px; }
+      .pricing-comparison th, .pricing-comparison td { padding-left: 12px; padding-right: 12px; }
+      .pricing-comparison thead th { padding-top: 18px; padding-bottom: 18px; }
+      .pricing-comparison h3 { font-size: 16px; }
+      .pricing-eyebrow { flex-direction: column; align-items: flex-start; font-size: 11px; }
+      .pricing-age { font-size: 12px; }
+      .pricing-extra-row td { font-size: 12px; }
+      .pricing-extra-amount { display: block; margin-left: 0; }
+      .pricing-details { grid-template-columns: minmax(0, 1fr); }
+      .pricing-details-item { padding: 22px 18px; }
+      .pricing-details-item.pricing-member { border-left: 0; border-top: 1px solid var(--border); }
+    }
+
     .track { background: var(--white); }
     
     .track-grid { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 240px 240px; gap: 16px; border-radius: var(--radius); overflow: hidden; }
@@ -506,7 +496,7 @@
     .form-submit .btn-primary { width: 100%; justify-content: center; }
     
     @media (max-width: 900px) {
-          .about-grid, .pricing-grid, .location-grid, .contact-grid, .footer-top { grid-template-columns: 1fr; }
+          .about-grid, .location-grid, .contact-grid, .footer-top { grid-template-columns: 1fr; }
           /* De afbeeldingen in 'Over ons' hebben een intrinsieke breedte.
              Met 1fr houdt CSS Grid die minimummaat aan (ca. 676px), zelfs
              op een smalle telefoon. Laat de kolom en beide kinderen krimpen. */
@@ -543,8 +533,6 @@
 .hero-logo { height: 140px; width: auto; margin-bottom: 24px; filter: drop-shadow(0 4px 16px rgba(0,0,0,0.4)); }
 #hp-about-p1 { color: var(--muted); line-height: 1.8; margin-bottom: 24px; }
 #hp-about-p2 { color: var(--muted); line-height: 1.8; }
-#hp-guest-text { font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.6; }
-#hp-member-text { font-size: 14px; color: rgba(255,255,255,0.6); margin-top: 8px; line-height: 1.6; }
 #hp-track-p1, #hp-track-p2 { color: var(--muted); line-height: 1.8; margin-bottom: 28px; }
 .track-feature-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
 .track-feature-list li { display: flex; align-items: center; gap: 10px; font-size: 15px; }
