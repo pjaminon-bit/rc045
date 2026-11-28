@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/seo-head.php'; require_once __DIR__ . '/site-css-version.php'; ?><!DOCTYPE html>
+<?php require_once __DIR__ . '/seo-head.php'; require_once __DIR__ . '/site-css-version.php'; require_once __DIR__ . '/paneel-hulp.php'; $nu = new DateTimeImmutable('today', new DateTimeZone('Europe/Amsterdam')); $rt = rekentabelLees(); ?><!DOCTYPE html>
 <html lang="<?php echo rc045Taal(); ?>">
 <head>
   <meta charset="UTF-8">
@@ -47,6 +47,14 @@
       </div>
     </div>
 
+    <?php if ($nu->format('n') === '12'): ?>
+    <div class="iban-card">
+      <div data-i18n="dec.now">December: alleen de eenmalige inschrijfkosten overmaken.</div>
+      <strong><?php echo euro($rt['inschrijfkosten']); ?> (<?php echo $nu->format('Y'); ?>)</strong>
+      <div data-i18n="dec.next">Jaarcontributie volgend jaar (nog niet overmaken):</div>
+      <div><?php echo (int) $nu->format('Y') + 1; ?> · <span data-i18n="dec.youth">Jeugd</span> <?php echo euro(rekentabelJaarbedrag($rt, true, (int) $nu->format('Y') + 1)); ?> · <span data-i18n="dec.senior">Senior</span> <?php echo euro(rekentabelJaarbedrag($rt, false, (int) $nu->format('Y') + 1)); ?></div>
+    </div>
+    <?php endif; ?>
     <div class="iban-card">
       <h4 id="bd-iban-title" data-i18n="iban.title">Betalingsgegevens</h4>
       <div class="iban-number-row">
@@ -120,6 +128,7 @@
   <script>
   const i18n = {
     nl: {
+      'dec.now': "December: alleen de eenmalige inschrijfkosten overmaken.", 'dec.next': "Jaarcontributie volgend jaar (nog niet overmaken):", 'dec.youth': "Jeugd", 'dec.senior': "Senior",
       'nav.back': '← Terug naar de site',
       'title': 'Welkom bij RC045!',
       'sub': 'Je aanmelding is ontvangen. Het bestuur neemt zo snel mogelijk contact met je op om je aanmelding te bevestigen.',
@@ -133,6 +142,7 @@
       'btn.home': '🏠 Naar de hoofdpagina', 'btn.location': '📍 Hoe kom ik er?'
     },
     en: {
+      'dec.now': "December: transfer only the one-time registration fee.", 'dec.next': "Next year's annual membership fee (not due yet):", 'dec.youth': "Youth", 'dec.senior': "Senior",
       'nav.back': '← Back to the site',
       'title': 'Welcome to RC045!',
       'sub': 'Your registration has been received. The board will contact you as soon as possible to confirm your membership.',
@@ -146,6 +156,7 @@
       'btn.home': '🏠 Go to the homepage', 'btn.location': '📍 How to find us?'
     },
     de: {
+      'dec.now': "Dezember: nur die einmalige Anmeldegebühr überweisen.", 'dec.next': "Jahresbeitrag für das Folgejahr (noch nicht fällig):", 'dec.youth': "Jugend", 'dec.senior': "Senior",
       'nav.back': '← Zurück zur Website',
       'title': 'Willkommen bei RC045!',
       'sub': 'Deine Anmeldung ist eingegangen. Der Vorstand wird sich so schnell wie möglich bei dir melden, um deine Mitgliedschaft zu bestätigen.',
@@ -195,7 +206,7 @@
   // ===== REKENTABEL-JAAR (data/rekentabel.json, bewerkbaar via beheer.php) =====
   // Alleen het jaartal is hier nodig, voor de betaalreferentie hieronder.
   // Startwaarde gelijk aan wat voorheen hardcoded stond.
-  let rekentabelJaar = '2026';
+  const rekentabelJaar = <?php echo json_encode($nu->format('Y')); ?>;
 
   function vulRekentabelTokens(tekst) {
     if (!tekst) return tekst;
@@ -266,18 +277,6 @@
   if (currentLang !== 'nl') setLang(currentLang);
   else updateInternalLinks('nl');
 
-  fetch('data/rekentabel.json', { cache: 'no-store' })
-    .then(function(r) { return r.ok ? r.json() : null; })
-    .then(function(rt) {
-      if (!rt || !rt.jaar) return;
-      rekentabelJaar = String(rt.jaar);
-      vulTokensInDOM();
-      // Ook opnieuw toepassen op eventueel al geladen beheer-tekst (iban_ref
-      // bevat het {jaar}-token), voor het geval deze fetch later klaar is
-      // dan die van data/bedankt.json hierboven.
-      renderBedanktGegevens();
-    })
-    .catch(function() { /* standaardwaarde blijft gelden */ });
 </script>
 
 </body>

@@ -701,32 +701,7 @@
       })
       .catch(function () {});
 
-    // ===== PRIJZEN LIDMAATSCHAP (data/rekentabel.json, bijwerken via beheer.php) =====
-    // Voorheen stonden €50/€100/€10 hier als vaste tekst, los van de Rekentabel
-    // in beheer. Wie daar de contributie aanpaste, moest deze pagina apart met
-    // de hand bijwerken. Nu leest de homepage hetzelfde bestand als de
-    // rekentabel en de calculator op aanmelden.html, dus één bron voor alle
-    // drie. De "Vanaf €.../jaar" in de infobalk komt nog uit data/contact.json
-    // (veld "Lidmaatschap" bij Contact), die dus los blijft van dit bedrag.
-    function euroTekst(bedrag) {
-      var n = Number(bedrag);
-      if (!isFinite(n)) return '';
-      var s = n.toFixed(2).replace('.', ',');
-      if (s.slice(-3) === ',00') s = s.slice(0, -3);
-      return '€' + s;
-    }
-    fetch('data/rekentabel.json', { cache: 'no-store' })
-      .then(function(r) { return r.ok ? r.json() : null; })
-      .then(function(d) {
-        if (!d) return;
-        var jeugd = document.getElementById('prijs-jeugd');
-        var senior = document.getElementById('prijs-senior');
-        var inschrijf = document.getElementById('prijs-inschrijf');
-        if (jeugd && d.jeugd_jaarbedrag !== undefined) jeugd.textContent = euroTekst(d.jeugd_jaarbedrag) + '/jaar';
-        if (senior && d.senior_jaarbedrag !== undefined) senior.textContent = euroTekst(d.senior_jaarbedrag) + '/jaar';
-        if (inschrijf && d.inschrijfkosten !== undefined) inschrijf.textContent = euroTekst(d.inschrijfkosten);
-      })
-      .catch(function() {});
+    // Lidmaatschapsprijzen worden server-side uit de gedeelde rekentabel opgebouwd.
 
     // ===== ACTUELE UPDATE STROOK (data/actueel.json, bijwerken via beheer.php) =====
     fetch('data/actueel.json', { cache: 'no-store' })
@@ -1101,8 +1076,6 @@
         });
       }
 
-      var elMembership = document.getElementById('info-membership-value');
-      if (elMembership && contactData.lidmaatschap_vanaf) elMembership.textContent = contactData.lidmaatschap_vanaf;
 
       if (contactData.facebook) {
         ['contact-facebook-link', 'footer-facebook-link'].forEach(function(id) {

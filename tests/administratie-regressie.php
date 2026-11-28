@@ -8,6 +8,21 @@ require_once __DIR__ . '/../leden-hulp.php';
 function verwacht($waar, $melding) {
   if (!$waar) { fwrite(STDERR, $melding . PHP_EOL); exit(1); }
 }
+$legacy = ['jaar'=>2026, 'jeugd_jaarbedrag'=>50, 'senior_jaarbedrag'=>100, 'jeugd_jaarbedrag_volgend'=>50, 'senior_jaarbedrag_volgend'=>100];
+$nov = rekentabelNormaliseer($legacy, new DateTimeImmutable('2026-11-30'));
+$dec = rekentabelNormaliseer($legacy, new DateTimeImmutable('2026-12-01'));
+$jan = rekentabelNormaliseer($legacy, new DateTimeImmutable('2027-01-01'));
+verwacht(rekentabelJaarbedrag($nov,true,2026) === 50.0 && rekentabelJaarbedrag($nov,false,2026) === 100.0, '2026 blijft intact');
+verwacht(rekentabelJaarbedrag($nov,true,2027) === 58.0 && rekentabelJaarbedrag($nov,false,2027) === 115.0, '2027 vastgestelde bedragen, ook bij oud serverbestand');
+$jeugdDecember = rekentabelAanmelding($dec,'2015-01-01',new DateTimeImmutable('2026-12-01'));
+$seniorDecember = rekentabelAanmelding($dec,'2000-01-01',new DateTimeImmutable('2026-12-01'));
+$overgang = rekentabelAanmelding($dec,'2010-07-01',new DateTimeImmutable('2026-12-01'));
+verwacht($jeugdDecember['contributie'] === 0.0 && $jeugdDecember['totaal'] === 10.0 && $jeugdDecember['volgend_bedrag'] === 58.0 && $jeugdDecember['volgend_nu_te_betalen'] === false, 'December jeugd');
+verwacht($seniorDecember['volgend_bedrag'] === 115.0 && $overgang['volgend_jeugd'] === false && $overgang['volgend_bedrag'] === 115.0, 'December senior en leeftijdsovergang');
+verwacht($jan['jaar'] === 2027 && $jan['jeugd_jaarbedrag'] === 58.0 && $jan['senior_jaarbedrag'] === 115.0 && rekentabelJaarbedrag($jan,true,2026) === 50.0, 'Jaarwisseling bewaart 2026');
+verwacht(rekentabelAanmelding($jan,'2015-01-01',new DateTimeImmutable('2027-01-01'))['contributie'] === 53.0, '2027 pro rata bestaande afrondingsregel');
+$opgeslagenTarief = rekentabelMetInvoer($jan, ['jaar'=>2027,'jeugd_jaarbedrag'=>58.0,'senior_jaarbedrag'=>115,'jeugd_jaarbedrag_volgend'=>'','senior_jaarbedrag_volgend'=>'']);
+verwacht(rekentabelNormaliseer($opgeslagenTarief,new DateTimeImmutable('2027-06-01'))['jeugd_jaarbedrag'] === 58.0, 'Opslag behoudt centen');
 $rt = array_merge($rekentabelStandaard, ['jaar' => 2026, 'jeugd_jaarbedrag_volgend' => 60, 'senior_jaarbedrag_volgend' => 120]);
 $q = rekentabelAanmelding($rt, '2010-07-01', new DateTimeImmutable('2026-11-28'));
 verwacht($q['jeugd'] === true && $q['contributie'] === 4.0 && $q['inschrijfgeld'] === 10.0 && $q['totaal'] === 14.0, 'Jeugd / pro rata november');

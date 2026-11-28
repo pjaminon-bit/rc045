@@ -27,36 +27,94 @@ function euro($bedrag) {
 
 $maandNamen  = [1 => 'Januari', 2 => 'Februari', 3 => 'Maart', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Augustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'December'];
 
-// Standaardbedragen, alleen gebruikt zolang data/rekentabel.json nog niet
-// bestaat. Het tabblad Rekentabel in beheer.php schrijft dat bestand.
-// De twee _volgend-velden zijn de jaarcontributie voor het jaar na
-// 'jaar'. Ze zijn bewust leeg zolang de ledenvergadering die niet heeft
-// vastgesteld: dan geldt overal het bedrag van dit jaar, precies zoals het
-// vóór deze velden ging.
+// Vastgestelde tarieven per kalenderjaar. Een bestaand serverbestand blijft
+// leidend voor 2026 en voor latere expliciete wijzigingen via beheer.
 $rekentabelStandaard = [
-  'jaar' => date('Y'),
+  'jaar' => 2026,
   'inschrijfkosten' => 10,
   'jeugd_jaarbedrag' => 50,
   'senior_jaarbedrag' => 100,
   'jeugd_leeftijd_tot' => 15,
-  'jeugd_jaarbedrag_volgend' => '',
-  'senior_jaarbedrag_volgend' => '',
+  'jeugd_jaarbedrag_volgend' => 58.0,
+  'senior_jaarbedrag_volgend' => 115,
 ];
 
-// Jaarcontributie voor een bepaald jaar. Alleen twee jaren zijn bekend: het
-// contributiejaar zelf, en het jaar erna via de _volgend-velden. Staan die
-// leeg, of gaat het om een ander jaar, dan is het bedrag van dit jaar het
-// antwoord. Zo blijft een oude rekentabel.json zonder die velden gewoon
-// werken.
-function rekentabelJaarbedrag($rekentabelData, $jeugd, $jaar = null) {
+function rekentabelGeldigBedrag($bedrag) {
+  return is_numeric($bedrag) && (float) $bedrag >= 0 && is_finite((float) $bedrag);
+}
+
+// Kies het exacte jaar of het laatste bekende tarief ervoor. De actuele
+// velden blijven voor oude aanroepers bruikbaar; historische jaren blijven
+// beschikbaar na de automatische jaarwisseling.
+function rekentabelJaarbedrag($rt, $jeugd, $jaar = null) {
   $sleutel = $jeugd ? 'jeugd_jaarbedrag' : 'senior_jaarbedrag';
-  if ($jaar !== null && (int) $jaar === (int) $rekentabelData['jaar'] + 1) {
-    $volgend = $rekentabelData[$sleutel . '_volgend'] ?? '';
-    if ($volgend !== '' && $volgend !== null && is_numeric($volgend)) {
-      return (float) $volgend;
+  $jaar = $jaar === null ? (int) $rt['jaar'] : (int) $jaar;
+  $basis = (int) $rt['jaar'];
+  if ($jaar === $basis) return (float) $rt[$sleutel];
+  if ($jaar === $basis + 1 && rekentabelGeldigBedrag($rt[$sleutel . '_volgend'] ?? null)) {
+    return (float) $rt[$sleutel . '_volgend'];
+  }
+  $geschiedenis = $rt['jaarbedragen'] ?? [];
+  if (rekentabelGeldigBedrag($geschiedenis[$jaar][$sleutel] ?? null)) return (float) $geschiedenis[$jaar][$sleutel];
+  if ($jaar > $basis + 1 && rekentabelGeldigBedrag($rt[$sleutel . '_volgend'] ?? null)) return (float) $rt[$sleutel . '_volgend'];
+  return (float) $rt[$sleutel];
+}
+
+// Zet legacy data om zonder bij een publiek GET-verzoek te schrijven.
+// De in 2026 vastgestelde bedragen voor 2027 worden één keer ingevoerd;
+// een latere expliciete beheerwijziging wordt niet stil overschreven.
+function rekentabelNormaliseer(array $data, $datum = null) {
+  global $rekentabelStandaard;
+  $datum = $datum ?? new DateTimeImmutable('today', new DateTimeZone('Europe/Amsterdam'));
+  $actueel = (int) $datum->format('Y');
+  $rt = array_merge($rekentabelStandaard, $data);
+  $basis = (int) $rt['jaar'];
+  $sleutels = ['jeugd_jaarbedrag', 'senior_jaarbedrag'];
+  $historie = [2026 => ['jeugd_jaarbedrag'=>50.0,'senior_jaarbedrag'=>100.0],
+               2027 => ['jeugd_jaarbedrag'=>58.0,'senior_jaarbedrag'=>115.0]];
+  if (isset($rt['jaarbedragen']) && is_array($rt['jaarbedragen'])) {
+    foreach ($rt['jaarbedragen'] as $j => $waarden) {
+      if (!is_array($waarden) || !preg_match('/^\d{4}$/D', (string) $j)) continue;
+      foreach ($sleutels as $s) {
+        if (array_key_exists($s, $waarden) && $waarden[$s] === null) $historie[(int) $j][$s] = null;
+        elseif (rekentabelGeldigBedrag($waarden[$s] ?? null)) $historie[(int) $j][$s] = (float) $waarden[$s];
+      }
     }
   }
-  return (float) $rekentabelData[$sleutel];
+  foreach ($sleutels as $s) {
+    $historie[$basis][$s] = (float) $rt[$s];
+    // Alleen expliciet in de opgeslagen data aanwezige volgende bedragen.
+    if (rekentabelGeldigBedrag($data[$s . '_volgend'] ?? null)) $historie[$basis+1][$s] = (float) $data[$s . '_volgend'];
+  }
+  if (($data['tariefversie'] ?? 0) < 2027) {
+    $historie[2027] = ['jeugd_jaarbedrag'=>58.0, 'senior_jaarbedrag'=>115.0];
+  }
+  ksort($historie, SORT_NUMERIC);
+  foreach ($sleutels as $s) {
+    $bedrag = (float) $rt[$s];
+    foreach ($historie as $j => $waarden) {
+      if ($j > $actueel) break;
+      if (isset($waarden[$s])) $bedrag = $waarden[$s];
+    }
+    $rt[$s] = $bedrag;
+    $rt[$s . '_volgend'] = $historie[$actueel+1][$s] ?? '';
+  }
+  $rt['jaar'] = $actueel;
+  $rt['jaarbedragen'] = $historie;
+  $rt['tariefversie'] = 2027;
+  return $rt;
+}
+
+// Bewaar historie en ook onbekende configuratievelden bij opslaan via beheer.
+function rekentabelMetInvoer($bestaand, $nieuw) {
+  $rt = array_replace($bestaand, $nieuw);
+  $jaar = (int) $nieuw['jaar'];
+  foreach (['jeugd_jaarbedrag','senior_jaarbedrag'] as $s) {
+    $rt['jaarbedragen'][$jaar][$s] = (float) $nieuw[$s];
+    if (rekentabelGeldigBedrag($nieuw[$s . '_volgend'])) $rt['jaarbedragen'][$jaar+1][$s] = (float) $nieuw[$s . '_volgend'];
+    else $rt['jaarbedragen'][$jaar+1][$s] = null;
+  }
+  return $rt;
 }
 
 // De pro-ratatabel: wie in maand $m lid wordt betaalt naar rato van de
@@ -73,10 +131,10 @@ function rekentabelProRata($jaarbedrag) {
 
 
 // Dezelfde tariefbron voor aanmeldpagina, administratie en ontvangst.
-function rekentabelLees($pad = null) {
+function rekentabelLees($pad = null, $datum = null) {
   global $rekentabelStandaard;
   $pad = $pad ?? (__DIR__ . '/data/rekentabel.json');
-  if (!file_exists($pad)) return $rekentabelStandaard;
+  if (!file_exists($pad)) return rekentabelNormaliseer([], $datum);
   $inhoud = @file_get_contents($pad);
   $data = is_string($inhoud) ? json_decode($inhoud, true) : null;
   if (!is_array($data)) dataLeesFout($pad);
@@ -88,7 +146,7 @@ function rekentabelLees($pad = null) {
     if ($rt[$veld] !== '' && $rt[$veld] !== null && (!is_numeric($rt[$veld]) || (float) $rt[$veld] < 0 || !is_finite((float) $rt[$veld]))) dataLeesFout($pad);
   }
   if (!filter_var($rt['jaar'], FILTER_VALIDATE_INT) || !filter_var($rt['jeugd_leeftijd_tot'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 99]])) dataLeesFout($pad);
-  return $rt;
+  return rekentabelNormaliseer($data, $datum);
 }
 
 function rekentabelAanmelding($rt, $geboortedatum, $datum = null) {
@@ -104,5 +162,6 @@ function rekentabelAanmelding($rt, $geboortedatum, $datum = null) {
   $inschrijfkosten = round((float) $rt['inschrijfkosten'], 2);
   return ['jaar' => $jaar, 'jeugd' => $jeugd, 'contributie' => $contributie,
     'inschrijfgeld' => $inschrijfkosten, 'totaal' => round($contributie + $inschrijfkosten, 2),
-    'volgend_jaar' => $jaar + 1, 'volgend_bedrag' => rekentabelJaarbedrag($rt, $jeugdVolgend, $jaar + 1)];
+    'volgend_jaar' => $jaar + 1, 'volgend_jeugd' => $jeugdVolgend,
+    'volgend_bedrag' => rekentabelJaarbedrag($rt, $jeugdVolgend, $jaar + 1), 'volgend_nu_te_betalen' => false];
 }

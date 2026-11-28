@@ -1145,8 +1145,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ingelogd) {
     $jeugdVolgendNieuw      = str_replace(',', '.', trim($_POST['jeugd_jaarbedrag_volgend'] ?? ''));
     $seniorVolgendNieuw     = str_replace(',', '.', trim($_POST['senior_jaarbedrag_volgend'] ?? ''));
 
-    if ($jaar === '' || !preg_match('/^\d{4}$/', $jaar)) {
-      $melding['rekentabel'] = 'Vul een geldig jaartal in (bijv. 2026).';
+    if ($jaar !== date('Y')) {
+      $melding['rekentabel'] = 'Het contributiejaar volgt automatisch het kalenderjaar. Ververs de pagina.';
       $meldingType['rekentabel'] = 'fout';
     } elseif (!is_numeric($inschrijfkostenNieuw) || $inschrijfkostenNieuw < 0) {
       $melding['rekentabel'] = 'Inschrijfkosten moet een bedrag van 0 of hoger zijn.';
@@ -1169,16 +1169,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ingelogd) {
     } else {
       $nieuweData = [
         'jaar' => $jaar,
-        'inschrijfkosten' => (float) $inschrijfkostenNieuw,
-        // Jaarcontributie in hele euro's, ook als er via een handmatige
-        // post-request toch een bedrag met centen binnenkomt.
-        'jeugd_jaarbedrag' => (float) round((float) $jeugdJaarbedragNieuw),
-        'senior_jaarbedrag' => (float) round((float) $seniorJaarbedragNieuw),
+        'inschrijfkosten' => round((float) $inschrijfkostenNieuw, 2),
+        // Jaarcontributie mag ook centen bevatten.
+        'jeugd_jaarbedrag' => (float) round((float) $jeugdJaarbedragNieuw, 2),
+        'senior_jaarbedrag' => (float) round((float) $seniorJaarbedragNieuw, 2),
         'jeugd_leeftijd_tot' => (int) $jeugdLeeftijdNieuw,
-        // Leeg blijft leeg (nog niet vastgesteld), anders hele euro's.
-        'jeugd_jaarbedrag_volgend' => $jeugdVolgendNieuw === '' ? '' : (float) round((float) $jeugdVolgendNieuw),
-        'senior_jaarbedrag_volgend' => $seniorVolgendNieuw === '' ? '' : (float) round((float) $seniorVolgendNieuw),
+        // Leeg blijft leeg (nog niet vastgesteld), anders twee decimalen.
+        'jeugd_jaarbedrag_volgend' => $jeugdVolgendNieuw === '' ? '' : (float) round((float) $jeugdVolgendNieuw, 2),
+        'senior_jaarbedrag_volgend' => $seniorVolgendNieuw === '' ? '' : (float) round((float) $seniorVolgendNieuw, 2),
       ];
+      $nieuweData = rekentabelMetInvoer(rekentabelLees($rekentabelBestand), $nieuweData);
       if (schrijfJson($rekentabelBestand, $nieuweData)) {
         $rekentabelData = $nieuweData;
         $inschrijfkosten = (float) $nieuweData['inschrijfkosten'];
@@ -2898,9 +2898,9 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
         <?php endforeach; ?>
 
         <div class="veld">
-          <label for="contact-lidmaatschap">Lidmaatschap vanaf-tekst</label>
-          <input type="text" id="contact-lidmaatschap" name="lidmaatschap_vanaf" maxlength="60" value="<?php echo htmlspecialchars($contactData['lidmaatschap_vanaf'] ?? ''); ?>">
-          <p class="hint">Wordt getoond op de homepage, bijv. "Vanaf €50/jaar".</p>
+          <label>Lidmaatschap vanaf-bedrag</label>
+          <input type="hidden" name="lidmaatschap_vanaf" value="<?php echo htmlspecialchars($contactData['lidmaatschap_vanaf'] ?? ''); ?>">
+          <p class="hint">De homepage toont automatisch de jeugdcontributie uit Rekentabel; wijzig bedragen daar.</p>
         </div>
 
         <div class="rij-2">
@@ -3479,8 +3479,8 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
         <div class="rij-3">
           <div class="veld">
             <label for="rekentabel-jaar">Contributiejaar</label>
-            <input type="number" id="rekentabel-jaar" name="jaar" min="2020" max="2099" step="1" value="<?php echo htmlspecialchars($rekentabelData['jaar']); ?>">
-            <p class="hint">Wordt onder meer getoond op aanmelden.html en in de betaalreferentie.</p>
+            <input type="number" id="rekentabel-jaar" name="jaar" min="2020" max="2099" step="1" readonly value="<?php echo htmlspecialchars($rekentabelData['jaar']); ?>">
+            <p class="hint">Volgt automatisch het kalenderjaar en wordt gebruikt in de betaalreferentie.</p>
           </div>
           <div class="veld">
             <label for="rekentabel-inschrijfkosten">Inschrijfkosten (eenmalig)</label>
@@ -3495,13 +3495,13 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
         <div class="rij-2">
           <div class="veld">
             <label for="rekentabel-jeugd">Jaarcontributie jeugd</label>
-            <input type="number" id="rekentabel-jeugd" name="jeugd_jaarbedrag" min="0" step="1" value="<?php echo htmlspecialchars((string) (int) round((float) $rekentabelData['jeugd_jaarbedrag'])); ?>">
-            <p class="hint">Hele euro's, geen centen.</p>
+            <input type="number" id="rekentabel-jeugd" name="jeugd_jaarbedrag" min="0" step="0.01" value="<?php echo htmlspecialchars(number_format((float) $rekentabelData['jeugd_jaarbedrag'], 2, '.', '')); ?>">
+            <p class="hint">Bedrag in euro's en centen.</p>
           </div>
           <div class="veld">
             <label for="rekentabel-senior">Jaarcontributie senior</label>
-            <input type="number" id="rekentabel-senior" name="senior_jaarbedrag" min="0" step="1" value="<?php echo htmlspecialchars((string) (int) round((float) $rekentabelData['senior_jaarbedrag'])); ?>">
-            <p class="hint">Hele euro's, geen centen.</p>
+            <input type="number" id="rekentabel-senior" name="senior_jaarbedrag" min="0" step="0.01" value="<?php echo htmlspecialchars(number_format((float) $rekentabelData['senior_jaarbedrag'], 2, '.', '')); ?>">
+            <p class="hint">Bedrag in euro's en centen.</p>
           </div>
         </div>
         <h2 class="leden-kop">Jaarcontributie <?php echo (int) $rekentabelData['jaar'] + 1; ?></h2>
@@ -3509,12 +3509,12 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
         <div class="rij-2">
           <div class="veld">
             <label for="rekentabel-jeugd-volgend">Jaarcontributie jeugd <?php echo (int) $rekentabelData['jaar'] + 1; ?></label>
-            <input type="number" id="rekentabel-jeugd-volgend" name="jeugd_jaarbedrag_volgend" min="0" step="1" value="<?php echo $rekentabelData['jeugd_jaarbedrag_volgend'] === '' || $rekentabelData['jeugd_jaarbedrag_volgend'] === null ? '' : htmlspecialchars((string) (int) round((float) $rekentabelData['jeugd_jaarbedrag_volgend'])); ?>" placeholder="nog niet vastgesteld">
+            <input type="number" id="rekentabel-jeugd-volgend" name="jeugd_jaarbedrag_volgend" min="0" step="0.01" value="<?php echo $rekentabelData['jeugd_jaarbedrag_volgend'] === '' || $rekentabelData['jeugd_jaarbedrag_volgend'] === null ? '' : htmlspecialchars(number_format((float) $rekentabelData['jeugd_jaarbedrag_volgend'], 2, '.', '')); ?>" placeholder="nog niet vastgesteld">
             <p class="hint">Leeg laten = zelfde bedrag als <?php echo htmlspecialchars($rekentabelData['jaar']); ?>.</p>
           </div>
           <div class="veld">
             <label for="rekentabel-senior-volgend">Jaarcontributie senior <?php echo (int) $rekentabelData['jaar'] + 1; ?></label>
-            <input type="number" id="rekentabel-senior-volgend" name="senior_jaarbedrag_volgend" min="0" step="1" value="<?php echo $rekentabelData['senior_jaarbedrag_volgend'] === '' || $rekentabelData['senior_jaarbedrag_volgend'] === null ? '' : htmlspecialchars((string) (int) round((float) $rekentabelData['senior_jaarbedrag_volgend'])); ?>" placeholder="nog niet vastgesteld">
+            <input type="number" id="rekentabel-senior-volgend" name="senior_jaarbedrag_volgend" min="0" step="0.01" value="<?php echo $rekentabelData['senior_jaarbedrag_volgend'] === '' || $rekentabelData['senior_jaarbedrag_volgend'] === null ? '' : htmlspecialchars(number_format((float) $rekentabelData['senior_jaarbedrag_volgend'], 2, '.', '')); ?>" placeholder="nog niet vastgesteld">
             <p class="hint">Leeg laten = zelfde bedrag als <?php echo htmlspecialchars($rekentabelData['jaar']); ?>.</p>
           </div>
         </div>
@@ -3544,6 +3544,10 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
         </tr>
         <?php endforeach; ?>
       </table>
+      <h2 class="leden-kop">Referentietabel <?php echo (int) $rekentabelData['jaar'] + 1; ?></h2>
+      <?php $volgendJaar = (int) $rekentabelData['jaar'] + 1; $vj = rekentabelProRata(rekentabelJaarbedrag($rekentabelData, true, $volgendJaar)); $vs = rekentabelProRata(rekentabelJaarbedrag($rekentabelData, false, $volgendJaar)); ?>
+      <table class="reken"><tr><th>Maand</th><th>Jeugd</th><th>Senior</th></tr>
+      <?php foreach ($maandNamen as $m => $naam): ?><tr><td><?php echo $naam; ?></td><td><?php echo euro(($vj[$m] ?? 0) + $inschrijfkosten); ?></td><td><?php echo euro(($vs[$m] ?? 0) + $inschrijfkosten); ?></td></tr><?php endforeach; ?></table>
       <p class="reken-noot">Bedragen zijn pro-rata contributie voor de resterende maanden plus <?php echo euro($inschrijfkosten); ?> eenmalige inschrijfkosten. Volledige jaarcontributie: jeugd <?php echo euro($rekentabelData['jeugd_jaarbedrag']); ?>, senior <?php echo euro($rekentabelData['senior_jaarbedrag']); ?>. Voor <?php echo (int) $rekentabelData['jaar'] + 1; ?><?php
   $volgendJeugd  = rekentabelJaarbedrag($rekentabelData, true,  (int) $rekentabelData['jaar'] + 1);
   $volgendSenior = rekentabelJaarbedrag($rekentabelData, false, (int) $rekentabelData['jaar'] + 1);
