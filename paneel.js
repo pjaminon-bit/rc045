@@ -1180,9 +1180,11 @@
           var oorspronkelijkeTekst = knop.textContent;
           knop.textContent = '\u2026';
 
+          var tab = knop.closest('.tab-paneel');
+          var csrf = document.querySelector('input[name="csrf"]');
           fetch('vertaal.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf ? csrf.value : '', 'X-RC045-Tab': tab ? tab.id.replace(/^tab-/, '') : '' },
             body: JSON.stringify({
               teksten: teVertalen.map(function(t) { return t.tekst; }),
               doeltalen: ['EN', 'DE']

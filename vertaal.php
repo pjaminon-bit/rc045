@@ -10,34 +10,35 @@
 // foutmelding in plaats van een kale 500.
 // ============================================================
 
-// Dezelfde sessie-instellingen als auth.php, en om dezelfde reden: dit
-// bestand start zijn eigen sessie en zou zonder deze regels bij een verzoek
-// zonder bestaande sessie een cookie zetten met de standaardinstellingen,
-// dus zonder Secure en zonder SameSite. auth.php blijft de plek waar de
-// waarden worden bepaald; wijzig ze daar, en hier mee.
-ini_set('session.use_strict_mode', '1');
-$sessieduur = 60 * 60 * 24 * 7;
-session_set_cookie_params([
-  'lifetime' => $sessieduur,
-  'path' => '/',
-  'secure' => true,
-  'httponly' => true,
-  'samesite' => 'Lax',
-]);
-session_start();
+require_once __DIR__ . '/auth.php';
 
-header('Content-Type: application/json');
-header('X-Robots-Tag: noindex, nofollow');
-header('Cache-Control: no-store');
-
-// Zelfde inlogstatus als beheer.php: ingelogd zodra $_SESSION['gebruiker'] gezet is.
-if (empty($_SESSION['gebruiker'])) {
+header('Content-Type: application/json; charset=utf-8');
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+  header('Allow: POST');
+  http_response_code(405);
+  echo json_encode(['error' => 'Alleen POST']);
+  exit;
+}
+if (!$ingelogd) {
   http_response_code(401);
   echo json_encode(['error' => 'Niet ingelogd']);
   exit;
 }
-
-define('BEHEER_INTERN', true);
+$token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+if (!is_string($token) || !hash_equals($csrfToken, $token)) {
+  http_response_code(403);
+  echo json_encode(['error' => 'Ongeldige sessie']);
+  exit;
+}
+$tab = $_SERVER['HTTP_X_RC045_TAB'] ?? '';
+$vertaalTabs = ['homepage','ontstaan','baanreglement','bedankt','aanmelden','mededeling','nieuws','agenda','faq','sponsors','contact','media','fotoboek'];
+if (!in_array($tab, $vertaalTabs, true) || !authHeeftExplicietRecht($tab)) {
+  http_response_code(403);
+  echo json_encode(['error' => 'Geen vertaalrecht voor dit onderdeel']);
+  exit;
+}
+session_write_close();
+if (!defined('BEHEER_INTERN')) define('BEHEER_INTERN', true);
 
 $configPad = __DIR__ . '/vertaal-config.php';
 if (!file_exists($configPad)) {
@@ -54,7 +55,13 @@ if (!defined('DEEPL_API_KEY') || DEEPL_API_KEY === '') {
 }
 
 // ===== Invoer inlezen =====
-$input = json_decode(file_get_contents('php://input'), true);
+$body = file_get_contents('php://input', false, null, 0, 100001);
+if ($body === false || strlen($body) > 100000) {
+  http_response_code(413);
+  echo json_encode(['error' => 'Aanvraag te groot']);
+  exit;
+}
+$input = json_decode($body, true);
 if (!is_array($input)) {
   http_response_code(400);
   echo json_encode(['error' => 'Ongeldige aanvraag']);
@@ -70,7 +77,7 @@ $teksten = array_values(array_filter(array_map(function ($t) {
 
 $doeltalenToegestaan = ['EN', 'DE'];
 $doeltalen = isset($input['doeltalen']) && is_array($input['doeltalen']) ? $input['doeltalen'] : $doeltalenToegestaan;
-$doeltalen = array_values(array_intersect($doeltalen, $doeltalenToegestaan));
+$doeltalen = array_values(array_unique(array_filter($doeltalen, function ($taal) use ($doeltalenToegestaan) { return is_string($taal) && in_array($taal, $doeltalenToegestaan, true); })));
 
 if (empty($teksten)) {
   http_response_code(400);

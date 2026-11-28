@@ -36,6 +36,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
   antwoord(405, 'Alleen POST.');
 }
 
+// Verwerp array-invoer en onredelijk grote velden voordat PHP stringfuncties gebruikt.
+foreach (['website','voornaam','achternaam','email','mobiel','geboortedatum','straat','huisnummer','postcode','stad','land','akkoord_reglement','akkoord_betaling','contributiebedrag'] as $veld) {
+  if (isset($_POST[$veld]) && (!is_string($_POST[$veld]) || strlen($_POST[$veld]) > 2000)) {
+    antwoord(400, 'Ongeldige invoer.');
+  }
+}
+
 // ===== Honeypot =====
 // Het veld "website" staat verborgen in het formulier. Een echte bezoeker
 // laat het leeg, veel bots vullen alles in. Bewust een net antwoord, zodat
@@ -56,12 +63,14 @@ function pogingenLezen($pad) {
 }
 
 function pogingenSchrijven($pad, $pogingen) {
-  file_put_contents($pad, "<?php exit; ?>\n" . json_encode($pogingen, JSON_UNESCAPED_UNICODE), LOCK_EX);
+  $json = json_encode((object) $pogingen, JSON_UNESCAPED_UNICODE);
+  return $json !== false && file_put_contents($pad, "<?php exit; ?>\n" . $json, LOCK_EX) !== false;
 }
 
 $ip = $_SERVER['REMOTE_ADDR'] ?? 'onbekend';
 $sleutel = hash('sha256', $ip); // geen ip-adressen op schijf
 $nu = time();
+$slot = dataSlotOpen();
 $pogingen = pogingenLezen($pogingenBestand);
 
 // Alles ouder dan een uur opruimen.
@@ -76,7 +85,7 @@ if (isset($pogingen[$sleutel]) && count($pogingen[$sleutel]) >= $maxPerUurPerIp)
   antwoord(429, 'Te veel aanmeldingen achter elkaar. Probeer het later opnieuw.');
 }
 $pogingen[$sleutel][] = $nu;
-pogingenSchrijven($pogingenBestand, $pogingen);
+if (!pogingenSchrijven($pogingenBestand, $pogingen)) antwoord(503, 'Aanmelden is tijdelijk niet beschikbaar.');
 
 // ===== Velden overnemen =====
 // De namen links komen uit aanmelden.html, rechts staan de velden van
@@ -97,13 +106,25 @@ if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
   antwoord(400, 'Dat mailadres ziet er niet geldig uit.');
 }
 
+foreach (['geboortedatum','straat','huisnummer','postcode','stad','land'] as $veld) {
+  if (trim($_POST[$veld] ?? '') === '') antwoord(400, 'Vul alle verplichte velden in.');
+}
+$geboortedatum = trim($_POST['geboortedatum']);
+if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $geboortedatum) || !ledenGeldigeDatum($geboortedatum) || $geboortedatum > date('Y-m-d')) {
+  antwoord(400, 'Ongeldige geboortedatum.');
+}
+if (!in_array($_POST['land'], ['Nederland','België','Duitsland','Anders'], true)) antwoord(400, 'Ongeldig land.');
+if ($telefoon !== '' && !preg_match('/^\+?[0-9\s()\-]+$/D', $telefoon)) antwoord(400, 'Ongeldig telefoonnummer.');
+if ($telefoon !== '' && strlen(preg_replace('/\D/', '', $telefoon)) < 9) antwoord(400, 'Ongeldig telefoonnummer.');
+if (($_POST['akkoord_reglement'] ?? '') !== 'ja' || ($_POST['akkoord_betaling'] ?? '') !== 'ja') {
+  antwoord(400, 'Beide akkoordverklaringen zijn verplicht.');
+}
+
 // Vanaf hier wordt het ledenbestand gelezen, aangevuld en teruggeschreven.
 // Dat moet als geheel onder het slot: anders kan een aanmelding die
 // binnenkomt terwijl het bestuur net een lid opslaat, of terwijl er een
 // tweede aanmelding binnenkomt, het werk van de ander overschrijven. Het
 // slot valt vanzelf weg als dit script eindigt, ook via antwoord().
-$slot = dataSlotOpen();
-
 $data = ledenLees();
 
 // ===== Dubbele inzending =====
@@ -139,6 +160,7 @@ $lid = ledenNormaliseer([
 
 $lid['nummer'] = ledenVolgendNummer($data);
 $lid['bron'] = 'aanmeldformulier';
+$lid['aanmelding_akkoord'] = ['reglement' => true, 'betaling' => true, 'tijd' => date('c')];
 
 // Het bedrag dat de calculator op de aanmeldpagina heeft laten zien,
 // alleen als het een plausibel getal is. Het staat op "open": het
