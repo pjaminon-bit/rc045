@@ -11,15 +11,32 @@ on:
 permissions:
   contents: read
 
+# Voorkom gelijktijdige uploads naar dezelfde productieomgeving.
+concurrency:
+  group: rc045-production
+  cancel-in-progress: false
+
 jobs:
+  administratie:
+    uses: ./.github/workflows/administratie-tests.yml
+  navigatie:
+    uses: ./.github/workflows/site-navigation-check.yml
   deploy:
+    needs: [administratie, navigatie]
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
+      - name: Controleer dat deze commit nog de actuele main is
+        run: |
+          set -euo pipefail
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+
       - name: Publiceer RC045 website via FTPS
-        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
           server: ams101.yourwebhoster.com
           username: ${{ secrets.RC045_FTP_USERNAME }}
@@ -52,6 +69,8 @@ jobs:
             beheer-users.json
             beheer-log.json
             beheer-login-pogingen.json
+            aanmelden-pogingen.php
+            **/.rc045-*
             vertaal-config.php
             leden-data.php
             vergaderingen-data.php
