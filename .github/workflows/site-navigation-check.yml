@@ -97,3 +97,36 @@ jobs:
           trap 'status=$?; if [ "$status" -ne 0 ]; then tail -60 /tmp/rc045-responsive-chrome.log || true; tail -40 /tmp/rc045-responsive-php.log || true; fi; kill "$php_pid" "$chrome_pid" 2>/dev/null || true' EXIT
           node tests/responsive-navigation.mjs
           node tests/registration-accessibility.mjs
+
+  cross-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - name: Repository ophalen
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Node 22 beschikbaar maken
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Installeer vastgezette CSS-parser en browserengine
+        run: |
+          set -euo pipefail
+          tools="$RUNNER_TEMP/rc045-browser-tools"
+          npm install --prefix "$tools" --no-save --ignore-scripts --no-audit --no-fund playwright@1.58.2 postcss@8.5.6
+          echo "RC045_BROWSER_TOOLS=$tools" >> "$GITHUB_ENV"
+          "$tools/node_modules/.bin/playwright" install --with-deps ${{ matrix.engine }}
+      - name: CSS-syntaxis en browsercompatibiliteit testen
+        run: |
+          set -euo pipefail
+          node tests/css-syntax.cjs
+          mkdir -p data
+          cp tests/registration-faq-fixture.json data/faq.json
+          php -S 127.0.0.1:8123 -t . >/tmp/rc045-cross-browser-php.log 2>&1 &
+          php_pid=$!
+          trap 'kill "$php_pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:8123/index.php >/dev/null && break; sleep 1; done
+          node tests/cross-browser-layout.cjs ${{ matrix.engine }}

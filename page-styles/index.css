@@ -3,9 +3,9 @@
     .hero, .section, .photo-strip { scroll-margin-top: 80px; }
     /* Land met de eerste inhoud (inclusief sectielabel) 24px onder het menu.
        De eerder afgestemde titelpositie van #lidmaatschap blijft apart. */
-    #nieuws, #over-ons, #baan, #activiteiten, #locatie, #contact { scroll-margin-top: calc(73px + 24px - var(--section-space)); }
+    #nieuws, #over-ons, #baan, #activiteiten, #locatie, #contact { scroll-margin-top: calc(var(--nav-height) + 1px + 24px - var(--section-space)); }
     @media (max-width: 700px) {
-      #nieuws, #over-ons, #baan, #activiteiten, #locatie, #contact { scroll-margin-top: calc(73px + 24px - var(--section-space-mobile)); }
+      #nieuws, #over-ons, #baan, #activiteiten, #locatie, #contact { scroll-margin-top: calc(var(--nav-height) + 1px + 24px - var(--section-space-mobile)); }
     }
     
     /* De mededelingsbalk was een massief gouden vlak. Dat viel op als een
@@ -45,7 +45,7 @@
     
     .hero-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
     
-    .btn-outline { background: rgba(255,255,255,0.1); color: white; border: 1.5px solid rgba(255,255,255,0.3); backdrop-filter: blur(4px); }
+    .btn-outline { background: rgba(255,255,255,0.1); color: white; border: 1.5px solid rgba(255,255,255,0.3); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
     
     .btn-outline:hover { background: rgba(255,255,255,0.18); transform: translateY(-1px); }
     
@@ -70,7 +70,7 @@
     .info-item:hover { background: var(--teal-light); color: var(--text); }
     .info-item:focus-visible { outline: 2px solid var(--teal-dark); outline-offset: -3px; }
     .info-icon { width: 48px; height: 48px; border-radius: 12px; background: var(--teal-light); color: var(--teal-dark); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .info-content { min-width: 0; overflow-wrap: anywhere; }
+    .info-content { min-width: 0; overflow-wrap: break-word; overflow-wrap: anywhere; }
     .info-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); margin-bottom: 4px; }
     .info-value { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 14px; color: var(--heading); line-height: 1.45; }
     .info-days { display: flex; flex-wrap: wrap; column-gap: 16px; row-gap: 4px; }
@@ -137,7 +137,7 @@
     
     .about-story-link { display: block; width: fit-content; margin-top: 28px; color: var(--teal-dark); font-weight: 600; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--teal); transition: border-color 0.2s, color 0.2s; }
     
-    .about-story-link:hover { color: var(--teal); }
+    .about-story-link:hover { color: var(--teal-dark); text-decoration-color: currentColor; }
     
     .about-story-link + .about-story-link { margin-top: 10px; }
     
@@ -165,9 +165,9 @@
     /* Sticky menu 73px, sectiepadding volgens het gedeelde token en label ca. 31px.
        Bij een anchorlandingspositie begint de titel circa 24px onder het menu.
        De gewone sectiepadding blijft ongewijzigd. */
-    #lidmaatschap { scroll-margin-top: calc(73px + 24px - var(--section-space) - 31px); }
+    #lidmaatschap { scroll-margin-top: calc(var(--nav-height) + 1px + 24px - var(--section-space) - 31px); }
     @media (max-width: 700px) {
-      #lidmaatschap { scroll-margin-top: calc(73px + 24px - var(--section-space-mobile) - 31px); }
+      #lidmaatschap { scroll-margin-top: calc(var(--nav-height) + 1px + 24px - var(--section-space-mobile) - 31px); }
     }
     
     /* Eén vergelijkingspaneel, met doorlopende kolommen in plaats van losse kaarten. */
@@ -266,7 +266,7 @@
        de bestaande kaarten de rij mooi op in plaats van een leeg gat
        aan het eind. Schaalt vanzelf terug naar 1 kolom op een smal
        scherm, daarom is er geen aparte @media-regel meer voor nodig. */
-    .agenda-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px; }
+    .agenda-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 20px; }
     
     .agenda-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--panel-radius); padding: var(--panel-padding); transition: transform 0.2s, box-shadow 0.2s; position: relative; overflow: hidden; opacity: 0; transform: translateY(24px); display: flex; flex-direction: column;  box-shadow: var(--panel-shadow); }
     
@@ -310,7 +310,7 @@
 
     .nieuws { background: var(--bg);  }
 
-    .nieuws-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+    .nieuws-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; }
 
     .nieuws-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--panel-radius); padding: var(--panel-padding); box-shadow: var(--panel-shadow); transition: transform 0.2s, box-shadow 0.2s; }
 
@@ -324,7 +324,7 @@
 
     .nieuws-card-link { display: inline-block; margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--teal-dark); text-decoration: underline; text-underline-offset: 4px; }
 
-    .nieuws-card-link:hover { color: var(--teal); }
+    .nieuws-card-link:hover { color: var(--teal-dark); text-decoration-color: currentColor; }
 
     .agenda-card.afgelopen h3,
         .agenda-card.afgelopen p,
@@ -488,6 +488,7 @@
     
     .channel-value { font-size: 15px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
     
+    .contact-form .form-group { min-width: 0; }
     .contact-form { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: var(--panel-padding-large); background: var(--white); border: 1px solid var(--border); border-radius: var(--panel-radius); box-shadow: var(--panel-shadow); }
     
     .form-group input, .form-group textarea, .form-group select { padding: 12px 16px; border: 1.5px solid var(--border); border-radius: var(--control-radius); font-family: 'Inter', sans-serif; font-size: 16px; color: var(--text); background: var(--bg); transition: border-color 0.2s, box-shadow 0.2s; outline: none; }
@@ -529,6 +530,8 @@
           .location-grid { grid-template-columns: minmax(0, 1fr); max-width: 680px; }
           .location-details { border-left: 0; border-top: 1px solid var(--border); }
           .location-map { flex: none; min-height: 0; aspect-ratio: 4/3; }
+          /* Zonder aspect-ratio blijft de absoluut gepositioneerde kaart zichtbaar. */
+          @supports not (aspect-ratio: 4/3) { .location-map { height: 260px; } }
           .rules-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
           .rule-card, .rule-card:nth-child(-n+4) { grid-column: span 1; }
           .rule-card:last-child { grid-column: 1 / -1; }
@@ -572,3 +575,11 @@
 .track-feature-list li { display: flex; align-items: center; gap: 10px; font-size: 15px; }
 .track-feature-list li > span:first-child { color: var(--teal-dark); background: var(--teal-light); width: 26px; height: 26px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; font-size: 16px; font-weight: 700; }
 #hp-addr-route { display: inline-block; margin-top: 12px; color: var(--teal-dark); text-decoration: underline; text-underline-offset: 4px; font-weight: 600; font-size: 14px; }
+
+/* Hover is geen blijvende interactieve toestand op touchscreens. De
+   foto- en carrouselregels worden bewust niet aangepast. */
+@media (hover: none) {
+  .feature-card:hover,.agenda-card:hover,.nieuws-card:hover,.rule-card:hover,a.channel:hover { transform: none; }
+  .info-item:hover .info-action-icon { transform: none; }
+  .hero .btn:hover { transform: none; }
+}
