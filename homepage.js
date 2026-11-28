@@ -23,6 +23,7 @@
         'feat3.title': 'Jump-track', 'feat3.text': 'Volle gas over de schans! Voor wie van actie houdt.',
         'feat4.title': 'Voor iedereen', 'feat4.text': 'Vanaf 4 jaar is iedereen welkom!',
         'about.storylink': 'Lees het ontstaansverhaal →', 'about.medialink': 'RC045 in de media →', 'about.photos.title': 'Crawlerparcours',
+        'pricing.day': "Per dag", 'pricing.year': "Per jaar", 'pricing.visit': "Een dag kennismaken", 'pricing.join': "Het hele jaar rijden",
         'pricing.label': 'Meedoen', 'pricing.title': 'Lid worden of een keer komen kijken?',
         'pricing.sub': 'Je kunt altijd eerst als gast komen rijden om te ervaren of het iets voor jou is. Daarna kun je eventueel lid worden en volop genieten van onze banen.',
         'guest.tag': 'Gastrijden', 'guest.title': 'Kom eens gastrijden!',
@@ -98,6 +99,7 @@
         'feat3.title': 'Jump track', 'feat3.text': 'Full throttle over the ramp! For those who love action.',
         'feat4.title': 'For everyone', 'feat4.text': 'From age 4, everyone is welcome!',
         'about.storylink': 'Read our story →', 'about.medialink': 'RC045 in the media →', 'about.photos.title': 'Crawler course',
+        'pricing.day': "Per day", 'pricing.year': "Per year", 'pricing.visit': "Try it for a day", 'pricing.join': "Ride all year",
         'pricing.label': 'Join us', 'pricing.title': 'Become a member or come and have a look?',
         'pricing.sub': 'You can always come as a guest first to see if it suits you. After that, you can become a member and enjoy our tracks to the fullest.',
         'guest.tag': 'Guest riding', 'guest.title': 'Come for a guest ride!',
@@ -173,6 +175,7 @@
         'feat3.title': 'Sprungstrecke', 'feat3.text': 'Vollgas über die Rampe! Für alle, die Action lieben.',
         'feat4.title': 'Für alle', 'feat4.text': 'Ab 4 Jahren ist jeder willkommen!',
         'about.storylink': 'Unsere Geschichte →', 'about.medialink': 'RC045 in den Medien →', 'about.photos.title': 'Crawler-Parcours',
+        'pricing.day': "Pro Tag", 'pricing.year': "Pro Jahr", 'pricing.visit': "Ein Tag zum Kennenlernen", 'pricing.join': "Das ganze Jahr fahren",
         'pricing.label': 'Mitmachen', 'pricing.title': 'Mitglied werden oder einfach vorbeischauen?',
         'pricing.sub': 'Du kannst zunächst als Gast fahren, um zu sehen, ob es dir gefällt. Danach kannst du Mitglied werden und unsere Strecken in vollen Zügen genießen.',
         'guest.tag': 'Gastfahren', 'guest.title': 'Komm mal als Gast fahren!',
@@ -621,7 +624,7 @@
       'form_name', 'form_email', 'form_phone', 'form_subject', 'form_select',
       'form_opt1', 'form_opt4', 'form_opt5', 'form_message', 'form_send'
     ];
-    // De notities onder beide prijskaarten staan als opsomming onder de knop.
+    // De notities in het gezamenlijke prijzenpaneel staan als opsomming boven de knop.
     // Bron zijn de velden guest_note en member_note (beheer.php), met de
     // i18n-teksten als terugval. Elke regel en
     // elke afgeronde zin binnen die regel wordt een eigen punt. Op een vraagteken

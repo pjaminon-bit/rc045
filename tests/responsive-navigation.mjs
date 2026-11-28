@@ -74,6 +74,15 @@ assert.ok(loaded,'Lokale site of CSS niet geladen');
 for(const width of widths){
   await viewport(width);
   const m=await metrics();
+  if (!diagnostic) {
+    const prijzen = await evaluate(`(()=>{const panel=document.querySelector('#lidmaatschap .pricing-panel');const table=panel?.querySelector('.pricing-comparison');return {panels:document.querySelectorAll('#lidmaatschap .pricing-panel').length,width:panel?.clientWidth,scroll:panel?.scrollWidth,columns:table?.tHead.rows[0].cells.length,rows:table?.tBodies[0].rows.length,senior:document.querySelector('#prijs-senior')?.textContent,jeugd:document.querySelector('#prijs-jeugd')?.textContent,guest:document.querySelector('#hp-guest-btn')?.getAttribute('href'),member:document.querySelector('#hp-member-btn')?.getAttribute('href')}})()`);
+    assert.equal(prijzen.panels,1,'Prijzen horen in één paneel');
+    assert.equal(prijzen.columns,2,'Twee vergelijkbare tariefkolommen');
+    assert.equal(prijzen.rows,3,'Beide leeftijdsgroepen en extra kosten');
+    assert.ok(prijzen.scroll<=prijzen.width+1,'Prijzenpaneel loopt buiten beeld bij '+width);
+    assert.ok(prijzen.guest?.includes('#contact') && prijzen.member?.includes('aanmelden.html'),'Acties behouden');
+    assert.ok(prijzen.senior?.startsWith('€') && prijzen.jeugd?.startsWith('€'),'Dynamische tarieven zichtbaar');
+  }
   const desktop=m['.nav-links'].display!=='none';
   const logo=m['.nav-logo'],links=m['.nav-links'],tools=m['.nav-tools'],hamb=m['#hamburger'],inner=m['.nav-inner'];
   const between=desktop?links.left-logo.right:tools.left-logo.right;
