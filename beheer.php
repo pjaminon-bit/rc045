@@ -2898,9 +2898,9 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
         <?php endforeach; ?>
 
         <div class="veld">
-          <label for="contact-lidmaatschap">Lidmaatschap vanaf-tekst</label>
-          <input type="text" id="contact-lidmaatschap" name="lidmaatschap_vanaf" maxlength="60" value="<?php echo htmlspecialchars($contactData['lidmaatschap_vanaf'] ?? ''); ?>">
-          <p class="hint">Wordt getoond op de homepage, bijv. "Vanaf €50/jaar".</p>
+          <label>Lidmaatschap vanaf-bedrag</label>
+          <input type="hidden" name="lidmaatschap_vanaf" value="<?php echo htmlspecialchars($contactData['lidmaatschap_vanaf'] ?? ''); ?>">
+          <p class="hint">De homepage toont automatisch de jeugdcontributie uit Rekentabel; wijzig bedragen daar.</p>
         </div>
 
         <div class="rij-2">

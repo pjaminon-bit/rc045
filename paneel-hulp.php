@@ -75,7 +75,10 @@ function rekentabelNormaliseer(array $data, $datum = null) {
   if (isset($rt['jaarbedragen']) && is_array($rt['jaarbedragen'])) {
     foreach ($rt['jaarbedragen'] as $j => $waarden) {
       if (!is_array($waarden) || !preg_match('/^\d{4}$/D', (string) $j)) continue;
-      foreach ($sleutels as $s) if (rekentabelGeldigBedrag($waarden[$s] ?? null)) $historie[(int) $j][$s] = (float) $waarden[$s];
+      foreach ($sleutels as $s) {
+        if (array_key_exists($s, $waarden) && $waarden[$s] === null) $historie[(int) $j][$s] = null;
+        elseif (rekentabelGeldigBedrag($waarden[$s] ?? null)) $historie[(int) $j][$s] = (float) $waarden[$s];
+      }
     }
   }
   foreach ($sleutels as $s) {
@@ -109,7 +112,7 @@ function rekentabelMetInvoer($bestaand, $nieuw) {
   foreach (['jeugd_jaarbedrag','senior_jaarbedrag'] as $s) {
     $rt['jaarbedragen'][$jaar][$s] = (float) $nieuw[$s];
     if (rekentabelGeldigBedrag($nieuw[$s . '_volgend'])) $rt['jaarbedragen'][$jaar+1][$s] = (float) $nieuw[$s . '_volgend'];
-    else unset($rt['jaarbedragen'][$jaar+1][$s]);
+    else $rt['jaarbedragen'][$jaar+1][$s] = null;
   }
   return $rt;
 }

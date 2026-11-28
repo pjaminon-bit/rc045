@@ -1136,8 +1136,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ingelogd) {
 // Rekentabel); hier worden ze alleen gelezen, voor de contributie per lid.
 $rekentabelData = rekentabelLees($rekentabelBestand);
 $inschrijfkosten = (float) $rekentabelData['inschrijfkosten'];
-$tabelJeugd  = rekentabelProRata((float) $rekentabelData['jeugd_jaarbedrag']);
-$tabelSenior = rekentabelProRata((float) $rekentabelData['senior_jaarbedrag']);
+$snelkeuzeTarieven = [];
+for ($j = 2000; $j <= 2099; $j++) {
+  $snelkeuzeTarieven[$j] = ['senior'=>rekentabelJaarbedrag($rekentabelData, false, $j), 'jeugd'=>rekentabelJaarbedrag($rekentabelData, true, $j)];
+}
 
 // De volledige accountlijst is autorisatie-informatie en wordt alleen
 // ingelezen wanneer deze gebruiker de koppeling ook daadwerkelijk mag
@@ -2028,15 +2030,17 @@ $documentStatusLabels = vergaderingDocumentStatussen();
                 $rijJaar = $regel['jaar'] === '' ? null : (int) $regel['jaar'];
                 $rijSenior = rekentabelJaarbedrag($rekentabelData, false, $rijJaar);
                 $rijJeugd  = rekentabelJaarbedrag($rekentabelData, true,  $rijJaar);
+                $tabelSenior = rekentabelProRata($rijSenior);
+                $tabelJeugd = rekentabelProRata($rijJeugd);
               ?>
-              <select class="leden-bedrag-snelkeuze" data-doel="lid-c-bedrag-<?php echo $ci; ?>" aria-label="Snelkeuze bedrag" style="margin-bottom:6px;">
+              <select class="leden-bedrag-snelkeuze" data-jaarveld="lid-c-jaar-<?php echo $ci; ?>" data-tarieven="<?php echo htmlspecialchars(json_encode($snelkeuzeTarieven), ENT_QUOTES, 'UTF-8'); ?>" data-standaardjaar="<?php echo (int) $rekentabelData['jaar']; ?>" data-doel="lid-c-bedrag-<?php echo $ci; ?>" aria-label="Snelkeuze bedrag" style="margin-bottom:6px;">
                 <option value="">Snelkeuze&hellip;</option>
-                <option value="<?php echo (int) round($rijSenior); ?>"><?php echo euro($rijSenior); ?> (senior, heel jaar)</option>
-                <option value="<?php echo (int) round($rijJeugd); ?>"><?php echo euro($rijJeugd); ?> (jeugd, heel jaar)</option>
+                <option data-categorie="senior" data-maand="0" value="<?php echo $rijSenior; ?>"><?php echo euro($rijSenior); ?> (senior, heel jaar)</option>
+                <option data-categorie="jeugd" data-maand="0" value="<?php echo $rijJeugd; ?>"><?php echo euro($rijJeugd); ?> (jeugd, heel jaar)</option>
                 <optgroup label="Pro-rata, vanaf instapmaand">
                   <?php for ($m = 1; $m <= 11; $m++): ?>
-                    <option value="<?php echo (int) $tabelSenior[$m]; ?>"><?php echo euro($tabelSenior[$m]); ?> (senior, vanaf <?php echo $maandNamen[$m]; ?>)</option>
-                    <option value="<?php echo (int) $tabelJeugd[$m]; ?>"><?php echo euro($tabelJeugd[$m]); ?> (jeugd, vanaf <?php echo $maandNamen[$m]; ?>)</option>
+                    <option data-categorie="senior" data-maand="<?php echo $m; ?>" value="<?php echo (int) $tabelSenior[$m]; ?>"><?php echo euro($tabelSenior[$m]); ?> (senior, vanaf <?php echo $maandNamen[$m]; ?>)</option>
+                    <option data-categorie="jeugd" data-maand="<?php echo $m; ?>" value="<?php echo (int) $tabelJeugd[$m]; ?>"><?php echo euro($tabelJeugd[$m]); ?> (jeugd, vanaf <?php echo $maandNamen[$m]; ?>)</option>
                   <?php endfor; ?>
                 </optgroup>
               </select>

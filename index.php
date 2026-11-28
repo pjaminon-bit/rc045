@@ -10,7 +10,9 @@ $tariefJaar = (int) $tarief['jaar'];
 $toonTweeJaren = (new DateTimeImmutable('today', new DateTimeZone('Europe/Amsterdam')))->format('n') === '12';
 function rc045PrijsRegel($rt, $jeugd, $twee) {
   $jaar = (int) $rt['jaar'];
-  return euro(rekentabelJaarbedrag($rt, $jeugd, $jaar)) . ' (' . $jaar . ')' . ($twee ? ' · ' . euro(rekentabelJaarbedrag($rt, $jeugd, $jaar + 1)) . ' (' . ($jaar + 1) . ')' : '');
+  $regel = '<span class="prijs-jaar">' . euro(rekentabelJaarbedrag($rt, $jeugd, $jaar)) . ' (' . $jaar . ')</span>';
+  if ($twee) $regel .= '<span class="prijs-jaar">' . euro(rekentabelJaarbedrag($rt, $jeugd, $jaar + 1)) . ' (' . ($jaar + 1) . ')</span>';
+  return $regel;
 }
 ?><!DOCTYPE html>
 <html lang="<?php echo rc045Taal(); ?>">
@@ -137,7 +139,7 @@ function rc045PrijsRegel($rt, $jeugd, $twee) {
       </div>
       <div>
         <div class="info-label" id="hp-info-membership" data-i18n="info.membership">Lidmaatschap</div>
-        <div class="info-value" id="info-membership-value"><?php echo htmlspecialchars(rc045PrijsRegel($tarief, true, $toonTweeJaren)); ?></div>
+        <div class="info-value" id="info-membership-value"><?php echo rc045PrijsRegel($tarief, true, $toonTweeJaren); ?></div>
       </div>
     </div>
   </div>
@@ -244,8 +246,8 @@ function rc045PrijsRegel($rt, $jeugd, $twee) {
         <h3 id="hp-member-title" data-i18n="member.title">Word lid van RC045</h3>
         <p id="hp-member-text" data-i18n="member.text">Onbeperkt rijden op alle banen, toegang tot de groepsapp, kennis delen met medehobbyisten en altijd iemand om je mee te helpen.</p>
         <ul class="price-list">
-          <li><span id="hp-member-youth" data-i18n="member.youth">Jeugdlid (t/m 15 jaar)</span><span class="price-amount" id="prijs-jeugd"><?php echo htmlspecialchars(rc045PrijsRegel($tarief, true, $toonTweeJaren)); ?></span></li>
-          <li><span id="hp-member-senior" data-i18n="member.senior">Seniorlid (16+)</span><span class="price-amount" id="prijs-senior"><?php echo htmlspecialchars(rc045PrijsRegel($tarief, false, $toonTweeJaren)); ?></span></li>
+          <li><span id="hp-member-youth" data-i18n="member.youth">Jeugdlid (t/m 15 jaar)</span><span class="price-amount" id="prijs-jeugd"><?php echo rc045PrijsRegel($tarief, true, $toonTweeJaren); ?></span></li>
+          <li><span id="hp-member-senior" data-i18n="member.senior">Seniorlid (16+)</span><span class="price-amount" id="prijs-senior"><?php echo rc045PrijsRegel($tarief, false, $toonTweeJaren); ?></span></li>
           <li><span id="hp-member-fee" data-i18n="member.fee">Eenmalige inschrijfkosten</span><span class="price-amount" id="prijs-inschrijf"><?php echo euro($tarief['inschrijfkosten']); ?></span></li>
         </ul>
         <ul class="price-notes" id="hp-member-notes">

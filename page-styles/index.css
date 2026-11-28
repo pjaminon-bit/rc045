@@ -195,7 +195,9 @@
     
     .price-list li:last-child { border-bottom: none; }
     
-    .price-list .price-amount { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 17px; color: var(--teal); }
+    .price-list .price-amount { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 17px; color: var(--teal); text-align: right; }
+    .price-list li { gap: 12px; }
+    .price-amount .prijs-jaar { display: block; white-space: nowrap; }
     
     .price-card .btn-primary { width: 100%; justify-content: center; }
     

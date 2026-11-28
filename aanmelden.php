@@ -495,7 +495,10 @@ $tarieven = [
     if (tarieven.maand === 12) {
       const voeg = {nl:' en ', en:' and ', de:' und '}[currentLang] || ' en ';
       if (tekst.includes('{jaar}') && !tekst.includes('{jaarnext}')) tekst = tekst.replace('{jaar}', '{jaar}' + voeg + '{jaarnext}');
-      else if (!tekst.includes('{jaarnext}')) tekst += ' ' + rekentabelJaar + voeg + String(Number(rekentabelJaar) + 1);
+      else if (!tekst.includes('{jaarnext}')) {
+        const volgend = String(Number(rekentabelJaar) + 1);
+        if (!tekst.includes(volgend)) tekst += (tekst.includes(rekentabelJaar) ? '' : ' ' + rekentabelJaar) + voeg + volgend;
+      }
     }
     return vulRekentabelTokens(tekst);
   }

@@ -1087,6 +1087,27 @@
       Array.prototype.forEach.call(document.querySelectorAll('.leden-bedrag-snelkeuze'), function (select) {
         var veld = document.getElementById(select.getAttribute('data-doel'));
         if (!veld) return;
+        var jaarveld = document.getElementById(select.getAttribute('data-jaarveld'));
+        if (jaarveld) {
+          var tarieven = JSON.parse(select.getAttribute('data-tarieven') || '{}');
+          function actualiseerSnelkeuze() {
+            var jaar = jaarveld.value || select.getAttribute('data-standaardjaar');
+            var tarief = tarieven[jaar];
+            select.disabled = !tarief;
+            select.value = '';
+            if (!tarief) return;
+            Array.prototype.forEach.call(select.querySelectorAll('option[data-categorie]'), function (optie) {
+              var basis = Number(tarief[optie.getAttribute('data-categorie')]);
+              var maand = Number(optie.getAttribute('data-maand'));
+              var bedrag = maand ? Math.round(basis * (12 - maand) / 12) : basis;
+              var euro = '€' + bedrag.toLocaleString('nl-NL', {minimumFractionDigits:Number.isInteger(bedrag) ? 0 : 2, maximumFractionDigits:2});
+              optie.value = String(bedrag);
+              optie.textContent = optie.textContent.replace(/^€[\d.,]+/, euro);
+            });
+          }
+          jaarveld.addEventListener('input', actualiseerSnelkeuze);
+          actualiseerSnelkeuze();
+        }
         select.addEventListener('change', function () {
           if (select.value === '') return;
           veld.value = select.value;
