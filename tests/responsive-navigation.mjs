@@ -78,6 +78,11 @@ for(const width of widths){
     const prijzen = await evaluate(`(()=>{const panel=document.querySelector('#lidmaatschap .pricing-panel');const table=panel?.querySelector('.pricing-comparison');return {panels:document.querySelectorAll('#lidmaatschap .pricing-panel').length,width:panel?.clientWidth,scroll:panel?.scrollWidth,columns:table?.tHead.rows[0].cells.length,rows:table?.tBodies[0].rows.length,senior:document.querySelector('#prijs-senior')?.textContent,jeugd:document.querySelector('#prijs-jeugd')?.textContent,guest:document.querySelector('#hp-guest-btn')?.getAttribute('href'),member:document.querySelector('#hp-member-btn')?.getAttribute('href')}})()`);
     assert.equal(await evaluate("document.querySelectorAll('.info-bar-inner > .info-item').length"),2,'Alleen openingstijden en locatie in infobalk');
     assert.equal(await evaluate("document.getElementById('info-membership-value') === null"),true,'Geen contributiebedrag in infobalk');
+    const info = await evaluate(`(()=>{const panel=document.querySelector('.info-bar-inner');const items=[...panel.children];return {overflow:panel.scrollWidth-panel.clientWidth,links:items.map(e=>e.getAttribute('href')),targets:items.every(e=>document.querySelector(e.getAttribute('href'))),stacked:items[1].getBoundingClientRect().top>items[0].getBoundingClientRect().top+1,days:!!document.getElementById('info-sat-value')&&!!document.getElementById('info-sun-value'),status:!!document.getElementById('status-indicator')&&!!document.getElementById('info-weekend-unknown')}})()`);
+    assert.ok(info.overflow<=1,'Infobalk overflow op '+width+'px');
+    assert.deepEqual(info.links,['#hp-hours-title','#locatie']);
+    assert.ok(info.targets && info.days && info.status,'Dynamische openingstijden en bestemmingen behouden');
+    assert.equal(info.stacked,width<=900,'Infobalk responsive bij '+width+'px');
     assert.equal(prijzen.panels,1,'Prijzen horen in één paneel');
     assert.equal(prijzen.columns,2,'Twee vergelijkbare tariefkolommen');
     assert.equal(prijzen.rows,3,'Beide leeftijdsgroepen en extra kosten');
