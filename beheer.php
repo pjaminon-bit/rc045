@@ -1873,18 +1873,7 @@ $toegestaneTabs         = $rechten['toegestaneTabs'];
 $eigenRol               = $rechten['eigenRol'];
 $isBestuurslid          = $rechten['isBestuurslid'];
 
-// Gebruikers, Log en Back-ups waren tot nu toe alleen bereikbaar met het
-// beheerderswachtwoord en zijn nu een vinkje net als de rest. Een account
-// waarvoor nooit een selectie is opgeslagen mag volgens authRechten() alles,
-// en zou er daardoor stilzwijgend drie rechten bij krijgen die het nooit
-// heeft gehad. Dus: wie geen expliciete selectie heeft, krijgt deze drie
-// niet. Zodra je de toegang van zo'n account een keer opslaat, gelden gewoon
-// de vinkjes.
-$nieuweRechten = ['gebruikers', 'log', 'backups'];
-$heeftEigenSelectie = is_array($huidigeGebruikerRecord['tabs'] ?? null);
-if (!$isMaster && !$heeftEigenSelectie) {
-  $toegestaneTabs = array_values(array_diff($toegestaneTabs, $nieuweRechten));
-}
+// Geen impliciete beheerrechten; authRechten() is leidend.
 
 // Wie hier geen enkel tabblad mag zien, hoort niet op deze pagina. Dat is
 // precies de situatie van een account dat alleen voor het ledengedeelte is
@@ -4685,14 +4674,9 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
       <?php else: ?>
         <?php foreach ($gebruikersLijst as $g): ?>
           <?php
-            // Geen 'tabs'-veld opgeslagen (nog nooit ingesteld) betekent
-            // hier, net als bij het bepalen van de echte rechten hierboven,
-            // volledige toegang: alle vinkjes staan dan aan.
+            // Zonder expliciete tabselectie krijgt het account geen beheerrechten.
             $gHeeftBeperking = isset($g['tabs']) && is_array($g['tabs']);
-            // Geen enkel tabblad aangevinkt betekent: alleen de ledenpagina,
-            // geen toegang tot dit beheerscherm. Accounts zonder 'tabs'-veld
-            // (van voor die instelling) mogen nog alles, zie authRechten().
-            $gAlleenLeden = $gHeeftBeperking && count($g['tabs']) === 0;
+            $gAlleenLeden = !$gHeeftBeperking || count(array_intersect(array_keys($beheerTabsToewijsbaar), $g['tabs'])) === 0;
           ?>
           <div class="gebruiker-rij">
             <div class="gebruiker-rij-boven">
@@ -4726,7 +4710,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
                     <div class="multiselect-opties">
                       <?php foreach ($beheerTabsToewijsbaar as $tabSleutel => $tabLabel): ?>
                         <label class="multiselect-optie">
-                          <input type="checkbox" name="tabs[]" value="<?php echo $tabSleutel; ?>" <?php if (!$gHeeftBeperking || in_array($tabSleutel, $g['tabs'], true)) echo 'checked'; ?>>
+                          <input type="checkbox" name="tabs[]" value="<?php echo $tabSleutel; ?>" <?php if ($gHeeftBeperking && in_array($tabSleutel, $g['tabs'], true)) echo 'checked'; ?>>
                           <span><?php echo htmlspecialchars($tabLabel); ?></span>
                         </label>
                       <?php endforeach; ?>

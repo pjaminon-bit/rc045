@@ -80,7 +80,7 @@ $csrfToken = $_SESSION['csrf'];
 
 // Geeft true als het meegestuurde csrf-veld bij een POST klopt met de sessie.
 function csrfOk() {
-  return isset($_POST['csrf']) && hash_equals($_SESSION['csrf'], $_POST['csrf']);
+  return isset($_POST['csrf']) && is_string($_POST['csrf']) && hash_equals($_SESSION['csrf'], $_POST['csrf']);
 }
 
 // De pagina waar een redirect na in- of uitloggen naartoe moet: het script
@@ -377,8 +377,8 @@ if (!empty($_SESSION['flash']) && is_array($_SESSION['flash'])) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['formulier'] ?? '') === 'inloggen' && $configOk && !csrfOk()) {
   $inlogFout = 'Sessie verlopen. Ververs de pagina en probeer het opnieuw.';
 } elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['formulier'] ?? '') === 'inloggen' && $configOk) {
-  $gebruikersnaamInvoer = trim($_POST['gebruikersnaam'] ?? '');
-  $wachtwoordInvoer = $_POST['wachtwoord'] ?? '';
+  $gebruikersnaamInvoer = is_string($_POST['gebruikersnaam'] ?? '') ? trim($_POST['gebruikersnaam'] ?? '') : '';
+  $wachtwoordInvoer = is_string($_POST['wachtwoord'] ?? '') ? ($_POST['wachtwoord'] ?? '') : '';
   $lockoutNaam = $gebruikersnaamInvoer === '' ? 'beheerder' : $gebruikersnaamInvoer;
   $lockoutGebruikerSleutel = 'user:' . strtolower($lockoutNaam);
   $bronIp = (string) ($_SERVER['REMOTE_ADDR'] ?? 'onbekend');
@@ -435,6 +435,17 @@ $ingelogd = $configOk && isset($_SESSION['gebruiker']);
 $huidigeGebruiker = $_SESSION['gebruiker'] ?? '';
 $isMaster = $ingelogd && !empty($_SESSION['is_master']);
 
+// Een bestaande sessie is geen bewijs dat een account nog bestaat.
+if ($ingelogd && !$isMaster && authGebruikerRecord() === null) {
+  $_SESSION = [];
+  session_regenerate_id(true);
+  $_SESSION['csrf'] = bin2hex(random_bytes(32));
+  $csrfToken = $_SESSION['csrf'];
+  $ingelogd = false;
+  $huidigeGebruiker = '';
+  $isMaster = false;
+}
+
 // ===== Het gebruikersrecord =====
 // Onthouden na de eerste keer: zowel de rechten als de pagina's zelf hebben
 // het nodig en het staat in een JSON-bestand. Geeft null voor de master
@@ -456,10 +467,7 @@ function authGebruikerRecord() {
   return $record;
 }
 
-// Gevoelige beheerrechten moeten expliciet op het account staan. Voor oude
-// accounts zonder opgeslagen tabs geldt in authRechten() om compatibiliteits-
-// redenen nog een brede terugval, maar die mag nooit gebruikt worden voor
-// handelingen waarmee iemand zijn eigen autorisatie kan verhogen.
+// Gevoelige beheerrechten moeten expliciet op het account staan.
 function authHeeftExplicietRecht($recht) {
   global $ingelogd, $isMaster;
 
@@ -489,10 +497,7 @@ function authMagLedenAutorisatieWijzigen() {
 //
 // Geeft terug: toegestaneTabs, isBestuurslid, eigenRol, gebruikerRecord.
 //
-// Master mag alles. Een gewone gebruiker zonder 'tabs'-veld (nog nooit
-// ingesteld via Gebruikers) mag ook alles, net als voor die functie bestond,
-// zodat bestaande gebruikers niet ineens buiten de deur staan. Pas als er via
-// Gebruikers expliciet een selectie is opgeslagen, geldt die beperking.
+// Master mag alles. Gewone accounts krijgen alleen expliciete rechten.
 //
 // Voor de rol-tabbladen is de bestuursfunctie leidend, niet de checkboxlijst:
 // wie in het tabblad Leden een bestuursfunctie heeft staan (voorzitter,
@@ -504,12 +509,15 @@ function authRechten(array $alleTabs, array $tabsViaRol = []) {
 
   $gebruikerRecord = authGebruikerRecord();
 
-  if ($isMaster) {
+  if (!$ingelogd) {
+    $toegestaneTabs = [];
+  } elseif ($isMaster) {
     $toegestaneTabs = array_keys($alleTabs);
   } elseif ($gebruikerRecord && isset($gebruikerRecord['tabs']) && is_array($gebruikerRecord['tabs'])) {
     $toegestaneTabs = array_values(array_intersect(array_keys($alleTabs), $gebruikerRecord['tabs']));
   } else {
-    $toegestaneTabs = array_keys($alleTabs);
+    // Legacy-accounts zonder expliciete selectie krijgen geen beheerrechten.
+    $toegestaneTabs = [];
   }
 
   $eigenRol = ($ingelogd && !$isMaster)
