@@ -99,7 +99,8 @@ jobs:
           node tests/registration-accessibility.mjs
 
   cross-browser:
-    runs-on: ubuntu-latest
+    # Playwright 1.58.2 ondersteunt Ubuntu 24.04, niet de nieuwe ubuntu-latest (26.04).
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
