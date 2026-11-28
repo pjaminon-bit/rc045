@@ -94,19 +94,8 @@ $formulierTab = [
   'evenement_verwijderen' => 'evenementen',
 ];
 
-/* CSV-export veilig voor spreadsheetprogramma's. Waarden die na eventuele
-voorloop-witruimte met =, +, - of @ beginnen, kunnen door Excel/LibreOffice
-als formule worden uitgevoerd. Een apostrof dwingt zo'n cel tot tekst. */
-function ledenCsvVeiligeCel($waarde) {
-  $waarde = (string) $waarde;
-  return ($waarde !== '' && preg_match('/^[\x00-\x20]*[=+\-@]/u', $waarde))
-    ? "'" . $waarde
-    : $waarde;
-}
-
-function ledenCsvSchrijfRij($handle, array $rij) {
-  return fputcsv($handle, array_map('ledenCsvVeiligeCel', $rij), ';');
-}
+// CSV-hulpfuncties staan in leden-hulp.php.
+require_once __DIR__ . '/leden-hulp.php';
 
 // ===== Zelf in- of uitschrijven voor een evenement =====
 // Staat bewust vóór het grote opslaan-blok hieronder: dit hoort bij het
@@ -1242,19 +1231,6 @@ if ($ledenBewerkLid !== null) {
   $volgendJaar = count($ledenBewerkContributie) === 0 ? (string) $ledenJaar : '';
   $ledenBewerkContributie[] = ['jaar' => $volgendJaar, 'status' => 'open', 'bedrag' => null,
                                'inschrijfgeld' => null, 'betaald_op' => '', 'opmerking' => ''];
-}
-
-// Voorstel voor het contributiebedrag, zodat het bestuur niet hoeft te
-// rekenen. Alleen een hint; het bedrag blijft handmatig aan te passen
-// voor bijvoorbeeld pro rata bij instappen halverwege het jaar.
-function ledenBedragVoorstel($lid, $jaar, $rekentabelData) {
-  $jeugd = ledenIsJeugd($lid, (int) $rekentabelData['jeugd_leeftijd_tot'], $jaar);
-  if ($jeugd === null) return null;
-  // Voor het jaar na het contributiejaar gelden de aparte bedragen uit de
-  // rekentabel, als die al zijn ingevuld. Zonder dit zou het voorstel voor
-  // een nieuw jaar het oude bedrag blijven noemen, terwijl aanmelden.html
-  // het nieuwe al aan nieuwe leden laat zien.
-  return rekentabelJaarbedrag($rekentabelData, $jeugd, $jaar);
 }
 
 $ledenImport = isset($_SESSION['leden_import']) && is_array($_SESSION['leden_import']) ? $_SESSION['leden_import'] : null;

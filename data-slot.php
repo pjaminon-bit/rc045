@@ -137,3 +137,26 @@ function dataBackupKopie($pad, $map, $bewaardagen, $maxAantal) {
   }
   return true;
 }
+
+
+// Eén opslagformaat voor alle vijf interne administraties. De lege
+// standaardstructuur blijft bij het domeinbestand, net als het veldschema.
+function dataLeesAdministratie($pad, $sleutel, array $standaard) {
+  if (!file_exists($pad)) return $standaard;
+  $ruw = @file_get_contents($pad);
+  if ($ruw === false) dataLeesFout($pad);
+  $start = strpos($ruw, '{');
+  if ($start === false) dataLeesFout($pad);
+  $json = json_decode(substr($ruw, $start), true);
+  if (!is_array($json) || !isset($json[$sleutel]) || !is_array($json[$sleutel])) dataLeesFout($pad);
+  $json['volgnummer'] = isset($json['volgnummer']) ? (int) $json['volgnummer'] : 0;
+  return $json;
+}
+
+function dataSchrijfAdministratie($pad, $voorloop, array $data, $backup = null) {
+  $data['updated'] = date('c');
+  $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+  if ($json === false) return false;
+  if ($backup !== null && !$backup()) return false;
+  return dataSchrijfAtomair($pad, $voorloop . $json);
+}

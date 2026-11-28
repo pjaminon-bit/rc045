@@ -81,18 +81,7 @@ function otakenLeegBestand() {
 }
 
 function otakenLees() {
-  $pad = otaakBestandPad();
-  if (!file_exists($pad)) return otakenLeegBestand();
-  $ruw = file_get_contents($pad);
-  if ($ruw === false) dataLeesFout($pad);
-  $start = strpos($ruw, '{');
-  if ($start === false) dataLeesFout($pad);
-  $json = json_decode(substr($ruw, $start), true);
-  if (!is_array($json) || !isset($json['taken']) || !is_array($json['taken'])) {
-    dataLeesFout($pad);
-  }
-  $json['volgnummer'] = isset($json['volgnummer']) ? (int) $json['volgnummer'] : 0;
-  return $json;
+  return dataLeesAdministratie(otaakBestandPad(), 'taken', otakenLeegBestand());
 }
 
 // Tijdgestempelde kopie in dezelfde map en met dezelfde bewaartermijn als
@@ -102,11 +91,7 @@ function otakenMaakBackup($bewaardagen = 90, $maxAantal = 200) {
 }
 
 function otakenSchrijf($data, $maakBackup = true) {
-  if ($maakBackup && !otakenMaakBackup()) return false;
-  $data['updated'] = date('c');
-  $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
-  if ($json === false) return false;
-  return dataSchrijfAtomair(otaakBestandPad(), OTAKEN_VOORLOOP . $json);
+  return dataSchrijfAdministratie(otaakBestandPad(), OTAKEN_VOORLOOP, $data, $maakBackup ? 'otakenMaakBackup' : null);
 }
 
 // ===== Kleine hulpjes =====

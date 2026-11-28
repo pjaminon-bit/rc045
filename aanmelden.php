@@ -453,15 +453,15 @@ $tarieven = [
 
   // Tarieven komen rechtstreeks uit dezelfde PHP-rekentabel als de administratie.
   const tarieven = <?php echo json_encode($tarieven, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
-  let rekentabelJaar = String(tarieven.jaar);
-  let rekentabelLeeftijdGrens = tarieven.grens;
-  let rekentabelInschrijfkosten = tarieven.inschrijfgeld;
-  let volledigeContributieSenior = tarieven.senior;
-  let volledigeContributieJeugd = tarieven.jeugd;
-  let volgendJaarContributieSenior = tarieven.seniorVolgend;
-  let volgendJaarContributieJeugd = tarieven.jeugdVolgend;
-  let tabelSenior = tarieven.tabelSenior;
-  let tabelJeugd = tarieven.tabelJeugd;
+  const rekentabelJaar = String(tarieven.jaar);
+  const rekentabelLeeftijdGrens = tarieven.grens;
+  const rekentabelInschrijfkosten = tarieven.inschrijfgeld;
+  const volledigeContributieSenior = tarieven.senior;
+  const volledigeContributieJeugd = tarieven.jeugd;
+  const volgendJaarContributieSenior = tarieven.seniorVolgend;
+  const volgendJaarContributieJeugd = tarieven.jeugdVolgend;
+  const tabelSenior = tarieven.tabelSenior;
+  const tabelJeugd = tarieven.tabelJeugd;
 
   // Het bedrag dat een nieuw lid volgend jaar betaalt: het apart ingestelde
   // bedrag voor dat jaar, of anders dat van dit jaar.
@@ -470,15 +470,6 @@ $tarieven = [
       return volgendJaarContributieJeugd !== null ? volgendJaarContributieJeugd : volledigeContributieJeugd;
     }
     return volgendJaarContributieSenior !== null ? volgendJaarContributieSenior : volledigeContributieSenior;
-  }
-
-  // Leeg veld, ontbrekend veld of iets onleesbaars wordt null: "niet
-  // ingevuld", niet 0. Een 0 zou anders als gratis lidmaatschap op de pagina
-  // belanden.
-  function rekentabelGetalOfNull(waarde) {
-    if (waarde === '' || waarde === null || waarde === undefined) return null;
-    const getal = Number(waarde);
-    return isNaN(getal) ? null : getal;
   }
 
   // Vervangt {jaar}/{jaarnext}/{leeftijd}/{leeftijdplus} in een vertaalde
@@ -624,19 +615,16 @@ $tarieven = [
     const geboortedatum = document.getElementById('geboortedatum').value;
     const contentEl = document.getElementById('contributie-content');
 
-    if (!geboortedatum) {
+    if (!geboortedatum || geboortedatum > tarieven.vandaag) {
+      const badge = document.getElementById('jeugdlid-badge');
+      badge.className = 'jeugdlid-badge';
+      badge.textContent = '';
       contentEl.innerHTML = `<p class="contributie-placeholder">${t['contrib.placeholder']}</p>`;
       document.getElementById('jeugdlid-hidden').value = '';
       document.getElementById('contributiebedrag-hidden').value = '';
       return;
     }
 
-    if (geboortedatum > tarieven.vandaag) {
-      contentEl.textContent = t['contrib.placeholder'];
-      document.getElementById('jeugdlid-hidden').value = '';
-      document.getElementById('contributiebedrag-hidden').value = '';
-      return;
-    }
     const jaar = tarieven.jaar;
     const maand = tarieven.maand;
     const leeftijdOpPeildatum = y => Math.max(0, y - Number(geboortedatum.slice(0,4)) - (geboortedatum.slice(5) === '01-01' ? 0 : 1));

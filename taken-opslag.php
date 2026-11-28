@@ -42,18 +42,7 @@ function takenLeegBestand() {
 }
 
 function takenLees() {
-  $pad = takenBestandPad();
-  if (!file_exists($pad)) return takenLeegBestand();
-  $ruw = file_get_contents($pad);
-  if ($ruw === false) dataLeesFout($pad);
-  $start = strpos($ruw, '{');
-  if ($start === false) dataLeesFout($pad);
-  $json = json_decode(substr($ruw, $start), true);
-  if (!is_array($json) || !isset($json['taken']) || !is_array($json['taken'])) {
-    dataLeesFout($pad);
-  }
-  $json['volgnummer'] = isset($json['volgnummer']) ? (int) $json['volgnummer'] : 0;
-  return $json;
+  return dataLeesAdministratie(takenBestandPad(), 'taken', takenLeegBestand());
 }
 
 // Tijdgestempelde kopie in dezelfde map en met dezelfde bewaartermijn als
@@ -63,11 +52,7 @@ function takenMaakBackup($bewaardagen = 90, $maxAantal = 200) {
 }
 
 function takenSchrijf($data, $maakBackup = true) {
-  if ($maakBackup && !takenMaakBackup()) return false;
-  $data['updated'] = date('c');
-  $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
-  if ($json === false) return false;
-  return dataSchrijfAtomair(takenBestandPad(), TAKEN_VOORLOOP . $json);
+  return dataSchrijfAdministratie(takenBestandPad(), TAKEN_VOORLOOP, $data, $maakBackup ? 'takenMaakBackup' : null);
 }
 
 // ===== Kleine hulpjes =====
