@@ -85,3 +85,55 @@ function dataSlotDicht($handvat) {
   flock($handvat, LOCK_UN);
   fclose($handvat);
 }
+
+
+// Schrijf in dezelfde map, zodat rename() atomair is. Het bestaande
+// bestand blijft intact bij een mislukte encoding, korte write of rename.
+function dataSchrijfAtomair($pad, $inhoud, $standaardMode = 0600) {
+  if (!is_string($inhoud)) return false;
+  $map = dirname($pad);
+  if (!is_dir($map)) return false;
+  $tmp = @tempnam($map, '.rc045-');
+  if ($tmp === false) return false;
+  try {
+    if (dirname($tmp) !== realpath($map)) return false;
+    $mode = is_file($pad) ? (@fileperms($pad) & 0777) : $standaardMode;
+    if (@file_put_contents($tmp, $inhoud, LOCK_EX) !== strlen($inhoud)) return false;
+    if (!@chmod($tmp, $mode)) return false;
+    return @rename($tmp, $pad);
+  } finally {
+    if (is_file($tmp)) @unlink($tmp);
+  }
+}
+
+// Alleen een ontbrekend bestand is nieuw.
+function dataLeesFout($pad) {
+  dataSlotStop('onleesbaar of ongeldig databestand: ' . basename($pad));
+}
+
+function dataBackupKopie($pad, $map, $bewaardagen, $maxAantal) {
+  if (!file_exists($pad)) return true;
+  if (!is_file($pad)) return false;
+  if (!is_dir($map) && !@mkdir($map, 0755, true) && !is_dir($map)) return false;
+  $inhoud = @file_get_contents($pad);
+  if ($inhoud === false) return false;
+  $basis = basename($pad);
+  $doel = $map . '/' . date('Ymd-His') . '-' . bin2hex(random_bytes(6)) . '_' . $basis;
+  if (!dataSchrijfAtomair($doel, $inhoud)) return false;
+  $bestanden = glob($map . '/*_' . $basis);
+  if ($bestanden === false) return true;
+  usort($bestanden, function ($a, $b) {
+    return (@filemtime($a) <=> @filemtime($b)) ?: strcmp($a, $b);
+  });
+  $grens = time() - $bewaardagen * 86400;
+  $over = [];
+  foreach ($bestanden as $bestand) {
+    if ($bestand !== $doel && @filemtime($bestand) < $grens) @unlink($bestand);
+    else $over[] = $bestand;
+  }
+  while (count($over) > $maxAantal) {
+    $bestand = array_shift($over);
+    if ($bestand !== $doel) @unlink($bestand);
+  }
+  return true;
+}

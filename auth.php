@@ -122,53 +122,39 @@ $dataBackupMaxPerBestand    = 200;
 // oude kopieën van datzelfde bestand op: alles ouder dan $bewaardagen weg,
 // en als er dan nog meer dan $maxPerBestand over zijn, gaan de oudste eruit.
 function maakDataBackup($pad, $backupMap, $bewaardagen, $maxPerBestand) {
-  if (!file_exists($pad)) return; // nieuw bestand, er is nog niets te bewaren
-
-  if (!is_dir($backupMap)) {
-    @mkdir($backupMap, 0755, true);
-  }
-  $basisnaam = basename($pad);
-  $doelpad = $backupMap . '/' . date('Y-m-d_His') . '_' . $basisnaam;
-  @copy($pad, $doelpad);
-
-  $bestanden = @glob($backupMap . '/*_' . $basisnaam);
-  if ($bestanden === false || count($bestanden) === 0) return;
-  sort($bestanden); // tijdstempel voorop => alfabetisch is ook chronologisch
-
-  $grens = time() - $bewaardagen * 24 * 60 * 60;
-  $overgebleven = [];
-  foreach ($bestanden as $b) {
-    $tijd = @filemtime($b);
-    if ($tijd !== false && $tijd >= $grens) {
-      $overgebleven[] = $b;
-    } else {
-      @unlink($b);
-    }
-  }
-  $teveel = count($overgebleven) - $maxPerBestand;
-  for ($i = 0; $i < $teveel; $i++) {
-    @unlink($overgebleven[$i]);
-  }
+  return dataBackupKopie($pad, $backupMap, $bewaardagen, $maxPerBestand);
 }
 
 // ===== Gebruikers en logboek =====
 function laadGebruikers($pad) {
   if (!file_exists($pad)) return [];
-  $json = json_decode(file_get_contents($pad), true);
-  return is_array($json) ? $json : [];
+  $inhoud = @file_get_contents($pad);
+  $json = is_string($inhoud) ? json_decode($inhoud, true) : null;
+  if (!is_array($json)) dataLeesFout($pad);
+  return $json;
 }
 
 function schrijfGebruikers($pad, $gebruikers) {
   global $dataBackupMap, $dataBackupBewaardagen, $dataBackupMaxPerBestand;
-  maakDataBackup($pad, $dataBackupMap, $dataBackupBewaardagen, $dataBackupMaxPerBestand);
-  return file_put_contents($pad, json_encode($gebruikers, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX) !== false;
+  $json = json_encode($gebruikers, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+  if ($json === false || !maakDataBackup($pad, $dataBackupMap, $dataBackupBewaardagen, $dataBackupMaxPerBestand)) return false;
+  return dataSchrijfAtomair($pad, $json);
 }
 
 function schrijfLog($pad, $gebruiker, $actie, $details = '') {
-  $log = [];
+  global $dataBackupMap;
+  if (!is_dir($dataBackupMap) && !@mkdir($dataBackupMap, 0755, true) && !is_dir($dataBackupMap)) {
+    error_log('[RC045] Logmap niet beschikbaar'); return false;
+  }
+  $slot = @fopen($dataBackupMap . '/.log.lock', 'c');
+  if (!$slot) { error_log('[RC045] Logslot niet beschikbaar'); return false; }
+  try {
+    if (!flock($slot, LOCK_EX)) { error_log('[RC045] Logslot mislukt'); return false; }
+    $log = [];
   if (file_exists($pad)) {
     $json = json_decode(file_get_contents($pad), true);
-    if (is_array($json)) $log = $json;
+    if (!is_array($json)) { error_log('[RC045] Bestaand logboek ongeldig; niet overschreven'); return false; }
+    $log = $json;
   }
   $log[] = ['tijd' => date('c'), 'gebruiker' => $gebruiker, 'actie' => $actie, 'details' => $details];
 
@@ -185,7 +171,14 @@ function schrijfLog($pad, $gebruiker, $actie, $details = '') {
     $log = array_slice($log, -5000);
   }
 
-  file_put_contents($pad, json_encode($log, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
+    $json = json_encode($log, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    $ok = $json !== false && dataSchrijfAtomair($pad, $json);
+    if (!$ok) error_log('[RC045] Logboek opslaan mislukt');
+    return $ok;
+  } finally {
+    flock($slot, LOCK_UN);
+    fclose($slot);
+  }
 }
 
 // ===== Lockout bij mislukte inlogpogingen =====
@@ -200,7 +193,8 @@ function laadLoginPogingen($pad) {
 }
 
 function schrijfLoginPogingen($pad, $pogingen) {
-  return file_put_contents($pad, json_encode($pogingen, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX) !== false;
+  $json = json_encode($pogingen, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+  return $json !== false && dataSchrijfAtomair($pad, $json);
 }
 
 function loginPogingenSlotOpen() {
@@ -247,7 +241,7 @@ function loginLockoutMinuten($pad, array $limieten, $venster) {
         $minuten = max($minuten, (int) ceil((min($recent) + $venster - $nu) / 60));
       }
     }
-    schrijfLoginPogingen($pad, $pogingen);
+    if (!schrijfLoginPogingen($pad, $pogingen)) return null;
     return $minuten;
   } finally {
     loginPogingenSlotDicht($slot);

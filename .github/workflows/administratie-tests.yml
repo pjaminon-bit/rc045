@@ -1,0 +1,17 @@
+name: RC045 administratie regressietests
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  administratie:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Controleer alle eigen PHP-bestanden
+        run: find . -type f -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n 1 php -l
+      - name: Controleer opslag en contributie
+        run: php tests/administratie-regressie.php
+      - name: Controleer JavaScript syntax
+        run: node --check paneel.js

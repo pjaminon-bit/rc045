@@ -50,14 +50,14 @@ function evenementenLeegBestand() {
 
 function evenementenLees() {
   $pad = evenementBestandPad();
-  if (!is_file($pad)) return evenementenLeegBestand();
+  if (!file_exists($pad)) return evenementenLeegBestand();
   $ruw = file_get_contents($pad);
-  if ($ruw === false) return evenementenLeegBestand();
+  if ($ruw === false) dataLeesFout($pad);
   $start = strpos($ruw, '{');
-  if ($start === false) return evenementenLeegBestand();
+  if ($start === false) dataLeesFout($pad);
   $json = json_decode(substr($ruw, $start), true);
   if (!is_array($json) || !isset($json['evenementen']) || !is_array($json['evenementen'])) {
-    return evenementenLeegBestand();
+    dataLeesFout($pad);
   }
   $json['volgnummer'] = isset($json['volgnummer']) ? (int) $json['volgnummer'] : 0;
   return $json;
@@ -67,31 +67,15 @@ function evenementenLees() {
 // de andere back-ups, zodat een per ongeluk gewist evenement (of een
 // verkeerd aangepaste deelnemerslijst) terug te halen is.
 function evenementenMaakBackup($bewaardagen = 90, $maxAantal = 200) {
-  $pad = evenementBestandPad();
-  if (!is_file($pad)) return;
-  $map = ledenBackupMap();
-  if (!is_dir($map) && !@mkdir($map, 0755, true)) return;
-  @copy($pad, $map . '/' . date('Ymd-His') . '_evenementen-data.php');
-
-  $bestanden = @glob($map . '/*_evenementen-data.php');
-  if ($bestanden === false || count($bestanden) === 0) return;
-  sort($bestanden);
-  $grens = time() - $bewaardagen * 24 * 60 * 60;
-  $over = [];
-  foreach ($bestanden as $b) {
-    $tijd = @filemtime($b);
-    if ($tijd !== false && $tijd >= $grens) { $over[] = $b; } else { @unlink($b); }
-  }
-  $teveel = count($over) - $maxAantal;
-  for ($i = 0; $i < $teveel; $i++) { @unlink($over[$i]); }
+  return dataBackupKopie(evenementBestandPad(), ledenBackupMap(), $bewaardagen, $maxAantal);
 }
 
 function evenementenSchrijf($data, $maakBackup = true) {
-  if ($maakBackup) evenementenMaakBackup();
+  if ($maakBackup && !evenementenMaakBackup()) return false;
   $data['updated'] = date('c');
   $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
   if ($json === false) return false;
-  return file_put_contents(evenementBestandPad(), EVENEMENTEN_VOORLOOP . $json, LOCK_EX) !== false;
+  return dataSchrijfAtomair(evenementBestandPad(), EVENEMENTEN_VOORLOOP . $json);
 }
 
 // ===== Kleine hulpjes =====

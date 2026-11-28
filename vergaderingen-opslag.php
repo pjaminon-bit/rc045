@@ -106,14 +106,14 @@ function vergaderingenLeegBestand() {
 
 function vergaderingenLees() {
   $pad = vergaderingenBestandPad();
-  if (!is_file($pad)) return vergaderingenLeegBestand();
+  if (!file_exists($pad)) return vergaderingenLeegBestand();
   $ruw = file_get_contents($pad);
-  if ($ruw === false) return vergaderingenLeegBestand();
+  if ($ruw === false) dataLeesFout($pad);
   $start = strpos($ruw, '{');
-  if ($start === false) return vergaderingenLeegBestand();
+  if ($start === false) dataLeesFout($pad);
   $json = json_decode(substr($ruw, $start), true);
   if (!is_array($json) || !isset($json['vergaderingen']) || !is_array($json['vergaderingen'])) {
-    return vergaderingenLeegBestand();
+    dataLeesFout($pad);
   }
   $json['volgnummer'] = isset($json['volgnummer']) ? (int) $json['volgnummer'] : 0;
   return $json;
@@ -123,31 +123,15 @@ function vergaderingenLees() {
 // de andere back-ups, zodat een per ongeluk gewiste vergadering terug te
 // halen is.
 function vergaderingenMaakBackup($bewaardagen = 90, $maxAantal = 200) {
-  $pad = vergaderingenBestandPad();
-  if (!is_file($pad)) return;
-  $map = ledenBackupMap();
-  if (!is_dir($map) && !@mkdir($map, 0755, true)) return;
-  @copy($pad, $map . '/' . date('Ymd-His') . '_vergaderingen-data.php');
-
-  $bestanden = @glob($map . '/*_vergaderingen-data.php');
-  if ($bestanden === false || count($bestanden) === 0) return;
-  sort($bestanden);
-  $grens = time() - $bewaardagen * 24 * 60 * 60;
-  $over = [];
-  foreach ($bestanden as $b) {
-    $tijd = @filemtime($b);
-    if ($tijd !== false && $tijd >= $grens) { $over[] = $b; } else { @unlink($b); }
-  }
-  $teveel = count($over) - $maxAantal;
-  for ($i = 0; $i < $teveel; $i++) { @unlink($over[$i]); }
+  return dataBackupKopie(vergaderingenBestandPad(), ledenBackupMap(), $bewaardagen, $maxAantal);
 }
 
 function vergaderingenSchrijf($data, $maakBackup = true) {
-  if ($maakBackup) vergaderingenMaakBackup();
+  if ($maakBackup && !vergaderingenMaakBackup()) return false;
   $data['updated'] = date('c');
   $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
   if ($json === false) return false;
-  return file_put_contents(vergaderingenBestandPad(), VERGADERINGEN_VOORLOOP . $json, LOCK_EX) !== false;
+  return dataSchrijfAtomair(vergaderingenBestandPad(), VERGADERINGEN_VOORLOOP . $json);
 }
 
 // ===== Kleine hulpjes =====
