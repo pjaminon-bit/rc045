@@ -84,3 +84,16 @@ test('navigatieglow en zeven gedeelde pagina-templates blijven bestaan',()=>{
     assert.ok(html.includes("require __DIR__ . '/site-nav.php'"),page+' navigation');
   }
 });
+
+
+test('publieke componenten gebruiken dezelfde ontwerpvariabelen zonder fotostijlen te vervangen',()=>{
+  const shared=read('styles.css');
+  for(const name of ['--panel-radius','--control-radius','--panel-shadow','--section-space','--focus-ring']) assert.ok(shared.includes(name+':'));
+  for(const [page,selectors] of Object.entries({index:['.info-bar-inner {','.pricing-panel {','.agenda-card {','.nieuws-card {','.opening-hours {'],aanmelden:['.form-card {','.faq-card {','.contributie-card {','.iban-card {'],baanreglement:['.artikel {','.intro-card {'],bedankt:['.bedankt-card {','.iban-card {'],media:['.media-card {'],ontstaan:['.story-card {']})) {
+    const css=read('page-styles/'+page+'.css');
+    for(const selector of selectors) assert.ok(block(css,selector).includes('var(--panel-radius)'),page+' '+selector);
+  }
+  for(const [page,selector] of [['index','.form-group input, .form-group textarea, .form-group select {'],['aanmelden','.form-group input, .form-group select {']]) assert.ok(block(read('page-styles/'+page+'.css'),selector).includes('var(--control-radius)'));
+  assert.ok(block(shared,'.btn {').includes('var(--control-radius)'));
+  assert.ok(block(read('page-styles/fotoboek.css'),'.album-card {').includes('var(--radius)'));
+});

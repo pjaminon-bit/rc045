@@ -9,6 +9,14 @@
       --white: #FFFFFF; --green: #22C55E;
       --text-body: #292524;
       --nav-bg: rgba(255,251,247,0.95); --nav-bg-open: rgba(255,251,247,0.98);
+      /* Publieke componenten: aparte tokens, zodat beeldkaders en fotogalerijen
+         hun bestaande radius en schaduw behouden. */
+      --panel-radius: 16px; --panel-radius-mobile: 14px; --control-radius: 10px;
+      --panel-padding: 24px; --panel-padding-large: 32px;
+      --section-space: 72px; --section-space-mobile: 56px; --section-heading-gap: 32px;
+      --panel-shadow: 0 3px 14px rgba(30,44,19,0.07);
+      --panel-shadow-hover: 0 7px 22px rgba(30,44,19,0.12);
+      --focus-ring: 0 0 0 3px rgba(58,122,119,0.18);
       --radius: 12px; --shadow: 0 4px 20px rgba(0,0,0,0.08); --shadow-hover: 0 8px 32px rgba(0,0,0,0.14);
     }
 
@@ -180,10 +188,10 @@ img { max-width: 100%; height: auto; display: block; }
 
 .nav-hamburger span { width: 24px; height: 2px; background: var(--text); border-radius: 2px; transition: 0.3s; }
 
-.btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 28px; border-radius: 10px; font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 15px; cursor: pointer; transition: all 0.2s; border: none; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; min-height: 46px; justify-content: center; text-align: center; border-radius: var(--control-radius); font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 15px; cursor: pointer; transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s, transform .2s; border: none; }
 
 .btn-primary { background: var(--button-bg); color: white; }
-.btn-primary:hover { background: var(--button-bg-hover); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(58,122,119,0.35); }
+.btn-primary:hover { background: var(--button-bg-hover); transform: translateY(-1px); box-shadow: var(--panel-shadow-hover); }
 
 .section-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--gold-text); margin-bottom: 12px; }
 
@@ -208,7 +216,7 @@ img { max-width: 100%; height: auto; display: block; }
 
 .footer-inner { max-width: 1200px; margin: 0 auto; }
 
-.footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 48px; padding-bottom: 40px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 32px; }
+.footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 36px; padding-bottom: 32px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 24px; }
 
 .footer-sponsors { padding-bottom: 32px; margin-bottom: 32px; border-bottom: 1px solid rgba(255,255,255,0.1); }
 
@@ -240,9 +248,9 @@ img { max-width: 100%; height: auto; display: block; }
 
 .footer-social a:hover { opacity: 1; transform: translateY(-2px); }
 
-.footer-col h4 { font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 600; color: white; margin-bottom: 16px; }
+.footer-col h4 { font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 600; color: white; margin-bottom: 12px; }
 
-.footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
 
 .footer-col ul a { font-size: 14px; transition: color 0.2s; }
 
@@ -295,7 +303,7 @@ body { font-family: 'Inter', sans-serif; font-size: 16px; line-height: 1.6; colo
 
 .nav { position: sticky; top: 0; z-index: 100; background: var(--nav-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
 
-.footer { background: var(--dark); color: rgba(255,255,255,0.6); padding: 48px 24px 32px; }
+.footer { background: var(--dark); color: rgba(255,255,255,0.74); padding: 40px 24px 28px; }
 
 .page-hero { background: var(--dark); padding: 80px 24px; text-align: center; position: relative; overflow: hidden; min-height: 280px; display: flex; align-items: center; justify-content: center; }
 /* Gedeelde hero-afbeeldingslaag: pagina's kiezen alleen eventueel hun eigen foto. */
@@ -372,6 +380,9 @@ body { font-family: 'Inter', sans-serif; font-size: 16px; line-height: 1.6; colo
       --gold: #D3A72B; --gold-light: #262112; --rust: #C25A3B;
       --gold-text: var(--gold); --button-bg: #2F6A66; --button-bg-hover: #245451;
       --green: #4ADE80;
+      --panel-shadow: 0 3px 14px rgba(0,0,0,0.32);
+      --panel-shadow-hover: 0 7px 22px rgba(0,0,0,0.46);
+      --focus-ring: 0 0 0 3px rgba(127,194,190,0.22);
       --shadow: 0 4px 20px rgba(0,0,0,0.45); --shadow-hover: 0 8px 32px rgba(0,0,0,0.60);
     }
 

@@ -1,15 +1,15 @@
 /* RC045: pagina-specifieke opmaak ontstaan. De algemene stijlen staan in styles.css. */
 .page-hero-bg { background-image: url('images/crawlergroen.jpg'); }
     
-    .main { max-width: 1000px; margin: 0 auto; padding: 56px 24px 80px; }
+    .main { max-width: 1000px; margin: 0 auto; padding: var(--section-space-mobile) 24px var(--section-space); }
     
-    .story-card { background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 40px; box-shadow: var(--shadow); margin-bottom: 48px; }
+    .story-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--panel-radius); padding: var(--panel-padding-large); box-shadow: var(--panel-shadow); margin-bottom: 48px; }
     
     .story-card p { font-size: 16px; color: var(--muted); line-height: 1.85; margin-bottom: 18px; }
     
     .story-card p:last-child { margin-bottom: 0; }
     
-    .story-card strong { color: var(--dark); }
+    .story-card strong { color: var(--heading); }
     
     .photos-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); margin-bottom: 20px; }
     
