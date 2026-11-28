@@ -7,6 +7,8 @@ $uren = $contact['openingstijden'];
 require_once __DIR__ . '/paneel-hulp.php';
 $tarief = rekentabelLees();
 $tariefJaar = (int) $tarief['jaar'];
+// Kondig de vastgestelde 2027-tarieven nu al aan op de lidmaatschapskaart.
+$kaartTariefJaar = max(2027, $tariefJaar);
 $toonTweeJaren = (new DateTimeImmutable('today', new DateTimeZone('Europe/Amsterdam')))->format('n') === '12';
 function rc045PrijsRegel($rt, $jeugd, $twee) {
   $jaar = (int) $rt['jaar'];
@@ -246,8 +248,8 @@ function rc045PrijsRegel($rt, $jeugd, $twee) {
         <h3 id="hp-member-title" data-i18n="member.title">Word lid van RC045</h3>
         <p id="hp-member-text" data-i18n="member.text">Onbeperkt rijden op alle banen, toegang tot de groepsapp, kennis delen met medehobbyisten en altijd iemand om je mee te helpen.</p>
         <ul class="price-list">
-          <li><span id="hp-member-youth" data-i18n="member.youth">Jeugdlid (t/m 15 jaar)</span><span class="price-amount" id="prijs-jeugd"><?php echo rc045PrijsRegel($tarief, true, $toonTweeJaren); ?></span></li>
-          <li><span id="hp-member-senior" data-i18n="member.senior">Seniorlid (16+)</span><span class="price-amount" id="prijs-senior"><?php echo rc045PrijsRegel($tarief, false, $toonTweeJaren); ?></span></li>
+          <li><span id="hp-member-youth" data-i18n="member.youth">Jeugdlid (t/m 15 jaar)</span><span class="price-amount" id="prijs-jeugd"><?php echo euro(rekentabelJaarbedrag($tarief, true, $kaartTariefJaar)); ?> (<?php echo $kaartTariefJaar; ?>)</span></li>
+          <li><span id="hp-member-senior" data-i18n="member.senior">Seniorlid (16+)</span><span class="price-amount" id="prijs-senior"><?php echo euro(rekentabelJaarbedrag($tarief, false, $kaartTariefJaar)); ?> (<?php echo $kaartTariefJaar; ?>)</span></li>
           <li><span id="hp-member-fee" data-i18n="member.fee">Eenmalige inschrijfkosten</span><span class="price-amount" id="prijs-inschrijf"><?php echo euro($tarief['inschrijfkosten']); ?></span></li>
         </ul>
         <ul class="price-notes" id="hp-member-notes">
