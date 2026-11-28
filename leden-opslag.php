@@ -419,19 +419,7 @@ function ledenLeegBestand() {
 }
 
 function ledenLees() {
-  $pad = ledenBestandPad();
-  if (!file_exists($pad)) return ledenLeegBestand();
-  $ruw = file_get_contents($pad);
-  if ($ruw === false) dataLeesFout($pad);
-  // De PHP-voorloopregel eraf halen: alles vanaf de eerste accolade is JSON.
-  $start = strpos($ruw, '{');
-  if ($start === false) dataLeesFout($pad);
-  $json = json_decode(substr($ruw, $start), true);
-  if (!is_array($json) || !isset($json['leden']) || !is_array($json['leden'])) {
-    dataLeesFout($pad);
-  }
-  $json['volgnummer'] = isset($json['volgnummer']) ? (int) $json['volgnummer'] : 0;
-  return $json;
+  return dataLeesAdministratie(ledenBestandPad(), 'leden', ledenLeegBestand());
 }
 
 // Tijdgestempelde kopie van het huidige bestand, zodat een verkeerde
@@ -442,11 +430,7 @@ function ledenMaakBackup($bewaardagen = 90, $maxAantal = 200) {
 }
 
 function ledenSchrijf($data, $maakBackup = true) {
-  if ($maakBackup && !ledenMaakBackup()) return false;
-  $data['updated'] = date('c');
-  $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
-  if ($json === false) return false;
-  return dataSchrijfAtomair(ledenBestandPad(), LEDEN_VOORLOOP . $json);
+  return dataSchrijfAdministratie(ledenBestandPad(), LEDEN_VOORLOOP, $data, $maakBackup ? 'ledenMaakBackup' : null);
 }
 
 // ===== Kleine hulpjes =====

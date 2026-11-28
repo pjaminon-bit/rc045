@@ -49,18 +49,7 @@ function evenementenLeegBestand() {
 }
 
 function evenementenLees() {
-  $pad = evenementBestandPad();
-  if (!file_exists($pad)) return evenementenLeegBestand();
-  $ruw = file_get_contents($pad);
-  if ($ruw === false) dataLeesFout($pad);
-  $start = strpos($ruw, '{');
-  if ($start === false) dataLeesFout($pad);
-  $json = json_decode(substr($ruw, $start), true);
-  if (!is_array($json) || !isset($json['evenementen']) || !is_array($json['evenementen'])) {
-    dataLeesFout($pad);
-  }
-  $json['volgnummer'] = isset($json['volgnummer']) ? (int) $json['volgnummer'] : 0;
-  return $json;
+  return dataLeesAdministratie(evenementBestandPad(), 'evenementen', evenementenLeegBestand());
 }
 
 // Tijdgestempelde kopie in dezelfde map en met dezelfde bewaartermijn als
@@ -71,11 +60,7 @@ function evenementenMaakBackup($bewaardagen = 90, $maxAantal = 200) {
 }
 
 function evenementenSchrijf($data, $maakBackup = true) {
-  if ($maakBackup && !evenementenMaakBackup()) return false;
-  $data['updated'] = date('c');
-  $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
-  if ($json === false) return false;
-  return dataSchrijfAtomair(evenementBestandPad(), EVENEMENTEN_VOORLOOP . $json);
+  return dataSchrijfAdministratie(evenementBestandPad(), EVENEMENTEN_VOORLOOP, $data, $maakBackup ? 'evenementenMaakBackup' : null);
 }
 
 // ===== Kleine hulpjes =====

@@ -1046,30 +1046,9 @@
       var melding = document.getElementById(meldingId);
       if (melding && status !== 'open') melding.textContent = statusTekst(status, dagSleutel, t);
     }
-    // Houdt de openingstijden in de structured data gelijk aan contact.json.
-    // Alleen dagen met een echte begin- en eindtijd komen erin; woensdag is
-    // vrije tekst en hoort daar dus niet thuis.
-    function updateStructuredData() {
-      var el = document.getElementById('structured-data');
-      if (!el || !contactData || !contactData.openingstijden) return;
-      var dagen = { zaterdag: 'Saturday', zondag: 'Sunday' };
-      var spec = [];
-      Object.keys(dagen).forEach(function(dag) {
-        var d = contactData.openingstijden[dag];
-        if (!d || !d.van || !d.tot) return;
-        spec.push({ '@type': 'OpeningHoursSpecification', dayOfWeek: dagen[dag], opens: d.van, closes: d.tot });
-      });
-      if (!spec.length) return;
-      try {
-        var data = JSON.parse(el.textContent);
-        data.openingHoursSpecification = spec;
-        el.textContent = JSON.stringify(data, null, 2);
-      } catch (e) {}
-    }
-
+    // Structured data komt server-side uit dezelfde contactconfiguratie.
     function renderContact() {
       if (!contactData) return;
-      updateStructuredData();
       var oh = contactData.openingstijden || {};
       var t = i18n[currentLang];
       var woensdagTekst = vanTotTekst(oh.woensdag);

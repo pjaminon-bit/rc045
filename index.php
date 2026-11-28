@@ -1,4 +1,10 @@
-<?php require_once __DIR__ . '/seo-head.php'; require_once __DIR__ . '/site-css-version.php'; ?><!DOCTYPE html>
+<?php
+require_once __DIR__ . '/seo-head.php';
+require_once __DIR__ . '/site-css-version.php';
+require_once __DIR__ . '/site-contact.php';
+$contact = rc045ContactLees();
+$uren = $contact['openingstijden'];
+?><!DOCTYPE html>
 <html lang="<?php echo rc045Taal(); ?>">
 <head>
   <meta charset="UTF-8">
@@ -39,20 +45,7 @@
       "latitude": 50.889462,
       "longitude": 6.071899
     },
-    "openingHoursSpecification": [
-      {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": "Saturday",
-        "opens": "11:00",
-        "closes": "15:00"
-      },
-      {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": "Sunday",
-        "opens": "10:00",
-        "closes": "17:00"
-      }
-    ],
+    "openingHoursSpecification": <?php echo json_encode(rc045OpeningstijdenSchema($contact), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>,
     "sameAs": [
       "https://www.facebook.com/rc045/"
     ],
@@ -110,8 +103,8 @@
       </div>
       <div>
         <div class="info-label" id="hp-info-hours" data-i18n="info.hours">Openingstijden</div>
-        <div class="info-value" id="info-sat-value">Zaterdag 11:00 – 15:00</div>
-        <div class="info-value" id="info-sun-value">Zondag 10:00 – 17:00</div>
+        <div class="info-value" id="info-sat-value">Zaterdag <?php echo htmlspecialchars(rc045ContactTijd($uren['zaterdag'])); ?></div>
+        <div class="info-value" id="info-sun-value">Zondag <?php echo htmlspecialchars(rc045ContactTijd($uren['zondag'])); ?></div>
         <div class="info-closed-note is-animo info-weekend-unknown" id="info-weekend-unknown" role="status"></div>
         <div id="status-indicator"></div>
         <div class="info-hours-note" id="info-hours-note">
@@ -325,10 +318,6 @@
       <img width="2048" height="2048" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/basherbocht.jpg" alt="RC045 baan, de bocht" class="carousel-img" decoding="async">
     </div>
     <div class="carousel-slide">
-      <div class="carousel-slide-bg" data-bg="images/basherbocht3.jpg"></div>
-      <img width="2048" height="2048" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/basherbocht3.jpg" alt="RC045 baan, de bocht" class="carousel-img" decoding="async">
-    </div>
-    <div class="carousel-slide">
       <div class="carousel-slide-bg" data-bg="images/crawlerblauw2.jpg"></div>
       <img width="1825" height="1258" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlerblauw2.jpg" alt="RC045 crawler in actie" class="carousel-img" decoding="async">
     </div>
@@ -464,21 +453,21 @@
           <div class="hours-row" id="hours-wed-row">
             <span class="hours-day" id="hp-hours-wed" data-i18n="hours.wed">Woensdag</span>
             <span class="hours-time-wrap">
-              <span class="hours-time" id="hours-wed-time">19:00 – 22:00</span>
+              <span class="hours-time" id="hours-wed-time"><?php echo htmlspecialchars(rc045ContactTijd($uren['woensdag'])); ?></span>
               <span class="hours-closed-note" id="hours-wed-closed">🤝 Woensdag alleen bij voldoende animo</span>
             </span>
           </div>
           <div class="hours-row" id="hours-sat-row">
             <span class="hours-day" id="hp-hours-sat" data-i18n="hours.sat">Zaterdag</span>
             <span class="hours-time-wrap">
-              <span class="hours-time" id="hours-sat-time">11:00 – 15:00</span>
+              <span class="hours-time" id="hours-sat-time"><?php echo htmlspecialchars(rc045ContactTijd($uren['zaterdag'])); ?></span>
               <span class="hours-closed-note" id="hours-sat-closed">⛔ Deze zaterdag gesloten</span>
             </span>
           </div>
           <div class="hours-row" id="hours-sun-row">
             <span class="hours-day" id="hp-hours-sun" data-i18n="hours.sun">Zondag</span>
             <span class="hours-time-wrap">
-              <span class="hours-time" id="hours-sun-time">10:00 – 17:00</span>
+              <span class="hours-time" id="hours-sun-time"><?php echo htmlspecialchars(rc045ContactTijd($uren['zondag'])); ?></span>
               <span class="hours-closed-note" id="hours-sun-closed">⛔ Deze zondag gesloten</span>
             </span>
           </div>
