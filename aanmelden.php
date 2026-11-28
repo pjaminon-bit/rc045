@@ -85,8 +85,14 @@ $tarieven = [
         </div>
         <div class="form-group full">
           <label for="geboortedatum"><span data-i18n="form.dob">Geboortedatum</span> <span class="req">*</span></label>
-          <input type="date" id="geboortedatum" name="geboortedatum">
-          <div class="field-error" id="geboortedatum-error" data-i18n="err.required">Dit veld is verplicht</div>
+          <div class="geboortedatum-rij">
+            <input type="text" id="geboortedatum" inputmode="numeric" autocomplete="bday" maxlength="14" placeholder="dd / mm / jjjj" aria-describedby="geboortedatum-hint geboortedatum-error" aria-required="true">
+            <button type="button" class="geboortedatum-kalender" id="geboortedatum-kalenderknop" aria-label="Datum kiezen uit kalender" title="Datum kiezen uit kalender">📅</button>
+            <input type="date" id="geboortedatum-kalender" class="geboortedatum-native" tabindex="-1" aria-hidden="true" lang="nl" max="<?php echo htmlspecialchars($tarieven['vandaag']); ?>">
+          </div>
+          <input type="hidden" name="geboortedatum" id="geboortedatum-iso">
+          <div class="datum-hint" id="geboortedatum-hint" data-i18n="form.dob.hint">Bijvoorbeeld 31 / 12 / 2000</div>
+          <div class="field-error" id="geboortedatum-error" data-i18n="err.dob">Vul een geldige geboortedatum in (geen toekomstige datum).</div>
           <div class="jeugdlid-badge" id="jeugdlid-badge"></div>
         </div>
       </div>
@@ -309,6 +315,7 @@ $tarieven = [
       'hero.sub': 'Vul het formulier in om je aan te melden bij RC045. Na ontvangst nemen we zo snel mogelijk contact met je op.',
       'contrib.title': 'Jouw contributie {jaar}',
       'contrib.placeholder': 'Vul je geboortedatum in om de contributie te berekenen.',
+      'form.dob.hint': "Bijvoorbeeld 31 / 12 / 2000", 'err.dob': "Vul een geldige geboortedatum in (geen toekomstige datum).", 'form.dob.calendar': "Datum kiezen uit kalender",
       'form.personal': 'Persoonsgegevens', 'form.address': 'Adresgegevens',
       'form.contact': 'Contactgegevens', 'form.agreement': 'Akkoordverklaring',
       'form.firstname': 'Voornaam', 'form.lastname': 'Achternaam',
@@ -356,6 +363,7 @@ $tarieven = [
       'hero.sub': 'Fill in the form to register with RC045. We will contact you as soon as possible after receiving your registration.',
       'contrib.title': 'Your membership fee {jaar}',
       'contrib.placeholder': 'Enter your date of birth to calculate the membership fee.',
+      'form.dob.hint': "For example 31 / 12 / 2000", 'err.dob': "Enter a valid date of birth (not a future date).", 'form.dob.calendar': "Choose a date from the calendar",
       'form.personal': 'Personal details', 'form.address': 'Address details',
       'form.contact': 'Contact details', 'form.agreement': 'Declaration of agreement',
       'form.firstname': 'First name', 'form.lastname': 'Last name',
@@ -403,6 +411,7 @@ $tarieven = [
       'hero.sub': 'Fülle das Formular aus, um dich bei RC045 anzumelden. Nach Eingang melden wir uns so schnell wie möglich bei dir.',
       'contrib.title': 'Dein Mitgliedsbeitrag {jaar}',
       'contrib.placeholder': 'Gib dein Geburtsdatum ein, um den Mitgliedsbeitrag zu berechnen.',
+      'form.dob.hint': "Zum Beispiel 31 / 12 / 2000", 'err.dob': "Gib ein gültiges Geburtsdatum ein (kein zukünftiges Datum).", 'form.dob.calendar': "Datum aus dem Kalender wählen",
       'form.personal': 'Persönliche Daten', 'form.address': 'Adressdaten',
       'form.contact': 'Kontaktdaten', 'form.agreement': 'Einverständniserklärung',
       'form.firstname': 'Vorname', 'form.lastname': 'Nachname',
@@ -511,6 +520,9 @@ $tarieven = [
   function setLang(lang) {
     currentLang = lang;
     const t = i18n[lang];
+    const kalenderknop = document.getElementById('geboortedatum-kalenderknop');
+    kalenderknop.setAttribute('aria-label', t['form.dob.calendar']);
+    kalenderknop.title = t['form.dob.calendar'];
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
       if (t[key]) el.textContent = el.id === 'am-contrib-title' ? contributieKop(t[key]) : vulRekentabelTokens(t[key]);
@@ -652,10 +664,35 @@ $tarieven = [
     });
   }
 
+  // De zichtbare datum is altijd dag/maand/jaar, ongeacht browserlocale.
+  // ISO blijft de enige interne en verzonden datumvorm.
+  function geboortedatumNaarIso(tekst) {
+    tekst = String(tekst || '').trim();
+    let m = /^(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*[\/.-]\s*(\d{4})$/.exec(tekst);
+    if (!m) m = /^(\d{2})(\d{2})(\d{4})$/.exec(tekst);
+    if (!m) return '';
+    const dag = Number(m[1]), maand = Number(m[2]), jaar = Number(m[3]);
+    if (jaar < 1 || maand < 1 || maand > 12 || dag < 1) return '';
+    const d = new Date(0);
+    d.setUTCFullYear(jaar, maand - 1, dag);
+    if (d.getUTCFullYear() !== jaar || d.getUTCMonth() !== maand - 1 || d.getUTCDate() !== dag) return '';
+    const iso = m[3] + '-' + String(maand).padStart(2, '0') + '-' + String(dag).padStart(2, '0');
+    return iso <= tarieven.vandaag ? iso : '';
+  }
+  function geboortedatumWeergave(iso) {
+    return iso.split('-').reverse().join(' / ');
+  }
+  function synchroniseerGeboortedatum() {
+    const veld = document.getElementById('geboortedatum');
+    const iso = geboortedatumNaarIso(veld.value);
+    document.getElementById('geboortedatum-iso').value = iso;
+    return iso;
+  }
+
   function berekenContributie() {
     const t = i18n[currentLang];
     const maandNamen = getMaandNamen();
-    const geboortedatum = document.getElementById('geboortedatum').value;
+    const geboortedatum = synchroniseerGeboortedatum();
     const contentEl = document.getElementById('contributie-content');
     const badge = document.getElementById('jeugdlid-badge');
     if (!geboortedatum || geboortedatum > tarieven.vandaag) {
@@ -700,7 +737,31 @@ $tarieven = [
     contentEl.append(bedrag, sub, details);
   }
 
-  document.getElementById('geboortedatum').addEventListener('change', berekenContributie);
+  const datumVeld = document.getElementById('geboortedatum');
+  const datumKalender = document.getElementById('geboortedatum-kalender');
+  const datumKnop = document.getElementById('geboortedatum-kalenderknop');
+  datumVeld.addEventListener('input', berekenContributie);
+  datumVeld.addEventListener('change', berekenContributie);
+  datumVeld.addEventListener('blur', function() {
+    const iso = synchroniseerGeboortedatum();
+    if (iso) datumVeld.value = geboortedatumWeergave(iso);
+    setFieldError('geboortedatum', datumVeld.value.trim() !== '' && !iso);
+  });
+  datumKnop.addEventListener('click', function() {
+    datumKalender.value = synchroniseerGeboortedatum();
+    if (typeof datumKalender.showPicker === 'function') {
+      try { datumKalender.showPicker(); return; } catch (e) {}
+    }
+    datumKalender.focus();
+    datumKalender.click();
+  });
+  datumKalender.addEventListener('change', function() {
+    datumVeld.value = datumKalender.value ? geboortedatumWeergave(datumKalender.value) : '';
+    berekenContributie();
+    setFieldError('geboortedatum', datumVeld.value !== '' && !synchroniseerGeboortedatum());
+  });
+  // Ook bij herstel door de browser (autofill/terugknop).
+  window.addEventListener('pageshow', berekenContributie);
 
   // ===== FORMULIER VALIDATIE & VERZENDING =====
   const form = document.getElementById('aanmeld-form');
@@ -709,6 +770,7 @@ $tarieven = [
   function setFieldError(id, hasError) {
     const input = document.getElementById(id);
     const group = input.closest('.form-group');
+    input.setAttribute('aria-invalid', hasError ? 'true' : 'false');
     if (hasError) {
       input.classList.add('input-error');
       group.classList.add('has-error');
@@ -743,7 +805,7 @@ $tarieven = [
     // Check verplichte tekstvelden
     verplichteVelden.forEach(id => {
       const val = document.getElementById(id).value.trim();
-      if (!val) {
+      if (!val || (id === 'geboortedatum' && !synchroniseerGeboortedatum())) {
         setFieldError(id, true);
         if (!firstErrorEl) firstErrorEl = document.getElementById(id);
       }

@@ -37,9 +37,12 @@
     
     .form-group input, .form-group select { padding: 12px 16px; border: 1.5px solid var(--border); border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 15px; color: var(--text); background: var(--bg); transition: border-color 0.2s, box-shadow 0.2s; outline: none; width: 100%; }
     
-    /* Safari (iOS) duwt de waarde van een datumveld standaard naar rechts en
-       maakt het veld zo breed als de kolom. Links uitlijnen en begrenzen. */
-    .form-group input[type="date"] { -webkit-appearance: none; appearance: none; text-align: left; max-width: 240px; min-height: 46px; }
+    .geboortedatum-rij { display: flex; align-items: stretch; gap: 8px; position: relative; max-width: 300px; }
+    .geboortedatum-rij #geboortedatum { flex: 1; min-width: 0; min-height: 46px; font-size: 16px; }
+    .geboortedatum-kalender { flex: 0 0 46px; min-height: 46px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; cursor: pointer; }
+    .geboortedatum-kalender:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+    .form-group input.geboortedatum-native { position: absolute; right: 0; top: 0; width: 46px; height: 46px; min-height: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; font-size: 16px; }
+    .datum-hint { font-size: 13px; color: var(--muted); margin-top: 4px; }
 
     .form-group input:focus, .form-group select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(58,122,119,0.12); }
     
