@@ -107,6 +107,14 @@ for(const width of widths){
   }
 }
 if(!diagnostic){
+  for (const width of [320, 390, 700, 701, 1440]) {
+    await viewport(width);
+    await evaluate("document.getElementById('lidmaatschap').scrollIntoView({block:'start',behavior:'instant'})");
+    await delay(800);
+    const anchor = await evaluate("(()=>({gap:document.getElementById('hp-pricing-title').getBoundingClientRect().top-document.getElementById('main-nav').getBoundingClientRect().bottom,hashTarget:document.querySelector('#lidmaatschap')!==null}))()");
+    assert.ok(anchor.hashTarget && anchor.gap>=12 && anchor.gap<=45,'Anchorpositie lidmaatschap bij '+width+'px: '+JSON.stringify(anchor));
+  }
+  await evaluate("window.scrollTo({top:0,behavior:'instant'})");
   for(const width of [320,375,700,900,1100,1200]){
     await viewport(width);
     for(const theme of ['licht','donker']){
