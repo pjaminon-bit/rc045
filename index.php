@@ -7,8 +7,9 @@ $uren = $contact['openingstijden'];
 require_once __DIR__ . '/paneel-hulp.php';
 $tarief = rekentabelLees();
 $tariefJaar = (int) $tarief['jaar'];
-// Kondig de vastgestelde 2027-tarieven nu al aan op de lidmaatschapskaart.
-$kaartTariefJaar = max(2027, $tariefJaar);
+// Toon op de homepage uitsluitend het tarief van het lopende kalenderjaar.
+// De aanmeldberekening en toekomstige tarieven blijven onafhankelijk hiervan.
+$kaartTariefJaar = $tariefJaar;
 ?><!DOCTYPE html>
 <html lang="<?php echo rc045Taal(); ?>">
 <head>
