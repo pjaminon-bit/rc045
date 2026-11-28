@@ -23,18 +23,18 @@
         'feat3.title': 'Jump-track', 'feat3.text': 'Volle gas over de schans! Voor wie van actie houdt.',
         'feat4.title': 'Voor iedereen', 'feat4.text': 'Vanaf 4 jaar is iedereen welkom!',
         'about.storylink': 'Lees het ontstaansverhaal →', 'about.medialink': 'RC045 in de media →', 'about.photos.title': 'Crawlerparcours',
-        'pricing.day': "Per dag", 'pricing.year': "Per jaar", 'pricing.visit': "Een dag kennismaken", 'pricing.join': "Het hele jaar rijden",
+        'pricing.year': "per jaar", 'pricing.visit': "Een dag kennismaken", 'pricing.join': "Het hele jaar rijden",
         'pricing.label': 'Meedoen', 'pricing.title': 'Lid worden of een keer komen kijken?',
         'pricing.sub': 'Je kunt altijd eerst als gast komen rijden om te ervaren of het iets voor jou is. Daarna kun je eventueel lid worden en volop genieten van onze banen.',
         'guest.tag': 'Gastrijden', 'guest.title': 'Kom eens gastrijden!',
         'guest.text': 'Rij een hele dag mee op onze baan zonder lidmaatschap. Check onze openingstijden en kom gewoon langs, meld je wel even bij een (bestuurs)lid als je er bent!',
         'guest.adult': 'Volwassene (16+)', 'guest.youth': 'Jeugd (t/m 15 jaar)', 'guest.group': 'Groepen krijgen korting!',
-        'guest.btn': 'Stuur ons een berichtje →',
+        'guest.btn': 'Stuur ons een berichtje',
         'guest.notes': 'Begeleiding door ouder/verzorger verplicht voor -16 jaar. Tijdens besloten- of ledenevenementen is gastrijden niet mogelijk.\nKom je met 4 of meer personen? Meld je dan van te voren via het contactformulier of bestuur@rc045.nl.',
         'member.tag': 'Lidmaatschap', 'member.title': 'Word lid van RC045',
         'member.text': 'Onbeperkt rijden op alle banen, toegang tot de groepsapp, kennis delen met medehobbyisten en altijd iemand om je mee te helpen.',
-        'member.youth': 'Jeugdlid (t/m 15 jaar)', 'member.senior': 'Seniorlid (16+)', 'member.fee': 'Eenmalige inschrijfkosten',
-        'member.btn': 'Ik wil graag lid worden! →',
+        'member.youth': 'Jeugdlid (t/m 15 jaar)', 'member.senior': 'Lid (16+)', 'member.fee': 'Eenmalige inschrijfkosten',
+        'member.btn': 'Lid worden!',
         'member.notes': 'Contributie pro-rata: je betaalt alleen voor de resterende maanden van het jaar.',
         'track.label': 'Onze locatie', 'track.title': 'De baan in Eygelshoven',
         'track.p1': 'Ons terrein bevindt zich op het perceel van Kok Lexmond in Eygelshoven (Kerkrade). We beschikken over meerdere banen: een race-circuit, een crawler-parcours, en een jump-track voor de echte thrill-seekers.',
@@ -99,18 +99,18 @@
         'feat3.title': 'Jump track', 'feat3.text': 'Full throttle over the ramp! For those who love action.',
         'feat4.title': 'For everyone', 'feat4.text': 'From age 4, everyone is welcome!',
         'about.storylink': 'Read our story →', 'about.medialink': 'RC045 in the media →', 'about.photos.title': 'Crawler course',
-        'pricing.day': "Per day", 'pricing.year': "Per year", 'pricing.visit': "Try it for a day", 'pricing.join': "Ride all year",
+        'pricing.year': "per year", 'pricing.visit': "Try it for a day", 'pricing.join': "Ride all year",
         'pricing.label': 'Join us', 'pricing.title': 'Become a member or come and have a look?',
         'pricing.sub': 'You can always come as a guest first to see if it suits you. After that, you can become a member and enjoy our tracks to the fullest.',
         'guest.tag': 'Guest riding', 'guest.title': 'Come for a guest ride!',
         'guest.text': 'Ride all day on our track without a membership. Check our opening hours and just show up, and check in with a club member when you arrive!',
         'guest.adult': 'Adult (16+)', 'guest.youth': 'Youth (up to 15)', 'guest.group': 'Groups get a discount!',
-        'guest.btn': 'Send us a message →',
+        'guest.btn': 'Send us a message',
         'guest.notes': 'Supervision by a parent or guardian required for under 16. Not available during private or members-only events.\nComing with 4 or more people? Please let us know in advance via the contact form or bestuur@rc045.nl.',
         'member.tag': 'Membership', 'member.title': 'Become a member of RC045',
         'member.text': 'Unlimited riding on all tracks, access to the group app, sharing knowledge with fellow hobbyists, and always someone to help you out.',
-        'member.youth': 'Youth member (up to 15)', 'member.senior': 'Senior member (16+)', 'member.fee': 'One-time registration fee',
-        'member.btn': 'I would like to become a member! →',
+        'member.youth': 'Youth member (up to 15)', 'member.senior': 'Member (16+)', 'member.fee': 'One-time registration fee',
+        'member.btn': 'Become a member!',
         'member.notes': 'Pro-rata membership: you only pay for the remaining months of the year.',
         'track.label': 'Our location', 'track.title': 'The track in Eygelshoven',
         'track.p1': 'Our grounds are located on the Kok Lexmond site in Eygelshoven (Kerkrade). We have multiple tracks: a race circuit, a crawler course, and a jump track for the real thrill-seekers.',
@@ -175,18 +175,18 @@
         'feat3.title': 'Sprungstrecke', 'feat3.text': 'Vollgas über die Rampe! Für alle, die Action lieben.',
         'feat4.title': 'Für alle', 'feat4.text': 'Ab 4 Jahren ist jeder willkommen!',
         'about.storylink': 'Unsere Geschichte →', 'about.medialink': 'RC045 in den Medien →', 'about.photos.title': 'Crawler-Parcours',
-        'pricing.day': "Pro Tag", 'pricing.year': "Pro Jahr", 'pricing.visit': "Ein Tag zum Kennenlernen", 'pricing.join': "Das ganze Jahr fahren",
+        'pricing.year': "pro Jahr", 'pricing.visit': "Ein Tag zum Kennenlernen", 'pricing.join': "Das ganze Jahr fahren",
         'pricing.label': 'Mitmachen', 'pricing.title': 'Mitglied werden oder einfach vorbeischauen?',
         'pricing.sub': 'Du kannst zunächst als Gast fahren, um zu sehen, ob es dir gefällt. Danach kannst du Mitglied werden und unsere Strecken in vollen Zügen genießen.',
         'guest.tag': 'Gastfahren', 'guest.title': 'Komm mal als Gast fahren!',
         'guest.text': 'Fahre einen ganzen Tag auf unserer Strecke ohne Mitgliedschaft. Schau einfach vorbei, melde dich beim Ankommen kurz bei einem Vereinsmitglied!',
         'guest.adult': 'Erwachsener (16+)', 'guest.youth': 'Jugend (bis 15 Jahre)', 'guest.group': 'Gruppen bekommen Rabatt!',
-        'guest.btn': 'Schick uns eine Nachricht →',
+        'guest.btn': 'Schick uns eine Nachricht',
         'guest.notes': 'Begleitung durch Elternteil oder Erziehungsberechtigte für unter 16 Jahre erforderlich. Nicht möglich bei geschlossenen Veranstaltungen.\nKommst du mit 4 oder mehr Personen? Melde dich dann immer vorher über das Kontaktformular oder bestuur@rc045.nl.',
         'member.tag': 'Mitgliedschaft', 'member.title': 'Werde Mitglied bei RC045',
         'member.text': 'Unbegrenztes Fahren auf allen Strecken, Zugang zur Gruppen-App, Wissensaustausch mit Gleichgesinnten und immer jemand zum Helfen.',
-        'member.youth': 'Jugendmitglied (bis 15 Jahre)', 'member.senior': 'Seniorenmitglied (16+)', 'member.fee': 'Einmalige Anmeldegebühr',
-        'member.btn': 'Ich möchte gerne Mitglied werden! →',
+        'member.youth': 'Jugendmitglied (bis 15 Jahre)', 'member.senior': 'Mitglied (16+)', 'member.fee': 'Einmalige Anmeldegebühr',
+        'member.btn': 'Mitglied werden!',
         'member.notes': 'Anteilige Mitgliedschaft: Du zahlst nur für die verbleibenden Monate des Jahres.',
         'track.label': 'Unser Standort', 'track.title': 'Die Strecke in Eygelshoven',
         'track.p1': 'Unser Gelände befindet sich auf dem Kok Lexmond Grundstück in Eygelshoven (Kerkrade). Wir haben mehrere Strecken: einen Rennkurs, einen Crawler-Parcours und eine Sprungstrecke für echte Adrenalin-Junkies.',
@@ -692,6 +692,14 @@
         // verderop), dus die krijgt geen hp-form-send maar hergebruikt dat id.
         var elId = veld === 'form_send' ? 'form-btn' : 'hp-' + veld.replace(/_/g, '-');
         var el = document.getElementById(elId);
+        // Oude opgeslagen CMS-teksten mogen de nieuwe benamingen niet terugzetten.
+        if (veld === 'member_senior') tekst = String(tekst).replace(/seniorlid/gi, 'Lid').replace(/senior member/gi, 'Member').replace(/seniorenmitglied/gi, 'Mitglied');
+        if (veld === 'guest_btn') tekst = String(tekst).replace(/\s*→\s*$/, '').trim();
+        if (veld === 'member_btn') {
+          const oud = /^(?:Ik wil graag lid worden!|I would like to become a member!|Ich möchte gerne Mitglied werden!)\s*→?\s*$/i;
+          if (oud.test(String(tekst).trim())) tekst = i18n[currentLang]['member.btn'];
+          else tekst = String(tekst).replace(/\s*→\s*$/, '').trim();
+        }
         if (el) el.textContent = tekst;
       });
     }

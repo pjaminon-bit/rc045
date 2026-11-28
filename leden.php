@@ -2207,7 +2207,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
                   // Jeugd/senior staat alleen berekend in de Leeftijd-kolom, niet als los
                   // veld in de data, dus die moet je er hier los bij zoeken zodat "jeugdlid"
                   // of "senior" typen ook echt iets oplevert.
-                  $zoekJeugd = $jeugd === true ? 'jeugdlid jeugd' : ($jeugd === false ? 'senior seniorlid' : '');
+                  $zoekJeugd = $jeugd === true ? 'jeugdlid jeugd' : ($jeugd === false ? 'senior lid' : '');
                   $rolTekst = ledenRolTekst($l, $ledenCommissieLijst);
                   // "bestuur" en "bestuurslid" moeten ook een voorzitter of
                   // penningmeester opleveren, want die zijn dat ook.

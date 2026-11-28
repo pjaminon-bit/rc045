@@ -82,6 +82,13 @@ for(const width of widths){
     assert.ok(prijzen.scroll<=prijzen.width+1,'Prijzenpaneel loopt buiten beeld bij '+width);
     assert.ok(prijzen.guest?.includes('#contact') && prijzen.member?.includes('aanmelden.html'),'Acties behouden');
     assert.ok(prijzen.senior?.startsWith('€') && prijzen.jeugd?.startsWith('€'),'Dynamische tarieven zichtbaar');
+    const prijsLabels = await evaluate(`(()=>({header:[...document.querySelectorAll('.pricing-comparison thead .pricing-unit')].map(e=>e.textContent.trim()),units:[...document.querySelectorAll('.pricing-price-unit')].map(e=>e.textContent.trim()),adult:document.querySelector('#hp-member-senior').textContent,guest:document.querySelector('#hp-guest-btn').textContent,member:document.querySelector('#hp-member-btn').textContent}))()`);
+    assert.equal(prijsLabels.header.length,1,'Alleen jaartal in de header');
+    assert.match(prijsLabels.header[0],/^\d{4}$/);
+    assert.deepEqual(prijsLabels.units,['per jaar','per jaar']);
+    assert.equal(prijsLabels.adult,'Lid (16+)');
+    assert.equal(prijsLabels.guest,'Stuur ons een berichtje');
+    assert.equal(prijsLabels.member,'Lid worden!');
   }
   const desktop=m['.nav-links'].display!=='none';
   const logo=m['.nav-logo'],links=m['.nav-links'],tools=m['.nav-tools'],hamb=m['#hamburger'],inner=m['.nav-inner'];

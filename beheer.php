@@ -326,15 +326,15 @@ $homepageVelden = [
   'guest_adult'  => ['"Lidmaatschap": Gastrijden, prijsregel "Volwassene (16+)"', 'tekst'],
   'guest_youth'  => ['"Lidmaatschap": Gastrijden, prijsregel "Jeugd (t/m 15 jaar)"', 'tekst'],
   'guest_group'  => ['"Lidmaatschap": Gastrijden, prijsregel "Groepen krijgen korting!"', 'tekst'],
-  'guest_btn'    => ['"Lidmaatschap": knoptekst onder Gastrijden ("Stuur ons een berichtje →")', 'tekst', 'De pijl (→) staat in de tekst zelf, die moet je dus meetypen.'],
+  'guest_btn'    => ['"Lidmaatschap": knoptekst onder Gastrijden ("Stuur ons een berichtje")', 'tekst'],
   'guest_note'   => ['"Lidmaatschap": kleine notitie onder Gastrijden', 'blok', 'Zet een tweede regel (Enter) voor een apart, opvallend blokje, bijvoorbeeld voor de melding over groepen van 4+.'],
   'member_tag'   => ['"Lidmaatschap": labeltje boven de lidmaatschapskaart ("Lidmaatschap")', 'tekst'],
   'member_title' => ['"Lidmaatschap": titel bij het lidmaatschap ("Word lid van RC045")', 'tekst'],
   'member_text'  => ['"Lidmaatschap": omschrijving bij het lidmaatschap', 'blok'],
   'member_youth' => ['"Lidmaatschap": prijsregel "Jeugdlid (t/m 15 jaar)"', 'tekst'],
-  'member_senior' => ['"Lidmaatschap": prijsregel "Seniorlid (16+)"', 'tekst'],
+  'member_senior' => ['"Lidmaatschap": prijsregel "Lid (16+)"', 'tekst'],
   'member_fee'   => ['"Lidmaatschap": prijsregel "Eenmalige inschrijfkosten"', 'tekst'],
-  'member_btn'   => ['"Lidmaatschap": knoptekst onder het lidmaatschap ("Ik wil graag lid worden!")', 'tekst'],
+  'member_btn'   => ['"Lidmaatschap": knoptekst onder het lidmaatschap ("Lid worden!")', 'tekst'],
   'member_note'  => ['"Lidmaatschap": kleine notitie onder het lidmaatschap', 'blok'],
 
   'nav_about'      => ['Navigatiemenu: "Over ons"', 'tekst', 'Deze tekst wordt ook gebruikt voor de link "Over ons" in de footer.'],
@@ -1965,6 +1965,14 @@ $homepageData = $homepageStandaard;
 if (file_exists($homepageBestand)) {
   $json = json_decode(file_get_contents($homepageBestand), true);
   if (is_array($json)) $homepageData = vulStandaardAan($homepageStandaard, $json);
+  // Toon de gemigreerde teksten ook in het beheer; de overige CMS-inhoud blijft behouden.
+  foreach (['nl','en','de'] as $taal) {
+    $homepageData['member_senior'][$taal] = str_ireplace(['Seniorlid','Senior member','Seniorenmitglied'], ['Lid','Member','Mitglied'], (string) ($homepageData['member_senior'][$taal] ?? ''));
+    $homepageData['guest_btn'][$taal] = trim(preg_replace('/\s*→\s*$/u', '', (string) ($homepageData['guest_btn'][$taal] ?? '')));
+    $knoptekst = trim((string) ($homepageData['member_btn'][$taal] ?? ''));
+    $homepageData['member_btn'][$taal] = preg_match('/^(?:Ik wil graag lid worden!|I would like to become a member!|Ich möchte gerne Mitglied werden!)\s*→?\s*$/iu', $knoptekst)
+      ? $homepageStandaard['member_btn'][$taal] : trim(preg_replace('/\s*→\s*$/u', '', $knoptekst));
+  }
 }
 $ontstaanData = $ontstaanStandaard;
 if (file_exists($ontstaanBestand)) {
