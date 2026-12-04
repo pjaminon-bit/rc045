@@ -15,6 +15,7 @@
         'hero.btn.member': 'Lid worden!', 'hero.btn.more': 'Meer over ons',
         'update.label': '📣 Actueel:', 'info.hours': 'Openingstijden', 'info.location': 'Locatie', 'info.membership': 'Lidmaatschap', 'info.weather': 'Weer in Eygelshoven',
         'hours.updated': 'laatst bijgewerkt',
+        'hours.info': 'Toelichting openingstijden',
         'about.label': 'Wie zijn wij', 'about.title': 'Dé RC-vereniging van Zuid-Limburg',
         'about.p1': 'RC045 is een actieve vereniging voor liefhebbers van radiografisch bestuurbare auto\'s. We rijden met elektrische RC-auto\'s in alle schalen. Of je nu net begint of al jaren rijdt: bij ons ben je welkom.',
         'about.p2': 'We beschikken over een eigen baan in Eygelshoven, op het terrein van Kok Lexmond. Naast de basher baan hebben we ook een enorm crawler-parcours en een jump-track.',
@@ -91,6 +92,7 @@
         'hero.btn.member': 'Become a member!', 'hero.btn.more': 'More about us',
         'update.label': '📣 Update:', 'info.hours': 'Opening hours', 'info.location': 'Location', 'info.membership': 'Membership', 'info.weather': 'Weather in Eygelshoven',
         'hours.updated': 'last updated',
+        'hours.info': 'Opening hours information',
         'about.label': 'Who we are', 'about.title': 'The RC club of South Limburg',
         'about.p1': 'RC045 is an active club for enthusiasts of radio-controlled cars. We drive electric RC cars in all scales. Whether you\'re just starting out or have been racing for years: you\'re welcome here.',
         'about.p2': 'We have our own track in Eygelshoven, on the grounds of Kok Lexmond. Besides the basher track, we also have a huge crawler course and a jump track.',
@@ -167,6 +169,7 @@
         'hero.btn.member': 'Mitglied werden!', 'hero.btn.more': 'Mehr über uns',
         'update.label': '📣 Aktuell:', 'info.hours': 'Öffnungszeiten', 'info.location': 'Standort', 'info.membership': 'Mitgliedschaft', 'info.weather': 'Wetter in Eygelshoven',
         'hours.updated': 'zuletzt aktualisiert',
+        'hours.info': 'Hinweis zu den Öffnungszeiten',
         'about.label': 'Wer wir sind', 'about.title': 'Der RC-Verein in Südlimburg',
         'about.p1': 'RC045 ist ein aktiver Verein für Liebhaber von ferngesteuerten Autos. Wir fahren elektrische RC-Autos in allen Maßstäben. Ob Anfänger oder Erfahrener, bei uns bist du willkommen.',
         'about.p2': 'Wir haben eine eigene Strecke in Eygelshoven auf dem Gelände von Kok Lexmond. Neben der Basher-Strecke gibt es auch einen riesigen Crawler-Parcours und eine Sprungstrecke.',
@@ -983,7 +986,7 @@
       if (!isAfwijkend(status)) {
         // Bestanden van vóór het keuzemenu hadden alleen een onderhoudsvinkje.
         if (dag && dag.gesloten) status = 'onderhoud';
-        else return terugval;
+        else return status === 'open' ? 'open' : terugval;
       }
       if (isAnimo(status)) return status;
       // beheer.php zet er een vervalmoment bij: de betreffende dag om 20:00.
@@ -1041,18 +1044,33 @@
         el.appendChild(melding);
       }
     }
-    // Zet de markering en de melding op een regel in de openingstijden-kaart.
+    document.querySelectorAll('.hours-info').forEach(function(knop) {
+      knop.addEventListener('click', function() {
+        const open = knop.getAttribute('aria-expanded') !== 'true';
+        knop.setAttribute('aria-expanded', String(open));
+        document.getElementById(knop.getAttribute('aria-controls')).hidden = !open;
+      });
+    });
+
     function zetHoursRij(rijId, meldingId, dagSleutel, status, t, beideDagenOnbekend) {
-      var rij = document.getElementById(rijId);
-      if (rij) {
-        rij.classList.toggle('is-gesloten', isDicht(status));
-        rij.classList.toggle('is-leden', status === 'leden');
-        rij.classList.toggle('is-animo', isAnimo(status) || isOnbekend(status));
-        rij.classList.toggle('is-onbekend', isOnbekend(status));
-        rij.classList.toggle('is-weekend-samen', !!beideDagenOnbekend && isOnbekend(status));
+      const rij = document.getElementById(rijId);
+      const knop = rij.querySelector('.hours-info');
+      const melding = document.getElementById(meldingId);
+      const animo = isAnimo(status);
+      rij.classList.toggle('is-gesloten', isDicht(status));
+      rij.classList.toggle('is-leden', status === 'leden');
+      rij.classList.toggle('is-animo', animo);
+      rij.classList.toggle('is-onbekend', isOnbekend(status));
+      knop.hidden = !animo;
+      knop.setAttribute('aria-label', t['hours.info'] + ', ' + t['hours.' + dagSleutel]);
+      if (!animo) knop.setAttribute('aria-expanded', 'false');
+      if (animo) {
+        melding.textContent = t['hours.' + dagSleutel] + ' ' + t[statusSleutels[status]];
+        melding.hidden = knop.getAttribute('aria-expanded') !== 'true';
+      } else {
+        melding.textContent = status === 'open' ? '' : statusTekst(status, dagSleutel, t);
+        melding.hidden = status === 'open' || (beideDagenOnbekend && isOnbekend(status));
       }
-      var melding = document.getElementById(meldingId);
-      if (melding && status !== 'open') melding.textContent = statusTekst(status, dagSleutel, t);
     }
     // Structured data komt server-side uit dezelfde contactconfiguratie.
     function renderContact() {

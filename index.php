@@ -465,26 +465,17 @@ $kaartTariefJaar = $tariefJaar;
           <div class="actueel-hours" id="actueel-hours">
             <strong id="hp-update-label" data-i18n="update.label">📣 Actueel:</strong> <span class="actueel-hours-text" id="actueel-hours-text"></span>
           </div>
-          <div class="hours-row" id="hours-wed-row">
-            <span class="hours-day" id="hp-hours-wed" data-i18n="hours.wed">Woensdag</span>
-            <span class="hours-time-wrap">
-              <span class="hours-time" id="hours-wed-time"><?php echo htmlspecialchars(rc045ContactTijd($uren['woensdag'])); ?></span>
-              <span class="hours-closed-note" id="hours-wed-closed">🤝 Woensdag alleen bij voldoende animo</span>
-            </span>
-          </div>
-          <div class="hours-row" id="hours-sat-row">
-            <span class="hours-day" id="hp-hours-sat" data-i18n="hours.sat">Zaterdag</span>
-            <span class="hours-time-wrap">
-              <span class="hours-time" id="hours-sat-time"><?php echo htmlspecialchars(rc045ContactTijd($uren['zaterdag'])); ?></span>
-              <span class="hours-closed-note" id="hours-sat-closed">⛔ Deze zaterdag gesloten</span>
-            </span>
-          </div>
-          <div class="hours-row" id="hours-sun-row">
-            <span class="hours-day" id="hp-hours-sun" data-i18n="hours.sun">Zondag</span>
-            <span class="hours-time-wrap">
-              <span class="hours-time" id="hours-sun-time"><?php echo htmlspecialchars(rc045ContactTijd($uren['zondag'])); ?></span>
-              <span class="hours-closed-note" id="hours-sun-closed">⛔ Deze zondag gesloten</span>
-            </span>
+          <div class="hours-table">
+            <?php foreach (['wed' => 'woensdag', 'sat' => 'zaterdag', 'sun' => 'zondag'] as $key => $dag): ?>
+              <div class="hours-row" id="hours-<?= $key ?>-row">
+                <div class="hours-day-cell">
+                  <span class="hours-day" id="hp-hours-<?= $key ?>" data-i18n="hours.<?= $key ?>"><?= ucfirst($dag) ?></span>
+                  <button type="button" class="hours-info" aria-expanded="false" aria-controls="hours-<?= $key ?>-closed" hidden><span aria-hidden="true">i</span></button>
+                </div>
+                <span class="hours-time" id="hours-<?= $key ?>-time"><?= htmlspecialchars(rc045ContactTijd($uren[$dag])) ?></span>
+                <span class="hours-closed-note" id="hours-<?= $key ?>-closed" hidden></span>
+              </div>
+            <?php endforeach; ?>
           </div>
           <div class="hours-weekend-note" id="hours-weekend-unknown" role="status"></div>
           <ul class="hours-note">
