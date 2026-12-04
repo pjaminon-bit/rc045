@@ -779,14 +779,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ingelogd) {
           'lidmaatschap_vanaf' => kort($_POST['lidmaatschap_vanaf'] ?? '', 60),
           'email' => $email,
           'facebook' => $facebook,
-          // Toont op de website wanneer de openingstijden voor het laatst zijn
-          // aangepast ("Laatste update: ..." bij de openingstijden-kaart en de
-          // info-balk). Dit formulier bevat ook adres/e-mail/Facebook, dus deze
-          // tijd verschuift strikt genomen ook als alleen dat wijzigt, maar in
-          // de praktijk wordt dit formulier vrijwel altijd voor de
-          // openingstijden zelf gebruikt.
           'updated' => date('c'),
         ];
+        $contactData['openingstijden_bijgewerkt'] = contactUrenBijgewerkt(
+          contactBeheerLees($contactBestand), $contactData['openingstijden']
+        );
         if (schrijfJson($contactBestand, $contactData)) {
           $melding['contact'] = 'Opgeslagen. De contactgegevens en openingstijden op de website zijn bijgewerkt.';
           $meldingType['contact'] = 'ok';
@@ -1764,6 +1761,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ingelogd) {
           // schrijfJson()/schrijfGebruikers() maken zelf, vóórdat ze
           // overschrijven, ook weer een back-up: de huidige (net te vervangen)
           // versie gaat dus niet verloren, ook dit herstel is terug te draaien.
+          if ($sleutel === 'contact' && is_array($herstelData)) {
+            $herstelData['openingstijden_bijgewerkt'] = contactUrenBijgewerkt(
+              contactBeheerLees($contactBestand), contactBeheerLees($backupPad)['openingstijden']
+            );
+          }
           $gelukt = $info['schrijffunctie'] === 'schrijfGebruikers'
             ? schrijfGebruikers($info['pad'], $herstelData)
             : schrijfJson($info['pad'], $herstelData);
@@ -1881,56 +1883,7 @@ if (file_exists($sponsorBestand)) {
 // principe (en dezelfde itemBlokToevoegen()-knop) geldt hier.
 $sponsorData[] = ['name' => '', 'url' => '', 'logo' => ''];
 
-$contactData = $contactStandaard;
-if (file_exists($contactBestand)) {
-  $json = json_decode(file_get_contents($contactBestand), true);
-  if (is_array($json)) {
-    $contactData = array_merge($contactStandaard, $json);
-    $contactData['openingstijden'] = array_merge($contactStandaard['openingstijden'], $json['openingstijden'] ?? []);
-    // Alle drie de dagen horen een ['van' => ..., 'tot' => ...] paar te zijn.
-    // Stond er nog een oude losse tekst (van vóór het keuzemenu), dan geldt de
-    // standaard tijd als uitgangspunt in plaats van dat de pagina crasht.
-    $statusOpties = contactStatusOpties();
-    $nuMoment = new DateTime('now', new DateTimeZone('Europe/Amsterdam'));
-    foreach (['woensdag', 'zaterdag', 'zondag'] as $dag) {
-      if (!is_array($contactData['openingstijden'][$dag] ?? null)) {
-        // Woensdag was eerder een vrij tekstveld. Die tekst kan niet naar
-        // tijden worden omgerekend, dus daar geldt de standaard voor.
-        $contactData['openingstijden'][$dag] = $contactStandaard['openingstijden'][$dag];
-      } else {
-        // Bestanden van vóór het keuzemenu hebben alleen van/tot, of nog het
-        // oude onderhoudsvinkje. Die worden hier omgezet naar een stand.
-        $oud = $contactData['openingstijden'][$dag];
-        $contactData['openingstijden'][$dag] = array_merge($contactStandaard['openingstijden'][$dag], $oud);
-        // De stand waar een dag op terugvalt zodra een tijdelijke melding
-        // vervalt. Voor woensdag is dat 'animo', voor het weekend 'open'.
-        $terugval = $contactStandaard['openingstijden'][$dag]['status'];
-        $status = $contactData['openingstijden'][$dag]['status'] ?? '';
-        if (!isset($statusOpties[$status])) {
-          $contactData['openingstijden'][$dag]['status'] = !empty($oud['gesloten']) ? 'onderhoud' : $terugval;
-        }
-        unset($contactData['openingstijden'][$dag]['gesloten']);
-
-        // Is het vervalmoment voorbij, dan valt de dag terug op zijn vaste
-        // stand. De
-        // website doet hetzelfde, dus het beheerscherm laat zo hetzelfde zien.
-        // Het bestand wordt hier niet herschreven; dat gebeurt vanzelf bij de
-        // eerstvolgende keer opslaan.
-        $statusTot = $contactData['openingstijden'][$dag]['status_tot'] ?? '';
-        if (!in_array($contactData['openingstijden'][$dag]['status'], contactVasteStanden(), true) && $statusTot) {
-          try {
-            if (new DateTime($statusTot) <= $nuMoment) {
-              $contactData['openingstijden'][$dag]['status'] = $terugval;
-              $contactData['openingstijden'][$dag]['status_tot'] = '';
-            }
-          } catch (Exception $e) {
-            // Onleesbare datum: laat de stand staan zoals hij is.
-          }
-        }
-      }
-    }
-  }
-}
+$contactData = contactBeheerLees($contactBestand);
 
 $mediaData = $mediaStandaard;
 if (file_exists($mediaBestand)) {

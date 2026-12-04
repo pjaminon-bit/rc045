@@ -37,6 +37,35 @@ function contactVasteStanden() {
   return ['open', 'animo', 'animo_leden'];
 }
 
+// Vergelijk dezelfde effectieve tijden die het formulier toont, ook bij oude
+// contactbestanden en tijdelijke standen die inmiddels zijn verlopen.
+function contactBeheerLees($pad) {
+  $contact = rc045ContactLees($pad);
+  $standaard = rc045ContactStandaard()['openingstijden'];
+  $statusOpties = contactStatusOpties();
+  foreach ($contact['openingstijden'] as $dag => $waarden) {
+    $terugval = $standaard[$dag]['status'];
+    $status = $waarden['status'];
+    if (!isset($statusOpties[$status]) || !empty($waarden['gesloten'])) {
+      $status = !empty($waarden['gesloten']) ? 'onderhoud' : $terugval;
+    }
+    $waarden['status'] = $status;
+    $stand = in_array($status, contactVasteStanden(), true) ? $status : rc045ContactStand($waarden, $terugval);
+    $contact['openingstijden'][$dag] = [
+      'van' => $waarden['van'], 'tot' => $waarden['tot'], 'status' => $stand,
+      'status_tot' => in_array($stand, contactVasteStanden(), true) ? '' : $waarden['status_tot'],
+    ];
+  }
+  return $contact;
+}
+
+function contactUrenBijgewerkt($vorig, $openingstijden) {
+  if ($vorig['openingstijden'] == $openingstijden) {
+    return $vorig['openingstijden_bijgewerkt'] ?? '';
+  }
+  return (new DateTimeImmutable('now', new DateTimeZone('Europe/Amsterdam')))->format('d-m-Y H:i');
+}
+
 // Het moment waarop een tijdelijke melding vanzelf vervalt: de eerstvolgende
 // keer dat die dag zich voordoet, om 20:00. Wordt de stand op zaterdagochtend
 // gezet, dan geldt hij diezelfde zaterdag; wordt hij zaterdagavond na achten

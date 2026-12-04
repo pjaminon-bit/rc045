@@ -14,7 +14,7 @@
         'nav.location': 'Locatie', 'nav.photobook': 'Fotoboek', 'nav.contact': 'Contact', 'nav.join': 'Lid worden', 'hero.intro': 'Wij zijn een gezellige vereniging uit het zuiden van Limburg voor liefhebbers van elektrisch aangedreven, radiografisch bestuurbare auto\'s. Voor beginners én ervaren hobbyisten. Jong én oud.',
         'hero.btn.member': 'Lid worden!', 'hero.btn.more': 'Meer over ons',
         'update.label': '📣 Actueel:', 'info.hours': 'Openingstijden', 'info.location': 'Locatie', 'info.membership': 'Lidmaatschap', 'info.weather': 'Weer in Eygelshoven',
-        'info.hours.note': 'Op vrijdag passen we onze actuele openingstijden aan.',
+        'hours.updated': 'laatst bijgewerkt',
         'about.label': 'Wie zijn wij', 'about.title': 'Dé RC-vereniging van Zuid-Limburg',
         'about.p1': 'RC045 is een actieve vereniging voor liefhebbers van radiografisch bestuurbare auto\'s. We rijden met elektrische RC-auto\'s in alle schalen. Of je nu net begint of al jaren rijdt: bij ons ben je welkom.',
         'about.p2': 'We beschikken over een eigen baan in Eygelshoven, op het terrein van Kok Lexmond. Naast de basher baan hebben we ook een enorm crawler-parcours en een jump-track.',
@@ -90,7 +90,7 @@
         'nav.location': 'Location', 'nav.photobook': 'Photo book', 'nav.contact': 'Contact', 'nav.join': 'Become a member', 'hero.intro': 'We are a friendly club from the south of Limburg for enthusiasts of electrically powered, radio-controlled cars. For beginners and experienced hobbyists alike. Young and old.',
         'hero.btn.member': 'Become a member!', 'hero.btn.more': 'More about us',
         'update.label': '📣 Update:', 'info.hours': 'Opening hours', 'info.location': 'Location', 'info.membership': 'Membership', 'info.weather': 'Weather in Eygelshoven',
-        'info.hours.note': 'We update our opening hours every Friday.',
+        'hours.updated': 'last updated',
         'about.label': 'Who we are', 'about.title': 'The RC club of South Limburg',
         'about.p1': 'RC045 is an active club for enthusiasts of radio-controlled cars. We drive electric RC cars in all scales. Whether you\'re just starting out or have been racing for years: you\'re welcome here.',
         'about.p2': 'We have our own track in Eygelshoven, on the grounds of Kok Lexmond. Besides the basher track, we also have a huge crawler course and a jump track.',
@@ -166,7 +166,7 @@
         'nav.location': 'Standort', 'nav.photobook': 'Fotobuch', 'nav.contact': 'Kontakt', 'nav.join': 'Mitglied werden', 'hero.intro': 'Wir sind ein freundlicher Verein aus dem Süden von Limburg für Liebhaber von elektrisch angetriebenen, ferngesteuerten Autos. Für Anfänger und erfahrene Hobbyisten. Jung und Alt.',
         'hero.btn.member': 'Mitglied werden!', 'hero.btn.more': 'Mehr über uns',
         'update.label': '📣 Aktuell:', 'info.hours': 'Öffnungszeiten', 'info.location': 'Standort', 'info.membership': 'Mitgliedschaft', 'info.weather': 'Wetter in Eygelshoven',
-        'info.hours.note': 'Freitags aktualisieren wir unsere Öffnungszeiten.',
+        'hours.updated': 'zuletzt aktualisiert',
         'about.label': 'Wer wir sind', 'about.title': 'Der RC-Verein in Südlimburg',
         'about.p1': 'RC045 ist ein aktiver Verein für Liebhaber von ferngesteuerten Autos. Wir fahren elektrische RC-Autos in allen Maßstäben. Ob Anfänger oder Erfahrener, bei uns bist du willkommen.',
         'about.p2': 'Wir haben eine eigene Strecke in Eygelshoven auf dem Gelände von Kok Lexmond. Neben der Basher-Strecke gibt es auch einen riesigen Crawler-Parcours und eine Sprungstrecke.',
@@ -1039,6 +1039,11 @@
       if (!contactData) return;
       var oh = contactData.openingstijden || {};
       var t = i18n[currentLang];
+      var bijgewerkt = contactData.openingstijden_bijgewerkt || '';
+      document.querySelectorAll('[data-hours-updated]').forEach(function(note) {
+        note.querySelector('[data-hours-updated-value]').textContent = bijgewerkt;
+        note.hidden = !bijgewerkt;
+      });
       var woensdagTekst = vanTotTekst(oh.woensdag);
       var zaterdagTekst = vanTotTekst(oh.zaterdag);
       var zondagTekst = vanTotTekst(oh.zondag);
