@@ -372,53 +372,49 @@
     
     .hours-intro-note { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0 0 16px; }
     
-    .hours-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
-    
-    .hours-row:last-child { border-bottom: none; }
-    
+    .hours-table { border: 1px solid var(--border); border-radius: var(--control-radius); overflow: hidden; }
+
+    .hours-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) max-content;
+      align-items: center;
+      gap: 0 8px;
+      min-height: 46px;
+      padding: 5px 12px;
+      background: var(--white);
+      font-size: 15px;
+    }
+    .hours-row + .hours-row { border-top: 1px solid var(--border); }
+    .hours-row:nth-child(even) { background: var(--bg); }
+    .hours-row.is-eerstvolgend { box-shadow: inset 3px 0 var(--gold); }
+
+    .hours-day-cell { display: flex; align-items: center; gap: 2px; min-width: 0; }
     .hours-day { font-weight: 500; }
-    
-    .hours-time { color: var(--muted); font-size: 14px; }
-    
-    /* Openingstijden die via beheer.php op een gesloten-stand staan (gewoon
-       gesloten, onderhoud of slecht weer). De tijd blijft zichtbaar (doorgestreept en gedempt) zodat duidelijk is
-       dat het om een tijdelijke afwijking gaat, met de reden eronder. De
-       markering blijft binnen het nieuwe locatiepaneel. */
-    .hours-time-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 0; text-align: right; overflow-wrap: anywhere; }
-    
-    .hours-closed-note { display: none; font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 100px; background: var(--rust); color: var(--white); text-align: center; }
-    
-    .hours-row.is-gesloten { align-items: flex-start; background: rgba(139,51,25,0.09); border-left: 3px solid var(--rust); padding-left: 9px; padding-right: 10px; border-radius: 0 var(--control-radius) var(--control-radius) 0; }
-    
-    .hours-row.is-gesloten .hours-time { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--rust); text-decoration-thickness: 2px; }
-    
-    .hours-row.is-gesloten .hours-closed-note { display: block; }
-    
-    /* Alleen open voor leden is geen sluiting: de baan is die dag gewoon open,
-       maar niet voor gasten. De tijd blijft daarom leesbaar staan (geen
-       doorhaling) en de markering is teal in plaats van rust, zodat het
-       zichtbaar iets anders is dan een gesloten dag. */
-    .hours-row.is-leden { align-items: flex-start; background: rgba(58,122,119,0.08); border-left: 3px solid var(--teal); padding-left: 9px; padding-right: 10px; border-radius: 0 var(--control-radius) var(--control-radius) 0; }
-    
-    .hours-row.is-leden .hours-closed-note { display: block; background: var(--teal); }
-    
-    /* Het voorbehoud bij voldoende animo blijft bij de dagtekst staan. */
-    .hours-row.is-animo { align-items: flex-start; }
+    .hours-time { text-align: right; white-space: nowrap; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--muted); }
+    .hours-info {
+      display: inline-grid; place-items: center; flex: none; width: 32px; height: 34px;
+      border: 0; background: transparent; color: var(--teal-dark); cursor: pointer;
+    }
+    .hours-info span {
+      display: grid; place-items: center; width: 17px; height: 17px;
+      border: 1.5px solid currentColor; border-radius: 50%; font: bold 12px/1 Georgia, serif;
+    }
+    .hours-info:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; border-radius: 6px; }
+    .hours-info[aria-expanded="true"] span { background: var(--teal-light); }
+    .hours-info[hidden], .hours-closed-note[hidden] { display: none; }
 
-    /* De gele balk markeert de eerstvolgende openingsdag binnen vandaag of morgen. */
-    .hours-row.is-eerstvolgend { background: rgba(200,154,26,0.06); border-left: 3px solid var(--gold); padding-left: 9px; padding-right: 10px; border-radius: 0 var(--control-radius) var(--control-radius) 0; }
-
-    .hours-row.is-animo .hours-closed-note { display: block; background: transparent; color: var(--text); border: 1px solid var(--gold); font-weight: 600; }
-    
-    /* Vrijdag voor 20.00 uur maken we de openingstijden bekend: dezelfde
-       lichte opmaak als bij voldoende animo (de baan is niet dicht), maar de
-       tijd wordt gedempt getoond omdat juist die tijd nog niet vaststaat.
-       Geen doorhaling, want er is niets afgelast. */
+    .hours-closed-note {
+      grid-column: 1 / -1; justify-self: start; margin: 0 0 4px; padding: 3px 9px;
+      border-radius: var(--control-radius); font-size: 12px; line-height: 1.45; font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+    .hours-row.is-animo .hours-closed-note { padding-left: 0; color: var(--text); font-weight: 400; }
+    .hours-row.is-gesloten .hours-time { text-decoration: line-through; text-decoration-color: var(--rust); text-decoration-thickness: 2px; }
+    .hours-row.is-gesloten .hours-closed-note { color: white; background: var(--rust); }
+    .hours-row.is-leden .hours-closed-note { color: white; background: var(--button-bg); }
+    .hours-row.is-onbekend .hours-closed-note { border: 1px solid var(--gold); color: var(--text); }
     .hours-row.is-onbekend .hours-time { opacity: 0.55; }
 
-    /* Als beide weekenddagen nog onbekend zijn, verschijnt één gezamenlijke
-       melding onder beide dagen in plaats van twee badges. */
-    .hours-row.is-weekend-samen .hours-closed-note { display: none; }
     .hours-weekend-note { display: none; width: fit-content; max-width: 100%; margin: 10px 0 8px; padding: 7px 11px; box-sizing: border-box; font-size: 12px; font-weight: 600; line-height: 1.5; border: 1px solid var(--gold); border-radius: var(--control-radius); color: var(--text); }
     .hours-weekend-note.is-visible { display: block; }
     
@@ -554,8 +550,6 @@
           .contact-form { padding: 16px; border-radius: var(--panel-radius-mobile); }
           .contact-grid { gap: 24px; }
           #landcode { width: 90px; }
-          .hours-row { flex-wrap: wrap; }
-          .hours-time-wrap { margin-left: auto; }
           .hero-content { padding: 64px 20px; }
           .track-grid { grid-template-columns: 1fr; grid-template-rows: auto; }
           .about-photos-grid { grid-template-columns: 1fr 1fr; }
