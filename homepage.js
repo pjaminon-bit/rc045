@@ -437,10 +437,21 @@
       const woensdagDicht = isDicht(woensdagStand);
       const zaterdagDicht = isDicht(zaterdagStand);
       const zondagDicht = isDicht(zondagStand);
-      const isOpen = (day === 3 && !woensdagDicht && time >= woensdag.van && time < woensdag.tot) || (day === 6 && !zaterdagDicht && time >= zaterdag.van && time < zaterdag.tot) || (day === 0 && !zondagDicht && time >= zondag.van && time < zondag.tot);
-      // 'leden' en 'animo' zijn geen sluiting, maar wel een voorbehoud. Dan is
-      // "Nu open" te stellig, dus die dagen krijgen hun eigen tekst.
-      const standVandaag = day === 3 ? woensdagStand : day === 6 ? zaterdagStand : day === 0 ? zondagStand : 'open';
+      const dagen = [
+        { dag: 3, rij: 'hours-wed-row', uren: woensdag, stand: woensdagStand, dicht: woensdagDicht },
+        { dag: 6, rij: 'hours-sat-row', uren: zaterdag, stand: zaterdagStand, dicht: zaterdagDicht },
+        { dag: 0, rij: 'hours-sun-row', uren: zondag, stand: zondagStand, dicht: zondagDicht },
+      ];
+      const vandaag = dagen.find(d => d.dag === day);
+      const morgen = dagen.find(d => d.dag === (day + 1) % 7);
+      const eerstvolgende = vandaag && !vandaag.dicht && time < vandaag.uren.tot
+        ? vandaag : morgen;
+      for (const dag of dagen) {
+        document.getElementById(dag.rij).classList.toggle('is-eerstvolgend', dag === eerstvolgende && !dag.dicht);
+      }
+      const isOpen = vandaag && !vandaag.dicht && time >= vandaag.uren.van && time < vandaag.uren.tot;
+      // 'leden' en 'animo' kunnen binnen de openingstijden een eigen melding krijgen.
+      const standVandaag = vandaag ? vandaag.stand : 'open';
       const voorbehoud = isOpen && (standVandaag === 'leden' || isAnimo(standVandaag) || isOnbekend(standVandaag));
       const el = document.getElementById('status-indicator');
       let klasse, tekst;
@@ -458,9 +469,18 @@
       if (el.textContent !== tekst) el.textContent = tekst;
     }
     updateStatus();
-    // Elke minuut opnieuw: zo verdwijnt een gesloten-melding vanzelf zodra het
-    // vervalmoment is bereikt, ook als de pagina open blijft staan.
-    setInterval(function() { updateStatus(); renderContact(); }, 60000);
+    // Werk een openstaande pagina ook op het sluitingsmoment en om middernacht bij.
+    function verversOpHeleMinuut() {
+      setTimeout(function() {
+        updateStatus();
+        renderContact();
+        verversOpHeleMinuut();
+      }, 60000 - Date.now() % 60000);
+    }
+    verversOpHeleMinuut();
+    document.addEventListener('visibilitychange', function() {
+      if (!document.hidden) { updateStatus(); renderContact(); }
+    });
 
     // ===== FOOTER JAAR =====
     document.getElementById('footer-year').textContent = new Date().getFullYear();
