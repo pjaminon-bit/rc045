@@ -4,6 +4,7 @@ require_once __DIR__ . '/site-css-version.php';
 require_once __DIR__ . '/site-contact.php';
 $contact = rc045ContactLees();
 $uren = $contact['openingstijden'];
+$urenBijgewerkt = $contact['openingstijden_bijgewerkt'] ?? '';
 require_once __DIR__ . '/paneel-hulp.php';
 $tarief = rekentabelLees();
 $tariefJaar = (int) $tarief['jaar'];
@@ -115,8 +116,8 @@ $kaartTariefJaar = $tariefJaar;
           <div class="info-value" id="info-sun-value">Zondag <?php echo htmlspecialchars(rc045ContactTijd($uren['zondag'])); ?></div>
         </div>
         <div class="info-closed-note is-animo info-weekend-unknown" id="info-weekend-unknown" role="status"></div>
-        <div class="info-hours-note" id="info-hours-note">
-          <span data-i18n="info.hours.note">Op vrijdag passen we onze actuele openingstijden aan.</span>
+        <div class="info-hours-note" id="info-hours-note" data-hours-updated<?= $urenBijgewerkt === '' ? ' hidden' : '' ?>>
+          <span data-i18n="hours.updated">laatst bijgewerkt</span> <span data-hours-updated-value><?= htmlspecialchars($urenBijgewerkt) ?></span>
         </div>
       </div>
       <svg class="info-action-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
@@ -460,7 +461,7 @@ $kaartTariefJaar = $tariefJaar;
       <div class="location-details">
         <div class="opening-hours">
           <h3 id="hp-hours-title" data-i18n="hours.title">🕐 Openingstijden</h3>
-          <p class="hours-intro-note" data-i18n="info.hours.note">Op vrijdag passen we onze actuele openingstijden aan.</p>
+          <p class="hours-intro-note" data-hours-updated<?= $urenBijgewerkt === '' ? ' hidden' : '' ?>><span data-i18n="hours.updated">laatst bijgewerkt</span> <span data-hours-updated-value><?= htmlspecialchars($urenBijgewerkt) ?></span></p>
           <div class="actueel-hours" id="actueel-hours">
             <strong id="hp-update-label" data-i18n="update.label">📣 Actueel:</strong> <span class="actueel-hours-text" id="actueel-hours-text"></span>
           </div>

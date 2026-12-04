@@ -101,12 +101,6 @@ $sponsorCtaStandaard = [
   'de' => 'Sponsor werden? Kontaktieren Sie uns über das Kontaktformular.',
 ];
 
-// Standaardinhoud voor de contactgegevens, alleen gebruikt zolang data/contact.json
-// nog niet bestaat. Dit zijn de gegevens die nu al (verspreid over meerdere
-// pagina's) hardcoded op de site staan, zodat opslaan zonder wijzigingen geen
-// zichtbaar verschil geeft.
-$contactStandaard = rc045ContactStandaard();
-
 // Standaardinhoud voor de mediaberichten op media.html, alleen gebruikt zolang
 // data/media.json nog niet bestaat. Dit zijn de zeven items die nu al op de
 // site staan, inclusief de originele Engelse en Duitse vertaling. 'date' is
