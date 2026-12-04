@@ -402,13 +402,12 @@
     
     .hours-row.is-leden .hours-closed-note { display: block; background: var(--teal); }
     
-    /* Alleen bij voldoende animo: de baan is die dag open, maar of het doorgaat
-       hangt van de opkomst af. Dat is de mildste van de drie afwijkingen, en
-       zo ziet hij er ook uit: geen gevuld vlak zoals bij gesloten (rust) en
-       alleen leden (teal), maar een open randje in goud. De tijd blijft
-       leesbaar, want de dag is niet afgelast. */
-    .hours-row.is-animo { align-items: flex-start; background: rgba(200,154,26,0.06); border-left: 3px solid var(--gold); padding-left: 9px; padding-right: 10px; border-radius: 0 var(--control-radius) var(--control-radius) 0; }
-    
+    /* Het voorbehoud bij voldoende animo blijft bij de dagtekst staan. */
+    .hours-row.is-animo { align-items: flex-start; }
+
+    /* De gele balk markeert de eerstvolgende openingsdag binnen vandaag of morgen. */
+    .hours-row.is-eerstvolgend { background: rgba(200,154,26,0.06); border-left: 3px solid var(--gold); padding-left: 9px; padding-right: 10px; border-radius: 0 var(--control-radius) var(--control-radius) 0; }
+
     .hours-row.is-animo .hours-closed-note { display: block; background: transparent; color: var(--text); border: 1px solid var(--gold); font-weight: 600; }
     
     /* Vrijdag voor 20.00 uur maken we de openingstijden bekend: dezelfde
