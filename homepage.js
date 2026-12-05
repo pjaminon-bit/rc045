@@ -83,7 +83,7 @@
         'footer.nav': 'Navigatie', 'footer.origin': 'Het ontstaan', 'footer.media': 'Media', 'footer.photobook': 'Fotoboek', 'footer.calendar': 'Activiteitenkalender', 'footer.join': 'Meedoen',
         'footer.become': 'Lid worden', 'footer.rules': 'Baanreglement', 'footer.sponsor': 'Sponsoring',
         'footer.credit': 'Website door', 'footer.sponsors.title': 'Met dank aan onze sponsoren',
-        'status.open': 'Nu open', 'status.closed': 'Nu gesloten', 'status.members': 'Nu open voor leden', 'status.animo': 'Open bij voldoende animo', 'status.animo.members': 'Open voor leden bij voldoende animo', 'status.unknown': 'Openingstijden nog niet bekend',
+        'status.open': 'Nu open', 'status.closed': 'Nu gesloten', 'status.openingSoon': 'Bijna geopend', 'status.closingSoon': 'Bijna gesloten', 'status.members': 'Nu open voor leden', 'status.animo': 'Open bij voldoende animo', 'status.animo.members': 'Open voor leden bij voldoende animo', 'status.unknown': 'Openingstijden nog niet bekend',
         'meta.description': 'RC045 – Bashers of the South: een gezellige vereniging in Zuid-Limburg voor liefhebbers van elektrisch aangedreven, radiografisch bestuurbare auto\'s. Voor beginners en ervaren hobbyisten, jong en oud.'
       },
       en: {
@@ -160,7 +160,7 @@
         'footer.nav': 'Navigation', 'footer.origin': 'Our history', 'footer.media': 'Media', 'footer.photobook': 'Photo book', 'footer.calendar': 'Events calendar', 'footer.join': 'Get involved',
         'footer.become': 'Become a member', 'footer.rules': 'Track regulations', 'footer.sponsor': 'Sponsorship',
         'footer.credit': 'Website by', 'footer.sponsors.title': 'With thanks to our sponsors',
-        'status.open': 'Now open', 'status.closed': 'Now closed', 'status.members': 'Now open for members', 'status.animo': 'Open if enough people turn up', 'status.animo.members': 'Open for members if enough people turn up', 'status.unknown': 'Opening hours not yet announced',
+        'status.open': 'Now open', 'status.closed': 'Now closed', 'status.openingSoon': 'Opening soon', 'status.closingSoon': 'Closing soon', 'status.members': 'Now open for members', 'status.animo': 'Open if enough people turn up', 'status.animo.members': 'Open for members if enough people turn up', 'status.unknown': 'Opening hours not yet announced',
         'meta.description': 'RC045 – Bashers of the South: a friendly club in South Limburg for fans of electric radio controlled cars. For beginners and experienced hobbyists, young and old.'
       },
       de: {
@@ -237,7 +237,7 @@
         'footer.nav': 'Navigation', 'footer.origin': 'Unsere Geschichte', 'footer.media': 'Medien', 'footer.photobook': 'Fotobuch', 'footer.calendar': 'Veranstaltungskalender', 'footer.join': 'Mitmachen',
         'footer.become': 'Mitglied werden', 'footer.rules': 'Streckenreglement', 'footer.sponsor': 'Sponsoring',
         'footer.credit': 'Website von', 'footer.sponsors.title': 'Mit Dank an unsere Sponsoren',
-        'status.open': 'Jetzt geöffnet', 'status.closed': 'Jetzt geschlossen', 'status.members': 'Jetzt für Mitglieder geöffnet', 'status.animo': 'Geöffnet bei genügend Andrang', 'status.animo.members': 'Für Mitglieder geöffnet bei genügend Andrang', 'status.unknown': 'Öffnungszeiten noch nicht bekannt',
+        'status.open': 'Jetzt geöffnet', 'status.closed': 'Jetzt geschlossen', 'status.openingSoon': 'Öffnet bald', 'status.closingSoon': 'Schließt bald', 'status.members': 'Jetzt für Mitglieder geöffnet', 'status.animo': 'Geöffnet bei genügend Andrang', 'status.animo.members': 'Für Mitglieder geöffnet bei genügend Andrang', 'status.unknown': 'Öffnungszeiten noch nicht bekannt',
         'meta.description': 'RC045 – Bashers of the South: ein geselliger Verein in Süd-Limburg für Freunde elektrisch angetriebener, ferngesteuerter Autos. Für Anfänger und erfahrene Hobbyisten, jung und alt.'
       }
     };
@@ -412,64 +412,65 @@
 
     // ===== STATUS =====
     // Alle drie de dagen komen uit data/contact.json (van/tot en stand, bijgewerkt
-    // via beheer.php). De waarden hieronder zijn alleen een terugval zolang dat
-    // bestand nog niet geladen is of een oude opzet heeft.
-    function vanTotUren(vanTot) {
-      if (!vanTot || !vanTot.van || !vanTot.tot) return null;
-      var van = vanTot.van.split(':');
-      var tot = vanTot.tot.split(':');
-      return { van: parseInt(van[0], 10) + parseInt(van[1], 10) / 60, tot: parseInt(tot[0], 10) + parseInt(tot[1], 10) / 60 };
+    // via beheer.php). De bezoekersmelding gebruikt hele minuten in de lokale baantijd.
+    function tijdInMinuten(tijd) {
+      if (typeof tijd !== 'string' || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(tijd)) return NaN;
+      const [uur, minuut] = tijd.split(':').map(Number);
+      return uur * 60 + minuut;
     }
+
+    function baanstatusVandaag(vandaag, minuut, t) {
+      if (!vandaag || vandaag.dicht) return ['status-closed', t['status.closed']];
+      const { van, tot } = vandaag.uren;
+      if (!(tot > van)) return ['status-animo', t['status.unknown']];
+      if (minuut < van - 60 || minuut >= tot) return ['status-closed', t['status.closed']];
+      if (isOnbekend(vandaag.stand)) return ['status-animo', t['status.unknown']];
+
+      if (minuut < van || minuut >= tot - 15) {
+        const fase = minuut < van ? 'status.openingSoon' : 'status.closingSoon';
+        const voorwaarde = t[statusSleutels[vandaag.stand]];
+        return ['status-soon', voorwaarde ? t[fase] + ' · ' + voorwaarde : t[fase]];
+      }
+      if (vandaag.stand === 'leden') return ['status-members', t['status.members']];
+      if (isAnimo(vandaag.stand)) {
+        return ['status-animo', t[vandaag.stand === 'animo_leden' ? 'status.animo.members' : 'status.animo']];
+      }
+      return ['status-open', t['status.open']];
+    }
+
     function updateStatus() {
       const t = i18n[currentLang];
       // Baanstatus gebruikt altijd de lokale tijd van de vereniging.
       const klok = Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Amsterdam',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(p=>[p.type,p.value]));
       const day = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(klok.weekday);
-      const time = Number(klok.hour) + Number(klok.minute)/60;
+      const minuut = Number(klok.hour) * 60 + Number(klok.minute);
       const oh = (contactData && contactData.openingstijden) || {};
-      const woensdag = vanTotUren(oh.woensdag) || { van: 19, tot: 22 };
-      const zaterdag = vanTotUren(oh.zaterdag) || { van: 10, tot: 15 };
-      const zondag = vanTotUren(oh.zondag) || { van: 10, tot: 15 };
-      // Staat de dag in beheer.php op gesloten (om welke reden dan ook), dan is
-      // die dag altijd dicht, ongeacht de tijden die eronder bewaard blijven.
-      // Staat hij op 'alleen leden', dan is de baan wel open binnen de tijden,
-      // maar niet voor gasten; dat krijgt een eigen melding.
-      const woensdagStand = dagStatus(oh.woensdag, 'animo');
-      const zaterdagStand = dagStatus(oh.zaterdag);
-      const zondagStand = dagStatus(oh.zondag);
-      const woensdagDicht = isDicht(woensdagStand);
-      const zaterdagDicht = isDicht(zaterdagStand);
-      const zondagDicht = isDicht(zondagStand);
       const dagen = [
-        { dag: 3, rij: 'hours-wed-row', uren: woensdag, stand: woensdagStand, dicht: woensdagDicht },
-        { dag: 6, rij: 'hours-sat-row', uren: zaterdag, stand: zaterdagStand, dicht: zaterdagDicht },
-        { dag: 0, rij: 'hours-sun-row', uren: zondag, stand: zondagStand, dicht: zondagDicht },
-      ];
+        { dag: 3, rij: 'hours-wed-row', tijden: oh.woensdag, terugval: 'animo' },
+        { dag: 6, rij: 'hours-sat-row', tijden: oh.zaterdag, terugval: 'open' },
+        { dag: 0, rij: 'hours-sun-row', tijden: oh.zondag, terugval: 'open' },
+      ].map(dag => {
+        const tijden = dag.tijden || {};
+        const stand = dagStatus(tijden, dag.terugval);
+        return { ...dag, stand, dicht: isDicht(stand), uren: { van: tijdInMinuten(tijden.van), tot: tijdInMinuten(tijden.tot) } };
+      });
       const vandaag = dagen.find(d => d.dag === day);
       const morgen = dagen.find(d => d.dag === (day + 1) % 7);
-      const eerstvolgende = vandaag && !vandaag.dicht && time < vandaag.uren.tot
+      // Zonder CMS-tijd volgt alleen de rijmarkering het bestaande standaardrooster.
+      const totVandaag = vandaag && vandaag.uren.tot;
+      const eindeMarkering = Number.isFinite(totVandaag) ? totVandaag : (day === 3 ? 22 : 15) * 60;
+      const eerstvolgende = vandaag && !vandaag.dicht && minuut < eindeMarkering
         ? vandaag : morgen;
       for (const dag of dagen) {
         document.getElementById(dag.rij).classList.toggle('is-eerstvolgend', dag === eerstvolgende && !dag.dicht);
       }
-      const isOpen = vandaag && !vandaag.dicht && time >= vandaag.uren.van && time < vandaag.uren.tot;
-      // 'leden' en 'animo' kunnen binnen de openingstijden een eigen melding krijgen.
-      const standVandaag = vandaag ? vandaag.stand : 'open';
-      const voorbehoud = isOpen && (standVandaag === 'leden' || isAnimo(standVandaag) || isOnbekend(standVandaag));
-      const el = document.getElementById('status-indicator');
-      let klasse, tekst;
-      if (!contactData || !contactData.openingstijden) {
-        klasse = 'status-animo'; tekst = t['status.unknown'];
-      } else if (voorbehoud) {
-        klasse = isAnimo(standVandaag) || isOnbekend(standVandaag) ? 'status-animo' : 'status-members';
-        tekst = isOnbekend(standVandaag) ? t['status.unknown'] : standVandaag === 'animo_leden' ? t['status.animo.members'] : standVandaag === 'animo' ? t['status.animo'] : t['status.members'];
-      } else if (isOpen) {
-        klasse = 'status-open'; tekst = t['status.open'];
-      } else {
-        klasse = 'status-closed'; tekst = t['status.closed'];
-      }
-      if (el.className !== klasse) el.className = klasse;
-      if (el.textContent !== tekst) el.textContent = tekst;
+      const [klasse, tekst] = contactData && contactData.openingstijden
+        ? baanstatusVandaag(vandaag, minuut, t)
+        : ['status-animo', t['status.unknown']];
+      document.querySelectorAll('[data-baanstatus]').forEach(el => {
+        if (el.className !== klasse) el.className = klasse;
+        if (el.textContent !== tekst) el.textContent = tekst;
+      });
     }
     updateStatus();
     // Werk een openstaande pagina ook op het sluitingsmoment en om middernacht bij.

@@ -110,7 +110,7 @@ $kaartTariefJaar = $tariefJaar;
       </span>
       <div class="info-content">
         <div class="info-label" id="hp-info-hours" data-i18n="info.hours">Openingstijden</div>
-        <div id="status-indicator" class="status-animo" role="status" aria-live="polite"></div>
+        <div id="status-indicator" data-baanstatus class="status-animo" role="status" aria-live="polite"></div>
         <div class="info-days">
           <div class="info-value" id="info-sat-value">Zaterdag <?php echo htmlspecialchars(rc045ContactTijd($uren['zaterdag'])); ?></div>
           <div class="info-value" id="info-sun-value">Zondag <?php echo htmlspecialchars(rc045ContactTijd($uren['zondag'])); ?></div>
@@ -461,6 +461,7 @@ $kaartTariefJaar = $tariefJaar;
       <div class="location-details">
         <div class="opening-hours">
           <h3 id="hp-hours-title" data-i18n="hours.title">🕐 Openingstijden</h3>
+          <div data-baanstatus class="status-animo"></div>
           <p class="hours-intro-note" data-hours-updated<?= $urenBijgewerkt === '' ? ' hidden' : '' ?>><span data-i18n="hours.updated">laatst bijgewerkt</span> <span data-hours-updated-value><?= htmlspecialchars($urenBijgewerkt) ?></span></p>
           <div class="actueel-hours" id="actueel-hours">
             <strong id="hp-update-label" data-i18n="update.label">📣 Actueel:</strong> <span class="actueel-hours-text" id="actueel-hours-text"></span>
