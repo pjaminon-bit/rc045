@@ -1,5 +1,5 @@
 /* RC045: pagina-specifieke opmaak aanmelden. De algemene stijlen staan in styles.css. */
-.page-hero { min-height: 320px; }
+@media (min-width: 701px) { .page-hero { min-height: 320px; } }
     
     
     

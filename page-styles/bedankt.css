@@ -50,7 +50,10 @@ body { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: col
     /* De footer wordt volledig vormgegeven door de gedeelde styles.css. */
     
     @media (max-width: 600px) {
-          .bedankt-card { padding: 36px 24px; }
+          .main { padding: 28px 16px; }
+          .bedankt-card { padding: 28px 18px; }
+          .iban-card { padding: 16px; margin: 20px 0; }
+          .bedankt-card h1, .iban-card h4 { overflow-wrap: anywhere; hyphens: auto; }
           .bedankt-card h1 { font-size: 26px; }
           .iban-number { font-size: 18px; }
         }

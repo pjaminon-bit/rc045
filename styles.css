@@ -372,6 +372,8 @@ body { font-family: 'Inter', sans-serif; font-size: 16px; line-height: 1.6; colo
 }
 
 @media (max-width: 700px) {
+  .page-hero { min-height: 0; padding: 40px 20px; }
+  .page-hero p { font-size: 16px; line-height: 1.6; }
   .footer-top { grid-template-columns: 1fr; gap: 32px; }
   .footer-bottom { flex-direction: column; gap: 8px; text-align: center; }
 }
