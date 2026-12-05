@@ -256,7 +256,7 @@ function renderAlbumGrid() {
     if (cover) {
       var img = document.createElement('img');
       img.src = 'images/fotoboek/' + encodeURIComponent(album.slug) + '/thumbs/' + encodeURIComponent(cover);
-      img.alt = titel;
+      img.alt = '';
       img.loading = 'lazy';
       img.decoding = 'async';
       kaart.appendChild(img);
@@ -267,8 +267,8 @@ function renderAlbumGrid() {
       kaart.appendChild(placeholder);
     }
 
-    var overlay = document.createElement('div');
-    overlay.className = 'album-card-overlay';
+    var caption = document.createElement('div');
+    caption.className = 'album-caption';
     var titelEl = document.createElement('div');
     titelEl.className = 'album-card-title';
     titelEl.textContent = titel;
@@ -276,9 +276,9 @@ function renderAlbumGrid() {
     countEl.className = 'album-card-count';
     var datumTekst = fotoboekFormatDatum(album.date);
     countEl.textContent = aantal + ' ' + i18n[currentLang]['footer.photos'] + (datumTekst ? ' · ' + datumTekst : '');
-    overlay.appendChild(titelEl);
-    overlay.appendChild(countEl);
-    kaart.appendChild(overlay);
+    caption.appendChild(titelEl);
+    caption.appendChild(countEl);
+    kaart.appendChild(caption);
 
     grid.appendChild(kaart);
   });
