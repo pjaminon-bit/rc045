@@ -27,6 +27,21 @@ RewriteCond %{HTTP:X-Forwarded-Proto} =https [OR]
 RewriteCond %{HTTP:X-Forwarded-SSL} =on
 RewriteRule ^ - [E=RC045_HTTPS:1]
 
+# Coolify: Cloudflare's original scheme survives an intermediate HTTP proxy
+# even when that proxy replaces X-Forwarded-Proto. The marker is defined only
+# in the dedicated container configuration for the known tunnel hostnames.
+RewriteCond %{ENV:RC045_TUNNEL} =1
+RewriteCond %{HTTP:CF-Visitor} ^\{[[:space:]]*\x22scheme\x22[[:space:]]*:[[:space:]]*\x22https\x22[[:space:]]*\}$
+RewriteRule ^ - [E=RC045_HTTPS:1]
+
+# Keep genuine HTTP requests on the fixed preview hostname, never interpolate
+# an arbitrary Host header into a redirect.
+RewriteCond %{ENV:RC045_TUNNEL} =1
+RewriteCond %{ENV:RC045_PREVIEW} =1
+RewriteCond %{ENV:RC045_HTTPS} !=1
+RewriteCond %{SERVER_PORT} !=443
+RewriteRule ^ https://rc045.holox.nl%{REQUEST_URI} [R=307,L]
+
 RewriteCond %{ENV:RC045_HTTPS} !=1
 RewriteCond %{SERVER_PORT} !=443
 RewriteRule ^ https://rc045.nl%{REQUEST_URI} [R=301,L]

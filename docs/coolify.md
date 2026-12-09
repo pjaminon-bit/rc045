@@ -14,7 +14,10 @@ De testomgeving moet eerst zonder echte ledengegevens worden getest.
   Geen replicas of parallelle preview-deployments op dit volume. Een korte
   onderbreking tijdens herdeploy is bewust acceptabel voor deze tijdelijke host.
 - Begin met https://rc045.holox.nl; pas Cloudflare Tunnel en proxy-headers
-  daarop aan. Beveilig de testomgeving met Cloudflare Access voordat echte
+  daarop aan. De container accepteert de oorspronkelijke HTTPS-indicatie in
+  CF-Visitor voor de drie bekende hostnamen wanneer de tussenproxy
+  X-Forwarded-Proto op http zet. Gebruik uitsluitend private Tunnel-ingress,
+  geen publieke port mapping. Dwing HTTPS ook af aan de Cloudflare-edge. Beveilig de testomgeving met Cloudflare Access voordat echte
   gegevens worden geïmporteerd. De testhost krijgt ook noindex.
 - Health check: HTTP GET / met header X-Forwarded-Proto: https (of de
   ingebouwde Docker-healthcheck). Controleer dat de healthcheck geen redirect
