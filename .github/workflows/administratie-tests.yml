@@ -18,6 +18,8 @@ jobs:
         run: find . -type f -name '*.php' -not -path './vendor/*' -not -path './tests/radio-*' -not -path './radio-*' -not -path './be-nowplaying.php' -not -path './vrt-nowplaying.php' -print0 | xargs -0 -n 1 php -l
       - name: Controleer opslag en contributie
         run: php tests/administratie-regressie.php
+      - name: Controleer Formspree-contributiepayload zonder inzending
+        run: node --test tests/formspree-contributie.test.cjs
       - name: Controleer JavaScript syntax
         run: |
           set -euo pipefail
