@@ -50,7 +50,9 @@ def hash_stream(f):
     return hashlib.file_digest(f, "sha256").hexdigest()
 
 def hash_file(path):
-    with path.open("rb") as f:
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), "rb") as f:
+        if not stat.S_ISREG(os.fstat(f.fileno()).st_mode):
+            raise RuntimeError("Unexpected file type")
         return hash_stream(f)
 
 def root_dir():
@@ -74,10 +76,23 @@ def snapshot(root, dest):
             raise RuntimeError("Unexpected local runtime path; review required")
         target = dest / rel
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(path, target)
+        with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), "rb") as src:
+            if not stat.S_ISREG(os.fstat(src.fileno()).st_mode):
+                raise RuntimeError("Unexpected source file type")
+            with target.open("xb") as dst:
+                shutil.copyfileobj(src, dst)
         result[rel] = hash_file(target)
     lock = root / "data-backups/.data.lock"
-    with lock.open("a+b") as f:
+    # Match the PHP worker's ownership when creating a missing lock file.
+    owner = lock.parent.stat()
+    try:
+        fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+        os.fchown(fd, owner.st_uid, owner.st_gid)
+    except FileExistsError:
+        fd = os.open(lock, os.O_RDWR | os.O_NOFOLLOW)
+    with os.fdopen(fd, "a+b") as f:
+        if not stat.S_ISREG(os.fstat(f.fileno()).st_mode):
+            raise RuntimeError("Unexpected data lock type")
         fcntl.flock(f, fcntl.LOCK_EX)
         for directory in DIRS:
             p = root / directory
@@ -220,6 +235,27 @@ def backup(ftp, path, expected, dest):
     if hash_file(p) != expected:
         raise RuntimeError("Remote file changed during backup")
 
+def compare_remote(ftp, previous, oldmeta, current, remote, audit=False):
+    """Validate remote state before the first publishing operation."""
+    if set(remote) - (set(previous) | set(current)):
+        raise RuntimeError("Unexpected remote files; reconcile first")
+    changed = {p for p, h in current.items() if previous.get(p) != h}
+    deleted = set(previous) - set(current)
+    actual_hashes = {}
+    for p in sorted(set(previous) | set(current)):
+        if p not in remote:
+            actual = None
+        elif (audit or p in changed or p in deleted or p not in previous
+              or remote[p] != oldmeta.get(p) or None in remote[p]):
+            actual = remote_hash(ftp, p)
+        else:
+            actual = previous[p]
+        if actual != previous.get(p) and actual != current.get(p):
+            raise RuntimeError("Remote change detected; replication refused")
+        actual_hashes[p] = actual
+    return changed, deleted, actual_hashes
+
+
 def run(args):
     root = root_dir()
     if args.mode == "sync" and not (STATE / "enabled").is_file():
@@ -268,25 +304,8 @@ def run(args):
             if not all(allowed(p) for p in previous):
                 raise RuntimeError("Invalid manifest")
             current = snapshot(root, stage)
-            deleted = set(previous) - set(current)
-            changed = {p for p, h in current.items() if previous.get(p) != h}
-            if remote.keys() - (set(previous) | set(current)):
-                raise RuntimeError("Unexpected remote files; reconcile first")
-            # Refuse unexpected remote changes, even for files not being updated.
-            # Full audit hashes every file; normal cycles reuse unchanged MLSD metadata.
-            actual_hashes = {}
-            for p in sorted(set(previous) | set(current)):
-                if p not in remote:
-                    actual = None
-                elif (args.mode == "audit" or p in changed or p in deleted
-                      or p not in previous or remote[p] != oldmeta.get(p)
-                      or None in remote[p]):
-                    actual = remote_hash(ftp, p)
-                else:
-                    actual = previous[p]
-                if actual != previous.get(p) and actual != current.get(p):
-                    raise RuntimeError("Remote change detected; replication refused")
-                actual_hashes[p] = actual
+            changed, deleted, actual_hashes = compare_remote(
+                ftp, previous, oldmeta, current, remote, audit=args.mode == "audit")
             if args.mode == "audit":
                 print("Read-only verification complete; pending updates:", len(changed),
                       "pending removals:", len(deleted))
