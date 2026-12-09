@@ -61,7 +61,7 @@ function rekentabelJaarbedrag($rt, $jeugd, $jaar = null) {
 }
 
 // Zet legacy data om zonder bij een publiek GET-verzoek te schrijven.
-// De in 2026 vastgestelde bedragen voor 2027 worden één keer ingevoerd;
+// De definitieve bedragen voor 2027 worden één keer ingevoerd (versie 202701);
 // een latere expliciete beheerwijziging wordt niet stil overschreven.
 function rekentabelNormaliseer(array $data, $datum = null) {
   global $rekentabelStandaard;
@@ -86,7 +86,7 @@ function rekentabelNormaliseer(array $data, $datum = null) {
     // Alleen expliciet in de opgeslagen data aanwezige volgende bedragen.
     if (rekentabelGeldigBedrag($data[$s . '_volgend'] ?? null)) $historie[$basis+1][$s] = (float) $data[$s . '_volgend'];
   }
-  if (($data['tariefversie'] ?? 0) < 2027) {
+  if (($data['tariefversie'] ?? 0) < 202701) {
     $historie[2027] = ['jeugd_jaarbedrag'=>58.0, 'senior_jaarbedrag'=>115.0];
   }
   ksort($historie, SORT_NUMERIC);
@@ -101,8 +101,20 @@ function rekentabelNormaliseer(array $data, $datum = null) {
   }
   $rt['jaar'] = $actueel;
   $rt['jaarbedragen'] = $historie;
-  $rt['tariefversie'] = 2027;
+  $rt['tariefversie'] = max(202701, (int) ($data['tariefversie'] ?? 0));
   return $rt;
+}
+
+// Toon in december het volgende vastgestelde jaar op de homepage.
+function rekentabelPresentatieJaar($rt, $datum = null) {
+  $datum = $datum ?? new DateTimeImmutable('today', new DateTimeZone('Europe/Amsterdam'));
+  $jaar = (int) $datum->format('Y');
+  if ((int) $datum->format('n') === 12 &&
+      rekentabelGeldigBedrag($rt['jeugd_jaarbedrag_volgend'] ?? null) &&
+      rekentabelGeldigBedrag($rt['senior_jaarbedrag_volgend'] ?? null)) {
+    return $jaar + 1;
+  }
+  return $jaar;
 }
 
 // Bewaar historie en ook onbekende configuratievelden bij opslaan via beheer.

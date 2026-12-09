@@ -15,6 +15,7 @@ RUN set -eux; \
     install -D -m 0644 /opt/rc045/source/scripts/coolify/runtime-excludes.txt /usr/local/share/rc045/runtime-excludes.txt; \
     install -m 0644 /opt/rc045/source/scripts/coolify/apache.conf /etc/apache2/conf-available/rc045.conf; \
     install -m 0644 /opt/rc045/source/scripts/coolify/php.ini /usr/local/etc/php/conf.d/rc045.ini; \
+    install -m 0644 /opt/rc045/source/scripts/coolify/migrate-tariffs.php /usr/local/share/rc045/migrate-tariffs.php; \
     a2enconf rc045; \
     rm -rf /opt/rc045/source/scripts /opt/rc045/source/Dockerfile /opt/rc045/source/.dockerignore; \
     apache2ctl configtest
