@@ -1,0 +1,62 @@
+name: RC045 - Encrypted migration export
+
+on:
+  workflow_dispatch:
+    inputs:
+      age_recipient:
+        description: 'Public age recipient (age1...), never the private key'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rc045-production
+  cancel-in-progress: false
+
+jobs:
+  export:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout trusted main
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install encryption tool
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends age
+      - name: Read FTPS and encrypt without plaintext artifact
+        env:
+          FTP_USERNAME: ${{ secrets.RC045_FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.RC045_FTP_PASSWORD }}
+          AGE_RECIPIENT: ${{ inputs.age_recipient }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [[ ! "$AGE_RECIPIENT" =~ ^age1[0-9a-z]{58}$ ]]; then
+            echo "Invalid public age recipient"
+            exit 1
+          fi
+          # Validate before reading sensitive data.
+          printf '' | age -r "$AGE_RECIPIENT" > /dev/null
+          work="$(mktemp -d "$RUNNER_TEMP/rc045-export.XXXXXXXX")"
+          trap 'rm -rf -- "$work"' EXIT
+          mkdir -m 700 "$work/data" "$work/output"
+          python3 scripts/coolify/export-ftps.py "$work/data"
+          tar -C "$work/data" -czf - . | age -r "$AGE_RECIPIENT" -o "$work/output/rc045-runtime.tar.gz.age"
+          mv "$work/output/rc045-runtime.tar.gz.age" "$RUNNER_TEMP/rc045-runtime.tar.gz.age"
+      - name: Upload encrypted archive only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rc045-encrypted-runtime
+          path: ${{ runner.temp }}/rc045-runtime.tar.gz.age
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+      - name: Remove local encrypted archive
+        if: always()
+        run: rm -f -- "$RUNNER_TEMP/rc045-runtime.tar.gz.age"
