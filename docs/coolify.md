@@ -51,3 +51,10 @@ Na cutover is Coolify de enige schrijfomgeving. Centio krijgt wel dezelfde
 broncode maar geen live datasync. Voor terugval eerst writes stoppen en
 de actuele runtimegegevens terugkopiëren; alleen DNS terugzetten zou
 leden- en CMS-wijzigingen kunnen verliezen. Laat MX/SPF/DKIM/DMARC ongemoeid.
+
+## Webhook-controle
+
+Controleer na een merge naar main zowel de FTPS-workflow in GitHub Actions
+als de deploymentlog in Coolify. Vergelijk de commit-SHA van beide deployments
+met main. Controleer daarna de testwebsite en de geïmporteerde CMS-inhoud.
+Een succesvolle webhook-levering alleen bewijst nog geen succesvolle deployment.
