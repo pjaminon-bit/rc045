@@ -20,6 +20,6 @@ RUN set -eux; \
     apache2ctl configtest
 
 EXPOSE 80
-HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 CMD curl -fsS -H 'X-Forwarded-Proto: https' http://127.0.0.1/ >/dev/null || exit 1
+HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 CMD test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'X-Forwarded-Proto: https' http://127.0.0.1/)" = 200
 ENTRYPOINT ["/usr/local/bin/rc045-start"]
 CMD ["apache2-foreground"]
