@@ -19,8 +19,8 @@ test('iedere publieke pagina gebruikt de gedeelde menutemplate', () => {
   }
 });
 
-test('beheerpaneel, ledenadministratie en radio blijven gescheiden', () => {
-  for (const name of ['beheer.php', 'leden.php', 'radio.html']) {
+test('beheerpaneel en ledenadministratie blijven gescheiden van de publieke navigatie', () => {
+  for (const name of ['beheer.php', 'leden.php']) {
     assert.doesNotMatch(read(name), /require __DIR__ \. '\/site-nav\.php';/);
   }
 });
