@@ -1,0 +1,8 @@
+[Unit]
+Description=RC045 runtime replication every 15 minutes
+[Timer]
+OnCalendar=*:0/15
+Persistent=true
+Unit=rc045-sync.service
+[Install]
+WantedBy=timers.target

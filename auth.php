@@ -33,6 +33,9 @@
 //   beheer-login-pogingen.json - teller voor de lockout
 // ============================================================
 
+require_once __DIR__ . '/standby.php';
+rc045StandbyStop();
+
 date_default_timezone_set('Europe/Amsterdam');
 header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: no-store');
