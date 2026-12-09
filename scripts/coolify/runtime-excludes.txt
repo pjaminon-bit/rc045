@@ -1,0 +1,16 @@
+/data/
+/data-backups/
+/images/fotoboek/
+/images/sponsors/
+/beheer-config.php
+/beheer-users.json
+/beheer-log.json
+/beheer-login-pogingen.json
+/aanmelden-pogingen.php
+/vertaal-config.php
+/leden-data.php
+/vergaderingen-data.php
+/taken-data.php
+/operationele-taken-data.php
+/evenementen-data.php
+/.rc045-*

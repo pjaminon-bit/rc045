@@ -1,0 +1,57 @@
+name: RC045 - Coolify container tests
+on:
+  pull_request:
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - scripts/coolify/**
+      - .github/workflows/coolify-tests.yml
+      - '**.php'
+      - .htaccess
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Build and verify container
+        run: |
+          set -eu
+          docker build -t rc045:test .
+          docker volume create rc045-test
+          cleanup() {
+            docker logs rc045-test 2>/dev/null || true
+            docker rm -f rc045-test 2>/dev/null || true
+            docker volume rm rc045-test 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          start() {
+            docker run -d --name rc045-test -p 127.0.0.1:8123:80 \
+              -v rc045-test:/var/www/html rc045:test
+            for i in $(seq 1 45); do
+              if curl -fsS -H 'X-Forwarded-Proto: https' http://127.0.0.1:8123/ -o /dev/null; then
+                return 0
+              fi
+              sleep 2
+            done
+            return 1
+          }
+          request() {
+            curl -sS -H 'X-Forwarded-Proto: https' -o /dev/null -w '%{http_code}' "http://127.0.0.1:8123/$1"
+          }
+          start
+          test "$(request aanmelden.html)" = 200
+          docker exec -u www-data rc045-test sh -c 'printf "%s" "test-only" > /var/www/html/data/persistence-check.json; printf "%s" "[]" > /var/www/html/beheer-users.json; printf "%s" "test-only" > /var/www/html/data-backups/persistence-check.txt; printf "%s" "test-only" > /var/www/html/images/fotoboek/persistence-check.php'
+          test "$(request data/persistence-check.json)" = 200
+          test "$(request beheer-users.json)" = 403
+          test "$(request data-backups/persistence-check.txt)" = 403
+          test "$(request images/fotoboek/persistence-check.php)" = 403
+          test "$(request .rc045-runtime)" = 403
+          curl -fsSI -H 'Host: rc045.holox.nl' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8123/ | tr -d '\r' | grep -i '^X-Robots-Tag: noindex, nofollow$'
+          docker rm -f rc045-test
+          start
+          docker exec rc045-test sh -c 'test "$(cat /var/www/html/data/persistence-check.json)" = test-only; test "$(cat /var/www/html/beheer-users.json)" = "[]"; test "$(cat /var/www/html/data-backups/persistence-check.txt)" = test-only; test "$(cat /var/www/html/images/fotoboek/persistence-check.php)" = test-only'
+          test "$(request beheer-users.json)" = 403

@@ -58,6 +58,8 @@ jobs:
             tests/**
             ftp-test/**
             README.md
+            Dockerfile
+            .dockerignore
             .htaccess
             .user.ini
             .well-known/**
