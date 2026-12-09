@@ -14,7 +14,7 @@ from http.cookies import SimpleCookie
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 FILES = ("auth.php", "data-slot.php", "leden-opslag.php", "paneel-hulp.php",
-         "aanmelden-ontvangst.php", "vertaal.php")
+         "aanmelden-ontvangst.php", "vertaal.php", "standby.php")
 
 
 def check(ok, message):
