@@ -60,6 +60,13 @@ jobs:
           test "$(request data-backups/persistence-check.txt)" = 403
           test "$(request images/fotoboek/persistence-check.php)" = 403
           test "$(request .rc045-runtime)" = 403
+          docker exec rc045-test touch /var/www/html/data-backups/.rc045-standby
+          test "$(request '')" = 200
+          test "$(request beheer.php)" = 503
+          test "$(request leden.php)" = 503
+          test "$(request aanmelden-ontvangst.php)" = 503
+          docker exec rc045-test rm /var/www/html/data-backups/.rc045-standby
+          test "$(request aanmelden.html)" = 200
           curl -fsSI -H 'Host: rc045.holox.nl' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8123/ | tr -d '\r' | grep -i '^X-Robots-Tag: noindex, nofollow$'
           docker rm -f rc045-test
           start

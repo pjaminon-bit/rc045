@@ -58,3 +58,43 @@ Controleer na een merge naar main zowel de FTPS-workflow in GitHub Actions
 als de deploymentlog in Coolify. Vergelijk de commit-SHA van beide deployments
 met main. Controleer daarna de testwebsite en de geïmporteerde CMS-inhoud.
 Een succesvolle webhook-levering alleen bewijst nog geen succesvolle deployment.
+
+## Eenrichtingsreplicatie naar Centio
+
+Na bevestigde cutover blijft Coolify de enige schrijfomgeving. De standby-marker
+data-backups/.rc045-standby blokkeert beheer, ledenpagina en registratie op
+Centio. Controleer dit rechtstreeks op de Centio-origin, niet via de nieuwe DNS.
+Een gewone GET van de publieke site blijft beschikbaar. Wacht tot bestaande
+verzoeken zijn afgerond voordat de eerste gegevensvergelijking plaatsvindt.
+
+Installeer op de Coolify-host (Python 3.11+) de drie bestanden uit scripts/coolify
+(sync-runtime.py en beide systemd-units). Gebruik configure om de FTPS-gegevens
+uitsluitend lokaal in /etc/rc045-sync/config.json (root, 0600) te bewaren.
+De GitHub-secret is niet uitleesbaar via GitHub. Gebruik zo nodig een apart
+FTPS-account met toegang tot alleen de RC045-webroot.
+
+1. Bevestig eerst de publieke route en veilige Centio-origin.
+2. Voer freeze-centio --confirm-live-coolify uit. Controleer Centio 503 op
+   de beheer- en ledenpagina en het registratie-endpoint.
+3. Voer baseline --archive /home/pascal/rc045-migratie/rc045-runtime.tar.gz uit.
+   Dit vergelijkt Centio met de oorspronkelijke export, niet met mogelijk
+   nieuwere Coolify-data. Bij verschillen stoppen en handmatig reconciliëren.
+4. Voer audit uit (leest en vergelijkt alle gerepliceerde bestanden).
+5. Pas daarna touch /var/lib/rc045-sync/enabled en handmatig sync uitvoeren.
+   Controleer het resultaat en activeer vervolgens de systemd-timer.
+6. Monitor systemctl status rc045-sync.timer en journalctl -u rc045-sync.service.
+
+De replicatie kopieert CMS-JSON, foto's, sponsorlogo's, gebruikersconfiguratie
+en administraties. Sessies, lockouts, aanmeldlimieten, lokale logboeken en
+historische backups blijven per host gescheiden. Nieuwe onbekende bestanden
+worden niet blind gepubliceerd. Uitvoering gebruikt TLS, gecontroleerde
+bestandshashes, afgeschermde tijdelijke uploads en rename zonder delete-fallback.
+Bij remote drift stopt de taak. Volledige audit kan handmatig worden uitgevoerd;
+normale cycles gebruiken MLSD metadata voor ongewijzigde bestanden.
+De preimages worden lokaal bewaard in /var/lib/rc045-sync/recovery; maak ook een
+externe backup en spreek een bewaartermijn af. Verwijderde bestanden blijven
+in de afgeschermde Centio-backupmap. Geen automatische failover; stop de timer
+en verwijder enabled voordat Centio ooit weer schrijfomgeving wordt.
+Bij gedeeltelijk mislukte replicatie eerst herstellen/auditen.
+Een succesvolle synchronisatie is geen transactionele snapshot over FTPS:
+een storing tijdens replicatie kan handmatig herstel vereisen.

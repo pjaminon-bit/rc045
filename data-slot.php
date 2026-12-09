@@ -63,6 +63,8 @@ function dataSlotStop($reden) {
 // Geeft altijd een werkelijk vergrendeld bestandshandvat terug. Kan dat niet,
 // dan beëindigt dataSlotStop() de schrijfrequest met HTTP 503.
 function dataSlotOpen() {
+  require_once __DIR__ . '/standby.php';
+  if (rc045IsStandby()) dataSlotStop('reserveomgeving');
   $pad = dataSlotPad();
   $map = dirname($pad);
   if (!is_dir($map) && !@mkdir($map, 0755, true)) {
@@ -76,6 +78,7 @@ function dataSlotOpen() {
     fclose($handvat);
     dataSlotStop('flock(LOCK_EX) mislukt');
   }
+  if (rc045IsStandby()) { dataSlotDicht($handvat); dataSlotStop('reserveomgeving'); }
   return $handvat;
 }
 

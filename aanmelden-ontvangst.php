@@ -11,6 +11,9 @@
 // grenzen op elk veld en een controle op dubbele inzendingen.
 // ============================================================
 
+require_once __DIR__ . '/standby.php';
+rc045StandbyStop(true);
+
 date_default_timezone_set('Europe/Amsterdam');
 header('X-Robots-Tag: noindex, nofollow');
 header('Content-Type: application/json; charset=utf-8');
