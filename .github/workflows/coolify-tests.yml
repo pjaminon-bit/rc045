@@ -44,6 +44,16 @@ jobs:
           }
           start
           test "$(request aanmelden.html)" = 200
+          # Cloudflare TLS terminates before Traefik, which may forward HTTP.
+          for host in rc045.holox.nl rc045.nl www.rc045.nl; do
+            for path in / /aanmelden.html; do
+              test "$(curl -sS -H "Host: $host" -H 'X-Forwarded-Proto: http' -H 'CF-Visitor: {"scheme":"https"}' -o /dev/null -w '%{http_code}' "http://127.0.0.1:8123$path")" = 200
+            done
+          done
+          curl -sSI -H 'Host: rc045.holox.nl' -H 'X-Forwarded-Proto: http' -H 'CF-Visitor: {"scheme":"http"}' http://127.0.0.1:8123/ | tr -d '\r' | grep -Fx 'Location: https://rc045.holox.nl/'
+          curl -sSI -H 'Host: rc045.nl' -H 'X-Forwarded-Proto: http' http://127.0.0.1:8123/ | tr -d '\r' | grep -Fx 'Location: https://rc045.nl/'
+          curl -sSI -H 'Host: unknown.invalid' -H 'X-Forwarded-Proto: http' -H 'CF-Visitor: {"scheme":"https"}' http://127.0.0.1:8123/ | tr -d '\r' | grep -Fx 'Location: https://rc045.nl/'
+
           docker exec -u www-data rc045-test sh -c 'printf "%s" "test-only" > /var/www/html/data/persistence-check.json; printf "%s" "[]" > /var/www/html/beheer-users.json; printf "%s" "test-only" > /var/www/html/data-backups/persistence-check.txt; printf "%s" "test-only" > /var/www/html/images/fotoboek/persistence-check.php'
           test "$(request data/persistence-check.json)" = 200
           test "$(request beheer-users.json)" = 403
