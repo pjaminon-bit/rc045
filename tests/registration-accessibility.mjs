@@ -88,9 +88,12 @@ try{
   assert.equal(await evaluate("document.getElementById('geboortedatum').placeholder"),'dd / mm / jjjj');
   assert.equal(await evaluate("document.getElementById('geboortedatum').type"),'text');
   const datumTest = async (value) => evaluate("(()=>{const f=document.getElementById('geboortedatum');f.value="+JSON.stringify(value)+";f.dispatchEvent(new Event('input',{bubbles:true}));return {iso:new FormData(document.getElementById('aanmeld-form')).get('geboortedatum'),contributie:document.querySelector('.contributie-bedrag')?.textContent||null}})()");
+  assert.equal(await evaluate("document.getElementById('am-contrib-title').hidden"),false,'Kop zichtbaar zonder geboortedatum');
   assert.equal((await datumTest('31 / 12 / 2000')).iso,'2000-12-31');
+  assert.equal(await evaluate("getComputedStyle(document.getElementById('am-contrib-title')).display"),'none','Kop verdwijnt na geldige datum');
   assert.ok((await datumTest('29022000')).contributie,'Geldige schrikkeldatum berekent contributie');
   assert.equal((await datumTest('29/02/2001')).iso,'');
+  assert.equal(await evaluate("document.getElementById('am-contrib-title').hidden"),false,'Kop keert terug bij ongeldige datum');
   assert.equal((await datumTest('31/04/2000')).contributie,null);
   assert.equal((await datumTest('01/01/9999')).iso,'');
   assert.equal((await datumTest('1-2-2000')).iso,'2000-02-01');
@@ -109,6 +112,7 @@ try{
     assert.ok(layout.page<=layout.client+1,'Geen horizontale overflow in contributieblok bij '+width);
   }
   await datumTest('');
+  assert.equal(await evaluate("document.getElementById('am-contrib-title').hidden"),false,'Kop keert terug bij gewiste datum');
   function formMetrics(){
     const fields=[...document.querySelectorAll('.form-group input:not([type="hidden"]):not([type="checkbox"]),.form-group select')];
     return {width:innerWidth,fonts:fields.map(el=>({id:el.id,font:getComputedStyle(el).fontSize})),
