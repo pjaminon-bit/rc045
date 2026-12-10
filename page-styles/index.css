@@ -94,10 +94,10 @@
     :root[data-thema="donker"] [data-baanstatus].status-closed { color: #F19393; }
 
     /* Eén compacte statusstijl voor beide openingstijdenkoppen; lange vertalingen mogen afbreken. */
-    .info-hours-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-bottom: 6px; min-width: 0; }
+    .info-hours-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-bottom: 6px; min-width: 0; }
     .info-hours-heading .info-label { margin: 0; }
-    .info-hours-heading [data-baanstatus] { padding: 0; border: 0; border-radius: 0; background: transparent; margin: 0; gap: 5px; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 600; line-height: 1.4; min-width: 0; align-items: baseline; }
-    .info-hours-heading [data-baanstatus]::before { width: 5px; height: 5px; align-self: baseline; transform: translateY(-1px); }
+    .info-hours-heading [data-baanstatus] { padding: 0; border: 0; border-radius: 0; background: transparent; margin: 0; gap: 5px; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 600; line-height: 1.4; min-width: 0; align-items: center; }
+    .info-hours-heading [data-baanstatus]::before { width: 5px; height: 5px; align-self: center; }
 
     .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.6s ease, transform 0.6s ease; }
     
@@ -367,6 +367,7 @@
     .opening-hours h3 { font-size: 18px; color: var(--heading); font-weight: 700; margin: 0; display: flex; align-items: center; gap: 8px; min-width: 0; }
     
     .hours-intro-note { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 400; color: var(--muted); line-height: 1.45; margin: 0 0 12px; }
+    .hours-intro-note:has(+ .hours-weekend-note.is-visible) { margin-bottom: 3px; }
     
     .hours-table { border: 1px solid var(--border); border-radius: var(--control-radius); overflow: hidden; }
 
@@ -411,7 +412,7 @@
     .hours-row.is-onbekend .hours-closed-note { padding: 0; border: 0; background: transparent; color: var(--muted); font-weight: 400; }
     .hours-row.is-onbekend .hours-time { color: var(--muted); }
 
-    .hours-weekend-note { display: none; width: fit-content; max-width: 100%; margin: 8px 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 400; line-height: 1.45; border: 0; color: var(--muted); }
+    .hours-weekend-note { display: none; width: fit-content; max-width: 100%; margin: 3px 0 12px; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 400; line-height: 1.45; border: 0; color: var(--muted); }
     .hours-weekend-note.is-visible { display: block; }
     
     /* Dezelfde statusmeldingen in de compacte bezoekersbalk bovenaan. */
