@@ -354,7 +354,7 @@ $tarieven = [
       'contrib.jeugd': 'Jeugdlid', 'contrib.senior': 'Lid',
       'contrib.inschrijving': 'inschrijving in', 'contrib.prorata': 'je betaalt vanaf', 'contrib.label': 'Contributie',
       'contrib.inschrijfkosten': 'Eenmalige inschrijfkosten', 'contrib.totaal': 'Totaal over te maken',
-      'contrib.volledig': 'Contributie {jaarnext}', 'contrib.niet_overmaken': 'nog niet over te maken',
+      'contrib.volledig': 'Contributie {jaarnext}', 'contrib.niet_overmaken': 'nog niet over te maken', 'contrib.nu_overmaken': 'nu over te maken',
     },
     en: {
       'nav.about': 'About us', 'nav.membership': 'Membership', 'nav.track': 'The track',
@@ -402,7 +402,7 @@ $tarieven = [
       'contrib.jeugd': 'Youth member', 'contrib.senior': 'Member',
       'contrib.inschrijving': 'registration in', 'contrib.prorata': 'you pay from', 'contrib.label': 'Membership fee',
       'contrib.inschrijfkosten': 'One-time registration fee', 'contrib.totaal': 'Total to transfer',
-      'contrib.volledig': 'Membership fee {jaarnext}', 'contrib.niet_overmaken': 'not due yet',
+      'contrib.volledig': 'Membership fee {jaarnext}', 'contrib.niet_overmaken': 'not due yet', 'contrib.nu_overmaken': 'due now',
     },
     de: {
       'nav.about': 'Über uns', 'nav.membership': 'Mitgliedschaft', 'nav.track': 'Die Strecke',
@@ -450,7 +450,7 @@ $tarieven = [
       'contrib.jeugd': 'Jugendmitglied', 'contrib.senior': 'Mitglied',
       'contrib.inschrijving': 'Anmeldung im', 'contrib.prorata': 'du zahlst ab', 'contrib.label': 'Mitgliedsbeitrag',
       'contrib.inschrijfkosten': 'Einmalige Anmeldegebühr', 'contrib.totaal': 'Gesamt zu überweisen',
-      'contrib.volledig': 'Mitgliedsbeitrag {jaarnext}', 'contrib.niet_overmaken': 'noch nicht fällig',
+      'contrib.volledig': 'Mitgliedsbeitrag {jaarnext}', 'contrib.niet_overmaken': 'noch nicht fällig', 'contrib.nu_overmaken': 'jetzt fällig',
     }
   };
 
@@ -492,6 +492,7 @@ $tarieven = [
   function vulRekentabelTokens(tekst) {
     if (!tekst) return tekst;
     return String(tekst)
+      .replace(/contributie RC045 \{jaar\}/g, 'contributie RC045 ' + rekentabelJaar + (tarieven.maand === 12 ? ' / ' + (Number(rekentabelJaar) + 1) : ''))
       .replace(/\{jaar\}/g, rekentabelJaar)
       .replace(/\{jaarnext\}/g, String(Number(rekentabelJaar) + 1))
       .replace(/\{leeftijd\}/g, rekentabelLeeftijdGrens)
@@ -650,8 +651,8 @@ $tarieven = [
     return [
       t['contrib.label'] + ' ' + q.jaar + ': ' + bedragTekst(q.contributie),
       t['contrib.inschrijfkosten'] + ': ' + bedragTekst(q.inschrijfgeld),
-      t['contrib.totaal'] + ' (' + q.jaar + '): ' + bedragTekst(q.totaal),
-      t['contrib.label'] + ' ' + q.volgend_jaar + ' (' + volgendCategorie + '): ' + bedragTekst(q.volgend_bedrag) + ' (' + t['contrib.niet_overmaken'] + ')'
+      t['contrib.label'] + ' ' + q.volgend_jaar + ' (' + volgendCategorie + '): ' + bedragTekst(q.volgend_bedrag) + ' (' + t[q.volgend_nu_te_betalen ? 'contrib.nu_overmaken' : 'contrib.niet_overmaken'] + ')',
+      t['contrib.totaal'] + ': ' + bedragTekst(q.totaal)
     ];
   }
   // Gebruik uitsluitend de door de server berekende bedragen voor Formspree.
@@ -665,7 +666,7 @@ $tarieven = [
     gegevens.set('volgend_jaar', q.volgend_jaar);
     gegevens.set('volgend_bedrag', Number(q.volgend_bedrag).toFixed(2));
     gegevens.set('volgend_jeugdlid', q.volgend_jeugd ? 'Ja' : 'Nee');
-    gegevens.set('volgend_nu_te_betalen', 'Nee');
+    gegevens.set('volgend_nu_te_betalen', q.volgend_nu_te_betalen ? 'Ja' : 'Nee');
     gegevens.set('jeugdlid', q.jeugd ? 'Ja' : 'Nee');
     gegevens.set('contributiebedrag', contributieRegels(q).join('; '));
     return gegevens;
@@ -676,7 +677,7 @@ $tarieven = [
     el.hidden = false;
     el.replaceChildren();
     contributieRegels(ontvangenContributie).forEach((regel,i) => {
-      const rij = document.createElement(i === 2 ? 'strong' : 'div');
+      const rij = document.createElement(i === 3 ? 'strong' : 'div');
       rij.textContent = regel;
       el.appendChild(rij);
     });
@@ -728,31 +729,54 @@ $tarieven = [
     const isJeugdVolgend = leeftijdOpPeildatum(jaar + 1) <= rekentabelLeeftijdGrens;
     const tabel = isJeugd ? tabelJeugd : tabelSenior;
     const contributie = tabel[maand] ?? 0;
-    const totaal = Math.round((contributie + rekentabelInschrijfkosten) * 100) / 100;
+    const volgendBedrag = contributieVolgendJaar(isJeugdVolgend);
+    const volgendNu = maand === 12;
+    const huidigTotaal = Math.round((contributie + rekentabelInschrijfkosten) * 100) / 100;
+    const totaal = Math.round((huidigTotaal + (volgendNu ? volgendBedrag : 0)) * 100) / 100;
     const q = {jaar, jeugd:isJeugd, contributie, inschrijfgeld:rekentabelInschrijfkosten, totaal,
-      volgend_jaar:jaar+1, volgend_jeugd:isJeugdVolgend, volgend_bedrag:contributieVolgendJaar(isJeugdVolgend)};
+      volgend_jaar:jaar+1, volgend_jeugd:isJeugdVolgend, volgend_bedrag:volgendBedrag, volgend_nu_te_betalen:volgendNu};
     badge.className = 'jeugdlid-badge ' + (isJeugd ? 'jeugd' : 'senior');
     badge.textContent = vulRekentabelTokens(isJeugd ? t['jeugd.badge'] : t['senior.badge']);
     document.getElementById('jeugdlid-hidden').value = isJeugd ? 'Ja' : 'Nee';
     const regels = contributieRegels(q);
     document.getElementById('contributiebedrag-hidden').value = regels.join('; ');
     contentEl.replaceChildren();
-    const bedrag = document.createElement('div');
-    bedrag.className = 'contributie-bedrag';
-    bedrag.textContent = bedragTekst(totaal);
-    const sub = document.createElement('div');
-    sub.className = 'contributie-sub';
-    sub.textContent = (isJeugd ? t['contrib.jeugd'] : t['contrib.senior']) + ' · ' + t['contrib.inschrijving'] + ' ' + maandNamen[maand-1] + ' ' + jaar;
-    const details = document.createElement('div');
-    details.className = 'contributie-breakdown';
-    regels.forEach((regel,i) => {
-      const rij = document.createElement(i === 2 ? 'strong' : 'div');
-      rij.textContent = regel;
-      if (i === 0 && maand !== 12) rij.textContent += ' (' + t['contrib.prorata'] + ' ' + maandNamen[maand] + ')';
-      if (i === 3) rij.style.display = 'block';
-      details.appendChild(rij);
-    });
-    contentEl.append(bedrag, sub, details);
+    const grid = document.createElement('div');
+    grid.className = 'contributie-jaren';
+    function jaarKolom(j, bedrag, jeugd, regels, status) {
+      const col = document.createElement('div');
+      col.className = 'contributie-jaar';
+      const kop = document.createElement('h4');
+      kop.textContent = t['contrib.label'] + ' ' + j;
+      const prijs = document.createElement('div');
+      prijs.className = 'contributie-bedrag';
+      prijs.textContent = bedragTekst(bedrag);
+      const sub = document.createElement('div');
+      sub.className = 'contributie-sub';
+      sub.textContent = (jeugd ? t['contrib.jeugd'] : t['contrib.senior']) + (status ? ' · ' + status : '');
+      const details = document.createElement('div');
+      details.className = 'contributie-breakdown';
+      regels.forEach(tekst => {
+        const rij = document.createElement('div');
+        rij.textContent = tekst;
+        details.appendChild(rij);
+      });
+      col.append(kop, prijs, sub, details);
+      return col;
+    }
+    const huidigRegel = regels[0] + (maand !== 12 ? ' (' + t['contrib.prorata'] + ' ' + maandNamen[maand] + ')' : '');
+    grid.append(
+      jaarKolom(jaar, huidigTotaal, isJeugd, [huidigRegel, regels[1]], t['contrib.inschrijving'] + ' ' + maandNamen[maand-1]),
+      jaarKolom(jaar + 1, volgendBedrag, isJeugdVolgend, [t['contrib.label'] + ': ' + bedragTekst(volgendBedrag)], t[volgendNu ? 'contrib.nu_overmaken' : 'contrib.niet_overmaken'])
+    );
+    const samenvatting = document.createElement('div');
+    samenvatting.className = 'contributie-totaal';
+    const label = document.createElement('strong');
+    label.textContent = t['contrib.totaal'];
+    const prijs = document.createElement('strong');
+    prijs.textContent = bedragTekst(totaal);
+    samenvatting.append(label, prijs);
+    contentEl.append(grid, samenvatting);
   }
 
   const datumVeld = document.getElementById('geboortedatum');

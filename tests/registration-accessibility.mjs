@@ -76,14 +76,14 @@ try{
   const jaren = await evaluate("(()=>({jaar:tarieven.jaar,maand:tarieven.maand,tekst:document.getElementById('am-contrib-title').textContent}))()");
   assert.ok(jaren.tekst.includes(String(jaren.jaar)));
   if (jaren.jaar===2026 || jaren.maand===12) assert.ok(jaren.tekst.includes(String(jaren.jaar+1)), 'Beide jaren in contributiekop');
-  const bericht = await evaluate("(()=>{const q={jaar:2026,jeugd:true,contributie:0,inschrijfgeld:10,totaal:10,volgend_jaar:2027,volgend_jeugd:true,volgend_bedrag:58};return Object.fromEntries(formspreeGegevens(document.getElementById('aanmeld-form'),q))})()");
+  const bericht = await evaluate("(()=>{const q={jaar:2026,jeugd:true,contributie:0,inschrijfgeld:10,totaal:68,volgend_jaar:2027,volgend_jeugd:true,volgend_bedrag:58,volgend_nu_te_betalen:true};return Object.fromEntries(formspreeGegevens(document.getElementById('aanmeld-form'),q))})()");
   assert.equal(bericht.contributiejaren,'2026 en 2027');
   assert.equal(bericht.contributiejaar,'2026');
   assert.equal(bericht.contributie,'0.00');
-  assert.equal(bericht.totaalbedrag,'10.00');
+  assert.equal(bericht.totaalbedrag,'68.00');
   assert.equal(bericht.volgend_jaar,'2027');
   assert.equal(bericht.volgend_bedrag,'58.00');
-  assert.equal(bericht.volgend_nu_te_betalen,'Nee');
+  assert.equal(bericht.volgend_nu_te_betalen,'Ja');
   assert.ok(bericht.contributiebedrag.includes('2026') && bericht.contributiebedrag.includes('2027') && bericht.contributiebedrag.includes('58'));
   assert.equal(await evaluate("document.getElementById('geboortedatum').placeholder"),'dd / mm / jjjj');
   assert.equal(await evaluate("document.getElementById('geboortedatum').type"),'text');
@@ -96,6 +96,10 @@ try{
   assert.equal((await datumTest('1-2-2000')).iso,'2000-02-01');
   assert.equal(await evaluate("(()=>{const f=document.getElementById('geboortedatum');f.dispatchEvent(new Event('blur'));return f.value})()"),'01 / 02 / 2000');
   assert.equal(await evaluate("(()=>{const k=document.getElementById('geboortedatum-kalender');k.value='2000-03-04';k.dispatchEvent(new Event('change'));return document.getElementById('geboortedatum').value})()"),'04 / 03 / 2000');
+  const columns = await evaluate("(()=>{const cols=[...document.querySelectorAll('.contributie-jaar')];return {widths:cols.map(c=>c.getBoundingClientRect().width),total:document.querySelector('.contributie-totaal')?.textContent}})()");
+  assert.equal(columns.widths.length,2,'Twee jaarblokken');
+  assert.ok(Math.abs(columns.widths[0]-columns.widths[1])<=1,'Gelijke breedte');
+  assert.ok(columns.total,'Totaal verschuldigd zichtbaar');
   await datumTest('');
   function formMetrics(){
     const fields=[...document.querySelectorAll('.form-group input:not([type="hidden"]):not([type="checkbox"]),.form-group select')];

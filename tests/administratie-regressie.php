@@ -23,8 +23,8 @@ verwacht(rekentabelNormaliseer($latereInvoer, new DateTimeImmutable('2026-12-09'
 $jeugdDecember = rekentabelAanmelding($dec,'2015-01-01',new DateTimeImmutable('2026-12-01'));
 $seniorDecember = rekentabelAanmelding($dec,'2000-01-01',new DateTimeImmutable('2026-12-01'));
 $overgang = rekentabelAanmelding($dec,'2010-07-01',new DateTimeImmutable('2026-12-01'));
-verwacht($jeugdDecember['contributie'] === 0.0 && $jeugdDecember['totaal'] === 10.0 && $jeugdDecember['volgend_bedrag'] === 58.0 && $jeugdDecember['volgend_nu_te_betalen'] === false, 'December jeugd');
-verwacht($seniorDecember['volgend_bedrag'] === 115.0 && $overgang['volgend_jeugd'] === false && $overgang['volgend_bedrag'] === 115.0, 'December senior en leeftijdsovergang');
+verwacht($jeugdDecember['contributie'] === 0.0 && $jeugdDecember['totaal'] === 68.0 && $jeugdDecember['volgend_bedrag'] === 58.0 && $jeugdDecember['volgend_nu_te_betalen'] === true, 'December jeugd');
+verwacht($seniorDecember['volgend_bedrag'] === 115.0 && $seniorDecember['totaal'] === 125.0 && $overgang['totaal'] === 125.0 && $overgang['volgend_jeugd'] === false && $overgang['volgend_bedrag'] === 115.0, 'December senior en leeftijdsovergang');
 verwacht($jan['jaar'] === 2027 && $jan['jeugd_jaarbedrag'] === 58.0 && $jan['senior_jaarbedrag'] === 115.0 && rekentabelJaarbedrag($jan,true,2026) === 50.0, 'Jaarwisseling bewaart 2026');
 verwacht(rekentabelAanmelding($jan,'2015-01-01',new DateTimeImmutable('2027-01-01'))['contributie'] === 53.0, '2027 pro rata bestaande afrondingsregel');
 $opgeslagenTarief = rekentabelMetInvoer($jan, ['jaar'=>2027,'jeugd_jaarbedrag'=>58.0,'senior_jaarbedrag'=>115,'jeugd_jaarbedrag_volgend'=>'','senior_jaarbedrag_volgend'=>'']);
@@ -34,7 +34,7 @@ $q = rekentabelAanmelding($rt, '2010-07-01', new DateTimeImmutable('2026-11-28')
 verwacht($q['jeugd'] === true && $q['contributie'] === 4.0 && $q['inschrijfgeld'] === 10.0 && $q['totaal'] === 14.0, 'Jeugd / pro rata november');
 verwacht($q['volgend_bedrag'] === 120.0, 'Volgend jaar senior');
 $q = rekentabelAanmelding($rt, '2000-01-01', new DateTimeImmutable('2026-12-01'));
-verwacht($q['contributie'] === 0.0 && $q['totaal'] === 10.0, 'December alleen inschrijfgeld');
+verwacht($q['contributie'] === 0.0 && $q['totaal'] === 130.0 && $q['volgend_nu_te_betalen'] === true, 'December inschrijfgeld en volgend jaar');
 $q = rekentabelAanmelding($rt, '2011-01-01', new DateTimeImmutable('2026-01-01'));
 verwacht($q['jeugd'] === true && $q['volgend_bedrag'] === 120.0, 'Leeftijd op 1 januari');
 $q = rekentabelAanmelding($rt, '2010-01-01', new DateTimeImmutable('2026-01-01'));
