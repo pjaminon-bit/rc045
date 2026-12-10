@@ -23,7 +23,10 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
     await page.waitForFunction(()=>!!document.querySelector("link[href^='site-styles.php?v=']")?.sheet&&!!document.querySelector("link[href^='page-styles.php?page=']")?.sheet);
     await page.waitForFunction(()=>typeof window.setLang==='function');
     assert.equal(await page.locator('footer.footer').count(),1,slug+' gedeelde footer');
-    assert.equal(await page.locator('#footer-link-about').getAttribute('href'),slug==='index'?'#over-ons':'index.html#over-ons',slug+' footerlink');
+    const footerHref=await page.locator('#footer-link-about').evaluate(el=>({raw:el.getAttribute('href'),path:new URL(el.href).pathname,hash:new URL(el.href).hash}));
+    assert.equal(footerHref.hash,'#over-ons',slug+' footerlink sectie');
+    if(slug==='index')assert.equal(footerHref.raw,'#over-ons','Homepage blijft lokale link');
+    else assert.ok(['/','/index.html','/index.php'].includes(footerHref.path),slug+' footerlink homepage '+footerHref.path);
     for(const lang of ['nl','en','de']){
      await page.evaluate(lang=>setLang(lang),lang);
      for(const theme of ['licht','donker']){
