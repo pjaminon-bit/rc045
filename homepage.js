@@ -61,7 +61,7 @@
         'loc.title': 'Hoe vind je ons?',
         'hours.title': '🕐 Openingstijden', 'hours.wed': 'Woensdag', 'hours.sat': 'Zaterdag', 'hours.sun': 'Zondag',
         'hours.this.wed': 'Deze woensdag', 'hours.this.sat': 'Deze zaterdag', 'hours.this.sun': 'Deze zondag',
-        'hours.closed': 'gesloten', 'hours.closed.maintenance': 'gesloten i.v.m. onderhoud', 'hours.closed.weather': 'gesloten i.v.m. slecht weer', 'hours.members': 'alleen open voor leden', 'hours.animo': 'alleen bij voldoende animo', 'hours.animo.members': 'alleen bij voldoende animo, en alleen voor leden', 'hours.unknown': 'Vrijdag voor 20.00 uur maken we de openingstijden bekend',
+        'hours.closed': 'gesloten', 'hours.closed.maintenance': 'gesloten i.v.m. onderhoud', 'hours.closed.weather': 'gesloten i.v.m. slecht weer', 'hours.members': 'alleen open voor leden', 'hours.animo': 'alleen bij voldoende animo', 'hours.animo.members': 'alleen bij voldoende animo, en alleen voor leden', 'hours.unknown': 'Vrijdag voor 20.00 uur maken we de actuele openingstijden voor het weekend bekend.',
         'hours.note.attention': 'Let op:', 'hours.note.text': 'We zijn de eerste zaterdag of zondag van de maand gesloten wegens onderhoud.',
         'hours.weather': 'Bij slecht weer kunnen we besluiten eerder te sluiten of helemaal niet open te gaan.',
         'addr.title': 'Adres', 'addr.text': 'Onze baan ligt op het terrein van Kok Lexmond, bij aankomst volg je de pijlen RC045.',
@@ -138,7 +138,7 @@
         'loc.title': 'How to find us?',
         'hours.title': '🕐 Opening hours', 'hours.wed': 'Wednesday', 'hours.sat': 'Saturday', 'hours.sun': 'Sunday',
         'hours.this.wed': 'This Wednesday', 'hours.this.sat': 'This Saturday', 'hours.this.sun': 'This Sunday',
-        'hours.closed': 'closed', 'hours.closed.maintenance': 'closed for maintenance', 'hours.closed.weather': 'closed due to bad weather', 'hours.members': 'open to members only', 'hours.animo': 'only if enough people turn up', 'hours.animo.members': 'members only, and only if enough people turn up', 'hours.unknown': 'We announce the opening hours on Friday before 20:00',
+        'hours.closed': 'closed', 'hours.closed.maintenance': 'closed for maintenance', 'hours.closed.weather': 'closed due to bad weather', 'hours.members': 'open to members only', 'hours.animo': 'only if enough people turn up', 'hours.animo.members': 'members only, and only if enough people turn up', 'hours.unknown': 'We announce the current opening hours for the weekend on Friday before 20:00.',
         'hours.note.attention': 'Please note:', 'hours.note.text': 'We are closed the first Saturday or Sunday of the month for maintenance.',
         'hours.weather': 'In bad weather we may decide to close early or not open at all.',
         'addr.title': 'Address', 'addr.text': 'Our track is on the Kok Lexmond site, follow the RC045 arrows on arrival.',
@@ -215,7 +215,7 @@
         'loc.title': 'Wie findest du uns?',
         'hours.title': '🕐 Öffnungszeiten', 'hours.wed': 'Mittwoch', 'hours.sat': 'Samstag', 'hours.sun': 'Sonntag',
         'hours.this.wed': 'Diesen Mittwoch', 'hours.this.sat': 'Diesen Samstag', 'hours.this.sun': 'Diesen Sonntag',
-        'hours.closed': 'geschlossen', 'hours.closed.maintenance': 'wegen Wartung geschlossen', 'hours.closed.weather': 'wegen schlechtem Wetter geschlossen', 'hours.members': 'nur für Mitglieder geöffnet', 'hours.animo': 'nur bei genügend Andrang', 'hours.animo.members': 'nur für Mitglieder und nur bei genügend Andrang', 'hours.unknown': 'Freitags vor 20.00 Uhr geben wir die Öffnungszeiten bekannt',
+        'hours.closed': 'geschlossen', 'hours.closed.maintenance': 'wegen Wartung geschlossen', 'hours.closed.weather': 'wegen schlechtem Wetter geschlossen', 'hours.members': 'nur für Mitglieder geöffnet', 'hours.animo': 'nur bei genügend Andrang', 'hours.animo.members': 'nur für Mitglieder und nur bei genügend Andrang', 'hours.unknown': 'Freitags vor 20.00 Uhr geben wir die aktuellen Öffnungszeiten für das Wochenende bekannt.',
         'hours.note.attention': 'Hinweis:', 'hours.note.text': 'Wir sind am ersten Samstag oder Sonntag des Monats wegen Wartungsarbeiten geschlossen.',
         'hours.weather': 'Bei schlechtem Wetter können wir früher schließen oder gar nicht öffnen.',
         'addr.title': 'Adresse', 'addr.text': 'Unsere Strecke liegt auf dem Gelände von Kok Lexmond, folge beim Ankommen den RC045-Schildern.',
@@ -1040,7 +1040,7 @@
       // De dagen en tijden blijven wel afzonderlijk zichtbaar.
       if (status !== 'open' && !(beideDagenOnbekend && isOnbekend(status))) {
         var melding = document.createElement('span');
-        melding.className = 'info-closed-note' + (status === 'leden' ? ' is-leden' : isAnimo(status) || isOnbekend(status) ? ' is-animo' : '');
+        melding.className = 'info-closed-note' + (status === 'leden' ? ' is-leden' : isOnbekend(status) ? ' is-onbekend' : isAnimo(status) ? ' is-animo' : '');
         melding.textContent = statusTekst(status, dagSleutel, t);
         el.appendChild(melding);
       }
