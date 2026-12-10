@@ -25,9 +25,6 @@
     button.ontstaan-photo-wrap { display: block; min-width: 0; border: 0; padding: 0; background: transparent; cursor: pointer; }
     button.ontstaan-photo-wrap:focus-visible { outline: 3px solid var(--teal-dark); outline-offset: -4px; }
     button.ontstaan-photo-wrap:focus-visible .ontstaan-photo { outline: 3px solid white; outline-offset: -7px; }
-    #lightbox { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; }
-    #lightbox::backdrop { background: transparent; }
-    #lightbox-close:focus-visible { outline-color: white; }
     
     .ontstaan-photo-wrap.tall { grid-row: span 2; }
     

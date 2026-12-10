@@ -65,10 +65,10 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 <a href="#main-content" class="skip-link">Naar hoofdinhoud</a>
 
 <!-- ===== LIGHTBOX ===== -->
-<div class="lightbox" id="lightbox">
-  <button class="lightbox-close" id="lightbox-close" aria-label="Sluiten">×</button>
-  <img src="" alt="" id="lightbox-img">
-</div>
+<dialog class="lightbox" id="lightbox" aria-label="Foto bekijken">
+  <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Sluiten" autofocus>×</button>
+  <img alt="" id="lightbox-img">
+</dialog>
 
 <!-- ===== TERUG NAAR BOVEN ===== -->
 <button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'auto'})" aria-label="Terug naar boven">↑</button>
@@ -76,6 +76,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 <!-- ===== NAVIGATION ===== -->
 <?php $rc045NavPage = 'index'; require __DIR__ . '/site-nav.php'; ?>
 
+<main id="main-content" tabindex="-1">
 <!-- ===== MEDEDELING (inhoud komt uit data/actueel.json, bijwerken via beheer.php) ===== -->
 <div class="announce-bar" id="announce-bar" style="display:none;">
   <span class="announce-bar-icon" aria-hidden="true">📣</span>
@@ -85,7 +86,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 
 
 <!-- ===== HERO ===== -->
-<section class="hero" id="main-content">
+<section class="hero">
   <div class="hero-bg" id="hero-bg"></div>
   <div class="hero-gradient"></div>
   <img width="400" height="423" src="rc045-logo.png" alt="" aria-hidden="true" class="hero-watermark">
@@ -155,8 +156,8 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
   <div class="container">
     <div class="about-grid">
       <div class="about-images">
-        <img width="2048" height="1152" src="images/crawlergroep.jpg" alt="RC045 leden hun crawlers op een rij" class="about-img-main lightbox-trigger" loading="lazy" decoding="async">
-        <img width="1024" height="768" src="images/basherbaaneersteaanleglucht.jpg" alt="Luchtfoto van de RC045 baan" class="about-img-secondary lightbox-trigger" loading="lazy" decoding="async">
+        <button type="button" class="about-img-main lightbox-trigger" aria-haspopup="dialog"><img width="2048" height="1152" src="images/crawlergroep.jpg" alt="RC045 leden hun crawlers op een rij"  loading="lazy" decoding="async"></button>
+        <button type="button" class="about-img-secondary lightbox-trigger" aria-haspopup="dialog"><img width="1024" height="768" src="images/basherbaaneersteaanleglucht.jpg" alt="Luchtfoto van de RC045 baan"  loading="lazy" decoding="async"></button>
       </div>
       <div>
         <div class="section-label" id="hp-about-label" data-i18n="about.label">Wie zijn wij</div>
@@ -191,18 +192,18 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
     </div>
     <div class="about-photos-title" id="hp-about-photos-title" data-i18n="about.photos.title">Crawlerparcours</div>
     <div class="about-photos-grid">
-      <div class="about-photo-wrap">
-        <img width="1160" height="2048" src="images/crawlercollage.jpg" alt="RC045 crawler collage" class="about-photo lightbox-trigger" loading="lazy" decoding="async">
-      </div>
-      <div class="about-photo-wrap">
-        <img width="1206" height="1171" src="images/crawlercollage2.jpg" alt="RC045 crawler collage" class="about-photo lightbox-trigger" loading="lazy" decoding="async">
-      </div>
-      <div class="about-photo-wrap">
-        <img width="1206" height="1191" src="images/crawlercollage3.jpg" alt="RC045 crawler collage" class="about-photo lightbox-trigger" loading="lazy" decoding="async">
-      </div>
-      <div class="about-photo-wrap">
-        <img width="1206" height="1204" src="images/crawlercollage4.jpg" alt="RC045 crawler collage" class="about-photo lightbox-trigger" loading="lazy" decoding="async">
-      </div>
+      <button type="button" class="about-photo-wrap lightbox-trigger" aria-haspopup="dialog">
+        <img width="1160" height="2048" src="images/crawlercollage.jpg" alt="RC045 crawler collage" class="about-photo" loading="lazy" decoding="async">
+      </button>
+      <button type="button" class="about-photo-wrap lightbox-trigger" aria-haspopup="dialog">
+        <img width="1206" height="1171" src="images/crawlercollage2.jpg" alt="RC045 crawler collage" class="about-photo" loading="lazy" decoding="async">
+      </button>
+      <button type="button" class="about-photo-wrap lightbox-trigger" aria-haspopup="dialog">
+        <img width="1206" height="1191" src="images/crawlercollage3.jpg" alt="RC045 crawler collage" class="about-photo" loading="lazy" decoding="async">
+      </button>
+      <button type="button" class="about-photo-wrap lightbox-trigger" aria-haspopup="dialog">
+        <img width="1206" height="1204" src="images/crawlercollage4.jpg" alt="RC045 crawler collage" class="about-photo" loading="lazy" decoding="async">
+      </button>
     </div>
   </div>
 </section>
@@ -282,26 +283,26 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
       </div>
       <div>
         <div class="track-grid">
-          <div class="track-photo-wrap tall">
-            <img width="1920" height="1080" src="images/crawlergroen.jpg" alt="RC045 crawler in actie op het parcours" class="track-photo lightbox-trigger" loading="lazy" decoding="async">
-          </div>
-          <div class="track-photo-wrap">
-            <img width="1536" height="2048" src="images/crawlerblauw.jpg" alt="RC045 Ford crawler op het podium" class="track-photo lightbox-trigger" loading="lazy" decoding="async">
-          </div>
-          <div class="track-photo-wrap">
-            <img width="1500" height="844" src="images/crawlerobstakel.jpg" alt="RC045 Bronco crawler op het obstakelparcours" class="track-photo lightbox-trigger" loading="lazy" decoding="async">
-          </div>
+          <button type="button" class="track-photo-wrap tall lightbox-trigger" aria-haspopup="dialog">
+            <img width="1920" height="1080" src="images/crawlergroen.jpg" alt="RC045 crawler in actie op het parcours" class="track-photo" loading="lazy" decoding="async">
+          </button>
+          <button type="button" class="track-photo-wrap lightbox-trigger" aria-haspopup="dialog">
+            <img width="1536" height="2048" src="images/crawlerblauw.jpg" alt="RC045 Ford crawler op het podium" class="track-photo" loading="lazy" decoding="async">
+          </button>
+          <button type="button" class="track-photo-wrap lightbox-trigger" aria-haspopup="dialog">
+            <img width="1500" height="844" src="images/crawlerobstakel.jpg" alt="RC045 Bronco crawler op het obstakelparcours" class="track-photo" loading="lazy" decoding="async">
+          </button>
         </div>
         <div class="track-grid">
-          <div class="track-photo-wrap tall">
-            <img width="2048" height="2048" src="images/basherjump.jpg" alt="RC045 auto over de jump" class="track-photo lightbox-trigger" loading="lazy" decoding="async">
-          </div>
-          <div class="track-photo-wrap">
-            <img width="2048" height="2048" src="images/basherbocht2.jpg" alt="RC045 auto in de bocht" class="track-photo lightbox-trigger" loading="lazy" decoding="async">
-          </div>
-          <div class="track-photo-wrap">
-            <img width="2048" height="1151" src="images/basherjumpen.jpg" alt="RC045 auto's springen over de jump" class="track-photo lightbox-trigger" loading="lazy" decoding="async">
-          </div>
+          <button type="button" class="track-photo-wrap tall lightbox-trigger" aria-haspopup="dialog">
+            <img width="2048" height="2048" src="images/basherjump.jpg" alt="RC045 auto over de jump" class="track-photo" loading="lazy" decoding="async">
+          </button>
+          <button type="button" class="track-photo-wrap lightbox-trigger" aria-haspopup="dialog">
+            <img width="2048" height="2048" src="images/basherbocht2.jpg" alt="RC045 auto in de bocht" class="track-photo" loading="lazy" decoding="async">
+          </button>
+          <button type="button" class="track-photo-wrap lightbox-trigger" aria-haspopup="dialog">
+            <img width="2048" height="1151" src="images/basherjumpen.jpg" alt="RC045 auto's springen over de jump" class="track-photo" loading="lazy" decoding="async">
+          </button>
         </div>
       </div>
     </div>
@@ -375,26 +376,27 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
       <div class="carousel-slide-bg" data-bg="images/rc045kerst.jpg"></div>
       <img width="2048" height="1536" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/rc045kerst.jpg" alt="RC045 kerstsfeer" class="carousel-img" decoding="async">
     </div>
-    <button class="carousel-arrow carousel-prev" aria-label="Vorige foto">‹</button>
-    <button class="carousel-arrow carousel-next" aria-label="Volgende foto">›</button>
+    <button type="button" class="carousel-arrow carousel-prev" aria-label="Vorige foto">‹</button>
+    <button type="button" class="carousel-arrow carousel-next" aria-label="Volgende foto">›</button>
+    <button type="button" class="carousel-toggle" data-paused="false" aria-label="Diavoorstelling pauzeren">Ⅱ</button>
     <div class="carousel-dots">
-      <button class="carousel-dot active" data-index="0" aria-label="Foto 1"></button>
-      <button class="carousel-dot" data-index="1" aria-label="Foto 2"></button>
-      <button class="carousel-dot" data-index="2" aria-label="Foto 3"></button>
-      <button class="carousel-dot" data-index="3" aria-label="Foto 4"></button>
-      <button class="carousel-dot" data-index="4" aria-label="Foto 5"></button>
-      <button class="carousel-dot" data-index="5" aria-label="Foto 6"></button>
-      <button class="carousel-dot" data-index="6" aria-label="Foto 7"></button>
-      <button class="carousel-dot" data-index="7" aria-label="Foto 8"></button>
-      <button class="carousel-dot" data-index="8" aria-label="Foto 9"></button>
-      <button class="carousel-dot" data-index="9" aria-label="Foto 10"></button>
-      <button class="carousel-dot" data-index="10" aria-label="Foto 11"></button>
-      <button class="carousel-dot" data-index="11" aria-label="Foto 12"></button>
-      <button class="carousel-dot" data-index="12" aria-label="Foto 13"></button>
-      <button class="carousel-dot" data-index="13" aria-label="Foto 14"></button>
-      <button class="carousel-dot" data-index="14" aria-label="Foto 15"></button>
-      <button class="carousel-dot" data-index="15" aria-label="Foto 16"></button>
-      <button class="carousel-dot" data-index="16" aria-label="Foto 17"></button>
+      <button type="button" class="carousel-dot active" aria-current="true" data-index="0" aria-label="Foto 1"></button>
+      <button type="button" class="carousel-dot" data-index="1" aria-label="Foto 2"></button>
+      <button type="button" class="carousel-dot" data-index="2" aria-label="Foto 3"></button>
+      <button type="button" class="carousel-dot" data-index="3" aria-label="Foto 4"></button>
+      <button type="button" class="carousel-dot" data-index="4" aria-label="Foto 5"></button>
+      <button type="button" class="carousel-dot" data-index="5" aria-label="Foto 6"></button>
+      <button type="button" class="carousel-dot" data-index="6" aria-label="Foto 7"></button>
+      <button type="button" class="carousel-dot" data-index="7" aria-label="Foto 8"></button>
+      <button type="button" class="carousel-dot" data-index="8" aria-label="Foto 9"></button>
+      <button type="button" class="carousel-dot" data-index="9" aria-label="Foto 10"></button>
+      <button type="button" class="carousel-dot" data-index="10" aria-label="Foto 11"></button>
+      <button type="button" class="carousel-dot" data-index="11" aria-label="Foto 12"></button>
+      <button type="button" class="carousel-dot" data-index="12" aria-label="Foto 13"></button>
+      <button type="button" class="carousel-dot" data-index="13" aria-label="Foto 14"></button>
+      <button type="button" class="carousel-dot" data-index="14" aria-label="Foto 15"></button>
+      <button type="button" class="carousel-dot" data-index="15" aria-label="Foto 16"></button>
+      <button type="button" class="carousel-dot" data-index="16" aria-label="Foto 17"></button>
     </div>
   </div>
 </section>
@@ -590,9 +592,10 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 </section>
 
 <!-- ===== FOOTER ===== -->
+</main>
 <?php require __DIR__ . '/site-footer.php'; ?>
 
-<script src="site-i18n.js"></script>
+<script src="site-i18n.js?v=<?= rc045CssVersion('site-i18n.js') ?>"></script>
 <script src="homepage.js?v=<?= rc045CssVersion('homepage.js') ?>"></script>
 
 

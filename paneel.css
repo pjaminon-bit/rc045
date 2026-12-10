@@ -1,3 +1,7 @@
+/* Lokale lettertypen: SIL OFL 1.1, zie fonts/ voor de oorspronkelijke licenties. */
+@font-face { font-family: 'Inter'; src: url('fonts/InterVariable.woff2') format('woff2'); font-style: normal; font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Poppins'; src: url('fonts/Poppins-Bold.ttf') format('truetype'); font-style: normal; font-weight: 700; font-display: swap; }
+
 :root {
       --teal: #3A7A77; --teal-dark: #2D6260; --teal-light: #EAF4F3;
       --gold: #C89A1A; --gold-light: #FBF4DF; --rust: #8B3319;

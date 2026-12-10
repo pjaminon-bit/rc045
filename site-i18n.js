@@ -94,7 +94,7 @@ function updateInternalLinks(lang) {
     document.addEventListener('click', buitenaf);
     document.addEventListener('touchstart', buitenaf, { passive: true });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' || e.key === 'Esc') { zetOpen(false); trigger.focus(); }
+      if ((e.key === 'Escape' || e.key === 'Esc') && wrap.classList.contains('open')) { zetOpen(false); trigger.focus(); }
     });
 
     toonKeuze();
@@ -464,3 +464,50 @@ function renderNavFooterTeksten() {
   }
   if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
 })();
+
+// Gedeelde native fotodialoog voor pagina's met semantische fotoknoppen.
+function initRc045PhotoDialog() {
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightbox-img');
+  const lightboxClose = document.getElementById('lightbox-close');
+  let photoOpener = null;
+  let previousOverflow = '';
+  document.querySelectorAll('.lightbox-trigger').forEach(button => {
+    button.addEventListener('click', function() {
+      if (lightbox.open) return;
+      const img = this.querySelector('img');
+      photoOpener = this;
+      previousOverflow = document.body.style.overflow;
+      lightboxImg.src = img.src; lightboxImg.alt = img.alt;
+      lightbox.classList.add('open');
+      lightbox.showModal();
+      document.body.style.overflow = 'hidden';
+      lightboxClose.focus();
+    });
+  });
+  function finishLightboxClose() {
+    const opener = photoOpener;
+    photoOpener = null;
+    lightbox.classList.remove('open');
+    document.body.style.overflow = previousOverflow;
+    if (opener) opener.focus();
+  }
+  function closeLightbox() {
+    if (!lightbox.open) return;
+    lightbox.close();
+    finishLightboxClose();
+  }
+  lightboxClose.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+  lightbox.addEventListener('cancel', e => {
+    e.preventDefault();
+    closeLightbox();
+  });
+  lightbox.addEventListener('keydown', e => {
+    if (e.key === 'Tab') { e.preventDefault(); lightboxClose.focus(); }
+  });
+  // Native close events are asynchronous; ignore a stale event after reopening.
+  lightbox.addEventListener('close', () => {
+    if (!lightbox.open && photoOpener) finishLightboxClose();
+  });
+}

@@ -152,15 +152,15 @@ $RC045_PAGINAS = [
     'pad' => '/bedankt.html',
     'nl' => [
       'titel' => 'Bedankt! – RC045 Bashers of the South',
-      'omschrijving' => 'Je aanmelding bij RC045 Bashers of the South is verstuurd. Het bestuur neemt zo snel mogelijk contact met je op.',
+      'omschrijving' => 'Betalingsinformatie en vervolgstappen voor je lidmaatschap bij RC045 Bashers of the South.',
     ],
     'en' => [
       'titel' => 'Thank you! – RC045 Bashers of the South',
-      'omschrijving' => 'Your application to RC045 Bashers of the South has been sent. The board will get in touch with you as soon as possible.',
+      'omschrijving' => 'Payment information and next steps for your RC045 Bashers of the South membership.',
     ],
     'de' => [
       'titel' => 'Vielen Dank! – RC045 Bashers of the South',
-      'omschrijving' => 'Deine Anmeldung bei RC045 Bashers of the South ist verschickt. Der Vorstand meldet sich so schnell wie möglich bei dir.',
+      'omschrijving' => 'Zahlungsinformationen und nächste Schritte für deine Mitgliedschaft bei RC045 Bashers of the South.',
     ],
   ],
 
