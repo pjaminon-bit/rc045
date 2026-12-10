@@ -424,6 +424,12 @@
     /* Eén gedeelde melding bovenaan wanneer zaterdag en zondag beide nog onbekend zijn. */
     .info-weekend-unknown { display: none; max-width: 100%; box-sizing: border-box; }
     .info-weekend-unknown.is-visible { display: block; }
+    /* Bekendmaking op vrijdag is informatieve tekst, geen statusbadge. */
+    .info-closed-note.is-onbekend, .info-closed-note.info-weekend-unknown {
+      background: transparent; border: 0; border-radius: 0; padding: 0;
+      color: var(--muted); font-size: 11px; font-weight: 400;
+      line-height: 1.45; margin-top: 3px; max-width: 100%;
+    }
     
     .info-value .tijd-onbekend { opacity: 0.55; }
     

@@ -89,6 +89,14 @@ for(const width of widths){
     assert.equal(statusLayout.padding,'0px','Geen pilpadding');
     assert.equal(statusLayout.background,'rgba(0, 0, 0, 0)','Geen statusachtergrond');
     assert.ok(statusLayout.overflow<=1,'Statuskop past bij '+width+'px');
+    const fridayStyle = await evaluate(`(()=>{const el=document.getElementById('info-weekend-unknown');const single=document.createElement('span');single.className='info-closed-note is-onbekend';el.parentElement.appendChild(single);const styles=[el,single].map(e=>{const c=getComputedStyle(e);return {border:c.borderTopWidth,padding:c.paddingTop,font:c.fontSize,weight:c.fontWeight,background:c.backgroundColor}});single.remove();return styles})()`);
+    for(const style of fridayStyle) {
+      assert.equal(style.border,'0px','Vrijdagmelding zonder omlijning');
+      assert.equal(style.padding,'0px','Vrijdagmelding zonder badgepadding');
+      assert.equal(style.font,'11px','Subtiele vrijdagmelding');
+      assert.equal(style.weight,'400','Normale letterdikte');
+      assert.equal(style.background,'rgba(0, 0, 0, 0)','Geen gekleurde achtergrond');
+    }
     assert.equal(info.stacked,width<=900,'Infobalk responsive bij '+width+'px');
     assert.ok(await evaluate("!!document.querySelector('#status-indicator[role=status]') && !!document.querySelector('.feature-card-icon svg.rc045-ui-icon') && !!document.querySelector('#weather-icon svg.rc045-ui-icon')"),'Baanstatus en SVG-interface-iconen zichtbaar');
     assert.equal(await evaluate("document.querySelectorAll('#lidmaatschap .section-header .section-label, #nieuws .section-header .section-label').length"),0,'Geen dubbele sectielabels bij nieuws en lidmaatschap');

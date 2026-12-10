@@ -1040,7 +1040,7 @@
       // De dagen en tijden blijven wel afzonderlijk zichtbaar.
       if (status !== 'open' && !(beideDagenOnbekend && isOnbekend(status))) {
         var melding = document.createElement('span');
-        melding.className = 'info-closed-note' + (status === 'leden' ? ' is-leden' : isAnimo(status) || isOnbekend(status) ? ' is-animo' : '');
+        melding.className = 'info-closed-note' + (status === 'leden' ? ' is-leden' : isOnbekend(status) ? ' is-onbekend' : isAnimo(status) ? ' is-animo' : '');
         melding.textContent = statusTekst(status, dagSleutel, t);
         el.appendChild(melding);
       }
