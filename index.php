@@ -113,8 +113,8 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
           <div id="status-indicator" data-baanstatus class="status-animo" role="status" aria-live="polite"></div>
         </div>
         <div class="info-days">
-          <div class="info-value" id="info-sat-value">Zaterdag <?php echo htmlspecialchars(rc045ContactTijd($uren['zaterdag'])); ?></div>
-          <div class="info-value" id="info-sun-value">Zondag <?php echo htmlspecialchars(rc045ContactTijd($uren['zondag'])); ?></div>
+          <div class="info-value" id="info-sat-value"><span class="hours-day">Zaterdag</span> <span class="info-time"><?php echo htmlspecialchars(rc045ContactTijd($uren['zaterdag'])); ?></span></div>
+          <div class="info-value" id="info-sun-value"><span class="hours-day">Zondag</span> <span class="info-time"><?php echo htmlspecialchars(rc045ContactTijd($uren['zondag'])); ?></span></div>
         </div>
         <div class="info-closed-note is-animo info-weekend-unknown" id="info-weekend-unknown" role="status"></div>
         <div class="info-hours-note" id="info-hours-note" data-hours-updated<?= $urenBijgewerkt === '' ? ' hidden' : '' ?>>

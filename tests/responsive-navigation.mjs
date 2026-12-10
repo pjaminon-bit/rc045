@@ -141,6 +141,14 @@ for(const width of widths){
       assert.equal(style.font,'11px');
       assert.equal(style.border,'1px');
     }
+    const hoursType = await evaluate(`(()=>{const q=s=>document.querySelector(s);const fields=['#info-sat-value .hours-day','#hours-sat-row .hours-day','#info-sat-value .info-time','#hours-sat-time','#info-hours-note','.hours-intro-note','#info-weekend-unknown','#hours-weekend-unknown'];return {styles:fields.map(s=>{const el=q(s),c=getComputedStyle(el);return {font:c.fontFamily,size:c.fontSize,weight:c.fontWeight,line:c.lineHeight,align:c.textAlign,numerals:c.fontVariantNumeric}}),rightEdges:['#info-sat-value .info-time','#info-sun-value .info-time','#hours-sat-time','#hours-sun-time'].map(s=>q(s).getBoundingClientRect().right),overflow:['.info-days','.hours-table'].map(s=>q(s).scrollWidth-q(s).clientWidth)}})()`);
+    for(const [a,b] of [[0,1],[2,3],[4,5],[6,7]]) assert.deepEqual(hoursType.styles[a],hoursType.styles[b],'Gelijke typografie per informatietype '+width+'px');
+    assert.match(hoursType.styles[0].font,/Inter/);
+    assert.equal(hoursType.styles[0].size,'14px');
+    assert.equal(hoursType.styles[2].align,'right');
+    assert.equal(hoursType.styles[2].numerals,'tabular-nums');
+    assert.ok(Math.abs(hoursType.rightEdges[0]-hoursType.rightEdges[1])<=1 && Math.abs(hoursType.rightEdges[2]-hoursType.rightEdges[3])<=1,'Tijden rechts uitgelijnd bij '+width+'px');
+    assert.ok(hoursType.overflow.every(n=>n<=1),'Geen overflow in openingstijden '+width+'px');
     assert.equal(info.stacked,width<=900,'Infobalk responsive bij '+width+'px');
     assert.ok(await evaluate("!!document.querySelector('#status-indicator[role=status]') && !!document.querySelector('.feature-card-icon svg.rc045-ui-icon') && !!document.querySelector('#weather-icon svg.rc045-ui-icon')"),'Baanstatus en SVG-interface-iconen zichtbaar');
     assert.equal(await evaluate("document.querySelectorAll('#lidmaatschap .section-header .section-label, #nieuws .section-header .section-label').length"),0,'Geen dubbele sectielabels bij nieuws en lidmaatschap');
