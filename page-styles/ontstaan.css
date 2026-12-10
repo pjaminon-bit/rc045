@@ -17,9 +17,9 @@
     
     .ontstaan-grid + .ontstaan-grid { margin-top: 16px; }
     
-    .ontstaan-photo { object-fit: cover; width: 100%; height: 100%; transition: transform 0.4s; cursor: pointer; }
+    .ontstaan-photo { object-fit: cover; width: 100%; height: 100%; transition: opacity 0.4s; cursor: pointer; }
     
-    .ontstaan-photo:hover { transform: scale(1.05); }
+    .ontstaan-photo:hover { opacity: 0.9; }
     
     .ontstaan-photo-wrap { overflow: hidden; }
     button.ontstaan-photo-wrap { display: block; min-width: 0; border: 0; padding: 0; background: transparent; cursor: pointer; }

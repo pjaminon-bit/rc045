@@ -71,7 +71,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 </div>
 
 <!-- ===== TERUG NAAR BOVEN ===== -->
-<button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Terug naar boven">↑</button>
+<button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'auto'})" aria-label="Terug naar boven">↑</button>
 
 <!-- ===== NAVIGATION ===== -->
 <?php $rc045NavPage = 'index'; require __DIR__ . '/site-nav.php'; ?>
@@ -140,7 +140,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 <!-- ===== NIEUWS ===== -->
 <section class="section nieuws" id="nieuws" style="display:none;">
   <div class="container">
-    <div class="section-header reveal">
+    <div class="section-header">
       <h2 class="section-title" id="hp-nieuws-title" data-i18n="nieuws.title">Nieuws</h2>
       <p class="section-sub" id="hp-nieuws-sub" data-i18n="nieuws.sub">Het laatste nieuws van RC045.</p>
     </div>
@@ -154,43 +154,43 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 <section class="section about" id="over-ons">
   <div class="container">
     <div class="about-grid">
-      <div class="about-images reveal">
+      <div class="about-images">
         <img width="2048" height="1152" src="images/crawlergroep.jpg" alt="RC045 leden hun crawlers op een rij" class="about-img-main lightbox-trigger" loading="lazy" decoding="async">
         <img width="1024" height="768" src="images/basherbaaneersteaanleglucht.jpg" alt="Luchtfoto van de RC045 baan" class="about-img-secondary lightbox-trigger" loading="lazy" decoding="async">
       </div>
-      <div class="reveal reveal-delay-2">
+      <div>
         <div class="section-label" id="hp-about-label" data-i18n="about.label">Wie zijn wij</div>
         <h2 class="section-title" id="hp-about-title" data-i18n="about.title">Dé RC-vereniging van Zuid-Limburg</h2>
         <p id="hp-about-p1" data-i18n="about.p1">RC045 is een actieve vereniging voor liefhebbers van radiografisch bestuurbare auto's. We rijden met elektrische RC-auto's in alle schalen. Of je nu net begint of al jaren rijdt: bij ons ben je welkom.</p>
         <p id="hp-about-p2" data-i18n="about.p2">We beschikken over een eigen baan in Eygelshoven, op het terrein van Kok Lexmond. Naast de basher baan hebben we ook een enorm crawler-parcours en een jump-track.</p>
         <div class="about-features">
-          <div class="feature-card reveal reveal-delay-1">
+          <div class="feature-card">
             <div class="feature-card-icon">⚡</div>
             <h4 id="hp-feat1-title" data-i18n="feat1.title">Alleen elektrisch</h4>
             <p id="hp-feat1-text" data-i18n="feat1.text">Nitro en benzine zijn niet toegestaan. Alle elektrische auto's zijn welkom!</p>
           </div>
-          <div class="feature-card reveal reveal-delay-2">
+          <div class="feature-card">
             <div class="feature-card-icon">🏔️</div>
             <h4 id="hp-feat2-title" data-i18n="feat2.title">Crawler-baan</h4>
             <p id="hp-feat2-text" data-i18n="feat2.text">Speciaal terrein voor crawlers en uitdagende obstakels, we breiden ons parcours regelmatig uit.</p>
           </div>
-          <div class="feature-card reveal reveal-delay-3">
+          <div class="feature-card">
             <div class="feature-card-icon">🚀</div>
             <h4 id="hp-feat3-title" data-i18n="feat3.title">Jump-track</h4>
             <p id="hp-feat3-text" data-i18n="feat3.text">Volle gas over de schans! Voor wie van actie houdt.</p>
           </div>
-          <div class="feature-card reveal reveal-delay-4">
+          <div class="feature-card">
             <div class="feature-card-icon">👨‍👩‍👧</div>
             <h4 id="hp-feat4-title" data-i18n="feat4.title">Voor iedereen</h4>
             <p id="hp-feat4-text" data-i18n="feat4.text">Vanaf 4 jaar is iedereen welkom!</p>
           </div>
         </div>
-        <a href="ontstaan.html" class="about-story-link reveal reveal-delay-4" id="hp-about-storylink" data-i18n="about.storylink">Lees het ontstaansverhaal →</a>
-        <a href="media.html" class="about-story-link reveal reveal-delay-4" id="hp-about-medialink" data-i18n="about.medialink">RC045 in de media →</a>
+        <a href="ontstaan.html" class="about-story-link" id="hp-about-storylink" data-i18n="about.storylink">Lees het ontstaansverhaal →</a>
+        <a href="media.html" class="about-story-link" id="hp-about-medialink" data-i18n="about.medialink">RC045 in de media →</a>
       </div>
     </div>
-    <div class="about-photos-title reveal" id="hp-about-photos-title" data-i18n="about.photos.title">Crawlerparcours</div>
-    <div class="about-photos-grid reveal">
+    <div class="about-photos-title" id="hp-about-photos-title" data-i18n="about.photos.title">Crawlerparcours</div>
+    <div class="about-photos-grid">
       <div class="about-photo-wrap">
         <img width="1160" height="2048" src="images/crawlercollage.jpg" alt="RC045 crawler collage" class="about-photo lightbox-trigger" loading="lazy" decoding="async">
       </div>
@@ -210,11 +210,11 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 <!-- ===== LIDMAATSCHAP & GASTRIJDEN ===== -->
 <section class="section pricing" id="lidmaatschap">
   <div class="container">
-    <div class="section-header center reveal">
+    <div class="section-header center">
       <h2 class="section-title" id="hp-pricing-title" data-i18n="pricing.title">Lid worden of een keer komen kijken?</h2>
       <p class="section-sub" id="hp-pricing-sub" data-i18n="pricing.sub">Je kunt altijd eerst als gast komen rijden om te ervaren of het iets voor jou is. Daarna kun je eventueel lid worden en volop genieten van onze banen.</p>
     </div>
-    <div class="pricing-panel reveal" aria-labelledby="hp-pricing-title">
+    <div class="pricing-panel" aria-labelledby="hp-pricing-title">
       <table class="pricing-comparison" aria-labelledby="hp-pricing-title">
         <thead><tr>
           <th scope="col" class="pricing-guest">
@@ -267,7 +267,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 <section class="section track" id="baan">
   <div class="container">
     <div class="track-layout">
-      <div class="reveal">
+      <div>
         <div class="section-label" id="hp-track-label" data-i18n="track.label">Onze locatie</div>
         <h2 class="section-title" id="hp-track-title" data-i18n="track.title">De baan in Eygelshoven</h2>
         <p id="hp-track-p1" data-i18n="track.p1">Ons terrein bevindt zich op het perceel van Kok Lexmond in Eygelshoven (Kerkrade). We beschikken over meerdere banen: een race-circuit, een crawler-parcours, en een jump-track voor de echte thrill-seekers.</p>
@@ -280,7 +280,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
           <li ><span >✓</span><span id="hp-track-f5" data-i18n="track.f5">Voldoende parkeerruimte</span></li>
         </ul>
       </div>
-      <div class="reveal reveal-delay-2">
+      <div>
         <div class="track-grid">
           <div class="track-photo-wrap tall">
             <img width="1920" height="1080" src="images/crawlergroen.jpg" alt="RC045 crawler in actie op het parcours" class="track-photo lightbox-trigger" loading="lazy" decoding="async">
@@ -309,7 +309,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 </section>
 
 <!-- ===== FOTOSTROOK CAROUSEL ===== -->
-<section class="photo-strip reveal">
+<section class="photo-strip">
   <div class="carousel" id="photo-carousel">
     <div class="carousel-slide active">
       <div class="carousel-slide-bg" data-bg="images/crawlerbrug.jpg"></div>
@@ -402,7 +402,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 <!-- ===== ACTIVITEITEN ===== -->
 <section class="section agenda" id="activiteiten">
   <div class="container">
-    <div class="section-header reveal">
+    <div class="section-header">
       <h2 class="section-title" id="hp-agenda-title" data-i18n="agenda.title">Agenda</h2>
       <p class="section-sub" id="hp-agenda-sub" data-i18n="agenda.sub">Kijk hier wat er op de planning staat bij RC045. Check onze Facebook-pagina voor de meest actuele informatie.</p>
     </div>
@@ -415,18 +415,18 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 <!-- ===== BAANREGLEMENT ===== -->
 <section class="section rules">
   <div class="container">
-    <div class="section-header reveal">
+    <div class="section-header">
       <h2 class="section-title" id="hp-rules-title" data-i18n="rules.title">Reglement</h2>
       <p class="section-sub" id="hp-rules-sub" data-i18n="rules.sub">We hebben duidelijke regels zodat iedereen veilig en met plezier kan rijden. Hieronder lees je de belangrijkste punten.</p>
     </div>
     <div class="rules-grid">
-      <div class="rule-card reveal reveal-delay-1"><div class="rule-card-num">01</div><h4 id="hp-rule1-title" data-i18n="rule1.title">Alleen elektrisch</h4><p id="hp-rule1-text" data-i18n="rule1.text">Nitro en benzine zijn niet toegestaan op ons terrein. Alleen elektrisch aangedreven voertuigen zijn welkom.</p></div>
-      <div class="rule-card reveal reveal-delay-2"><div class="rule-card-num">02</div><h4 id="hp-rule2-title" data-i18n="rule2.title">Veiligheid baan</h4><p id="hp-rule2-text" data-i18n="rule2.text">Alleen rijders mogen zich op het rijderspodium begeven. Kijken doe je achter het hek. De baanmeester (oranje hesje) bepaalt of er gereden mag worden.</p></div>
-      <div class="rule-card reveal reveal-delay-3"><div class="rule-card-num">03</div><h4 id="hp-rule3-title" data-i18n="rule3.title">Gastrijders</h4><p id="hp-rule3-text" data-i18n="rule3.text">Aanmelden bij een bestuurslid verplicht. Onder 16 jaar altijd begeleid door ouder/verzorger.</p></div>
-      <div class="rule-card reveal reveal-delay-1"><div class="rule-card-num">04</div><h4 id="hp-rule4-title" data-i18n="rule4.title">Laden van accu's</h4><p id="hp-rule4-text" data-i18n="rule4.text">Accu's laden we alleen buiten, bij de daarvoor bestemde laadplek te herkennen aan het laadpaal-bord. Defecte accu's mag je niet weggooien in onze emmers, neem ze mee naar huis en voer ze zelf af.</p></div>
-      <div class="rule-card reveal reveal-delay-2"><div class="rule-card-num">05</div><h4 id="hp-rule5-title" data-i18n="rule5.title">Opgeruimd staat netjes</h4><p id="hp-rule5-text" data-i18n="rule5.text">Ieder lid ruimt mee op. Afval scheiden we in de daarvoor aangewezen bakken. De kantine laten we schoon achter.</p></div>
-      <div class="rule-card reveal reveal-delay-3"><div class="rule-card-num">06</div><h4 id="hp-rule6-title" data-i18n="rule6.title">Geen alcohol of drugs</h4><p id="hp-rule6-text" data-i18n="rule6.text">Alcoholhoudende dranken en verdovende middelen zijn te allen tijde verboden op het gehele terrein.</p></div>
-      <div class="rule-card reveal reveal-delay-1"><div class="rule-card-num">07</div><h4 id="hp-rule7-title" data-i18n="rule7.title">We rijden nooit op het asfalt</h4><p id="hp-rule7-text" data-i18n="rule7.text">Het is verboden om te rijden op het asfalt. Van de kantine naar het rijderspodium rijd je stapvoets.</p></div>
+      <div class="rule-card"><div class="rule-card-num">01</div><h4 id="hp-rule1-title" data-i18n="rule1.title">Alleen elektrisch</h4><p id="hp-rule1-text" data-i18n="rule1.text">Nitro en benzine zijn niet toegestaan op ons terrein. Alleen elektrisch aangedreven voertuigen zijn welkom.</p></div>
+      <div class="rule-card"><div class="rule-card-num">02</div><h4 id="hp-rule2-title" data-i18n="rule2.title">Veiligheid baan</h4><p id="hp-rule2-text" data-i18n="rule2.text">Alleen rijders mogen zich op het rijderspodium begeven. Kijken doe je achter het hek. De baanmeester (oranje hesje) bepaalt of er gereden mag worden.</p></div>
+      <div class="rule-card"><div class="rule-card-num">03</div><h4 id="hp-rule3-title" data-i18n="rule3.title">Gastrijders</h4><p id="hp-rule3-text" data-i18n="rule3.text">Aanmelden bij een bestuurslid verplicht. Onder 16 jaar altijd begeleid door ouder/verzorger.</p></div>
+      <div class="rule-card"><div class="rule-card-num">04</div><h4 id="hp-rule4-title" data-i18n="rule4.title">Laden van accu's</h4><p id="hp-rule4-text" data-i18n="rule4.text">Accu's laden we alleen buiten, bij de daarvoor bestemde laadplek te herkennen aan het laadpaal-bord. Defecte accu's mag je niet weggooien in onze emmers, neem ze mee naar huis en voer ze zelf af.</p></div>
+      <div class="rule-card"><div class="rule-card-num">05</div><h4 id="hp-rule5-title" data-i18n="rule5.title">Opgeruimd staat netjes</h4><p id="hp-rule5-text" data-i18n="rule5.text">Ieder lid ruimt mee op. Afval scheiden we in de daarvoor aangewezen bakken. De kantine laten we schoon achter.</p></div>
+      <div class="rule-card"><div class="rule-card-num">06</div><h4 id="hp-rule6-title" data-i18n="rule6.title">Geen alcohol of drugs</h4><p id="hp-rule6-text" data-i18n="rule6.text">Alcoholhoudende dranken en verdovende middelen zijn te allen tijde verboden op het gehele terrein.</p></div>
+      <div class="rule-card"><div class="rule-card-num">07</div><h4 id="hp-rule7-title" data-i18n="rule7.title">We rijden nooit op het asfalt</h4><p id="hp-rule7-text" data-i18n="rule7.text">Het is verboden om te rijden op het asfalt. Van de kantine naar het rijderspodium rijd je stapvoets.</p></div>
     </div>
     <a href="baanreglement.html" class="rules-link" id="hp-rules-link" data-i18n="rules.link">Volledig (statutair) baanreglement lezen →</a>
   </div>
@@ -435,10 +435,10 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 <!-- ===== LOCATIE ===== -->
 <section class="section location" id="locatie">
   <div class="container">
-    <div class="section-header reveal">
+    <div class="section-header">
       <h2 class="section-title" id="hp-loc-title" data-i18n="loc.title">Hoe vind je ons?</h2>
     </div>
-    <div class="location-grid reveal">
+    <div class="location-grid">
       <div class="location-visit">
         <div class="location-map">
           <iframe src="https://www.openstreetmap.org/export/embed.html?bbox=6.0694%2C50.8879%2C6.0744%2C50.8909&layer=mapnik&marker=50.889462%2C6.071899" allowfullscreen loading="lazy" title="RC045 locatie"></iframe>
@@ -501,7 +501,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 <section class="section contact" id="contact">
   <div class="container">
     <div class="contact-grid">
-      <div class="contact-info reveal">
+      <div class="contact-info">
         <div class="section-label" id="hp-contact-label" data-i18n="contact.label">Contact</div>
         <h2 class="section-title" id="hp-contact-title" data-i18n="contact.title">Heb je een vraag?</h2>
         <p id="hp-contact-text" data-i18n="contact.text">Wil je meer weten over een lidmaatschap, gastrijden, eens komen kijken, of heb je gewoon een vraag? Stuur ons een bericht en we reageren zo snel mogelijk.</p>
@@ -529,7 +529,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
           </div>
         </div>
       </div>
-      <form class="contact-form reveal reveal-delay-2" action="https://formspree.io/f/xbdevlzw" method="POST" id="contact-form">
+      <form class="contact-form" action="https://formspree.io/f/xbdevlzw" method="POST" id="contact-form">
         <div class="hp-field" aria-hidden="true">
           <label for="website">Website</label>
           <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">

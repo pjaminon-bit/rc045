@@ -20,7 +20,7 @@
 </head>
 <body>
 <a href="#main-content" class="skip-link">Naar hoofdinhoud</a>
-<button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Terug naar boven">↑</button>
+<button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'auto'})" aria-label="Terug naar boven">↑</button>
 <dialog class="lightbox" id="lightbox" aria-label="Foto bekijken">
 <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Sluiten" autofocus>×</button>
 <img alt="" id="lightbox-img">
@@ -195,11 +195,7 @@ renderOntstaanTekst();
 document.getElementById('footer-year').textContent = new Date().getFullYear();
 if (currentLang !== 'nl') setLang(currentLang);
 else updateInternalLinks('nl');
-const heroBg = document.getElementById('hero-bg');
-window.addEventListener('scroll', function() {
-const scrollY = window.scrollY;
-if (scrollY < window.innerHeight * 1.2) heroBg.style.transform = `translateY(${scrollY * 0.5}px)`;
-}, { passive: true });
+
 const backToTop = document.getElementById('backToTop');
 window.addEventListener('scroll', function() {
 backToTop.classList.toggle('visible', window.scrollY > 400);

@@ -56,7 +56,10 @@ test('gedeelde hero-geometrie is één keer gedefinieerd en achtergronden blijve
 
 test('functionele toestandsstijlen zijn behouden',()=>{
   const homepage=read('page-styles/index.css');
-  assert.match(homepage,/\.reveal\.visible/);
+  assert.doesNotMatch(homepage,/\.reveal\b|@keyframes (?:cardDrop|navActivate)/);
+  assert.doesNotMatch(read('homepage.js'),/revealObserver|agendaObserver/);
+  for(const name of ['homepage.js','aanmelden.php','baanreglement.php','fotoboek.php','media.php','ontstaan.php'])assert.doesNotMatch(read(name),/heroBg\.style\.transform/,name+' parallax');
+  assert.match(read('styles.css'),/@keyframes navJoinGlow/);
   assert.match(homepage,/\.carousel-slide-bg/);
   assert.match(homepage,/\.contact-grid/);
   const aanmelden=read('page-styles/aanmelden.css');
