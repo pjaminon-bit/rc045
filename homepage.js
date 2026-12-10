@@ -1030,11 +1030,15 @@
       if (!el || !tijdTekst) return;
       var dicht = isDicht(status);
       el.textContent = '';
-      el.appendChild(document.createTextNode(t['hours.' + dagSleutel] + ' '));
+      var dag = document.createElement('span');
+      dag.className = 'hours-day';
+      dag.textContent = t['hours.' + dagSleutel];
+      el.appendChild(dag);
       var tijd = document.createElement('span');
+      tijd.className = 'info-time';
       tijd.textContent = tijdTekst;
-      if (dicht) tijd.className = 'tijd-gesloten';
-      else if (isOnbekend(status)) tijd.className = 'tijd-onbekend';
+      if (dicht) tijd.classList.add('tijd-gesloten');
+      else if (isOnbekend(status)) tijd.classList.add('tijd-onbekend');
       el.appendChild(tijd);
       // Bij gelijke weekendstatus komt er één gezamenlijke melding per openingstijdenblok.
       // De dagen en tijden blijven wel afzonderlijk zichtbaar.

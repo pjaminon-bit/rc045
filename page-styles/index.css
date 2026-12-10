@@ -72,9 +72,10 @@
     .info-content { min-width: 0; overflow-wrap: break-word; overflow-wrap: anywhere; }
     .info-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); margin-bottom: 4px; }
     .info-value { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 14px; color: var(--heading); line-height: 1.45; }
-    .info-days { display: flex; flex-wrap: wrap; column-gap: 16px; row-gap: 4px; }
-    .info-days > div { min-width: 0; }
-    .info-hours-note { font-size: 12px; color: var(--muted); margin-top: 5px; line-height: 1.45; }
+    .info-days { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
+    .info-days > .info-value { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); align-items: baseline; gap: 2px 8px; min-width: 0; font-family: 'Inter', sans-serif; font-size: 14px; line-height: 1.45; }
+    .info-days .info-closed-note { grid-column: 1 / -1; justify-self: start; margin-top: 0; }
+    .info-hours-note { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 6px; line-height: 1.45; }
     .info-address { font-size: 17px; }
     .info-address-place { font-size: 13px; color: var(--muted); margin-top: 2px; }
     .info-action-icon { color: var(--teal-dark); justify-self: end; transition: transform .2s; }
@@ -95,7 +96,7 @@
     /* Eén compacte statusstijl voor beide openingstijdenkoppen; lange vertalingen mogen afbreken. */
     .info-hours-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-bottom: 6px; min-width: 0; }
     .info-hours-heading .info-label { margin: 0; }
-    .info-hours-heading [data-baanstatus] { padding: 0; border: 0; border-radius: 0; background: transparent; margin: 0; gap: 5px; font-size: 11px; font-weight: 600; line-height: 1.4; min-width: 0; align-items: baseline; }
+    .info-hours-heading [data-baanstatus] { padding: 0; border: 0; border-radius: 0; background: transparent; margin: 0; gap: 5px; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 600; line-height: 1.4; min-width: 0; align-items: baseline; }
     .info-hours-heading [data-baanstatus]::before { width: 5px; height: 5px; align-self: baseline; transform: translateY(-1px); }
 
     .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.6s ease, transform 0.6s ease; }
@@ -365,54 +366,56 @@
     
     .opening-hours h3 { font-size: 18px; color: var(--heading); font-weight: 700; margin: 0; display: flex; align-items: center; gap: 8px; min-width: 0; }
     
-    .hours-intro-note { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0 0 16px; }
+    .hours-intro-note { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 400; color: var(--muted); line-height: 1.45; margin: 0 0 12px; }
     
     .hours-table { border: 1px solid var(--border); border-radius: var(--control-radius); overflow: hidden; }
 
     .hours-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) max-content;
+      grid-template-columns: minmax(0, 1fr) minmax(0, auto);
       align-items: center;
-      gap: 0 8px;
+      gap: 3px 8px;
       min-height: 46px;
-      padding: 5px 12px;
+      padding: 7px 12px;
       background: var(--white);
-      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
     }
     .hours-row + .hours-row { border-top: 1px solid var(--border); }
     .hours-row:nth-child(even) { background: var(--bg); }
     .hours-row.is-eerstvolgend { box-shadow: inset 3px 0 var(--gold); }
 
     .hours-day-cell { display: flex; align-items: center; gap: 2px; min-width: 0; }
-    .hours-day { font-weight: 500; }
-    .hours-time { text-align: right; white-space: nowrap; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--muted); }
+    .hours-day { font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--heading); min-width: 0; overflow-wrap: anywhere; }
+    .hours-time, .info-time { font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500; line-height: 1.45; text-align: right; font-variant-numeric: tabular-nums; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
     .hours-info {
       display: inline-grid; place-items: center; flex: none; width: 32px; height: 34px;
       border: 0; background: transparent; color: var(--teal-dark); cursor: pointer;
     }
     .hours-info span {
       display: grid; place-items: center; width: 17px; height: 17px;
-      border: 1.5px solid currentColor; border-radius: 50%; font: bold 12px/1 Georgia, serif;
+      border: 1px solid currentColor; border-radius: 50%; font: 600 11px/1 'Inter', sans-serif;
     }
     .hours-info:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; border-radius: 6px; }
     .hours-info[aria-expanded="true"] span { background: var(--teal-light); }
     .hours-info[hidden], .hours-closed-note[hidden] { display: none; }
 
     .hours-closed-note {
-      grid-column: 1 / -1; justify-self: start; margin: 0 0 4px; padding: 3px 9px;
-      border-radius: var(--control-radius); font-size: 12px; line-height: 1.45; font-weight: 600;
+      grid-column: 1 / -1; justify-self: start; margin: 0; padding: 0;
+      font-family: 'Inter', sans-serif; font-size: 11px; line-height: 1.45; font-weight: 600; max-width: 100%;
       overflow-wrap: anywhere;
     }
     .hours-row.is-animo .hours-closed-note { padding-left: 0; color: var(--text); font-weight: 400; }
-    .hours-row.is-gesloten .hours-time { text-decoration: line-through; text-decoration-color: var(--rust); text-decoration-thickness: 2px; }
+    .hours-row.is-gesloten .hours-time { text-decoration: line-through; text-decoration-color: var(--rust); text-decoration-thickness: 1px; color: var(--muted); }
     .hours-row.is-onbekend .hours-closed-note { padding: 0; border: 0; background: transparent; color: var(--muted); font-weight: 400; }
-    .hours-row.is-onbekend .hours-time { opacity: 0.55; }
+    .hours-row.is-onbekend .hours-time { color: var(--muted); }
 
-    .hours-weekend-note { display: none; width: fit-content; max-width: 100%; margin: 8px 0; padding: 0; box-sizing: border-box; font-size: 12px; font-weight: 400; line-height: 1.5; border: 0; color: var(--muted); }
+    .hours-weekend-note { display: none; width: fit-content; max-width: 100%; margin: 8px 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 400; line-height: 1.45; border: 0; color: var(--muted); }
     .hours-weekend-note.is-visible { display: block; }
     
     /* Dezelfde statusmeldingen in de compacte bezoekersbalk bovenaan. */
-    .info-value .tijd-gesloten { text-decoration: line-through; text-decoration-color: var(--rust); text-decoration-thickness: 2px; color: var(--muted); }
+    .info-value .tijd-gesloten { text-decoration: line-through; text-decoration-color: var(--rust); text-decoration-thickness: 1px; color: var(--muted); }
     
     .info-closed-note { display: block; width: fit-content; max-width: 100%; margin-top: 3px; font-family: 'Inter', sans-serif; font-size: 11px; overflow-wrap: anywhere; }
     /* Rustige, compacte statuslabels in beide openingstijdenblokken. */
@@ -437,11 +440,11 @@
       line-height: 1.45; margin-top: 3px; max-width: 100%;
     }
     
-    .info-value .tijd-onbekend { opacity: 0.55; }
+    .info-value .tijd-onbekend { color: var(--muted); }
     
     /* Openingstijden-notities: zelfde opsommingsstijl als de notities onder de
        prijskaarten (.price-notes), zodat beide blokken er gelijk uitzien. */
-    .hours-note { list-style: none; font-size: 13px; color: var(--muted); margin: 14px 0 0; padding: 12px; background: var(--teal-light); border-radius: var(--control-radius); line-height: 1.5; display: grid; gap: 8px; }
+    .hours-note { list-style: none; font-family: 'Inter', sans-serif; font-size: 12px; color: var(--muted); margin: 12px 0 0; padding: 10px 12px; background: var(--teal-light); border-radius: var(--control-radius); line-height: 1.45; display: grid; gap: 6px; }
 
     .hours-note li { position: relative; padding-left: 16px; }
 
@@ -549,7 +552,6 @@
           .info-bar { padding: 12px 16px; }
           .info-item { grid-template-columns: 42px minmax(0, 1fr) 18px; gap: 12px; padding: 15px 12px; }
           .info-icon { width: 42px; height: 42px; }
-          .info-days { column-gap: 10px; }
           .info-action-icon { width: 18px; height: 18px; }
           .rules-grid { grid-template-columns: minmax(0, 1fr); }
           .rule-card, .rule-card:nth-child(-n+4), .rule-card:last-child { grid-column: 1 / -1; }
