@@ -116,6 +116,14 @@ for(const width of widths){
     assert.equal(statusLayout.padding,'0px','Geen pilpadding');
     assert.equal(statusLayout.background,'rgba(0, 0, 0, 0)','Geen statusachtergrond');
     assert.ok(statusLayout.overflow<=1,'Statuskop past bij '+width+'px');
+    const lowerStatus = await evaluate(`(()=>{const label=document.getElementById('hp-hours-title');const status=document.querySelector('.opening-hours [data-baanstatus]');const upper=document.getElementById('status-indicator');const c=getComputedStyle(status),u=getComputedStyle(upper);return {sameRow:label.parentElement===status.parentElement,flex:getComputedStyle(label.parentElement).display,font:c.fontSize,border:c.borderTopWidth,padding:c.paddingTop,background:c.backgroundColor,dot:getComputedStyle(status,'::before').width,color:c.color===u.color,text:status.textContent===upper.textContent,overflow:label.parentElement.scrollWidth-label.parentElement.clientWidth}})()`);
+    assert.ok(lowerStatus.sameRow && lowerStatus.flex==='flex','Ook onderste baanstatus naast de titel');
+    assert.equal(lowerStatus.font,statusLayout.font,'Beide statussen dezelfde lettergrootte');
+    assert.equal(lowerStatus.border,'0px');
+    assert.equal(lowerStatus.padding,'0px');
+    assert.equal(lowerStatus.background,'rgba(0, 0, 0, 0)');
+    assert.equal(lowerStatus.dot,'5px');
+    assert.ok(lowerStatus.color && lowerStatus.text && lowerStatus.overflow<=1,'Beide statussen consistent bij '+width+'px');
     assert.equal(await evaluate("document.getElementById('info-weekend-unknown').textContent.trim()"),"Vrijdag voor 20.00 uur maken we de actuele openingstijden voor het weekend bekend.",'Actuele vrijdagmelding in de DOM');
     const fridayStyle = await evaluate(`(()=>{const el=document.getElementById('info-weekend-unknown');const single=document.createElement('span');single.className='info-closed-note is-onbekend';el.parentElement.appendChild(single);const styles=[el,single].map(e=>{const c=getComputedStyle(e);return {border:c.borderTopWidth,padding:c.paddingTop,font:c.fontSize,weight:c.fontWeight,background:c.backgroundColor}});single.remove();return styles})()`);
     for(const style of fridayStyle) {
