@@ -1,14 +1,14 @@
 /* RC045: pagina-specifieke opmaak baanreglement. De algemene stijlen staan in styles.css. */
 
     
-    .main { max-width: 800px; margin: 0 auto; padding: var(--section-space-mobile) 24px var(--section-space); }
+    .main { max-width: 800px; margin: 0 auto; padding: var(--section-space-mobile) var(--page-gutter) var(--section-space); }
     
     .intro-card { background: var(--teal-light); border: 1.5px solid var(--teal); border-radius: var(--panel-radius); padding: 24px 28px; margin-bottom: var(--section-heading-gap); font-size: 15px; color: var(--teal-dark); line-height: 1.7; }
     
     .artikel { display: block; background: var(--white); border: 1px solid var(--border); border-radius: var(--panel-radius); margin-bottom: 12px; box-shadow: var(--panel-shadow); scroll-margin-top: 96px; }
     .artikel-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-bottom: 14px; }
     .artikel-actions[hidden] { display: none; }
-    .artikel-action { background: var(--white); color: var(--teal-dark); border: 1px solid var(--border); border-radius: var(--control-radius); padding: 10px 14px; font: 600 13px 'Inter', sans-serif; cursor: pointer; }
+    .artikel-action { background: var(--white); color: var(--teal-dark); border: 1px solid var(--border); border-radius: var(--control-radius); padding: 10px 14px; min-height: 44px; font: 600 14px 'Poppins', sans-serif; cursor: pointer; }
     .artikel-action:hover { background: var(--teal-light); }
     .artikel-action:focus-visible,.artikel-header:focus-visible { outline: 2px solid var(--teal-dark); outline-offset: -2px; }
     
@@ -38,7 +38,7 @@
     
     .sub-artikel { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
     
-    .sub-artikel-title { font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 700; color: var(--heading); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .sub-artikel-title { font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 700; color: var(--heading); margin-bottom: 8px; }
     
     @media (max-width: 600px) {
           .artikel-header { grid-template-columns: 32px minmax(0, 1fr) 20px; gap: 10px; padding: 16px; }
@@ -56,3 +56,5 @@
   .artikel-header { break-after: avoid; }
   details.artikel::details-content { content-visibility: visible; display: block; }
 }
+
+@media (max-width: 600px) { .intro-card { padding: 18px 20px; border-radius: var(--panel-radius-mobile); } .artikel { border-radius: var(--panel-radius-mobile); } }

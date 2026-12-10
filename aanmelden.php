@@ -45,7 +45,6 @@ $tarieven = [
   <div class="page-hero-bg" id="hero-bg"></div>
   <div class="page-hero-gradient"></div>
   <div class="page-hero-content">
-    <div class="section-label" id="am-hero-label" data-i18n="hero.label">Lidmaatschap</div>
     <h1 id="am-hero-title" data-i18n="hero.title">Aanmelden als lid</h1>
     <p id="am-hero-sub" data-i18n="hero.sub">Vul het formulier in om je aan te melden bij RC045. Na ontvangst nemen we zo snel mogelijk contact met je op.</p>
   </div>
@@ -69,7 +68,7 @@ $tarieven = [
       </div>
 
       <!-- Persoonsgegevens -->
-      <div class="form-section-title" id="am-form-personal" data-i18n="form.personal">Persoonsgegevens</div>
+      <h2 class="form-section-title" id="am-form-personal" data-i18n="form.personal">Persoonsgegevens</h2>
       <div class="form-grid">
         <div class="form-group">
           <label for="voornaam"><span data-i18n="form.firstname">Voornaam</span> <span class="req">*</span></label>
@@ -96,7 +95,7 @@ $tarieven = [
       </div>
 
       <!-- Adres -->
-      <div class="form-section-title" id="am-form-address" data-i18n="form.address">Adresgegevens</div>
+      <h2 class="form-section-title" id="am-form-address" data-i18n="form.address">Adresgegevens</h2>
       <div class="form-grid">
         <div class="form-group">
           <label for="straat"><span data-i18n="form.street">Straat</span> <span class="req">*</span></label>
@@ -130,7 +129,7 @@ $tarieven = [
       </div>
 
       <!-- Contactgegevens -->
-      <div class="form-section-title" id="am-form-contact" data-i18n="form.contact">Contactgegevens</div>
+      <h2 class="form-section-title" id="am-form-contact" data-i18n="form.contact">Contactgegevens</h2>
       <div class="form-grid">
         <div class="form-group full">
           <label for="email"><span data-i18n="form.email">E-mailadres</span></label>
@@ -169,7 +168,7 @@ $tarieven = [
       <input type="hidden" name="volgend_nu_te_betalen">
 
       <!-- Akkoord -->
-      <div class="form-section-title" id="am-form-agreement" data-i18n="form.agreement">Akkoordverklaring</div>
+      <h2 class="form-section-title" id="am-form-agreement" data-i18n="form.agreement">Akkoordverklaring</h2>
       <div class="akkoord-group">
         <input type="checkbox" id="akkoord-reglement" name="akkoord_reglement" value="ja">
         <label for="akkoord-reglement">
@@ -198,7 +197,7 @@ $tarieven = [
   </div>
 
   <div class="faq-card" id="faq-card">
-    <div class="faq-title" id="am-faq-title" data-i18n="faq.title">Veelgestelde vragen</div>
+    <h2 class="faq-title" id="am-faq-title" data-i18n="faq.title">Veelgestelde vragen</h2>
     <div id="faq-items">
       <!-- Vragen worden hier ingevuld vanuit data/faq.json, bij te werken via beheer.php -->
     </div>
@@ -267,7 +266,7 @@ $tarieven = [
       'nav.location': 'Locatie', 'nav.photobook': 'Fotoboek', 'nav.contact': 'Contact', 'nav.join': 'Lid worden', 'footer.credit': 'Website door', 'footer.brand': 'Een gezellige vereniging voor liefhebbers van elektrisch aangedreven RC-auto\'s in de regio Zuid-Limburg. Voor beginners én ervaren rijders.',
       'footer.nav': 'Navigatie', 'footer.origin': 'Het ontstaan', 'footer.media': 'Media', 'footer.photobook': 'Fotoboek', 'footer.calendar': 'Activiteitenkalender', 'footer.join': 'Meedoen',
       'footer.become': 'Lid worden', 'footer.rules': 'Baanreglement', 'footer.sponsor': 'Sponsoring', 'footer.sponsors.title': 'Met dank aan onze sponsoren', 'guest.tag': 'Gastrijden',
-      'hero.label': 'Lidmaatschap', 'hero.title': 'Aanmelden als lid',
+      'hero.title': 'Aanmelden als lid',
       'hero.sub': 'Vul het formulier in om je aan te melden bij RC045. Na ontvangst nemen we zo snel mogelijk contact met je op.',
       'contrib.placeholder': 'Vul je geboortedatum in om de contributie te berekenen.',
       'form.dob.hint': "Bijvoorbeeld 31 / 12 / 2000", 'err.dob': "Vul een geldige geboortedatum in (geen toekomstige datum).", 'form.dob.calendar': "Datum kiezen uit kalender",
@@ -312,7 +311,7 @@ $tarieven = [
       'nav.location': 'Location', 'nav.photobook': 'Photo book', 'nav.contact': 'Contact', 'nav.join': 'Become a member', 'footer.credit': 'Website by', 'footer.brand': 'A friendly club for enthusiasts of electrically powered RC cars in the South Limburg region. For beginners and experienced riders alike.',
       'footer.nav': 'Navigation', 'footer.origin': 'Our history', 'footer.media': 'Media', 'footer.photobook': 'Photo book', 'footer.calendar': 'Events calendar', 'footer.join': 'Get involved',
       'footer.become': 'Become a member', 'footer.rules': 'Track regulations', 'footer.sponsor': 'Sponsorship', 'footer.sponsors.title': 'With thanks to our sponsors', 'guest.tag': 'Guest riding',
-      'hero.label': 'Membership', 'hero.title': 'Register as a member',
+      'hero.title': 'Register as a member',
       'hero.sub': 'Fill in the form to register with RC045. We will contact you as soon as possible after receiving your registration.',
       'contrib.placeholder': 'Enter your date of birth to calculate the membership fee.',
       'form.dob.hint': "For example 31 / 12 / 2000", 'err.dob': "Enter a valid date of birth (not a future date).", 'form.dob.calendar': "Choose a date from the calendar",
@@ -357,7 +356,7 @@ $tarieven = [
       'nav.location': 'Standort', 'nav.photobook': 'Fotobuch', 'nav.contact': 'Kontakt', 'nav.join': 'Mitglied werden', 'footer.credit': 'Website von', 'footer.brand': 'Ein freundlicher Verein für Liebhaber von elektrisch angetriebenen RC-Autos in der Region Südlimburg. Für Anfänger und erfahrene Fahrer.',
       'footer.nav': 'Navigation', 'footer.origin': 'Unsere Geschichte', 'footer.media': 'Medien', 'footer.photobook': 'Fotobuch', 'footer.calendar': 'Veranstaltungskalender', 'footer.join': 'Mitmachen',
       'footer.become': 'Mitglied werden', 'footer.rules': 'Streckenreglement', 'footer.sponsor': 'Sponsoring', 'footer.sponsors.title': 'Mit Dank an unsere Sponsoren', 'guest.tag': 'Gastfahren',
-      'hero.label': 'Mitgliedschaft', 'hero.title': 'Als Mitglied anmelden',
+      'hero.title': 'Als Mitglied anmelden',
       'hero.sub': 'Fülle das Formular aus, um dich bei RC045 anzumelden. Nach Eingang melden wir uns so schnell wie möglich bei dir.',
       'contrib.placeholder': 'Gib dein Geburtsdatum ein, um den Mitgliedsbeitrag zu berechnen.',
       'form.dob.hint': "Zum Beispiel 31 / 12 / 2000", 'err.dob': "Gib ein gültiges Geburtsdatum ein (kein zukünftiges Datum).", 'form.dob.calendar': "Datum aus dem Kalender wählen",
@@ -486,7 +485,7 @@ $tarieven = [
   // Hero, contributie-instructie, formulierkoppen, bevestigingsmelding en FAQ-titel
   // gebruiken deze standaardteksten tenzij data/aanmelden.json ze overschrijft.
   var aanmeldenData = null;
-  var aanmeldenVelden = ['hero_label', 'hero_title', 'hero_sub', 'contrib_placeholder', 'form_personal', 'form_address', 'form_contact', 'form_agreement', 'success_title', 'success_sub', 'faq_title'];
+  var aanmeldenVelden = ['hero_title', 'hero_sub', 'contrib_placeholder', 'form_personal', 'form_address', 'form_contact', 'form_agreement', 'success_title', 'success_sub', 'faq_title'];
   function renderAanmeldenTekst() {
     if (!aanmeldenData) return;
     aanmeldenVelden.forEach(function (veld) {

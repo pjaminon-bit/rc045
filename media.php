@@ -26,7 +26,6 @@
   <div class="page-hero-bg" id="hero-bg"></div>
   <div class="page-hero-gradient"></div>
   <div class="page-hero-content">
-    <div class="section-label" data-i18n="hero.label">Over ons</div>
     <h1 data-i18n="hero.title">Media</h1>
     <p id="mt-hero-sub" data-i18n="hero.sub">Voordat wij een eigen baan hadden, gaf de media ons veelvuldig aandacht. Hier vind je een overzicht van die berichtgevingen.</p>
   </div>
@@ -91,7 +90,7 @@ const i18n = {
   nl: {
     'nav.about': 'Over ons', 'nav.membership': 'Lidmaatschap', 'nav.track': 'De baan',
     'nav.location': 'Locatie', 'nav.photobook': 'Fotoboek', 'nav.contact': 'Contact', 'nav.join': 'Lid worden',
-    'hero.label': 'Over ons', 'hero.title': 'Media',
+    'hero.title': 'Media',
     'hero.sub': 'Voordat wij een eigen baan hadden, gaf de media ons veelvuldig aandacht. Hier vind je een overzicht van die berichtgevingen.',
     'footer.brand': 'Een gezellige vereniging voor liefhebbers van elektrisch aangedreven RC-auto\'s in de regio Zuid-Limburg. Voor beginners én ervaren rijders.',
     'footer.nav': 'Navigatie', 'footer.origin': 'Het ontstaan', 'footer.media': 'Media', 'footer.photobook': 'Fotoboek',
@@ -104,7 +103,7 @@ const i18n = {
   en: {
     'nav.about': 'About us', 'nav.membership': 'Membership', 'nav.track': 'The track',
     'nav.location': 'Location', 'nav.photobook': 'Photo book', 'nav.contact': 'Contact', 'nav.join': 'Become a member',
-    'hero.label': 'About us', 'hero.title': 'Media',
+    'hero.title': 'Media',
     'hero.sub': 'Before we had our own track, the media paid us frequent attention. Here you will find an overview of those features.',
     'footer.brand': 'A friendly club for enthusiasts of electrically powered RC cars in the South Limburg region. For beginners and experienced riders alike.',
     'footer.nav': 'Navigation', 'footer.origin': 'Our history', 'footer.media': 'Media', 'footer.photobook': 'Photo book',
@@ -117,7 +116,7 @@ const i18n = {
   de: {
     'nav.about': 'Über uns', 'nav.membership': 'Mitgliedschaft', 'nav.track': 'Die Strecke',
     'nav.location': 'Standort', 'nav.photobook': 'Fotobuch', 'nav.contact': 'Kontakt', 'nav.join': 'Mitglied werden',
-    'hero.label': 'Über uns', 'hero.title': 'Medien',
+    'hero.title': 'Medien',
     'hero.sub': 'Bevor wir eine eigene Strecke hatten, schenkten uns die Medien häufig Aufmerksamkeit. Hier findest du eine Übersicht dieser Berichterstattungen.',
     'footer.brand': 'Ein freundlicher Verein für Liebhaber von elektrisch angetriebenen RC-Autos in der Region Südlimburg. Für Anfänger und erfahrene Fahrer.',
     'footer.nav': 'Navigation', 'footer.origin': 'Unsere Geschichte', 'footer.media': 'Medien', 'footer.photobook': 'Fotobuch',
@@ -234,7 +233,7 @@ window.addEventListener('scroll', function() {
       bronEl.className = 'media-source';
       bronEl.textContent = mi.bron || '';
 
-      var titelEl = document.createElement('div');
+      var titelEl = document.createElement('h2');
       titelEl.className = 'media-title';
       titelEl.textContent = titelTekst;
 

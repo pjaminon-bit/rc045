@@ -232,6 +232,17 @@ if(!diagnostic){
     assert.ok(ready,'Gedeelde navigatie of pagina-CSS niet geladen op '+page);
     const cssCount=await evaluate(`document.querySelector("link[href^='page-styles.php?page=${page}&v=']").sheet.cssRules.length`);
     assert.ok(cssCount>5,page+': pagina-stylesheet bevat te weinig CSS-regels');
+    if (['aanmelden','baanreglement','fotoboek','media','ontstaan'].includes(page)) {
+      for (const lang of ['nl','en','de']) {
+        await evaluate("setLang("+JSON.stringify(lang)+")");
+        const hero=await evaluate("({heads:document.querySelectorAll('.page-hero h1').length,labels:document.querySelectorAll('.page-hero .section-label').length,title:document.querySelector('.page-hero h1').textContent.trim()})");
+        assert.equal(hero.heads,1,page+': één hoofdkop');
+        assert.equal(hero.labels,0,page+': geen dubbel label in '+lang);
+        assert.ok(hero.title,page+': titel blijft zichtbaar');
+      }
+    }
+    if(page==='aanmelden') assert.equal(await evaluate("document.querySelectorAll('h2.form-section-title').length"),4,'Vier formulierkoppen');
+    if(page==='ontstaan') assert.equal(await evaluate("document.querySelector('h2.photos-title')?.tagName"),'H2','Fotosectie heeft een echte kop');
     const spotchecks={
       index:['.track-feature-list','display','flex'],
       aanmelden:['.faq-card','border-top-style','solid'],
@@ -253,6 +264,10 @@ if(!diagnostic){
     for(const width of [320,768,1200,1201,1440]){
       await viewport(width);
       const m=await metrics();
+      if(width===320 && ['aanmelden','baanreglement','fotoboek','media','ontstaan'].includes(page)) {
+        const gutter=await evaluate("getComputedStyle(document.querySelector('main.main')).paddingLeft");
+        assert.equal(gutter,'16px',page+': uniforme mobiele buitenmarge');
+      }
       const desktop=m['.nav-links'].display!=='none';
       assert.equal(desktop,width>1200,page+': verkeerd omslagpunt '+width);
       assert.ok(m.navScrollWidth<=m.navClientWidth+1,page+': menu te breed '+width);

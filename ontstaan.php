@@ -30,7 +30,6 @@
 <div class="page-hero-bg" id="hero-bg"></div>
 <div class="page-hero-gradient"></div>
 <div class="page-hero-content">
-<div class="section-label" data-i18n="hero.label">Onze geschiedenis</div>
 <h1 data-i18n="hero.title">Het ontstaan van RC045</h1>
 <p id="ont-hero-sub" data-i18n="hero.sub">Van een vakantie met vrienden tot een bloeiende vereniging, dit is ons verhaal.</p>
 </div>
@@ -45,7 +44,7 @@
 <p id="ont-story-p6" data-i18n="story.p6">In 2022 kregen we de mogelijkheid om een mooi stukje terrein in Eygelshoven te huren. Na heel hard ploeteren konden we daar eindelijk onze RC-baan realiseren.</p>
 <p id="ont-story-p7" data-i18n="story.p7">Nog steeds voegen we optimalisaties en veranderingen door aan onze baan, het is nooit af.</p>
 </div>
-<div class="photos-title" data-i18n="photos.title">Foto's door de jaren heen</div>
+<h2 class="photos-title" data-i18n="photos.title">Foto's door de jaren heen</h2>
 <div class="ontstaan-grid">
 <div class="ontstaan-photo-wrap tall">
 <img width="1024" height="768" src="images/basherbaaneersteaanleg.jpg" alt="Eerste aanleg van de RC045 baan" class="ontstaan-photo lightbox-trigger" loading="lazy" decoding="async">
@@ -130,7 +129,7 @@ nl: {
 'footer.sponsors.title': 'Met dank aan onze sponsoren',
 'footer.credit': 'Website door',
 'guest.tag': 'Gastrijden',
-'hero.label': 'Onze geschiedenis', 'hero.title': 'Het ontstaan van RC045',
+'hero.title': 'Het ontstaan van RC045',
 'hero.sub': 'Van een vakantie met vrienden tot een bloeiende vereniging, dit is ons verhaal.',
 'story.p1': 'In 2020 zijn wij met een groep vrienden op vakantie geweest waarbij ook enkele RC-auto\'s werden meegenomen. Het RC-virus werd hier al snel overgedragen en kort na deze vakantie had één ieder al snel één of meerdere RC-auto\'s aangeschaft.',
 'story.p2': 'Tijdens de zoektocht naar een locatie om te kunnen rijden kwamen wij al snel uit op het grasveld bij sportpark Strijthagen (naast het MTB parcours). Al snel bleek dat hier meer hobbyisten met hun RC-auto hun rondje kwamen rijden.',
@@ -150,7 +149,7 @@ en: {
 'footer.sponsors.title': 'With thanks to our sponsors',
 'footer.credit': 'Website by',
 'guest.tag': 'Guest riding',
-'hero.label': 'Our history', 'hero.title': 'The origin of RC045',
+'hero.title': 'The origin of RC045',
 'hero.sub': 'From a holiday with friends to a thriving club, this is our story.',
 'story.p1': 'In 2020 we went on holiday together with a group of friends, bringing along a few RC cars. The RC virus spread quickly here, and shortly after this holiday everyone soon had one or more RC cars of their own.',
 'story.p2': 'While searching for a location to drive, we soon found the grass field at Sportpark Strijthagen (next to the MTB course). It quickly became clear that other hobbyists were already coming there with their RC cars too.',
@@ -170,7 +169,7 @@ de: {
 'footer.sponsors.title': 'Mit Dank an unsere Sponsoren',
 'footer.credit': 'Website von',
 'guest.tag': 'Gastfahren',
-'hero.label': 'Unsere Geschichte', 'hero.title': 'Die Entstehung von RC045',
+'hero.title': 'Die Entstehung von RC045',
 'hero.sub': 'Von einem Urlaub mit Freunden zu einem blühenden Verein, das ist unsere Geschichte.',
 'story.p1': 'Im Jahr 2020 waren wir mit einer Gruppe von Freunden gemeinsam im Urlaub und hatten dabei auch einige RC-Autos mitgenommen. Das RC-Virus wurde hier schnell übertragen, und kurz nach diesem Urlaub hatte bald jeder eines oder mehrere RC-Autos gekauft.',
 'story.p2': 'Bei der Suche nach einem Ort zum Fahren landeten wir schnell auf der Wiese beim Sportpark Strijthagen (neben der MTB-Strecke). Schnell stellte sich heraus, dass auch andere Hobbyisten hier mit ihren RC-Autos ihre Runden drehten.',
