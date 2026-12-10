@@ -69,20 +69,19 @@ test('functionele toestandsstijlen zijn behouden',()=>{
   assert.match(bedankt,/\.bedankt-card/);
 });
 
-test('bedanktpagina gebruikt dezelfde footercomponenten als de aanmeldpagina',()=>{
-  const thank=read('bedankt.php'), register=read('aanmelden.php');
-  const ids=['footer-brand-text','footer-nav-title','footer-join-title','footer-sponsors-title',
-    'sponsors-grid','footer-sponsors-cta','footer-year','footer-credit-text'];
-  for(const id of ids){
-    assert.ok(thank.includes('id="'+id+'"'),'Bedanktfooter mist '+id);
-    assert.ok(register.includes('id="'+id+'"'),'Aanmeldfooter mist '+id);
+test('alle zeven publieke pagina’s gebruiken één footer met dezelfde componenten',()=>{
+  const footer=read('site-footer.php');
+  for(const page of ['index','aanmelden','bedankt','baanreglement','fotoboek','media','ontstaan']){
+    const html=read(page+'.php');
+    assert.ok(html.includes("require __DIR__ . '/site-footer.php';"),page);
+    assert.doesNotMatch(html,/<footer\b/);
   }
-  assert.match(thank,/class="footer-inner"/);
-  assert.match(thank,/class="footer-top"/);
-  assert.match(thank,/class="footer-sponsors"/);
-  assert.match(thank,/class="footer-bottom"/);
+  for(const id of ['footer-brand-text','footer-nav-title','footer-join-title','footer-sponsors-title','sponsors-grid','footer-sponsors-cta','footer-year','footer-credit-text']){
+    assert.ok(footer.includes('id="'+id+'"'),'Footer mist '+id);
+  }
+  for(const cls of ['footer-inner','footer-top','footer-sponsors','footer-bottom'])assert.ok(footer.includes('class="'+cls+'"'));
   const own=read('page-styles/bedankt.css');
-  assert.doesNotMatch(own,/\.footer\s*\{/,'Geen afwijkende footer op bedanktpagina');
+  assert.doesNotMatch(own,/\.footer\s*\{/);
   assert.match(own,/\.iban-card\s*\{[^}]+var\(--gold-light\)/);
   assert.match(own,/\.iban-number-row\s*\{[^}]*flex-wrap:\s*wrap/);
 });
