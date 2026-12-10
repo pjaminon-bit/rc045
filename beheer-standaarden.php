@@ -812,15 +812,9 @@ $bedanktGroepen = [
 ];
 
 // Standaardinhoud voor de pagina aanmelden.html, alleen gebruikt zolang
-// data/aanmelden.json nog niet bestaat. contrib.title bevat het {jaar}-token,
-// dat wordt op de pagina automatisch vervangen door het actuele
-// contributiejaar, net als bij de bedankt-pagina.
+// data/aanmelden.json nog niet bestaat. De betaalreferentie volgt de
+// actuele kalenderregeling en is geen vrij CMS-veld.
 $aanmeldenStandaard = [
-  'hero_label' => [
-    'nl' => "Lidmaatschap",
-    'en' => "Membership",
-    'de' => "Mitgliedschaft",
-  ],
   'hero_title' => [
     'nl' => "Aanmelden als lid",
     'en' => "Register as a member",
@@ -873,7 +867,6 @@ $aanmeldenStandaard = [
   ],
 ];
 $aanmeldenVelden = [
-  'hero_label' => ['Hero: sectielabel ("Lidmaatschap")', 'tekst'],
   'hero_title' => ['Hero: titel', 'tekst'],
   'hero_sub' => ['Hero: ondertitel', 'blok'],
   'contrib_placeholder' => ['Tekst voordat een geboortedatum is ingevuld', 'blok'],
@@ -886,7 +879,7 @@ $aanmeldenVelden = [
   'faq_title' => ['Titel boven de veelgestelde vragen', 'tekst'],
 ];
 $aanmeldenGroepen = [
-  'Hero' => ['hero_label', 'hero_title', 'hero_sub'],
+  'Hero' => ['hero_title', 'hero_sub'],
   'Contributie' => ['contrib_placeholder'],
   'Formulier (koppen)' => ['form_personal', 'form_address', 'form_contact', 'form_agreement'],
   'Bevestiging na versturen' => ['success_title', 'success_sub'],

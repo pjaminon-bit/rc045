@@ -46,7 +46,11 @@ test('kleine goudkleurige tekst en groene openstatus in licht thema',()=>{
   for(const selector of ['.about-photos-title {','.agenda-card-tag.leden {','.nieuws-card-date {']){
     assert.ok(block(homepage,selector).includes('var(--gold-text)'),selector);
   }
-  assert.ok(block(read('page-styles/aanmelden.css'),'.form-section-title {').includes('var(--gold-text)'));
+  for (const [page,selector] of [['aanmelden','.form-section-title {'],['ontstaan','.photos-title {'],['baanreglement','.sub-artikel-title {']]) {
+    const heading=block(read('page-styles/'+page+'.css'),selector);
+    assert.ok(heading.includes('var(--heading)'),page+' tussenkop gebruikt themakleur');
+    assert.ok(!heading.includes('text-transform: uppercase'),page+' tussenkop zonder labelstijl');
+  }
 });
 test('publieke donkere knoppen en footerhover',()=>{
   const css=read('styles.css');

@@ -1,7 +1,7 @@
 /* RC045: pagina-specifieke opmaak fotoboek. De algemene stijlen staan in styles.css. */
 .page-hero-bg { background-image: url('images/crawlercollage.jpg'); }
     
-    .main { max-width: 1100px; margin: 0 auto; padding: var(--section-space-mobile) 24px var(--section-space); }
+    .main { max-width: 1100px; margin: 0 auto; padding: var(--section-space-mobile) var(--page-gutter) var(--section-space); }
     
     .intro-text { font-size: 16px; color: var(--muted); line-height: 1.8; margin-bottom: var(--section-heading-gap); }
     

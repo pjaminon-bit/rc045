@@ -27,7 +27,6 @@
   <div class="page-hero-bg" id="hero-bg"></div>
   <div class="page-hero-gradient"></div>
   <div class="page-hero-content">
-    <div class="section-label" data-i18n="hero.label">Fotoboek</div>
     <h1 data-i18n="hero.title">Fotoboek</h1>
     <p id="ft-hero-sub" data-i18n="hero.sub">Foto's van onze evenementen en banen, gerangschikt per album. Klik op een album om de foto's te bekijken.</p>
   </div>
@@ -98,7 +97,7 @@ const i18n = {
   nl: {
     'nav.about': 'Over ons', 'nav.membership': 'Lidmaatschap', 'nav.track': 'De baan',
     'nav.location': 'Locatie', 'nav.photobook': 'Fotoboek', 'nav.contact': 'Contact', 'nav.join': 'Lid worden',
-    'hero.label': 'Fotoboek', 'hero.title': 'Fotoboek',
+    'hero.title': 'Fotoboek',
     'hero.sub': 'Foto\'s van onze evenementen en banen, gerangschikt per album. Klik op een album om de foto\'s te bekijken.',
     'fotoboek.loading': 'Albums worden geladen...',
     'fotoboek.empty': 'Er zijn nog geen albums geplaatst.',
@@ -115,7 +114,7 @@ const i18n = {
   en: {
     'nav.about': 'About us', 'nav.membership': 'Membership', 'nav.track': 'The track',
     'nav.location': 'Location', 'nav.photobook': 'Photo book', 'nav.contact': 'Contact', 'nav.join': 'Become a member',
-    'hero.label': 'Photo book', 'hero.title': 'Photo book',
+    'hero.title': 'Photo book',
     'hero.sub': 'Photos from our events and tracks, sorted by album. Click an album to view the photos.',
     'fotoboek.loading': 'Loading albums...',
     'fotoboek.empty': 'No albums have been added yet.',
@@ -132,7 +131,7 @@ const i18n = {
   de: {
     'nav.about': 'Über uns', 'nav.membership': 'Mitgliedschaft', 'nav.track': 'Die Strecke',
     'nav.location': 'Standort', 'nav.photobook': 'Fotobuch', 'nav.contact': 'Kontakt', 'nav.join': 'Mitglied werden',
-    'hero.label': 'Fotobuch', 'hero.title': 'Fotobuch',
+    'hero.title': 'Fotobuch',
     'hero.sub': 'Fotos von unseren Veranstaltungen und Strecken, sortiert nach Album. Klicke auf ein Album, um die Fotos anzusehen.',
     'fotoboek.loading': 'Alben werden geladen...',
     'fotoboek.empty': 'Es wurden noch keine Alben angelegt.',
