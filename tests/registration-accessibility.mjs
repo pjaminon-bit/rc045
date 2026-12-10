@@ -73,9 +73,12 @@ try{
     if(ready)break;
   }
   assert.ok(ready,'Aanmeldpagina en drie FAQ-testitems niet correct geladen');
-  const jaren = await evaluate("(()=>({jaar:tarieven.jaar,maand:tarieven.maand,tekst:document.getElementById('am-contrib-title').textContent}))()");
-  assert.ok(jaren.tekst.includes(String(jaren.jaar)));
-  if (jaren.jaar===2026 || jaren.maand===12) assert.ok(jaren.tekst.includes(String(jaren.jaar+1)), 'Beide jaren in contributiekop');
+  const intro = await evaluate("(()=>{const el=document.getElementById('am-contrib-placeholder');const cs=getComputedStyle(el);return {tekst:document.getElementById('contributie-card').innerText.trim(),font:cs.fontFamily,weight:cs.fontWeight,size:cs.fontSize,oldTitle:!!document.getElementById('am-contrib-title')}})()");
+  assert.equal(intro.tekst,'Vul je geboortedatum in om de contributie te berekenen.');
+  assert.match(intro.font,/Poppins/);
+  assert.equal(intro.weight,'700');
+  assert.equal(intro.size,'16px');
+  assert.equal(intro.oldTitle,false);
   const bericht = await evaluate("(()=>{const q={jaar:2026,jeugd:true,contributie:0,inschrijfgeld:10,totaal:68,volgend_jaar:2027,volgend_jeugd:true,volgend_bedrag:58,volgend_nu_te_betalen:true};return Object.fromEntries(formspreeGegevens(document.getElementById('aanmeld-form'),q))})()");
   assert.equal(bericht.contributiejaren,'2026 en 2027');
   assert.equal(bericht.contributiejaar,'2026');
@@ -88,12 +91,12 @@ try{
   assert.equal(await evaluate("document.getElementById('geboortedatum').placeholder"),'dd / mm / jjjj');
   assert.equal(await evaluate("document.getElementById('geboortedatum').type"),'text');
   const datumTest = async (value) => evaluate("(()=>{const f=document.getElementById('geboortedatum');f.value="+JSON.stringify(value)+";f.dispatchEvent(new Event('input',{bubbles:true}));return {iso:new FormData(document.getElementById('aanmeld-form')).get('geboortedatum'),contributie:document.querySelector('.contributie-bedrag')?.textContent||null}})()");
-  assert.equal(await evaluate("document.getElementById('am-contrib-title').hidden"),false,'Kop zichtbaar zonder geboortedatum');
+  assert.equal(await evaluate("document.getElementById('am-contrib-placeholder').hidden"),false,'Instructie zichtbaar zonder geboortedatum');
   assert.equal((await datumTest('31 / 12 / 2000')).iso,'2000-12-31');
-  assert.equal(await evaluate("getComputedStyle(document.getElementById('am-contrib-title')).display"),'none','Kop verdwijnt na geldige datum');
+  assert.equal(await evaluate("getComputedStyle(document.getElementById('am-contrib-placeholder')).display"),'none','Instructie verdwijnt na geldige datum');
   assert.ok((await datumTest('29022000')).contributie,'Geldige schrikkeldatum berekent contributie');
   assert.equal((await datumTest('29/02/2001')).iso,'');
-  assert.equal(await evaluate("document.getElementById('am-contrib-title').hidden"),false,'Kop keert terug bij ongeldige datum');
+  assert.equal(await evaluate("document.getElementById('am-contrib-placeholder').hidden"),false,'Instructie keert terug bij ongeldige datum');
   assert.equal((await datumTest('31/04/2000')).contributie,null);
   assert.equal((await datumTest('01/01/9999')).iso,'');
   assert.equal((await datumTest('1-2-2000')).iso,'2000-02-01');
@@ -103,6 +106,8 @@ try{
   assert.equal(columns.widths.length,2,'Twee jaarblokken');
   assert.ok(Math.abs(columns.widths[0]-columns.widths[1])<=1,'Gelijke breedte');
   assert.ok(columns.total,'Totaal verschuldigd zichtbaar');
+  const jaren = await evaluate("(()=>({jaar:tarieven.jaar,koppen:[...document.querySelectorAll('.contributie-jaar h4')].map(e=>e.textContent)}))()");
+  assert.ok(jaren.koppen[0].includes(String(jaren.jaar)) && jaren.koppen[1].includes(String(jaren.jaar+1)),'Beide jaarkoppen behouden');
   // Keep the summary populated at narrow widths; compare shared row baselines.
   for (const width of [320,375,768,1000]) {
     await viewport(width);
@@ -112,7 +117,7 @@ try{
     assert.ok(layout.page<=layout.client+1,'Geen horizontale overflow in contributieblok bij '+width);
   }
   await datumTest('');
-  assert.equal(await evaluate("document.getElementById('am-contrib-title').hidden"),false,'Kop keert terug bij gewiste datum');
+  assert.equal(await evaluate("document.getElementById('am-contrib-placeholder').hidden"),false,'Instructie keert terug bij gewiste datum');
   function formMetrics(){
     const fields=[...document.querySelectorAll('.form-group input:not([type="hidden"]):not([type="checkbox"]),.form-group select')];
     return {width:innerWidth,fonts:fields.map(el=>({id:el.id,font:getComputedStyle(el).fontSize})),

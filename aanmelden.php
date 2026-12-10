@@ -5,9 +5,8 @@ require_once __DIR__ . '/paneel-hulp.php';
 date_default_timezone_set('Europe/Amsterdam');
 $rt = rekentabelLees();
 $jaar = (int) date('Y');
-$toonContributiejaren = $jaar === 2026 || (int) date('n') === 12;
 $tarieven = [
-  'jaar' => $jaar, 'maand' => (int) date('n'), 'vandaag' => date('Y-m-d'), 'toonContributiejaren' => $toonContributiejaren,
+  'jaar' => $jaar, 'maand' => (int) date('n'), 'vandaag' => date('Y-m-d'),
   'grens' => (int) $rt['jeugd_leeftijd_tot'], 'inschrijfgeld' => round((float) $rt['inschrijfkosten'], 2),
   'senior' => rekentabelJaarbedrag($rt, false, $jaar), 'jeugd' => rekentabelJaarbedrag($rt, true, $jaar),
   'seniorVolgend' => rekentabelJaarbedrag($rt, false, $jaar + 1), 'jeugdVolgend' => rekentabelJaarbedrag($rt, true, $jaar + 1),
@@ -57,10 +56,8 @@ $tarieven = [
 
   <!-- Contributie berekening -->
   <div class="contributie-card" id="contributie-card">
-    <h3 id="am-contrib-title" data-i18n="contrib.title">Jouw contributie <?php echo $jaar; ?><?php if ($toonContributiejaren) echo ' en ' . ($jaar + 1); ?></h3>
-    <div id="contributie-content">
-      <p class="contributie-placeholder" id="am-contrib-placeholder" data-i18n="contrib.placeholder">Vul je geboortedatum in om de contributie te berekenen.</p>
-    </div>
+    <p class="contributie-placeholder" id="am-contrib-placeholder" data-i18n="contrib.placeholder">Vul je geboortedatum in om de contributie te berekenen.</p>
+    <div id="contributie-content"></div>
   </div>
 
   <!-- Formulier -->
@@ -315,7 +312,6 @@ $tarieven = [
       'footer.become': 'Lid worden', 'footer.rules': 'Baanreglement', 'footer.sponsor': 'Sponsoring', 'footer.sponsors.title': 'Met dank aan onze sponsoren', 'guest.tag': 'Gastrijden',
       'hero.label': 'Lidmaatschap', 'hero.title': 'Aanmelden als lid',
       'hero.sub': 'Vul het formulier in om je aan te melden bij RC045. Na ontvangst nemen we zo snel mogelijk contact met je op.',
-      'contrib.title': 'Jouw contributie {jaar}',
       'contrib.placeholder': 'Vul je geboortedatum in om de contributie te berekenen.',
       'form.dob.hint': "Bijvoorbeeld 31 / 12 / 2000", 'err.dob': "Vul een geldige geboortedatum in (geen toekomstige datum).", 'form.dob.calendar': "Datum kiezen uit kalender",
       'form.personal': 'Persoonsgegevens', 'form.address': 'Adresgegevens',
@@ -363,7 +359,6 @@ $tarieven = [
       'footer.become': 'Become a member', 'footer.rules': 'Track regulations', 'footer.sponsor': 'Sponsorship', 'footer.sponsors.title': 'With thanks to our sponsors', 'guest.tag': 'Guest riding',
       'hero.label': 'Membership', 'hero.title': 'Register as a member',
       'hero.sub': 'Fill in the form to register with RC045. We will contact you as soon as possible after receiving your registration.',
-      'contrib.title': 'Your membership fee {jaar}',
       'contrib.placeholder': 'Enter your date of birth to calculate the membership fee.',
       'form.dob.hint': "For example 31 / 12 / 2000", 'err.dob': "Enter a valid date of birth (not a future date).", 'form.dob.calendar': "Choose a date from the calendar",
       'form.personal': 'Personal details', 'form.address': 'Address details',
@@ -411,7 +406,6 @@ $tarieven = [
       'footer.become': 'Mitglied werden', 'footer.rules': 'Streckenreglement', 'footer.sponsor': 'Sponsoring', 'footer.sponsors.title': 'Mit Dank an unsere Sponsoren', 'guest.tag': 'Gastfahren',
       'hero.label': 'Mitgliedschaft', 'hero.title': 'Als Mitglied anmelden',
       'hero.sub': 'Fülle das Formular aus, um dich bei RC045 anzumelden. Nach Eingang melden wir uns so schnell wie möglich bei dir.',
-      'contrib.title': 'Dein Mitgliedsbeitrag {jaar}',
       'contrib.placeholder': 'Gib dein Geburtsdatum ein, um den Mitgliedsbeitrag zu berechnen.',
       'form.dob.hint': "Zum Beispiel 31 / 12 / 2000", 'err.dob': "Gib ein gültiges Geburtsdatum ein (kein zukünftiges Datum).", 'form.dob.calendar': "Datum aus dem Kalender wählen",
       'form.personal': 'Persönliche Daten', 'form.address': 'Adressdaten',
@@ -503,20 +497,9 @@ $tarieven = [
   // HTML-tekst tonen: nodig omdat setLang('nl') bij eerste load bewust wordt
   // overgeslagen (zie "if (currentLang !== 'nl')" verderop), dus die
   // elementen krijgen hun tokens pas hier vervangen.
-  function contributieKop(tekst) {
-    if (tarieven.toonContributiejaren) {
-      const voeg = {nl:' en ', en:' and ', de:' und '}[currentLang] || ' en ';
-      if (tekst.includes('{jaar}') && !tekst.includes('{jaarnext}')) tekst = tekst.replace('{jaar}', '{jaar}' + voeg + '{jaarnext}');
-      else if (!tekst.includes('{jaarnext}')) {
-        const volgend = String(Number(rekentabelJaar) + 1);
-        if (!tekst.includes(volgend)) tekst += (tekst.includes(rekentabelJaar) ? '' : ' ' + rekentabelJaar) + voeg + volgend;
-      }
-    }
-    return vulRekentabelTokens(tekst);
-  }
   function vulTokensInDOM() {
     document.querySelectorAll('[data-i18n]').forEach(el => {
-      el.textContent = el.id === 'am-contrib-title' ? contributieKop(el.textContent) : vulRekentabelTokens(el.textContent);
+      el.textContent = vulRekentabelTokens(el.textContent);
     });
   }
 
@@ -528,7 +511,7 @@ $tarieven = [
     kalenderknop.title = t['form.dob.calendar'];
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
-      if (t[key]) el.textContent = el.id === 'am-contrib-title' ? contributieKop(t[key]) : vulRekentabelTokens(t[key]);
+      if (t[key]) el.textContent = vulRekentabelTokens(t[key]);
     });
     document.querySelectorAll('.lang-flag').forEach(btn => { btn.classList.remove('active'); btn.setAttribute('aria-pressed', 'false'); });
     const activeBtn = document.querySelector(`.lang-flag[onclick="setLang('${lang}')"]`);
@@ -552,13 +535,10 @@ $tarieven = [
   }
 
   // ===== TEKST AANMELDPAGINA (data/aanmelden.json, bewerkbaar via beheer.php) =====
-  // Hero, contributiekop, formulierkoppen, bevestigingsmelding en FAQ-titel
-  // stonden hiervoor vast in dit bestand. Die tekst blijft hier ook als
-  // vangnet staan, maar data/aanmelden.json overschrijft die zodra het
-  // bestaat. contrib_title bevat het {jaar}-token en loopt via
-  // vulRekentabelTokens(), net als de rest van de pagina.
+  // Hero, contributie-instructie, formulierkoppen, bevestigingsmelding en FAQ-titel
+  // gebruiken deze standaardteksten tenzij data/aanmelden.json ze overschrijft.
   var aanmeldenData = null;
-  var aanmeldenVelden = ['hero_label', 'hero_title', 'hero_sub', 'contrib_title', 'contrib_placeholder', 'form_personal', 'form_address', 'form_contact', 'form_agreement', 'success_title', 'success_sub', 'faq_title'];
+  var aanmeldenVelden = ['hero_label', 'hero_title', 'hero_sub', 'contrib_placeholder', 'form_personal', 'form_address', 'form_contact', 'form_agreement', 'success_title', 'success_sub', 'faq_title'];
   function renderAanmeldenTekst() {
     if (!aanmeldenData) return;
     aanmeldenVelden.forEach(function (veld) {
@@ -567,7 +547,7 @@ $tarieven = [
       var tekst = (bron[currentLang] && String(bron[currentLang]).trim()) ? bron[currentLang] : (bron.nl || '');
       if (!tekst) return;
       var el = document.getElementById('am-' + veld.replace(/_/g, '-'));
-      if (el) el.textContent = veld === 'contrib_title' ? contributieKop(tekst) : vulRekentabelTokens(tekst);
+      if (el) el.textContent = vulRekentabelTokens(tekst);
     });
   }
   fetch('data/aanmelden.json', { cache: 'no-store' })
@@ -713,13 +693,13 @@ $tarieven = [
     const maandNamen = getMaandNamen();
     const geboortedatum = synchroniseerGeboortedatum();
     const contentEl = document.getElementById('contributie-content');
-    const titel = document.getElementById('am-contrib-title');
+    const instructie = document.getElementById('am-contrib-placeholder');
     const badge = document.getElementById('jeugdlid-badge');
     if (!geboortedatum || geboortedatum > tarieven.vandaag) {
-      titel.hidden = false;
+      instructie.hidden = false;
       badge.className = 'jeugdlid-badge';
       badge.textContent = '';
-      contentEl.innerHTML = '<p class="contributie-placeholder">' + t['contrib.placeholder'] + '</p>';
+      contentEl.replaceChildren();
       document.getElementById('jeugdlid-hidden').value = '';
       document.getElementById('contributiebedrag-hidden').value = '';
       return;
@@ -742,7 +722,7 @@ $tarieven = [
     document.getElementById('jeugdlid-hidden').value = isJeugd ? 'Ja' : 'Nee';
     const regels = contributieRegels(q);
     document.getElementById('contributiebedrag-hidden').value = regels.join('; ');
-    titel.hidden = true;
+    instructie.hidden = true;
     contentEl.replaceChildren();
     const grid = document.createElement('div');
     grid.className = 'contributie-jaren';
