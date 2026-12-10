@@ -31,7 +31,7 @@ await cmd('Page.enable');
 await cmd('Runtime.enable');
 async function evaluate(expression){
   const x=await cmd('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
-  if(x.exceptionDetails)throw Error(x.exceptionDetails.text);
+  if(x.exceptionDetails)throw Error(x.exceptionDetails.exception?.description || x.exceptionDetails.text);
   return x.result?.value;
 }
 async function viewport(width){
@@ -63,7 +63,24 @@ function browserMetrics(){
   return out;
 }
 const metrics=()=>evaluate('('+browserMetrics.toString()+')()');
-await cmd('Page.navigate',{url:'http://127.0.0.1:8123/index.php'});
+// Gebruik voorspelbare publieke openingsgegevens zonder het echte CMS te wijzigen.
+// De homepagefuncties en vertalingen blijven privé binnen hun lifecycle;
+// test daarom de echte gerenderde tekst, niet interne variabelen.
+const fridayFixture = await cmd('Page.addScriptToEvaluateOnNewDocument',{source:`(() => {
+  const originalFetch = window.fetch.bind(window);
+  window.fetch = (input, options) => {
+    const url = new URL(typeof input === 'string' ? input : input.url || String(input), location.href);
+    if (url.origin === location.origin && url.pathname === '/data/contact.json') {
+      return Promise.resolve(new Response(JSON.stringify({openingstijden:{
+        woensdag:{van:'18:00',tot:'22:00',status:'animo'},
+        zaterdag:{van:'14:00',tot:'20:00',status:'bekend_vrijdag'},
+        zondag:{van:'10:00',tot:'12:00',status:'bekend_vrijdag'}
+      }}),{status:200,headers:{'Content-Type':'application/json'}}));
+    }
+    return originalFetch(input,options);
+  };
+})()`});
+await cmd('Page.navigate',{url:'http://127.0.0.1:8123/index.php?lang=nl'});
 let loaded=false;
 for(let i=0;i<70;i++){
   await delay(200);
@@ -71,6 +88,16 @@ for(let i=0;i<70;i++){
   if(loaded)break;
 }
 assert.ok(loaded,'Lokale site of CSS niet geladen');
+if (!diagnostic) {
+  let fridayReady=false;
+  for(let i=0;i<50;i++){
+    fridayReady=await evaluate("!!document.querySelector('#info-weekend-unknown.is-visible')?.textContent.trim()");
+    if(fridayReady)break;
+    await delay(100);
+  }
+  assert.ok(fridayReady,'Vrijdagmelding niet gerenderd vanuit testgegevens');
+}
+await cmd('Page.removeScriptToEvaluateOnNewDocument',{identifier:fridayFixture.identifier});
 for(const width of widths){
   await viewport(width);
   const m=await metrics();
@@ -89,7 +116,7 @@ for(const width of widths){
     assert.equal(statusLayout.padding,'0px','Geen pilpadding');
     assert.equal(statusLayout.background,'rgba(0, 0, 0, 0)','Geen statusachtergrond');
     assert.ok(statusLayout.overflow<=1,'Statuskop past bij '+width+'px');
-    assert.equal(await evaluate("statusTekst('bekend_vrijdag','sat',i18n.nl).trim()"),"Vrijdag voor 20.00 uur maken we de actuele openingstijden voor het weekend bekend.",'Actuele vrijdagmelding');
+    assert.equal(await evaluate("document.getElementById('info-weekend-unknown').textContent.trim()"),"Vrijdag voor 20.00 uur maken we de actuele openingstijden voor het weekend bekend.",'Actuele vrijdagmelding in de DOM');
     const fridayStyle = await evaluate(`(()=>{const el=document.getElementById('info-weekend-unknown');const single=document.createElement('span');single.className='info-closed-note is-onbekend';el.parentElement.appendChild(single);const styles=[el,single].map(e=>{const c=getComputedStyle(e);return {border:c.borderTopWidth,padding:c.paddingTop,font:c.fontSize,weight:c.fontWeight,background:c.backgroundColor}});single.remove();return styles})()`);
     for(const style of fridayStyle) {
       assert.equal(style.border,'0px','Vrijdagmelding zonder omlijning');
