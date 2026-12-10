@@ -405,22 +405,28 @@
     }
     .hours-row.is-animo .hours-closed-note { padding-left: 0; color: var(--text); font-weight: 400; }
     .hours-row.is-gesloten .hours-time { text-decoration: line-through; text-decoration-color: var(--rust); text-decoration-thickness: 2px; }
-    .hours-row.is-gesloten .hours-closed-note { color: white; background: var(--rust); }
-    .hours-row.is-leden .hours-closed-note { color: white; background: var(--button-bg); }
-    .hours-row.is-onbekend .hours-closed-note { border: 1px solid var(--gold); color: var(--text); }
+    .hours-row.is-onbekend .hours-closed-note { padding: 0; border: 0; background: transparent; color: var(--muted); font-weight: 400; }
     .hours-row.is-onbekend .hours-time { opacity: 0.55; }
 
-    .hours-weekend-note { display: none; width: fit-content; max-width: 100%; margin: 10px 0 8px; padding: 7px 11px; box-sizing: border-box; font-size: 12px; font-weight: 600; line-height: 1.5; border: 1px solid var(--gold); border-radius: var(--control-radius); color: var(--text); }
+    .hours-weekend-note { display: none; width: fit-content; max-width: 100%; margin: 8px 0; padding: 0; box-sizing: border-box; font-size: 12px; font-weight: 400; line-height: 1.5; border: 0; color: var(--muted); }
     .hours-weekend-note.is-visible { display: block; }
     
     /* Dezelfde statusmeldingen in de compacte bezoekersbalk bovenaan. */
     .info-value .tijd-gesloten { text-decoration: line-through; text-decoration-color: var(--rust); text-decoration-thickness: 2px; color: var(--muted); }
     
-    .info-closed-note { display: block; width: fit-content; margin-top: 4px; font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 100px; background: var(--rust); color: var(--white); }
-    
-    .info-closed-note.is-leden { background: var(--teal); }
-    
-    .info-closed-note.is-animo { background: transparent; color: var(--text); border: 1px solid var(--gold); font-weight: 600; }
+    .info-closed-note { display: block; width: fit-content; max-width: 100%; margin-top: 3px; font-family: 'Inter', sans-serif; font-size: 11px; overflow-wrap: anywhere; }
+    /* Rustige, compacte statuslabels in beide openingstijdenblokken. */
+    .info-closed-note:not(.is-onbekend):not(.info-weekend-unknown), .hours-row.is-gesloten .hours-closed-note, .hours-row.is-leden .hours-closed-note {
+      box-sizing: border-box; padding: 2px 6px; border-radius: 5px;
+      border: 1px solid var(--hours-closed-border); background: var(--hours-closed-bg);
+      color: var(--hours-closed-text); font-weight: 600; line-height: 1.4;
+    }
+    .info-closed-note.is-leden:not(.info-weekend-unknown), .hours-row.is-leden .hours-closed-note {
+      background: var(--teal-light); color: var(--teal-dark); border-color: var(--hours-members-border);
+    }
+    .info-closed-note.is-animo:not(.info-weekend-unknown) {
+      background: var(--gold-light); color: var(--gold-text); border-color: var(--hours-animo-border);
+    }
     /* Eén gedeelde melding bovenaan wanneer zaterdag en zondag beide nog onbekend zijn. */
     .info-weekend-unknown { display: none; max-width: 100%; box-sizing: border-box; }
     .info-weekend-unknown.is-visible { display: block; }

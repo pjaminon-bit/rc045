@@ -125,6 +125,14 @@ for(const width of widths){
       assert.equal(style.weight,'400','Normale letterdikte');
       assert.equal(style.background,'rgba(0, 0, 0, 0)','Geen gekleurde achtergrond');
     }
+    const badgeStyles = await evaluate(`(()=>{const root=document.documentElement;const old=root.getAttribute('data-thema');const wrap=document.createElement('div');wrap.style.cssText='position:absolute;visibility:hidden;max-width:100%;';document.body.appendChild(wrap);const results=[];for(const theme of ['licht','donker']){root.setAttribute('data-thema',theme);for(const [state,bgToken,colorToken] of [['is-leden','--teal-light','--teal-dark'],['is-animo','--gold-light','--gold-text'],['','--hours-closed-bg','--hours-closed-text']]){const e=document.createElement('span');e.className='info-closed-note '+state;e.textContent='Status';wrap.appendChild(e);const ref=document.createElement('span');ref.style.backgroundColor='var('+bgToken+')';ref.style.color='var('+colorToken+')';wrap.appendChild(ref);const c=getComputedStyle(e),r=getComputedStyle(ref);results.push({theme,state,bg:c.backgroundColor===r.backgroundColor,color:c.color===r.color,padding:c.paddingTop,radius:c.borderTopLeftRadius,font:c.fontSize,border:c.borderTopWidth});e.remove();ref.remove();}}wrap.remove();if(old===null)root.removeAttribute('data-thema');else root.setAttribute('data-thema',old);return results;})()`);
+    for(const style of badgeStyles){
+      assert.ok(style.bg && style.color,'Zacht statuslabel in '+style.theme+' '+style.state);
+      assert.equal(style.padding,'2px');
+      assert.equal(style.radius,'5px');
+      assert.equal(style.font,'11px');
+      assert.equal(style.border,'1px');
+    }
     assert.equal(info.stacked,width<=900,'Infobalk responsive bij '+width+'px');
     assert.ok(await evaluate("!!document.querySelector('#status-indicator[role=status]') && !!document.querySelector('.feature-card-icon svg.rc045-ui-icon') && !!document.querySelector('#weather-icon svg.rc045-ui-icon')"),'Baanstatus en SVG-interface-iconen zichtbaar');
     assert.equal(await evaluate("document.querySelectorAll('#lidmaatschap .section-header .section-label, #nieuws .section-header .section-label').length"),0,'Geen dubbele sectielabels bij nieuws en lidmaatschap');
