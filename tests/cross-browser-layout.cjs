@@ -48,6 +48,7 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
     if(slug==='ontstaan'){
       const photo=page.locator('button.lightbox-trigger').first(), dialog=page.locator('#lightbox'), close=page.locator('#lightbox-close');
       assert.equal(await page.locator('button.lightbox-trigger').count(),6,'Zes historische foto’s');
+      const originalOverflow=await page.evaluate(()=>document.body.style.overflow);
       await photo.focus(); await page.keyboard.press('Enter');
       assert.ok(await dialog.evaluate(el=>el.open),'Lightbox opent met Enter');
       assert.equal(await close.evaluate(el=>document.activeElement===el),true,'Focus op sluiten');
@@ -57,8 +58,12 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
       await page.waitForFunction(()=>!document.getElementById('lightbox').open && document.activeElement===document.querySelector('button.lightbox-trigger'));
       await page.keyboard.press('Space');
       assert.ok(await dialog.evaluate(el=>el.open),'Lightbox opent met spatie');
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      assert.ok(await close.isVisible(),'Sluitknop blijft zichtbaar na snel heropenen');
+      assert.equal(await page.evaluate(()=>document.body.style.overflow),'hidden','Scroll blijft vergrendeld na heropenen');
       await close.click();
       await page.waitForFunction(()=>!document.getElementById('lightbox').open && document.activeElement===document.querySelector('button.lightbox-trigger'));
+      assert.equal(await page.evaluate(()=>document.body.style.overflow),originalOverflow,'Scroll hersteld na sluiten');
     }
     if(slug==='fotoboek'){
       const hidden=await page.evaluate(()=>{const el=document.querySelector('#album-grid');const old=el.hidden;el.hidden=true;const result=getComputedStyle(el).display;el.hidden=old;return result});
