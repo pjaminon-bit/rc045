@@ -89,6 +89,7 @@ for(const width of widths){
     assert.equal(statusLayout.padding,'0px','Geen pilpadding');
     assert.equal(statusLayout.background,'rgba(0, 0, 0, 0)','Geen statusachtergrond');
     assert.ok(statusLayout.overflow<=1,'Statuskop past bij '+width+'px');
+    assert.equal(await evaluate("statusTekst('bekend_vrijdag','sat',i18n.nl).trim()"),"Vrijdag voor 20.00 uur maken we de actuele openingstijden voor het weekend bekend.",'Actuele vrijdagmelding');
     const fridayStyle = await evaluate(`(()=>{const el=document.getElementById('info-weekend-unknown');const single=document.createElement('span');single.className='info-closed-note is-onbekend';el.parentElement.appendChild(single);const styles=[el,single].map(e=>{const c=getComputedStyle(e);return {border:c.borderTopWidth,padding:c.paddingTop,font:c.fontSize,weight:c.fontWeight,background:c.backgroundColor}});single.remove();return styles})()`);
     for(const style of fridayStyle) {
       assert.equal(style.border,'0px','Vrijdagmelding zonder omlijning');
