@@ -69,4 +69,6 @@ for file in beheer-config.php beheer-users.json beheer-log.json beheer-login-pog
     fi
 done
 
+runuser -u www-data -- php /usr/local/share/rc045/migrate-tariffs.php
+
 exec docker-php-entrypoint "$@"
