@@ -7,7 +7,7 @@
     
     .media-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
     
-    .media-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--panel-radius); padding: 22px; box-shadow: var(--panel-shadow); display: flex; align-items: flex-start; gap: 16px; transition: transform 0.2s, box-shadow 0.2s; }
+    .media-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--panel-radius); padding: var(--panel-padding); box-shadow: var(--panel-shadow); display: flex; align-items: flex-start; gap: 16px; transition: transform 0.2s, box-shadow 0.2s; }
     
     .media-card:hover { transform: translateY(-2px); box-shadow: var(--panel-shadow-hover); }
     
@@ -15,27 +15,26 @@
     
     .media-body { flex: 1; min-width: 0; overflow-wrap: break-word; overflow-wrap: anywhere; }
     
-    .media-date { font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 4px; }
+    .media-date { font-size: var(--meta-size); font-weight: 500; color: var(--muted); margin-bottom: 4px; }
     
-    .media-source { font-size: 12px; font-weight: 700; color: var(--teal-dark); margin-bottom: 8px; }
+    .media-source { font-size: var(--meta-size); font-weight: 700; color: var(--teal-dark); margin-bottom: 8px; }
     
-    .media-title { font-family: 'Poppins', sans-serif; font-size: 17px; line-height: 1.35; font-weight: 700; color: var(--heading); margin-bottom: 6px; }
+    .media-title { font-family: 'Poppins', sans-serif; font-size: var(--card-title-size); line-height: var(--card-title-line); font-weight: 700; color: var(--heading); margin-bottom: 6px; }
     
     .media-desc { font-size: 14px; color: var(--muted); line-height: 1.7; margin-bottom: 16px; }
     
-    .media-link { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--teal-dark); border-bottom: 1.5px solid var(--teal); padding-bottom: 1px; transition: color 0.2s, border-color 0.2s; }
     
-    .media-link:hover { color: var(--teal); border-color: var(--teal); }
     
     @media (max-width: 700px) {
       .media-grid { grid-template-columns: 1fr; }
-      .media-card { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-content: start; gap: 0 12px; padding: 18px; }
+      .media-card { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-content: start; gap: 0 12px; padding: 16px; border-radius: var(--panel-radius-mobile); }
       .media-body { display: contents; }
       .media-logo { width: 36px; height: 36px; grid-column: 1; grid-row: 1 / 3; }
       .media-date, .media-source { grid-column: 2; margin: 0; }
       .media-title, .media-desc, .media-link { grid-column: 1 / -1; overflow-wrap: anywhere; }
       .media-title { margin-top: 12px; }
       .media-link { justify-self: start; }
+    .media-title { font-size: 16px; }
     }
 
 @media (max-width: 600px) { .media-card { border-radius: var(--panel-radius-mobile); } }

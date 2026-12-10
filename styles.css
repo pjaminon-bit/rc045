@@ -15,6 +15,8 @@
          hun bestaande radius en schaduw behouden. */
       --panel-radius: 16px; --panel-radius-mobile: 14px; --control-radius: 10px;
       --panel-padding: 24px; --panel-padding-large: 32px; --page-gutter: 24px;
+  --card-title-size: 17px; --card-title-line: 1.35; --meta-size: 13px;
+  --status-open-text: #147D37; --status-closed-text: #B91C1C;
       --section-space: 72px; --section-space-mobile: 56px; --section-heading-gap: 32px;
       --panel-shadow: 0 3px 14px rgba(30,44,19,0.07);
       --panel-shadow-hover: 0 7px 22px rgba(30,44,19,0.12);
@@ -194,6 +196,14 @@ img { max-width: 100%; height: auto; display: block; }
 
 .btn-primary { background: var(--button-bg); color: white; }
 .btn-primary:hover { background: var(--button-bg-hover); transform: translateY(-1px); box-shadow: var(--panel-shadow-hover); }
+
+/* Gedeelde compacte bediening en tekstlinks; hero-knoppen blijven paginaspecifiek. */
+.iban-copy-btn { background: none; border: 1.5px solid var(--teal); border-radius: var(--control-radius); padding: 6px 12px; min-height: 44px; font-family: inherit; font-size: var(--meta-size); font-weight: 600; color: var(--teal-dark); cursor: pointer; transition: background 0.15s; flex-shrink: 0; }
+.iban-copy-btn:hover { background: var(--teal-light); }
+.iban-copy-btn.copied { background: var(--button-bg); color: white; border-color: var(--button-bg); }
+.back-link, .media-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--teal-dark); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--teal); }
+.back-link:hover, .media-link:hover { text-decoration-color: currentColor; }
+
 
 .section-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--gold-text); margin-bottom: 12px; }
 
@@ -413,6 +423,7 @@ body { font-family: 'Inter', sans-serif; font-size: 16px; line-height: 1.6; colo
       --hours-closed-bg: #30221D; --hours-closed-text: #F1B5A2; --hours-closed-border: #59382D;
       --hours-members-border: #34514D; --hours-animo-border: #514421;
       --green: #4ADE80;
+  --status-open-text: #4ADE80; --status-closed-text: #F19393;
       --panel-shadow: 0 3px 14px rgba(0,0,0,0.32);
       --panel-shadow-hover: 0 7px 22px rgba(0,0,0,0.46);
       --focus-ring: 0 0 0 3px rgba(127,194,190,0.22);
@@ -442,7 +453,6 @@ body { font-family: 'Inter', sans-serif; font-size: 16px; line-height: 1.6; colo
 /* Op knoppen en statusvlakken met witte tekst gebruiken we in donker thema
    een diepere teal. De lichtere --teal blijft beschikbaar voor accenten. */
 :root[data-thema="donker"] .modal-btn-primary,
-:root[data-thema="donker"] .iban-copy-btn.copied,
 :root[data-thema="donker"] .modal-stap-num,
 :root[data-thema="donker"] .stap-num {
   background: var(--button-bg);
@@ -464,9 +474,6 @@ body { font-family: 'Inter', sans-serif; font-size: 16px; line-height: 1.6; colo
 :root[data-thema="donker"] .btn-white { color: #2D6260; }
 
 /* Statuskleuren en meldingen (per pagina hardgecodeerd). */
-:root[data-thema="donker"] .status-open { color: #4ADE80; }
-:root[data-thema="donker"] .status-closed { color: #F19393; }
-:root[data-thema="donker"] .status-animo { color: #D3A72B; }
 :root[data-thema="donker"] .agenda-card-tag.wedstrijd { background: rgba(194,90,59,0.20); color: #E9A78F; }
 :root[data-thema="donker"] .jeugdlid-badge.jeugd,
 :root[data-thema="donker"] .melding.warning { background: rgba(211,167,43,0.16); color: #E5C25A; }

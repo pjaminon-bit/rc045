@@ -20,6 +20,7 @@ jobs:
         run: |
           set -euo pipefail
           php -l site-nav.php
+          php -l site-footer.php
           php -l site-styles.php
           php -l site-css-version.php
           php -l page-styles.php

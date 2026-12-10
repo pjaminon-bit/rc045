@@ -1,12 +1,11 @@
 /* RC045: pagina-specifieke opmaak bedankt. De algemene stijlen staan in styles.css. */
 body { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
     
-    h1, h2, h3 { font-family: 'Poppins', sans-serif; line-height: 1.2; }
     
 
     .main { flex: 1; display: flex; align-items: center; justify-content: center; padding: var(--section-space-mobile) var(--page-gutter); }
     
-    .bedankt-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--panel-radius); padding: 36px 36px; box-shadow: var(--panel-shadow); max-width: 640px; width: 100%; text-align: center; }
+    .bedankt-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--panel-radius); padding: var(--panel-padding-large); box-shadow: var(--panel-shadow); max-width: 640px; width: 100%; text-align: center; }
     
     .bedankt-icon { display: grid; place-items: center; width: 52px; height: 52px; margin: 0 auto 16px; border-radius: 50%; background: var(--teal-light); color: var(--teal-dark); font-size: 28px; }
     
@@ -14,19 +13,13 @@ body { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: col
     
     .bedankt-card p { font-size: 16px; color: var(--muted); line-height: 1.7; margin-bottom: 12px; }
     
-    .iban-card { background: var(--gold-light); border: 1.5px solid var(--gold); border-radius: var(--panel-radius); padding: 20px 24px; margin: 28px 0; text-align: left; }
+    .iban-card { background: var(--gold-light); border: 1.5px solid var(--gold); border-radius: var(--panel-radius); padding: 20px var(--panel-padding); margin: 24px 0; text-align: left; }
     
     .iban-card h4 { font-size: 13px; font-weight: 700; color: var(--heading); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
     
     .iban-number-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; }
     
-    .iban-number { font-family: 'Poppins', sans-serif; font-size: 22px; font-weight: 800; color: var(--heading); letter-spacing: 0.08em; min-width: 0; overflow-wrap: anywhere; }
-    
-    .iban-copy-btn { background: none; border: 1.5px solid var(--teal); border-radius: 6px; padding: 6px 12px; min-height: 44px; font-size: 13px; font-weight: 600; color: var(--teal-dark); cursor: pointer; transition: background 0.15s; flex-shrink: 0; }
-    
-    .iban-copy-btn:hover { background: var(--teal-light); }
-    
-    .iban-copy-btn.copied { background: var(--teal); color: white; border-color: var(--teal); }
+    .iban-number { font-family: 'Poppins', sans-serif; font-size: 22px; font-weight: 800; color: var(--heading); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
     
     .iban-detail { font-size: 14px; color: var(--text); line-height: 1.6; overflow-wrap: anywhere; }
     .dec-payment { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
@@ -34,7 +27,7 @@ body { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: col
     .dec-payment-rows { display: grid; gap: 6px; margin: 0 0 12px; font-size: 14px; }
     .dec-payment-rows > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
     .dec-payment-rows dt { min-width: 0; overflow-wrap: anywhere; }
-    .dec-payment-rows dd { margin: 0; font-family: Poppins, sans-serif; font-weight: 700; white-space: nowrap; color: var(--heading); }
+    .dec-payment-rows dd { margin: 0; font-family: inherit; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--heading); }
     .dec-payment p.dec-total-note { margin: 0; font-weight: 600; }
     
     .stappen { display: flex; flex-direction: column; gap: 12px; margin: 24px 0; text-align: left; }
@@ -69,9 +62,9 @@ body { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: col
 .payment-summary-rows { margin: 0; display: grid; gap: 7px; font-size: 14px; }
 .payment-summary-rows > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .payment-summary-rows dt { min-width: 0; overflow-wrap: anywhere; }
-.payment-summary-rows dd { margin: 0; color: var(--heading); font-family: Poppins, sans-serif; font-weight: 700; white-space: nowrap; }
+.payment-summary-rows dd { margin: 0; color: var(--heading); font-family: inherit; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .payment-summary-rows .payment-summary-total { margin-top: 5px; padding-top: 12px; border-top: 1px solid var(--border); font-weight: 700; }
-.payment-summary-total dd { font-size: clamp(18px, 4vw, 23px); }
+.payment-summary-total dd { font-family: 'Poppins', sans-serif; font-size: clamp(18px, 4vw, 23px); }
 .payment-summary p.payment-summary-later, .general-payment-note { margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
 
 /* Een rechtstreeks bezoek is geen aanmeldbevestiging. */

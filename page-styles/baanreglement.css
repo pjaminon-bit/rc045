@@ -41,7 +41,9 @@
     .sub-artikel-title { font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 700; color: var(--heading); margin-bottom: 8px; }
     
     @media (max-width: 600px) {
-          .artikel-header { grid-template-columns: 32px minmax(0, 1fr) 20px; gap: 10px; padding: 16px; }
+          .artikel { border-radius: var(--panel-radius-mobile); }
+          .artikel-header { grid-template-columns: 32px minmax(0, 1fr) 20px; gap: 10px; padding: 16px; border-radius: var(--panel-radius-mobile); }
+          .artikel[open] .artikel-header { border-radius: var(--panel-radius-mobile) var(--panel-radius-mobile) 0 0; }
           .artikel-num { font-size: 22px; }
           .artikel-title { font-size: 16px; }
           .artikel-body { padding: 16px; }

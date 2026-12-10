@@ -22,7 +22,9 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
     assert.ok(res.ok(),slug+' HTTP '+res.status());
     await page.waitForFunction(()=>!!document.querySelector("link[href^='site-styles.php?v=']")?.sheet&&!!document.querySelector("link[href^='page-styles.php?page=']")?.sheet);
     await page.waitForFunction(()=>typeof window.setLang==='function');
-    for(const lang of ['nl','de']){
+    assert.equal(await page.locator('footer.footer').count(),1,slug+' gedeelde footer');
+    assert.equal(await page.locator('#footer-link-about').getAttribute('href'),slug==='index'?'#over-ons':'index.html#over-ons',slug+' footerlink');
+    for(const lang of ['nl','en','de']){
      await page.evaluate(lang=>setLang(lang),lang);
      for(const theme of ['licht','donker']){
       await page.evaluate(theme=>document.documentElement.dataset.thema=theme,theme);
@@ -84,7 +86,7 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
     }
    }
    await context.close();
-   console.log(engine+' '+name+': zeven pagina’s, NL/DE, licht/donker geslaagd');
+   console.log(engine+' '+name+': zeven pagina’s, NL/EN/DE, licht/donker geslaagd');
   }
  } finally {await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

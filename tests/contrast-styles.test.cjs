@@ -41,7 +41,13 @@ test('kleine goudkleurige tekst en groene openstatus in licht thema',()=>{
   for(const [label,bg] of [['papier','#FAF6EC'],['wit','#FFFFFF'],['goudvlak','#FBF4DF'],['tealvlak','#EAF4F3']]) {
     contrast('Goud op '+label,gold,bg);
   }
-  contrast('Openstatus op wit','#147D37','#FFFFFF');
+  contrast('Openstatus op wit',token(css,':root {','--status-open-text'),'#FFFFFF');
+  contrast('Geslotenstatus op wit',token(css,':root {','--status-closed-text'),'#FFFFFF');
+  for(const name of ['open','closed']){
+    const t='--status-'+name+'-text';
+    contrast('Status '+name+' donker',token(css,':root[data-thema="donker"] {',t),'#1C2116');
+    assert.ok(block(homepage,'.status-'+name+' {').includes('var('+t+')'));
+  }
   for(const selector of ['.section-label {'])assert.ok(block(css,selector).includes('var(--gold-text)'));
   for(const selector of ['.about-photos-title {','.agenda-card-tag.leden {','.nieuws-card-date {']){
     assert.ok(block(homepage,selector).includes('var(--gold-text)'),selector);
@@ -135,10 +141,10 @@ test('aanmeldfouten en gekopieerde IBAN behouden WCAG AA contrast',()=>{
   contrast('Aanmeldfout licht',colour('color'),colour('background'));
   for(const name of ['aanmelden','bedankt']){
     const css=read('page-styles/'+name+'.css');
-    assert.match(block(css,'.iban-copy-btn.copied {'),/background:\s*var\(--teal\)/);
-    assert.match(block(css,'.iban-copy-btn {'),/min-height:\s*44px/);
+    assert.doesNotMatch(css,/\.iban-copy-btn(?:[.:][\w-]+)?\s*\{/);
   }
+  assert.match(block(shared,'.iban-copy-btn {'),/min-height:\s*44px/);
+  assert.match(block(shared,'.iban-copy-btn.copied {'),/background:\s*var\(--button-bg\)/);
   contrast('IBAN gekopieerd licht','#FFFFFF',token(shared,':root {','--teal'));
   contrast('IBAN gekopieerd donker','#FFFFFF',token(shared,':root[data-thema="donker"] {','--button-bg'));
-  assert.match(block(shared,':root[data-thema="donker"] .iban-copy-btn.copied,'),/background:\s*var\(--button-bg\)/);
 });
