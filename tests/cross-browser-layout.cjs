@@ -39,7 +39,7 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
       const touch=await page.evaluate(()=>['.lang-trigger','.thema-switch','#hamburger','.iban-copy-btn'].flatMap(s=>[...document.querySelectorAll(s)].filter(el=>el.getClientRects().length).map(el=>({selector:s,height:el.getBoundingClientRect().height,width:el.getBoundingClientRect().width}))));
       for(const target of touch) assert.ok(target.height>=43.5 && target.width>=43.5,label+' aanraakdoel '+JSON.stringify(target));
       if(slug==='bedankt'){
-        const colors=await page.locator('.iban-copy-btn').evaluate(el=>{el.classList.add('copied');const cs=getComputedStyle(el);const colors=[cs.color,cs.backgroundColor];el.classList.remove('copied');return colors});
+        const colors=await page.locator('.iban-copy-btn').evaluate(el=>{const previous=el.style.transition;el.style.transition='none';getComputedStyle(el).backgroundColor;el.classList.add('copied');const cs=getComputedStyle(el);const colors=[cs.color,cs.backgroundColor];el.classList.remove('copied');el.style.transition=previous;return colors});
         const luminance=rgb=>rgb.match(/\d+(?:\.\d+)?/g).slice(0,3).map(Number).map(v=>v/255).map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
         const [a,b]=colors.map(luminance);assert.ok((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5,label+' IBAN contrast '+colors);
       }
