@@ -401,8 +401,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 <section class="section agenda" id="activiteiten">
   <div class="container">
     <div class="section-header reveal">
-      <div class="section-label" id="hp-agenda-label" data-i18n="agenda.label">Agenda</div>
-      <h2 class="section-title" id="hp-agenda-title" data-i18n="agenda.title">Activiteiten</h2>
+      <h2 class="section-title" id="hp-agenda-title" data-i18n="agenda.title">Agenda</h2>
       <p class="section-sub" id="hp-agenda-sub" data-i18n="agenda.sub">Kijk hier wat er op de planning staat bij RC045. Check onze Facebook-pagina voor de meest actuele informatie.</p>
     </div>
     <div class="agenda-grid" id="agenda-grid">
@@ -415,8 +414,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 <section class="section rules">
   <div class="container">
     <div class="section-header reveal">
-      <div class="section-label" id="hp-rules-label" data-i18n="rules.label">Reglement</div>
-      <h2 class="section-title" id="hp-rules-title" data-i18n="rules.title">Veiligheid staat voorop</h2>
+      <h2 class="section-title" id="hp-rules-title" data-i18n="rules.title">Reglement</h2>
       <p class="section-sub" id="hp-rules-sub" data-i18n="rules.sub">We hebben duidelijke regels zodat iedereen veilig en met plezier kan rijden. Hieronder lees je de belangrijkste punten.</p>
     </div>
     <div class="rules-grid">
@@ -436,7 +434,6 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 <section class="section location" id="locatie">
   <div class="container">
     <div class="section-header reveal">
-      <div class="section-label" id="hp-loc-label" data-i18n="loc.label">Bezoek ons</div>
       <h2 class="section-title" id="hp-loc-title" data-i18n="loc.title">Hoe vind je ons?</h2>
     </div>
     <div class="location-grid reveal">

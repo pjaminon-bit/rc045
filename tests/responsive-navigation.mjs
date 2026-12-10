@@ -86,6 +86,10 @@ for(const width of widths){
     assert.ok(await evaluate("!!document.querySelector('#status-indicator[role=status]') && !!document.querySelector('.feature-card-icon svg.rc045-ui-icon') && !!document.querySelector('#weather-icon svg.rc045-ui-icon')"),'Baanstatus en SVG-interface-iconen zichtbaar');
     assert.equal(await evaluate("document.querySelectorAll('#lidmaatschap .section-header .section-label, #nieuws .section-header .section-label').length"),0,'Geen dubbele sectielabels bij nieuws en lidmaatschap');
     assert.equal(await evaluate("document.getElementById('hp-nieuws-title').textContent.trim()"),'Nieuws','Vaste nieuwskop');
+    assert.equal(await evaluate("document.getElementById('hp-agenda-title').textContent.trim()"),'Agenda','Vaste agendakop');
+    assert.equal(await evaluate("document.getElementById('hp-rules-title').textContent.trim()"),'Reglement','Vaste reglementkop');
+    assert.equal(await evaluate("document.querySelectorAll('#hp-agenda-label, #hp-rules-label, #hp-loc-label').length"),0,'Geen dubbele labels bij agenda, reglement en locatie');
+    assert.ok(await evaluate("!!document.getElementById('hp-loc-title')"),'Locatiehoofdkop behouden');
     assert.equal(prijzen.panels,1,'Prijzen horen in één paneel');
     assert.equal(prijzen.columns,2,'Twee vergelijkbare tariefkolommen');
     assert.equal(prijzen.rows,3,'Beide leeftijdsgroepen en extra kosten');
