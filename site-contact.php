@@ -69,7 +69,8 @@ function rc045VolgendeOpeningsdatum($dag, $nu = null) {
 }
 
 function rc045NormaliseerTijdblokken($invoer, $dag, $nu = null) {
-  if (!is_array($invoer) || ($invoer['datum'] ?? '') !== rc045VolgendeOpeningsdatum($dag, $nu)) return null;
+  $datum = rc045VolgendeOpeningsdatum($dag, $nu);
+  if ($datum === '' || !is_array($invoer) || ($invoer['datum'] ?? '') !== $datum) return null;
   $blokken = $invoer['blokken'] ?? null;
   if (!is_array($blokken) || count($blokken) < 2 || count($blokken) > 3) return null;
   $resultaat = [];
@@ -100,7 +101,7 @@ function rc045TijdblokkenHtml($waarden, $dag) {
     'de' => ['open' => 'Alle', 'leden' => 'Nur für Mitglieder'],
   ];
   $taal = function_exists('rc045Taal') ? rc045Taal() : 'nl';
-  $html = '';
+  $html = '<small class="hours-block-date">' . htmlspecialchars(substr($waarden['tijdblokken']['datum'], 8, 2) . '-' . substr($waarden['tijdblokken']['datum'], 5, 2)) . '</small>';
   foreach ($blokken as $blok) {
     $html .= '<span class="hours-block"><span>' . htmlspecialchars(rc045ContactTijd($blok)) . '</span><small>' . htmlspecialchars(($labels[$taal] ?? $labels['nl'])[$blok['status']]) . '</small></span>';
   }

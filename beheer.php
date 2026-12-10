@@ -784,8 +784,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ingelogd) {
         $blokkenFout = false;
         foreach (['woensdag', 'zaterdag', 'zondag'] as $dag) {
           $invoer = $_POST['tijdblokken'][$dag] ?? [];
+          if (!is_array($invoer)) { $blokkenFout = true; break; }
           if (empty($invoer['actief'])) continue;
           $invoerBlokken = $invoer['blokken'] ?? [];
+          if (!is_array($invoerBlokken)) { $blokkenFout = true; break; }
           // Het derde blok is optioneel, maar mag niet half ingevuld zijn.
           if (isset($invoerBlokken[2]) && ($invoerBlokken[2]['van'] ?? '') === '' && ($invoerBlokken[2]['tot'] ?? '') === '') unset($invoerBlokken[2]);
           $invoer['blokken'] = $invoerBlokken;
@@ -2883,7 +2885,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
             $datumBlokken = rc045VolgendeOpeningsdatum($dag);
             $prefix = 'tijdblokken[' . $dag . ']';
           ?>
-          <details class="veld"<?= $afwijking ? ' open' : '' ?>>
+          <details class="veld tijdblokken-beheer"<?= $afwijking ? ' open' : '' ?>>
             <summary>Eenmalige tijdsblokken – <?= htmlspecialchars($dagLabel) ?> (<?= htmlspecialchars(date('d-m-Y', strtotime($datumBlokken))) ?>)</summary>
             <p class="hint">Optioneel: vervang alleen op deze datum het normale dagrooster. Na deze dag geldt het normale rooster weer. Laat een pauze tussen de tijden als de baan tussendoor dicht is.</p>
             <label><input type="checkbox" name="<?= $prefix ?>[actief]" value="1"<?= $afwijking ? ' checked' : '' ?>> Eenmalige tijdsblokken gebruiken</label>

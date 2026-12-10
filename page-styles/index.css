@@ -556,3 +556,5 @@
 #hp-addr-route { display: inline-block; margin-top: 12px; color: var(--teal-dark); text-decoration: underline; text-underline-offset: 4px; font-weight: 600; font-size: 14px; }
 
 
+
+.hours-block-date { display: block; font-size: 11px; color: var(--muted); line-height: 1.45; }

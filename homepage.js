@@ -1102,9 +1102,13 @@
         melding.hidden = status === 'open' || (weekendOnbekend && isOnbekend(status));
       }
     }
-    function toonTijdblokken(el, blokken, t) {
+    function toonTijdblokken(el, blokken, t, datum) {
       if (!el || !blokken.length) return;
       el.replaceChildren();
+      const datumLabel = document.createElement('small');
+      datumLabel.className = 'hours-block-date';
+      datumLabel.textContent = datum.slice(8,10) + '-' + datum.slice(5,7);
+      el.append(datumLabel);
       for (const blok of blokken) {
         const regel = document.createElement('span');
         regel.className = 'hours-block';
@@ -1153,11 +1157,11 @@
       if (elHoursSat && zaterdagTekst) elHoursSat.textContent = zaterdagTekst;
       var elHoursSun = document.getElementById('hours-sun-time');
       if (elHoursSun && zondagTekst) elHoursSun.textContent = zondagTekst;
-      toonTijdblokken(elWed, woensdagBlokken, t);
-      toonTijdblokken(elHoursSat, zaterdagBlokken, t);
-      toonTijdblokken(elHoursSun, zondagBlokken, t);
-      toonTijdblokken(document.querySelector('#info-sat-value .info-time'), zaterdagBlokken, t);
-      toonTijdblokken(document.querySelector('#info-sun-value .info-time'), zondagBlokken, t);
+      toonTijdblokken(elWed, woensdagBlokken, t, oh.woensdag?.tijdblokken?.datum);
+      toonTijdblokken(elHoursSat, zaterdagBlokken, t, oh.zaterdag?.tijdblokken?.datum);
+      toonTijdblokken(elHoursSun, zondagBlokken, t, oh.zondag?.tijdblokken?.datum);
+      toonTijdblokken(document.querySelector('#info-sat-value .info-time'), zaterdagBlokken, t, oh.zaterdag?.tijdblokken?.datum);
+      toonTijdblokken(document.querySelector('#info-sun-value .info-time'), zondagBlokken, t, oh.zondag?.tijdblokken?.datum);
 
       zetHoursRij('hours-wed-row', 'hours-wed-closed', 'wed', woensdagTekst ? woensdagStatus : 'open', t);
       zetHoursRij('hours-sat-row', 'hours-sat-closed', 'sat', zaterdagStatus, t, weekendOnbekend);
