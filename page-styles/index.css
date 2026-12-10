@@ -126,7 +126,7 @@
     
     .about-story-link + .about-story-link { margin-top: 10px; }
     
-    .feature-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--panel-radius); padding: 16px;  }
+    .feature-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--panel-radius); padding: 16px; }
     
     .feature-card-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--control-radius); background: var(--teal-light); color: var(--teal-dark); font-size: 23px; margin-bottom: 12px; }
     
@@ -227,7 +227,7 @@
     
     .carousel-dots { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 2; }
     
-    .carousel-dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.5); border: none; cursor: pointer; padding: 0;  }
+    .carousel-dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.5); border: none; cursor: pointer; padding: 0; transition: background 0.2s; }
     
     .carousel-dot.active { background: white; transform: scale(1.2); }
     
@@ -299,7 +299,7 @@
     
     .rules-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
     
-    .rule-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--panel-radius); padding: var(--panel-padding); transition: background 0.2s, transform 0.2s; }
+    .rule-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--panel-radius); padding: var(--panel-padding); }
     
     .rule-card { grid-column: span 2; min-width: 0; overflow-wrap: anywhere; }
     .rule-card:nth-child(-n+4) { grid-column: span 3; }
