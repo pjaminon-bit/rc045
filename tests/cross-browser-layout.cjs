@@ -125,7 +125,7 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
      await page.evaluate(theme=>document.documentElement.dataset.thema=theme,theme);
      const state=await page.evaluate(()=>{
        const css=s=>getComputedStyle(document.querySelector(s)), d=document.documentElement;
-       const rgb=s=>s.match(/[\\d.]+/g).slice(0,3).map(Number);
+       const rgb=s=>s.match(/[0-9.]+/g).slice(0,3).map(Number);
        const lum=s=>rgb(s).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((a,b,i)=>a+b*[.2126,.7152,.0722][i],0);
        const contrast=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
        return {scroll:d.scrollWidth,width:d.clientWidth,search:css('input').fontSize,radius:css('input').borderRadius,add:contrast(css('.knop-toevoegen').color,css('.knop-toevoegen').backgroundColor),remove:contrast(css('.knop-klein').color,css('.kaart').backgroundColor),row:css('.leden-tabel tbody tr').display};
