@@ -82,6 +82,13 @@ for(const width of widths){
     assert.ok(info.overflow<=1,'Infobalk overflow op '+width+'px');
     assert.deepEqual(info.links,['#hp-hours-title','#locatie']);
     assert.ok(info.targets && info.days && info.status,'Dynamische openingstijden en bestemmingen behouden');
+    const statusLayout = await evaluate(`(()=>{const label=document.getElementById('hp-info-hours');const status=document.getElementById('status-indicator');const cs=getComputedStyle(status);return {sameRow:label.parentElement===status.parentElement,flex:getComputedStyle(label.parentElement).display,font:cs.fontSize,labelFont:getComputedStyle(label).fontSize,border:cs.borderTopWidth,padding:cs.paddingTop,background:cs.backgroundColor,overflow:label.parentElement.scrollWidth-label.parentElement.clientWidth}})()`);
+    assert.ok(statusLayout.sameRow && statusLayout.flex==='flex','Baanstatus naast het openingslabel');
+    assert.equal(statusLayout.font,statusLayout.labelFont,'Status zelfde lettergrootte als openingslabel');
+    assert.equal(statusLayout.border,'0px','Geen statusomlijning');
+    assert.equal(statusLayout.padding,'0px','Geen pilpadding');
+    assert.equal(statusLayout.background,'rgba(0, 0, 0, 0)','Geen statusachtergrond');
+    assert.ok(statusLayout.overflow<=1,'Statuskop past bij '+width+'px');
     assert.equal(info.stacked,width<=900,'Infobalk responsive bij '+width+'px');
     assert.ok(await evaluate("!!document.querySelector('#status-indicator[role=status]') && !!document.querySelector('.feature-card-icon svg.rc045-ui-icon') && !!document.querySelector('#weather-icon svg.rc045-ui-icon')"),'Baanstatus en SVG-interface-iconen zichtbaar');
     assert.equal(await evaluate("document.querySelectorAll('#lidmaatschap .section-header .section-label, #nieuws .section-header .section-label').length"),0,'Geen dubbele sectielabels bij nieuws en lidmaatschap');

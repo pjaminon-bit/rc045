@@ -92,6 +92,12 @@
     :root[data-thema="donker"] [data-baanstatus].status-open { color: #4ADE80; }
     :root[data-thema="donker"] [data-baanstatus].status-closed { color: #F19393; }
 
+    /* Compacte status naast het label; lange vertalingen mogen afbreken. */
+    .info-hours-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-bottom: 6px; min-width: 0; }
+    .info-hours-heading .info-label { margin: 0; }
+    .info-hours-heading [data-baanstatus] { padding: 0; border: 0; border-radius: 0; background: transparent; margin: 0; gap: 5px; font-size: 11px; font-weight: 600; line-height: 1.4; min-width: 0; align-items: baseline; }
+    .info-hours-heading [data-baanstatus]::before { width: 5px; height: 5px; align-self: baseline; transform: translateY(-1px); }
+
     .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.6s ease, transform 0.6s ease; }
     
     .reveal.visible { opacity: 1; transform: translateY(0); }
