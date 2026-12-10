@@ -148,3 +148,21 @@ test('aanmeldfouten en gekopieerde IBAN behouden WCAG AA contrast',()=>{
   contrast('IBAN gekopieerd licht','#FFFFFF',token(shared,':root {','--teal'));
   contrast('IBAN gekopieerd donker','#FFFFFF',token(shared,':root[data-thema="donker"] {','--button-bg'));
 });
+
+ test('paneel: gedeelde kleurrollen, rustige bediening en contrast',()=>{
+  const panel=read('paneel.css'), shared=read('styles.css');
+  for(const root of [':root {',':root[data-thema="donker"] {']){
+    for(const name of ['--teal','--teal-dark','--teal-light','--gold','--bg','--white','--text','--muted','--border'])assert.equal(token(panel,root,name),token(shared,root,name),root+' '+name);
+    const gold=token(panel,root,'--gold');
+    contrast('Toevoegen '+root,'#2A2000',gold);
+    contrast('Verwijdertekst '+root,token(panel,root,'--danger-text'),token(panel,root,'--white'));
+  }
+  contrast('Toevoegen hover licht','#2A2000','#B08A17');
+  contrast('Toevoegen hover donker','#2A2000','#DDB54B');
+  contrast('Verwijderen hover','#FFFFFF','#8B3319');
+  assert.match(block(panel,'.kaart {'),/var\(--panel-radius\)/);
+  assert.match(block(panel,'.melding.ok {'),/var\(--success-text\)/);
+  assert.match(block(panel,'.melding.fout {'),/var\(--error-text\)/);
+  assert.match(panel,/prefers-reduced-motion: reduce/);
+  assert.match(panel,/input\[type="search"\]/);
+ });
