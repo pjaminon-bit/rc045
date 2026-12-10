@@ -100,6 +100,14 @@ try{
   assert.equal(columns.widths.length,2,'Twee jaarblokken');
   assert.ok(Math.abs(columns.widths[0]-columns.widths[1])<=1,'Gelijke breedte');
   assert.ok(columns.total,'Totaal verschuldigd zichtbaar');
+  // Keep the summary populated at narrow widths; compare shared row baselines.
+  for (const width of [320,375,768,1000]) {
+    await viewport(width);
+    const layout = await evaluate("(()=>{const cols=[...document.querySelectorAll('.contributie-jaar')];return {rows:cols.map(c=>['h4','.contributie-sub','.contributie-breakdown'].map(s=>c.querySelector(s).getBoundingClientRect().top)),widths:cols.map(c=>c.getBoundingClientRect().width),page:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}})()");
+    assert.ok(Math.abs(layout.widths[0]-layout.widths[1])<=1,'Gelijke kolommen bij '+width);
+    assert.ok(layout.rows[0].every((y,i)=>Math.abs(y-layout.rows[1][i])<=1),'Uitgelijnde jaarregels bij '+width);
+    assert.ok(layout.page<=layout.client+1,'Geen horizontale overflow in contributieblok bij '+width);
+  }
   await datumTest('');
   function formMetrics(){
     const fields=[...document.querySelectorAll('.form-group input:not([type="hidden"]):not([type="checkbox"]),.form-group select')];

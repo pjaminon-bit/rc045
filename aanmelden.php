@@ -756,18 +756,35 @@ $tarieven = [
       sub.textContent = (jeugd ? t['contrib.jeugd'] : t['contrib.senior']) + (status ? ' · ' + status : '');
       const details = document.createElement('div');
       details.className = 'contributie-breakdown';
-      regels.forEach(tekst => {
+      regels.forEach(([naam, waarde, toelichting]) => {
         const rij = document.createElement('div');
-        rij.textContent = tekst;
+        rij.className = 'contributie-detail';
+        const label = document.createElement('span');
+        label.textContent = naam;
+        const bedrag = document.createElement('span');
+        bedrag.className = 'contributie-detail-bedrag';
+        bedrag.textContent = bedragTekst(waarde);
+        rij.append(label, bedrag);
+        if (toelichting) {
+          const noot = document.createElement('small');
+          noot.className = 'contributie-detail-noot';
+          noot.textContent = toelichting;
+          rij.appendChild(noot);
+        }
         details.appendChild(rij);
       });
       col.append(kop, prijs, sub, details);
       return col;
     }
-    const huidigRegel = regels[0] + (maand !== 12 ? ' (' + t['contrib.prorata'] + ' ' + maandNamen[maand] + ')' : '');
+    const prorata = maand !== 12 ? t['contrib.prorata'] + ' ' + maandNamen[maand] : '';
     grid.append(
-      jaarKolom(jaar, huidigTotaal, isJeugd, [huidigRegel, regels[1]], t['contrib.inschrijving'] + ' ' + maandNamen[maand-1]),
-      jaarKolom(jaar + 1, volgendBedrag, isJeugdVolgend, [t['contrib.label'] + ': ' + bedragTekst(volgendBedrag)], t[volgendNu ? 'contrib.nu_overmaken' : 'contrib.niet_overmaken'])
+      jaarKolom(jaar, huidigTotaal, isJeugd, [
+        [t['contrib.label'], contributie, prorata],
+        [t['contrib.inschrijfkosten'], rekentabelInschrijfkosten]
+      ], t['contrib.inschrijving'] + ' ' + maandNamen[maand-1]),
+      jaarKolom(jaar + 1, volgendBedrag, isJeugdVolgend, [
+        [t['contrib.label'], volgendBedrag]
+      ], t[volgendNu ? 'contrib.nu_overmaken' : 'contrib.niet_overmaken'])
     );
     const samenvatting = document.createElement('div');
     samenvatting.className = 'contributie-totaal';
