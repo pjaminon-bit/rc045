@@ -454,8 +454,10 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
       </div>
       <div class="location-details">
         <div class="opening-hours">
-          <h3 id="hp-hours-title" data-i18n="hours.title">🕐 Openingstijden</h3>
-          <div data-baanstatus class="status-animo"></div>
+          <div class="info-hours-heading">
+            <h3 id="hp-hours-title" data-i18n="hours.title">🕐 Openingstijden</h3>
+            <div data-baanstatus class="status-animo"></div>
+          </div>
           <p class="hours-intro-note" data-hours-updated<?= $urenBijgewerkt === '' ? ' hidden' : '' ?>><span data-i18n="hours.updated">laatst bijgewerkt</span> <span data-hours-updated-value><?= htmlspecialchars($urenBijgewerkt) ?></span></p>
           <div class="actueel-hours" id="actueel-hours">
             <strong id="hp-update-label" data-i18n="update.label">📣 Actueel:</strong> <span class="actueel-hours-text" id="actueel-hours-text"></span>
