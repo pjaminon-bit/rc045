@@ -17,7 +17,8 @@
     
     .contributie-breakdown { margin-top: 12px; font-size: 13px; color: var(--teal-dark); line-height: 1.6; }
     
-    .contributie-jaren { --jaar-inset:24px; position:relative; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0; margin-top:16px; }
+    .contributie-card h3[hidden] { display:none; }
+    .contributie-jaren { --jaar-inset:24px; position:relative; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0; margin-top:0; }
     .contributie-jaren::after { content:''; position:absolute; inset-block:0; left:50%; width:1px; background:var(--teal); opacity:.5; pointer-events:none; }
     .contributie-jaar { box-sizing:border-box; min-width:0; padding:0 var(--jaar-inset) 0 0; overflow-wrap:anywhere; display:grid; grid-template-rows:auto auto auto 1fr; align-items:start; }
     .contributie-jaar + .contributie-jaar { padding:0 0 0 var(--jaar-inset); }

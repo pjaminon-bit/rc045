@@ -713,8 +713,10 @@ $tarieven = [
     const maandNamen = getMaandNamen();
     const geboortedatum = synchroniseerGeboortedatum();
     const contentEl = document.getElementById('contributie-content');
+    const titel = document.getElementById('am-contrib-title');
     const badge = document.getElementById('jeugdlid-badge');
     if (!geboortedatum || geboortedatum > tarieven.vandaag) {
+      titel.hidden = false;
       badge.className = 'jeugdlid-badge';
       badge.textContent = '';
       contentEl.innerHTML = '<p class="contributie-placeholder">' + t['contrib.placeholder'] + '</p>';
@@ -740,6 +742,7 @@ $tarieven = [
     document.getElementById('jeugdlid-hidden').value = isJeugd ? 'Ja' : 'Nee';
     const regels = contributieRegels(q);
     document.getElementById('contributiebedrag-hidden').value = regels.join('; ');
+    titel.hidden = true;
     contentEl.replaceChildren();
     const grid = document.createElement('div');
     grid.className = 'contributie-jaren';
