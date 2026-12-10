@@ -17,16 +17,26 @@
     
     .contributie-breakdown { margin-top: 12px; font-size: 13px; color: var(--teal-dark); line-height: 1.6; }
     
-    .contributie-jaren { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0; margin-top:16px; }
-    .contributie-jaar { min-width:0; padding:0 16px 0 0; overflow-wrap:anywhere; }
-    .contributie-jaar + .contributie-jaar { border-left:1px solid var(--teal); padding:0 0 0 16px; }
+    .contributie-jaren { --jaar-inset:24px; position:relative; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0; margin-top:16px; }
+    .contributie-jaren::after { content:''; position:absolute; inset-block:0; left:50%; width:1px; background:var(--teal); opacity:.5; pointer-events:none; }
+    .contributie-jaar { box-sizing:border-box; min-width:0; padding:0 var(--jaar-inset) 0 0; overflow-wrap:anywhere; display:grid; grid-template-rows:auto auto auto 1fr; align-items:start; }
+    .contributie-jaar + .contributie-jaar { padding:0 0 0 var(--jaar-inset); }
+    @supports (grid-template-rows:subgrid) {
+      .contributie-jaar { grid-row:span 4; grid-template-rows:subgrid; }
+    }
     .contributie-jaar h4 { font-size:14px; font-weight:700; color:var(--teal-dark); margin:0; }
-    .contributie-totaal { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; border-top:1px solid var(--teal); margin-top:18px; padding-top:14px; color:var(--teal-dark); }
-    .contributie-totaal strong:last-child { font-family:'Poppins',sans-serif; font-size:24px; }
+    .contributie-jaar .contributie-bedrag { margin:8px 0 6px; font-variant-numeric:tabular-nums; }
+    .contributie-jaar .contributie-breakdown { margin-top:14px; display:grid; gap:5px; align-content:start; }
+    .contributie-detail { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 8px; align-items:baseline; }
+    .contributie-detail-bedrag { white-space:nowrap; text-align:right; font-variant-numeric:tabular-nums; }
+    .contributie-detail-noot { grid-column:1 / -1; font-size:12px; }
+    .contributie-totaal { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px; border-top:1px solid var(--teal); margin-top:20px; padding-top:14px; color:var(--teal-dark); }
+    .contributie-totaal strong:last-child { font-family:'Poppins',sans-serif; font-size:24px; font-variant-numeric:tabular-nums; line-height:1.2; }
     @media (max-width:480px) {
-      .contributie-jaar { padding-right:8px; }
-      .contributie-jaar + .contributie-jaar { padding-left:8px; }
+      .contributie-card { padding:20px 16px; }
+      .contributie-jaren { --jaar-inset:10px; }
       .contributie-jaar .contributie-bedrag { font-size:25px; }
+      .contributie-detail { column-gap:4px; }
     }
     .contributie-placeholder { font-size: 15px; color: var(--muted); font-style: italic; }
     
