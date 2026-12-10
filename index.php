@@ -218,12 +218,13 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
       <table class="pricing-comparison" aria-labelledby="hp-pricing-title">
         <thead><tr>
           <th scope="col" class="pricing-guest">
-            <div class="pricing-eyebrow"><span id="hp-guest-tag" data-i18n="guest.tag">Gastrijden</span></div>
-            <h3 id="hp-guest-title" data-i18n="guest.title">Kom eens gastrijden!</h3>
+            <div class="pricing-heading"><h3 id="hp-guest-title" data-i18n="guest.title">Kom eens gastrijden!</h3></div>
           </th>
           <th scope="col" class="pricing-member">
-            <div class="pricing-eyebrow"><span id="hp-member-tag" data-i18n="member.tag">Lidmaatschap</span><span class="pricing-unit"><?php echo $kaartTariefJaar; ?></span></div>
-            <h3 id="hp-member-title" data-i18n="member.title">Word lid van RC045</h3>
+            <div class="pricing-heading">
+              <h3 id="hp-member-title" data-i18n="member.title">Word lid van RC045</h3>
+              <span class="pricing-unit"><?php echo $kaartTariefJaar; ?></span>
+            </div>
           </th>
         </tr></thead>
         <tbody>
