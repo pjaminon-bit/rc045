@@ -52,7 +52,7 @@ img { max-width: 100%; height: auto; display: block; }
 
 .lang-trigger {
       display: flex; align-items: center; gap: 7px;
-      padding: 7px 10px; border-radius: 8px; line-height: 1;
+      padding: 7px 10px; min-height: 44px; border-radius: 8px; line-height: 1;
       border: 1px solid var(--border); background: var(--white);
       font-family: inherit; font-size: 14px; font-weight: 600;
       color: var(--text); cursor: pointer;
@@ -89,7 +89,7 @@ img { max-width: 100%; height: auto; display: block; }
 
 .lang-flag {
       display: flex; align-items: center; gap: 10px; width: 100%;
-      padding: 9px 10px; border: none; background: none; border-radius: 7px;
+      padding: 9px 10px; min-height: 44px; border: none; background: none; border-radius: 7px;
       font-family: inherit; font-size: 15px; font-weight: 500; text-align: left;
       color: var(--text); cursor: pointer; line-height: 1.2;
       transition: background 0.15s, color 0.15s;
@@ -186,7 +186,7 @@ img { max-width: 100%; height: auto; display: block; }
               0 0 45px rgba(var(--nav-join-glow-rgb),0.30);
 }
 
-.nav-hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 8px; border: none; background: none; margin-left: 8px; flex-shrink: 0; }
+.nav-hamburger { display: none; flex-direction: column; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; gap: 5px; cursor: pointer; padding: 8px; border: none; background: none; margin-left: 8px; flex-shrink: 0; }
 
 .nav-hamburger span { width: 24px; height: 2px; background: var(--text); border-radius: 2px; transition: 0.3s; }
 
@@ -206,7 +206,7 @@ img { max-width: 100%; height: auto; display: block; }
 
 .lightbox img { max-width: 90vw; max-height: 90vh; object-fit: contain; border-radius: var(--radius); box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
 
-.lightbox-close { position: absolute; top: 20px; right: 28px; color: white; font-size: 36px; cursor: pointer; line-height: 1; opacity: 0.7; transition: opacity 0.2s; background: none; border: none; padding: 4px; }
+.lightbox-close { min-width: 44px; min-height: 44px; position: absolute; top: 20px; right: 28px; color: white; font-size: 36px; cursor: pointer; line-height: 1; opacity: 0.7; transition: opacity 0.2s; background: none; border: none; padding: 4px; }
 
 .lightbox-close:hover { opacity: 1; }
 
@@ -279,7 +279,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* Oudere browsers zonder :focus-visible behouden zichtbare toetsenbordfocus. */
 @supports not selector(:focus-visible) {
   a:focus, button:focus, input:focus, select:focus, textarea:focus, summary:focus {
-    outline: 3px solid var(--gold); outline-offset: 2px;
+    outline: 3px solid var(--gold-text); outline-offset: 2px;
   }
 }
 
@@ -485,7 +485,7 @@ body { font-family: 'Inter', sans-serif; font-size: 16px; line-height: 1.6; colo
 
 .thema-switch {
       display: flex; align-items: center; justify-content: center;
-      width: 36px; height: 33px; padding: 0; flex-shrink: 0;
+      width: 44px; height: 44px; padding: 0; flex-shrink: 0;
       border-radius: 8px; line-height: 1;
       border: 1px solid var(--border); background: var(--white);
       font-size: 15px; color: var(--text); cursor: pointer;
@@ -496,7 +496,6 @@ body { font-family: 'Inter', sans-serif; font-size: 16px; line-height: 1.6; colo
 
 @media (max-width: 480px) {
   .nav-tools { gap: 6px; }
-  .thema-switch { width: 33px; }
 }
 
 /* Gedeelde, nog niet beschikbare Instagram-link in de publieke footers. */
