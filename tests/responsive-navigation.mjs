@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 
 const diagnostic = process.env.NAV_DIAGNOSTICS_ONLY === '1';
-const widths = [320,360,375,390,480,600,700,701,768,820,900,960,1024,1080,1100,1120,1150,1200,1201,1440];
+const widths = [320,360,375,390,480,600,700,701,768,820,900,960,1000,1024,1080,1100,1120,1150,1200,1201,1440];
 const delay = ms => new Promise(r => setTimeout(r,ms));
 let target;
 for (let i=0;i<120;i++) {

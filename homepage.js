@@ -282,6 +282,7 @@
       renderSponsorCta();
       renderNavFooterTeksten();
       renderHomepageTeksten();
+      updatePhotoLabels();
     }
 
     // Alleen deze hook is bewust globaal: de bestaande taalbuttons gebruiken onclick.
@@ -507,6 +508,29 @@
     document.querySelectorAll('section[id]').forEach(s => navObserver.observe(s));
     }
 
+    // De labels volgen de gekozen taal, ook wanneer autoplay gepauzeerd is.
+    function updatePhotoLabels() {
+      const labels = {
+        nl: ['Foto bekijken','Sluiten','Vorige foto','Volgende foto','Diavoorstelling pauzeren','Diavoorstelling afspelen','Foto'],
+        en: ['View photo','Close','Previous photo','Next photo','Pause slideshow','Play slideshow','Photo'],
+        de: ['Foto ansehen','Schließen','Vorheriges Foto','Nächstes Foto','Diashow pausieren','Diashow abspielen','Foto']
+      }[currentLang];
+      document.getElementById('lightbox').setAttribute('aria-label', labels[0]);
+      document.getElementById('lightbox-close').setAttribute('aria-label', labels[1]);
+      document.querySelector('.carousel-prev').setAttribute('aria-label', labels[2]);
+      document.querySelector('.carousel-next').setAttribute('aria-label', labels[3]);
+      const toggle = document.querySelector('.carousel-toggle');
+      toggle.setAttribute('aria-label', labels[toggle.dataset.paused === 'true' ? 5 : 4]);
+      toggle.title = toggle.getAttribute('aria-label');
+      document.querySelectorAll('.carousel-dot').forEach((dot,i) => dot.setAttribute('aria-label', labels[6] + ' ' + (i+1)));
+      const alt = {
+        nl: ['RC045 leden hun crawlers op een rij','Luchtfoto van de RC045 baan','RC045 crawler collage','RC045 crawler collage','RC045 crawler collage','RC045 crawler collage','RC045 crawler in actie op het parcours','RC045 Ford crawler op het podium','RC045 Bronco crawler op het obstakelparcours','RC045 auto over de jump','RC045 auto in de bocht','RC045 auto’s springen over de jump'],
+        en: ['RC045 members’ crawlers lined up','Aerial photo of the RC045 track','RC045 crawler collage','RC045 crawler collage','RC045 crawler collage','RC045 crawler collage','RC045 crawler on the course','RC045 Ford crawler on the platform','RC045 Bronco crawler on the obstacle course','RC045 car jumping','RC045 car in a corner','RC045 cars jumping'],
+        de: ['Aufgereihte Crawler der RC045-Mitglieder','Luftbild der RC045-Bahn','RC045-Crawler-Collage','RC045-Crawler-Collage','RC045-Crawler-Collage','RC045-Crawler-Collage','RC045-Crawler auf dem Parcours','RC045-Ford-Crawler auf dem Podest','RC045-Bronco-Crawler auf dem Hindernisparcours','RC045-Auto beim Sprung','RC045-Auto in der Kurve','RC045-Autos beim Sprung']
+      }[currentLang];
+      document.querySelectorAll('button.lightbox-trigger img').forEach((img,i) => { img.alt = alt[i]; });
+    }
+
     // ===== CAROUSEL =====
     // De foto's zijn losgekoppeld van de HTML (data-src en data-bg). Ze worden pas
     // opgehaald wanneer de carousel in beeld komt, en dan alleen de zichtbare slide
@@ -517,6 +541,10 @@
       const carDots = carousel.querySelectorAll('.carousel-dot');
       let carIndex = 0;
       let carInterval = null;
+      let inRange = false;
+      const toggle = carousel.querySelector('.carousel-toggle');
+      const beperkteBeweging = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+      let autoplay = !(beperkteBeweging && beperkteBeweging.matches);
 
       function laadSlide(n) {
         const slide = carImages[(n + carImages.length) % carImages.length];
@@ -532,15 +560,11 @@
         carIndex = (i + carImages.length) % carImages.length;
         laadSlide(carIndex);
         laadSlide(carIndex + 1); // volgende alvast klaarzetten voor de overgang
-        carImages.forEach((img, n) => img.classList.toggle('active', n === carIndex));
-        carDots.forEach((dot, n) => dot.classList.toggle('active', n === carIndex));
+        carImages.forEach((img, n) => { img.classList.toggle('active', n === carIndex); img.setAttribute('aria-hidden', String(n !== carIndex)); });
+        carDots.forEach((dot, n) => { dot.classList.toggle('active', n === carIndex); if (n === carIndex) dot.setAttribute('aria-current','true'); else dot.removeAttribute('aria-current'); });
       }
-      var beperkteBeweging = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
       function startAutoplay() {
-        if (carInterval) return;
-        // Geen automatisch doorschuiven als de bezoeker "verminder beweging" aan heeft staan.
-        // Pijlen en bolletjes blijven gewoon werken.
-        if (beperkteBeweging && beperkteBeweging.matches) return;
+        if (carInterval || !autoplay || !inRange || document.hidden) return;
         carInterval = setInterval(() => showSlide(carIndex + 1), 5000);
       }
       function stopAutoplay() {
@@ -551,6 +575,18 @@
         stopAutoplay();
         startAutoplay();
       }
+      function updateToggle() {
+        toggle.dataset.paused = String(!autoplay);
+        toggle.textContent = autoplay ? 'Ⅱ' : '▶';
+        updatePhotoLabels();
+      }
+      toggle.addEventListener('click', () => { autoplay = !autoplay; resetAutoplay(); updateToggle(); });
+      if (beperkteBeweging) {
+        const motionChanged = e => { if (e.matches) { autoplay = false; stopAutoplay(); updateToggle(); } };
+        if (beperkteBeweging.addEventListener) beperkteBeweging.addEventListener('change', motionChanged);
+        else if (beperkteBeweging.addListener) beperkteBeweging.addListener(motionChanged);
+      }
+      updateToggle();
       carousel.querySelector('.carousel-prev').addEventListener('click', () => { showSlide(carIndex - 1); resetAutoplay(); });
       carousel.querySelector('.carousel-next').addEventListener('click', () => { showSlide(carIndex + 1); resetAutoplay(); });
       carDots.forEach(dot => dot.addEventListener('click', () => { showSlide(parseInt(dot.dataset.index)); resetAutoplay(); }));
@@ -559,12 +595,14 @@
       if ('IntersectionObserver' in window) {
         const carObs = new IntersectionObserver(function(entries) {
           entries.forEach(function(e) {
-            if (e.isIntersecting) { showSlide(carIndex); startAutoplay(); }
+            inRange = e.isIntersecting;
+            if (inRange) { showSlide(carIndex); startAutoplay(); }
             else { stopAutoplay(); }
           });
         }, { rootMargin: '200px' });
         carObs.observe(carousel);
       } else {
+        inRange = true;
         showSlide(0);
         startAutoplay();
       }
@@ -572,26 +610,13 @@
       // Autoplay ook stilzetten als het tabblad naar de achtergrond gaat.
       document.addEventListener('visibilitychange', function() {
         if (document.hidden) stopAutoplay();
-        else {
-          const r = carousel.getBoundingClientRect();
-          if (r.top < window.innerHeight && r.bottom > 0) startAutoplay();
-        }
+        else startAutoplay();
       });
     }
 
     // ===== LIGHTBOX =====
-    const lightbox = document.getElementById('lightbox');
-    const lightboxImg = document.getElementById('lightbox-img');
-    document.querySelectorAll('.lightbox-trigger').forEach(img => {
-      img.addEventListener('click', function() {
-        lightboxImg.src = this.src; lightboxImg.alt = this.alt;
-        lightbox.classList.add('open'); document.body.style.overflow = 'hidden';
-      });
-    });
-    document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
-    lightbox.addEventListener('click', function(e) { if (e.target === lightbox) closeLightbox(); });
-    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeLightbox(); });
-    function closeLightbox() { lightbox.classList.remove('open'); document.body.style.overflow = ''; }
+    initRc045PhotoDialog();
+    updatePhotoLabels();
 
     // ===== HOMEPAGE TEKSTEN (data/homepage.json, bijwerken via beheer.php) =====
     // Hero-intro, "Wie zijn wij", "De baan" en de beschrijvende teksten bij

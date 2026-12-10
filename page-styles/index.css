@@ -106,9 +106,14 @@
     
     .about { background: var(--white); }
     
-    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+    .about-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: center; }
     
-    .about-images { position: relative; }
+    .about-images { position: relative; min-width: 0; }
+    .lightbox-trigger { display: block; min-width: 0; padding: 0; border: 0; background: transparent; cursor: pointer; }
+    .lightbox-trigger:focus-visible { outline: 3px solid var(--teal-dark); outline-offset: -4px; }
+    .lightbox-trigger:focus-visible img { outline: 3px solid white; outline-offset: -7px; }
+    .about-img-main img, .about-img-secondary img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+    #main-content:focus { outline: none; }
     
     .about-img-main { width: 100%; height: 380px; object-fit: cover; border-radius: var(--radius); box-shadow: var(--shadow); cursor: pointer; transition: opacity 0.2s; }
     
@@ -136,7 +141,7 @@
     
     .about-photos-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold-text); margin: 56px 0 20px; }
     
-    .about-photos-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; border-radius: var(--radius); overflow: hidden; }
+    .about-photos-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; border-radius: var(--radius); overflow: hidden; }
     
     .about-photo { object-fit: cover; width: 100%; height: 200px; transition: opacity 0.4s; cursor: pointer; }
     
@@ -191,7 +196,7 @@
 
     .track { background: var(--white); }
     
-    .track-grid { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 240px 240px; gap: 16px; border-radius: var(--radius); overflow: hidden; }
+    .track-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: 240px 240px; gap: 16px; border-radius: var(--radius); overflow: hidden; }
     
     .track-grid + .track-grid { margin-top: 16px; }
     
@@ -203,7 +208,7 @@
     
     .track-photo-wrap.tall { grid-row: span 2; }
     
-    .track-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+    .track-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
     
     .photo-strip { width: 100%; height: 550px; overflow: hidden; }
     
@@ -225,11 +230,15 @@
     
     .carousel-next { right: 16px; }
     
-    .carousel-dots { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 2; }
+    .carousel-dots { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100% - 24px); padding: 4px; border-radius: var(--control-radius); background: rgba(0,0,0,0.65); z-index: 2; }
     
-    .carousel-dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.5); border: none; cursor: pointer; padding: 0; transition: background 0.2s; }
+    .carousel-dot { width: 24px; height: 24px; display: grid; place-items: center; background: transparent; border: none; cursor: pointer; padding: 0; flex: 0 0 24px; border-radius: 50%; }
+    .carousel-dot::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.65); }
     
-    .carousel-dot.active { background: white; transform: scale(1.2); }
+    .carousel-dot.active::before { background: white; box-shadow: 0 0 0 1px white; }
+    .carousel-toggle { position: absolute; right: 16px; top: 16px; width: 44px; height: 44px; display: grid; place-items: center; border: none; border-radius: 50%; background: rgba(0,0,0,0.65); color: white; font-size: 19px; cursor: pointer; z-index: 2; }
+    .carousel-toggle:hover { background: rgba(0,0,0,0.85); }
+    .carousel-dot:focus-visible, .carousel-toggle:focus-visible, .carousel-arrow:focus-visible { outline-color: white; outline-offset: -2px; }
     
     .agenda { background: var(--bg); }
     
@@ -526,7 +535,7 @@
           .hero-content { padding: 36px 20px; }
           .hero p { font-size: 16px; line-height: 1.6; margin-bottom: 20px; }
           .track-grid { grid-template-columns: 1fr; grid-template-rows: auto; }
-          .about-photos-grid { grid-template-columns: 1fr 1fr; }
+          .about-photos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
           .track-photo-wrap.tall { grid-row: span 1; }
           .photo-strip { height: 320px; }
         }
