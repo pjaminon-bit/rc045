@@ -207,11 +207,13 @@ try{
       const state=window.testSubmission;
       if(String(input).endsWith('aanmelden-ontvangst.php')){
         state.local++;
+        sessionStorage.setItem('rc045_test_submit_counts',JSON.stringify({local:state.local,mail:state.mail}));
         const ok=state.mode!=='local-fail';
         return new Response(JSON.stringify(ok?{ok:true,contributie:${JSON.stringify(adult)}}:{ok:false}),{status:ok?200:503});
       }
       if(String(input).startsWith('https://formspree.io/')){
         state.mail++;
+        sessionStorage.setItem('rc045_test_submit_counts',JSON.stringify({local:state.local,mail:state.mail}));
         const payload=Object.fromEntries(options.body);
         if(payload.totaalbedrag!=='125.00'||payload.volgend_jaar!=='2027') throw Error('Onjuist Formspree-bedrag');
         const ok=state.mode==='success';
@@ -249,6 +251,7 @@ try{
   assert.ok(betalingReady,'Persoonlijke serverbedragen op bedanktpagina na navigatie');
   assert.equal(await evaluate("location.pathname"),'/bedankt.html','Succesvolle aanmelding leidt direct naar publieke bevestigingspagina');
   assert.deepEqual(await evaluate('RC045PaymentConfirmation.read()'),payment,'Uitsluitend bedragen en betaaljaren bewaren');
+  assert.deepEqual(await evaluate("JSON.parse(sessionStorage.getItem('rc045_test_submit_counts'))"),{local:3,mail:2},'Dubbele submit veroorzaakt geen extra verzoek');
   assert.equal(await evaluate("document.getElementById('bd-confirmation-steps').hidden"),false);
   assert.match(await evaluate("document.querySelector('[data-payment-total]').textContent"),/125,00/);
   assert.ok(await evaluate("document.getElementById('bd-general-payment').hidden && document.getElementById('bd-iban-ref').textContent.includes('2026 / 2027')"));
@@ -259,10 +262,15 @@ try{
   }
   // Herladen moet dezelfde specificatie tonen en mag geen tweede inzending doen.
   await cmd('Page.reload',{});
+  let reloaded=false;
   for(let i=0;i<60;i++){
-    if(await evaluate("!!document.querySelector('[data-payment-total]')"))break;
     await delay(100);
+    reloaded=await evaluate("document.readyState==='complete' && !!document.querySelector('[data-payment-total]')");
+    if(reloaded)break;
   }
+  assert.ok(reloaded,'Betaalgegevens blijven beschikbaar na herladen');
+  assert.deepEqual(await evaluate("JSON.parse(sessionStorage.getItem('rc045_test_submit_counts'))"),{local:3,mail:2},'Herladen veroorzaakt geen extra verzoek');
+  await evaluate("sessionStorage.removeItem('rc045_test_submit_counts')");
   assert.match(await evaluate("document.querySelector('[data-payment-total]')?.textContent"),/125,00/);
   await evaluate("RC045PaymentConfirmation.clear()");
   await cmd('Page.navigate',{url:'http://127.0.0.1:8123/bedankt.php?lang=nl'});
