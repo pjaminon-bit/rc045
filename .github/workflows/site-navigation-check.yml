@@ -90,7 +90,16 @@ jobs:
           # Alleen de CI-runner krijgt testdata; servergegevens blijven ongemoeid.
           mkdir -p data
           cp tests/registration-faq-fixture.json data/faq.json
-          php -S 127.0.0.1:8123 -t . >/tmp/rc045-responsive-php.log 2>&1 &
+          # De ingebouwde PHP-server leest .htaccess niet; emuleer de publieke .html-route.
+          cat > /tmp/rc045-test-router.php <<'PHP'
+          <?php
+          if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/bedankt.html') {
+              require getcwd() . '/bedankt.php';
+              return true;
+          }
+          return false;
+          PHP
+          php -S 127.0.0.1:8123 -t . /tmp/rc045-test-router.php >/tmp/rc045-responsive-php.log 2>&1 &
           php_pid=$!
           google-chrome --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --remote-allow-origins='*' --remote-debugging-port=9222 --user-data-dir=/tmp/rc045-nav-cdp about:blank >/tmp/rc045-responsive-chrome.log 2>&1 &
           chrome_pid=$!

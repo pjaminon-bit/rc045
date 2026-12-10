@@ -47,8 +47,7 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
       assert.ok(result,'Reglement openklappen');
     }
     if(slug==='aanmelden'){
-      const overlay=await page.evaluate(()=>{const el=document.querySelector('.modal-overlay');el.classList.add('open');const r=el.querySelector('.modal-card').getBoundingClientRect();const result={top:r.top,bottom:r.bottom,height:innerHeight};el.classList.remove('open');return result});
-      assert.ok(overlay.top>=-2&&overlay.bottom<=overlay.height+2,'Bevestiging buiten scherm '+JSON.stringify(overlay));
+      assert.equal(await page.locator('#bedankt-modal').count(),0,'Geen dubbele bevestiging op aanmeldpagina');
     }
     if(name!=='desktop'){
       await page.locator('#hamburger').click();

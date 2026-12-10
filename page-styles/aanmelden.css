@@ -114,13 +114,9 @@
     
     .iban-copy-btn.copied { background: var(--teal); color: white; border-color: var(--teal); }
     
-    .iban-card { background: var(--gold-light); border: 1.5px solid var(--gold); border-radius: var(--panel-radius); padding: 20px 24px; margin-top: 16px; }
     
-    .iban-card h4 { font-size: 14px; font-weight: 700; color: var(--heading); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
     
-    .iban-number { font-family: 'Poppins', sans-serif; font-size: 22px; font-weight: 800; color: var(--dark); letter-spacing: 0.08em; margin-bottom: 4px; }
     
-    .iban-detail { font-size: 13px; color: var(--muted); line-height: 1.6; }
     
     .faq-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--panel-radius); padding: var(--panel-padding-large); box-shadow: var(--panel-shadow); margin-top: 24px; }
     
@@ -160,79 +156,7 @@
       .form-group select { font-size: 16px; }
     }
     
-    /* ===== BEDANKT-OVERLAY (verschijnt na een geslaagde aanmelding) ===== */
-    /* Dit is een laag binnen de pagina zelf, geen nieuw browservenster,
-       dus popupblokkers spelen hier geen rol. */
-    .modal-overlay { display: none; position: fixed; inset: 0; z-index: 2000; background: rgba(30,44,19,0.55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); align-items: center; justify-content: center; padding: 24px; }
-
-    .modal-overlay.open { display: flex; }
-
-    /* svh is de schermhoogte zonder de adres- en knoppenbalk van de browser.
-       Zonder die eenheid valt de onderkant van de kaart op iOS achter de
-       adresbalk. De vh-regel blijft staan als terugval voor oudere browsers. */
-    .modal-card { position: relative; background: var(--white); border: 1px solid var(--border); border-radius: var(--panel-radius); box-shadow: 0 20px 60px rgba(0,0,0,0.30); width: 100%; max-width: 560px; max-height: calc(100vh - 48px); max-height: calc(100svh - 48px); overflow-y: auto; overscroll-behavior: contain; padding: 40px 36px 32px; text-align: center; animation: modalIn 0.28s ease; }
-
-    @keyframes modalIn { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
-
-    .modal-close { position: absolute; top: 10px; right: 12px; background: none; border: none; font-size: 26px; line-height: 1; color: var(--muted); cursor: pointer; padding: 4px 10px; border-radius: 8px; transition: background 0.15s, color 0.15s; }
-
-    .modal-close:hover { background: var(--bg); color: var(--dark); }
-
-    .modal-icon { display: grid; place-items: center; width: 52px; height: 52px; margin: 0 auto 16px; border-radius: 50%; background: var(--teal-light); color: var(--teal-dark); font-size: 28px; }
-
-    .modal-card h2 { font-size: 28px; font-weight: 800; color: var(--dark); margin-bottom: 12px; }
-
-    .modal-sub { font-size: 15px; color: var(--muted); line-height: 1.7; }
-
-    .modal-stappen { display: flex; flex-direction: column; gap: 12px; text-align: left; margin-top: 24px; }
-
-    .modal-stap { display: flex; gap: 12px; align-items: flex-start; }
-
-    .modal-stap-num { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--teal); color: white; font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
-
-    .modal-stap-text { font-size: 14px; color: var(--text); line-height: 1.6; }
-
-    .modal-card .iban-card { text-align: left; margin-top: 24px; }
-
-    .modal-card .iban-copy-wrap { flex-wrap: wrap; }
-
-    .modal-btns { display: flex; gap: 10px; margin-top: 24px; }
-
-    .modal-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 18px; min-height: 46px; border-radius: var(--control-radius); font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 14px; cursor: pointer; transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s; border: 1.5px solid transparent; }
-
-    .modal-btn-primary { background: var(--button-bg); color: white; }
-
-    .modal-btn-primary:hover { background: var(--button-bg-hover); }
-
-    .modal-btn-outline { background: none; border-color: var(--border); color: var(--text); }
-
-    .modal-btn-outline:hover { background: var(--bg); }
-
-    @media (max-width: 560px) {
-          .modal-overlay { padding: 14px; padding: calc(14px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px)); }
-          .modal-card { padding: 28px 20px 24px; max-height: calc(100vh - 28px); max-height: calc(100svh - 28px); max-height: calc(100svh - 28px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
-          .modal-icon { width: 44px; height: 44px; font-size: 24px; margin-bottom: 10px; }
-          .modal-card h2 { font-size: 22px; margin-bottom: 10px; }
-          .modal-sub { font-size: 14px; line-height: 1.6; }
-          .modal-stappen { margin-top: 18px; gap: 10px; }
-          .modal-card .iban-card { margin-top: 18px; padding: 16px 18px; }
-          .modal-card .iban-number { font-size: 17px; letter-spacing: 0.05em; }
-          .modal-btns { flex-direction: column; margin-top: 18px; }
-        }
-
-/* Verplichte velden in instemmingsverklaringen. */
+    /* Verplichte velden in instemmingsverklaringen. */
 .agreement-required-mark { color: var(--teal); font-weight: 700; }
 
-/* Dezelfde persoonlijke betalingsspecificatie in bevestiging en op de bedanktpagina. */
-.payment-summary { text-align: left; margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
-.payment-summary[hidden], #bd-general-payment[hidden] { display: none; }
-.payment-summary-rows { margin: 0; display: grid; gap: 7px; font-size: 14px; }
-.payment-summary-rows > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.payment-summary-rows dt { min-width: 0; overflow-wrap: anywhere; }
-.payment-summary-rows dd { margin: 0; color: var(--heading); font-family: Poppins, sans-serif; font-weight: 700; white-space: nowrap; }
-.payment-summary-rows .payment-summary-total { margin-top: 5px; padding-top: 12px; border-top: 1px solid var(--border); font-weight: 700; }
-.payment-summary-total dd { font-size: clamp(18px, 4vw, 23px); }
-.payment-summary p.payment-summary-later, .general-payment-note { margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
-
-.modal-payment-link { display: inline-block; margin-top: 16px; color: var(--teal-dark); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 #form-success a { text-decoration: underline; }

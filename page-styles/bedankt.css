@@ -73,3 +73,6 @@ body { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: col
 .payment-summary-rows .payment-summary-total { margin-top: 5px; padding-top: 12px; border-top: 1px solid var(--border); font-weight: 700; }
 .payment-summary-total dd { font-size: clamp(18px, 4vw, 23px); }
 .payment-summary p.payment-summary-later, .general-payment-note { margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+
+/* Een rechtstreeks bezoek is geen aanmeldbevestiging. */
+#bd-confirmation-icon[hidden], #bd-confirmation-steps[hidden] { display: none; }
