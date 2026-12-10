@@ -97,6 +97,10 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
       await carousel.locator('.carousel-prev').click();
       assert.equal(await carousel.locator('.carousel-slide').evaluateAll(slides=>slides.findIndex(s=>s.classList.contains('active'))),current,'Carrousel terug');
       assert.equal(await toggle.getAttribute('data-paused'),'true','Pauze blijft na handmatige navigatie');
+      if(name==='desktop'){
+        await page.waitForTimeout(5200);
+        assert.equal(await carousel.locator('.carousel-slide').evaluateAll(slides=>slides.findIndex(s=>s.classList.contains('active'))),current,'Geen automatische wissel tijdens pauze');
+      }
     }
     if(slug==='index'||slug==='ontstaan'){
       await page.evaluate(()=>window.scrollTo({top:250,behavior:'instant'}));
@@ -145,6 +149,8 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    await page.route(base+'/__paneel-design-fixture',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="nl"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap"><div class="kaart"><h1>Testpaneel</h1><div class="melding ok">Fictieve bevestiging</div><div class="melding fout">Fictieve fout</div><div class="leden-filters"><input type="search" placeholder="Zoeken"><select><option>Alle statussen</option></select></div><button class="knop-toevoegen">Toevoegen</button><button class="knop-klein">Verwijderen</button><div class="leden-tabel-wrap"><table class="leden-tabel"><thead><tr><th>Naam</th><th>Status</th></tr></thead><tbody><tr><td class="lc-kop"><span class="lc">Testlid</span></td><td data-label="Status"><span class="lc"><span class="leden-badge lb-actief">Actief</span></span></td></tr></tbody></table></div></div></main></body></html>`}));
    await page.goto(base+'/__paneel-design-fixture');
    await page.waitForFunction(()=>!!document.querySelector('link[rel=stylesheet]').sheet);
+   const loadedFonts=await page.evaluate(async()=>{const fonts=await Promise.all([document.fonts.load('400 16px Inter'),document.fonts.load('700 20px Poppins')]);return fonts.map(list=>list.some(f=>f.status==='loaded'))});
+   assert.deepEqual(loadedFonts,[true,true],'Beide lokale paneellettertypen laden');
    for(const theme of ['licht','donker']){
      await page.evaluate(theme=>document.documentElement.dataset.thema=theme,theme);
      const state=await page.evaluate(()=>{

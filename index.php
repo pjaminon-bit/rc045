@@ -595,7 +595,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 </main>
 <?php require __DIR__ . '/site-footer.php'; ?>
 
-<script src="site-i18n.js"></script>
+<script src="site-i18n.js?v=<?= rc045CssVersion('site-i18n.js') ?>"></script>
 <script src="homepage.js?v=<?= rc045CssVersion('homepage.js') ?>"></script>
 
 

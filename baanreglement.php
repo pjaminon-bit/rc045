@@ -196,7 +196,7 @@
 
 <?php require __DIR__ . '/site-footer.php'; ?>
 
-<script src="site-i18n.js"></script>
+<script src="site-i18n.js?v=<?= rc045CssVersion('site-i18n.js') ?>"></script>
   <script>
 const i18n = {
   nl: {
