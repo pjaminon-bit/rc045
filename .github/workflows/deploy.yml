@@ -54,6 +54,8 @@ jobs:
             **/node_modules/**
             .github/**
             docs/**
+            .agents/**
+            AGENTS.md
             scripts/**
             tests/**
             ftp-test/**

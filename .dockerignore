@@ -2,6 +2,9 @@
 .github
 .gitignore
 docs
+.agents
+AGENTS.md
+.gitmodules
 tests
 ftp-test
 README.md
