@@ -50,6 +50,35 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
       }
      }
     }
+    if(slug==='index'){
+      // Content stays visible even before scrolling; decorative motion is not required.
+      for(const motion of ['no-preference','reduce']){
+        await page.emulateMedia({reducedMotion:motion});
+        const staticState=await page.evaluate(()=>{
+          const grid=document.createElement('div');
+          grid.innerHTML='<div class="agenda-card">Fixture</div><div class="nieuws-card">Fixture</div>';
+          document.body.appendChild(grid);
+          const nodes=[document.querySelector('.pricing-panel'),document.querySelector('.contact-form'),...grid.children];
+          const states=nodes.map(el=>{const c=getComputedStyle(el);return {opacity:c.opacity,transform:c.transform,animation:c.animationName}});
+          grid.remove();return states;
+        });
+        for(const state of staticState)assert.deepEqual(state,{opacity:'1',transform:'none',animation:'none'},motion+' directe inhoud');
+      }
+      await page.emulateMedia({reducedMotion:'reduce'});
+      const carousel=page.locator('#photo-carousel');
+      await carousel.scrollIntoViewIfNeeded();
+      await page.waitForFunction(()=>document.querySelector('#photo-carousel .carousel-slide.active')?.dataset.geladen==='1');
+      const current=await carousel.locator('.carousel-slide').evaluateAll(slides=>slides.findIndex(s=>s.classList.contains('active')));
+      await carousel.locator('.carousel-next').click();
+      assert.equal(await carousel.locator('.carousel-slide').evaluateAll(slides=>slides.findIndex(s=>s.classList.contains('active'))),(current+1)%await carousel.locator('.carousel-slide').count(),'Carrousel blijft handmatig bedienbaar');
+      await carousel.locator('.carousel-prev').click();
+      assert.equal(await carousel.locator('.carousel-slide').evaluateAll(slides=>slides.findIndex(s=>s.classList.contains('active'))),current,'Carrousel terug');
+    }
+    if(slug==='index'||slug==='ontstaan'){
+      await page.evaluate(()=>window.scrollTo({top:250,behavior:'instant'}));
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      assert.equal(await page.locator('#hero-bg').evaluate(el=>getComputedStyle(el).transform),'none','Geen parallax tijdens scrollen');
+    }
     if(slug==='ontstaan'){
       const photo=page.locator('button.lightbox-trigger').first(), dialog=page.locator('#lightbox'), close=page.locator('#lightbox-close');
       assert.equal(await page.locator('button.lightbox-trigger').count(),6,'Zes historische foto’s');

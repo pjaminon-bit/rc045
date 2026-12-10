@@ -20,21 +20,15 @@
     
     .nav-logo-sub { font-size: 13px; font-weight: 400; color: var(--muted); display: block; letter-spacing: 0.05em; text-transform: uppercase; }
     
-    .nav-links li.active > a, .nav-links li.active.nav-cta > a { background: var(--teal-light); color: var(--teal-dark); font-weight: 700; box-shadow: inset 0 -2px 0 var(--teal); animation: navActivate 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
-    
-    @keyframes navActivate { 0% { transform: translateY(-6px) scale(0.9); opacity: 0; } 60% { transform: translateY(2px) scale(1.05); } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+    .nav-links li.active > a, .nav-links li.active.nav-cta > a { background: var(--teal-light); color: var(--teal-dark); font-weight: 700; box-shadow: inset 0 -2px 0 var(--teal); }
     
     .hero { position: relative; overflow: hidden; background: var(--dark); min-height: 580px; display: flex; align-items: center; }
     
-    .hero-bg { position: absolute; top: -80px; left: 0; right: 0; bottom: -80px; background-size: cover; background-position: center; opacity: 0.35; will-change: transform; }
+    .hero-bg { position: absolute; top: -80px; left: 0; right: 0; bottom: -80px; background-size: cover; background-position: center; opacity: 0.35; }
     
     .hero-gradient { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(30,44,19,0.88) 0%, rgba(58,122,119,0.25) 100%); }
     
     .hero-content { position: relative; z-index: 2; max-width: 1200px; margin: 0 auto; padding: 80px 24px; }
-    
-    @keyframes pulse-red { 0%, 100% { box-shadow: 0 0 0 3px rgba(239,68,68,0.3); } 50% { box-shadow: 0 0 0 6px rgba(239,68,68,0.1); } }
-    
-    @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(34,197,94,0.3); } 50% { box-shadow: 0 0 0 6px rgba(34,197,94,0.1); } }
     
     .hero h1 { font-size: clamp(36px, 6vw, 64px); font-weight: 800; color: white; margin-bottom: 20px; max-width: 700px; }
     
@@ -46,11 +40,11 @@
     
     .btn-outline { background: rgba(255,255,255,0.1); color: white; border: 1.5px solid rgba(255,255,255,0.3); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
     
-    .btn-outline:hover { background: rgba(255,255,255,0.18); transform: translateY(-1px); }
+    .btn-outline:hover { background: rgba(255,255,255,0.18); }
     
     .btn-white { background: white; color: var(--teal-dark); }
     
-    .btn-white:hover { background: var(--teal-light); transform: translateY(-1px); }
+    .btn-white:hover { background: var(--teal-light); }
     
     #announce-text { white-space: pre-line; }
     
@@ -78,8 +72,7 @@
     .info-hours-note { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 6px; line-height: 1.45; }
     .info-address { font-size: 17px; }
     .info-address-place { font-size: 13px; color: var(--muted); margin-top: 2px; }
-    .info-action-icon { color: var(--teal-dark); justify-self: end; transition: transform .2s; }
-    .info-item:hover .info-action-icon { transform: translateX(2px); }
+    .info-action-icon { color: var(--teal-dark); justify-self: end; }
     #hp-hours-title { scroll-margin-top: 96px; }
     @media (prefers-reduced-motion: reduce) { .info-item, .info-action-icon { transition: none; } }
     
@@ -97,18 +90,6 @@
     .info-hours-heading [data-baanstatus] { padding: 0; border: 0; border-radius: 0; background: transparent; margin: 0; gap: 5px; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 600; line-height: 1.4; min-width: 0; align-items: center; }
     .info-hours-heading [data-baanstatus]::before { width: 5px; height: 5px; align-self: center; }
 
-    .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.6s ease, transform 0.6s ease; }
-    
-    .reveal.visible { opacity: 1; transform: translateY(0); }
-    
-    .reveal-delay-1 { transition-delay: 0.1s; }
-    
-    .reveal-delay-2 { transition-delay: 0.2s; }
-    
-    .reveal-delay-3 { transition-delay: 0.3s; }
-    
-    .reveal-delay-4 { transition-delay: 0.4s; }
-    
     .section { padding: var(--section-space) 24px; }
     
     .container { max-width: 1200px; margin: 0 auto; }
@@ -145,9 +126,7 @@
     
     .about-story-link + .about-story-link { margin-top: 10px; }
     
-    .feature-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--panel-radius); padding: 16px; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; }
-    
-    .feature-card:hover { transform: translateY(-2px); box-shadow: var(--panel-shadow-hover); border-color: var(--teal-light); }
+    .feature-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--panel-radius); padding: 16px;  }
     
     .feature-card-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--control-radius); background: var(--teal-light); color: var(--teal-dark); font-size: 23px; margin-bottom: 12px; }
     
@@ -159,9 +138,9 @@
     
     .about-photos-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; border-radius: var(--radius); overflow: hidden; }
     
-    .about-photo { object-fit: cover; width: 100%; height: 200px; transition: transform 0.4s; cursor: pointer; }
+    .about-photo { object-fit: cover; width: 100%; height: 200px; transition: opacity 0.4s; cursor: pointer; }
     
-    .about-photo:hover { transform: scale(1.05); }
+    .about-photo:hover { opacity: 0.9; }
     
     .about-photo-wrap { overflow: hidden; }
     
@@ -216,9 +195,9 @@
     
     .track-grid + .track-grid { margin-top: 16px; }
     
-    .track-photo { object-fit: cover; width: 100%; height: 100%; transition: transform 0.4s; cursor: pointer; }
+    .track-photo { object-fit: cover; width: 100%; height: 100%; transition: opacity 0.4s; cursor: pointer; }
     
-    .track-photo:hover { transform: scale(1.05); }
+    .track-photo:hover { opacity: 0.9; }
     
     .track-photo-wrap { overflow: hidden; }
     
@@ -248,7 +227,7 @@
     
     .carousel-dots { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 2; }
     
-    .carousel-dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.5); border: none; cursor: pointer; padding: 0; transition: background 0.2s, transform 0.2s; }
+    .carousel-dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.5); border: none; cursor: pointer; padding: 0;  }
     
     .carousel-dot.active { background: white; transform: scale(1.2); }
     
@@ -262,17 +241,7 @@
        scherm, daarom is er geen aparte @media-regel meer voor nodig. */
     .agenda-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(248px, 1fr)); grid-template-columns: repeat(auto-fit, minmax(min(100%, 248px), 1fr)); gap: 20px; }
     
-    .agenda-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--panel-radius); padding: var(--panel-padding); transition: transform 0.2s, box-shadow 0.2s; position: relative; overflow: hidden; opacity: 0; transform: translateY(24px); display: flex; flex-direction: column;  box-shadow: var(--panel-shadow); }
-    
-    .agenda-card.visible { animation: cardDrop 0.5s ease forwards; }
-    
-    .agenda-card.visible:nth-child(2) { animation-delay: 0.1s; }
-    
-    .agenda-card.visible:nth-child(3) { animation-delay: 0.2s; }
-    
-    @keyframes cardDrop { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-    
-    .agenda-card:hover { transform: translateY(-2px); box-shadow: var(--panel-shadow-hover); }
+    .agenda-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--panel-radius); padding: var(--panel-padding); position: relative; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--panel-shadow); }
     
     .agenda-card-date { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 56px; height: 56px; background: var(--teal-light); border-radius: var(--control-radius); margin-bottom: 16px; flex-shrink: 0; }
     
@@ -296,8 +265,6 @@
     
     .agenda-card.afgelopen { border-style: dashed; }
     
-    .agenda-card.afgelopen:hover { transform: none; box-shadow: none; }
-    
     .agenda-card.afgelopen .agenda-card-date { background: var(--bg); opacity: 0.7; }
     
     .agenda-card.afgelopen .agenda-card-tag { background: var(--bg); color: var(--muted); opacity: 1; }
@@ -306,9 +273,7 @@
 
     .nieuws-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; }
 
-    .nieuws-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--panel-radius); padding: var(--panel-padding); box-shadow: var(--panel-shadow); transition: transform 0.2s, box-shadow 0.2s; }
-
-    .nieuws-card:hover { transform: translateY(-2px); box-shadow: var(--panel-shadow-hover); }
+    .nieuws-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--panel-radius); padding: var(--panel-padding); box-shadow: var(--panel-shadow); }
 
     .nieuws-card-date { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold-text); margin-bottom: 8px; }
 
@@ -338,8 +303,6 @@
     
     .rule-card { grid-column: span 2; min-width: 0; overflow-wrap: anywhere; }
     .rule-card:nth-child(-n+4) { grid-column: span 3; }
-    .rule-card:hover { background: rgba(255,255,255,0.09); transform: translateY(-2px); }
-    
     .rule-card-num { font-family: 'Poppins', sans-serif; font-size: 26px; font-weight: 700; color: #E8C76A; line-height: 1; margin-bottom: 10px; }
     
     .rule-card h4 { font-size: 16px; font-weight: 600; margin-bottom: 8px; color: white; }
@@ -479,9 +442,9 @@
     
     .contact-channels { display: flex; flex-direction: column; gap: 12px; }
     
-    .channel { display: flex; align-items: center; gap: 16px; padding: 16px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--panel-radius); transition: border-color 0.2s, transform 0.2s; }
+    .channel { display: flex; align-items: center; gap: 16px; padding: 16px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--panel-radius); transition: border-color 0.2s; }
     
-    a.channel:hover { border-color: var(--teal); transform: translateX(2px); }
+    a.channel:hover { border-color: var(--teal); }
     .channel-unavailable { cursor: default; }
     .channel-unavailable .channel-value { color: var(--muted); }
     .channel-unavailable .channel-icon { opacity: .6; }
@@ -570,7 +533,7 @@
 
 
 /* Presentatie van de homepage staat hier, niet meer verspreid in HTML-attributen. */
-.hero-watermark { position: absolute; right: -40px; top: 50%; transform: translateY(-50%); height: 520px; width: auto; opacity: 0.13; pointer-events: none; filter: drop-shadow(0 0 40px rgba(200,154,26,0.2)); z-index: 1; }
+.hero-watermark { position: absolute; right: -40px; top: 50%; transform: translateY(-50%); height: 520px; width: auto; opacity: 0.10; pointer-events: none; z-index: 1; }
 .hero-logo { height: clamp(72px, 13vw, 140px); width: auto; margin-bottom: 24px; filter: drop-shadow(0 4px 16px rgba(0,0,0,0.4)); }
 #hp-about-p1 { color: var(--muted); line-height: 1.8; margin-bottom: 24px; }
 #hp-about-p2 { color: var(--muted); line-height: 1.8; }
@@ -580,10 +543,4 @@
 .track-feature-list li > span:first-child { color: var(--teal-dark); background: var(--teal-light); width: 26px; height: 26px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; font-size: 16px; font-weight: 700; }
 #hp-addr-route { display: inline-block; margin-top: 12px; color: var(--teal-dark); text-decoration: underline; text-underline-offset: 4px; font-weight: 600; font-size: 14px; }
 
-/* Hover is geen blijvende interactieve toestand op touchscreens. De
-   foto- en carrouselregels worden bewust niet aangepast. */
-@media (hover: none) {
-  .feature-card:hover,.agenda-card:hover,.nieuws-card:hover,.rule-card:hover,a.channel:hover { transform: none; }
-  .info-item:hover .info-action-icon { transform: none; }
-  .hero .btn:hover { transform: none; }
-}
+

@@ -40,10 +40,6 @@
     .contributie-placeholder { font-family: 'Poppins', sans-serif; font-size: 16px; font-weight: 700; color: var(--teal-dark); line-height: 1.2; margin: 0; }
     .contributie-placeholder[hidden] { display: none; }
     
-    .contributie-bedrag { animation: countUp 0.5s ease-out; }
-    
-    @keyframes countUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    
     .form-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--panel-radius); padding: var(--panel-padding-large); box-shadow: var(--panel-shadow); }
     
     .form-section-title { font-family: 'Poppins', sans-serif; font-size: 18px; font-weight: 700; color: var(--heading); margin: 28px 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }

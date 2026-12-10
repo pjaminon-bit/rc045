@@ -35,7 +35,7 @@ $tarieven = [
 <body>
 <a href="#main-content" class="skip-link">Naar hoofdinhoud</a>
 
-<button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Terug naar boven">↑</button>
+<button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'auto'})" aria-label="Terug naar boven">↑</button>
 
 <!-- ===== NAV ===== -->
 <?php $rc045NavPage = 'aanmelden'; require __DIR__ . '/site-nav.php'; ?>
@@ -478,12 +478,7 @@ $tarieven = [
   if (currentLang !== 'nl') setLang(currentLang);
   else updateInternalLinks('nl');
 
-  // ===== PARALLAX =====
-  const heroBg = document.getElementById('hero-bg');
-  window.addEventListener('scroll', function() {
-    const scrollY = window.scrollY;
-    if (scrollY < window.innerHeight * 1.2) heroBg.style.transform = `translateY(${scrollY * 0.5}px)`;
-  }, { passive: true });
+
 
   function bedragTekst(bedrag) {
     const locale = {nl:'nl-NL',en:'en-GB',de:'de-DE'}[currentLang] || 'nl-NL';
@@ -710,7 +705,7 @@ $tarieven = [
     });
 
     if (firstErrorEl) {
-      firstErrorEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      firstErrorEl.scrollIntoView({ behavior: 'auto', block: 'center' });
       firstErrorEl.focus();
       return;
     }
@@ -722,14 +717,14 @@ $tarieven = [
 
     if (!email && !mobielInput) {
       contactWarning.style.display = 'block';
-      document.getElementById('email').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('email').scrollIntoView({ behavior: 'auto', block: 'center' });
       return;
     }
 
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       emailWarning.style.display = 'block';
       setInputError('email', true);
-      document.getElementById('email').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('email').scrollIntoView({ behavior: 'auto', block: 'center' });
       document.getElementById('email').focus();
       return;
     }
@@ -738,7 +733,7 @@ $tarieven = [
     if (mobielInput && (!/^\d+$/.test(mobielCijfers) || mobielCijfers.length < 9)) {
       mobielWarning.style.display = 'block';
       setInputError('mobiel', true);
-      document.getElementById('mobiel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('mobiel').scrollIntoView({ behavior: 'auto', block: 'center' });
       document.getElementById('mobiel').focus();
       return;
     }
@@ -756,7 +751,7 @@ $tarieven = [
     const akkoordBetaling = document.getElementById('akkoord-betaling').checked;
     if (!akkoordReglement || !akkoordBetaling) {
       akkoordWarning.style.display = 'block';
-      akkoordWarning.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      akkoordWarning.scrollIntoView({ behavior: 'auto', block: 'center' });
       return;
     }
 

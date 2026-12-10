@@ -5,7 +5,7 @@
     
     .intro-card { background: var(--teal-light); border: 1.5px solid var(--teal); border-radius: var(--panel-radius); padding: 24px 28px; margin-bottom: var(--section-heading-gap); font-size: 15px; color: var(--teal-dark); line-height: 1.7; }
     
-    .artikel { display: block; background: var(--white); border: 1px solid var(--border); border-radius: var(--panel-radius); margin-bottom: 12px; box-shadow: var(--panel-shadow); scroll-margin-top: 96px; }
+    .artikel { display: block; background: var(--white); border: 1px solid var(--border); border-radius: var(--panel-radius); margin-bottom: 12px; scroll-margin-top: 96px; }
     .artikel-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-bottom: 14px; }
     .artikel-actions[hidden] { display: none; }
     .artikel-action { background: var(--white); color: var(--teal-dark); border: 1px solid var(--border); border-radius: var(--control-radius); padding: 10px 14px; min-height: 44px; font: 600 14px 'Poppins', sans-serif; cursor: pointer; }

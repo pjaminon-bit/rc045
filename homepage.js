@@ -492,30 +492,9 @@
     // De initiële taal wordt pas helemaal onderaan toegepast, nadat alle
     // renderhelpers en hun gedeelde variabelen zijn geïnitialiseerd.
 
-    // ===== AGENDA DRUPPEL =====
-    const agendaObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          agendaObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.15 });
-    document.querySelectorAll('.agenda-card').forEach(el => agendaObserver.observe(el));
-
-    // ===== SCROLL REVEAL =====
-    const revealObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          revealObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.1 });
-    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
-
     // ===== ACTIVE NAV =====
     const navItems = document.querySelectorAll('.nav-links li[data-section]');
+    if ('IntersectionObserver' in window) {
     const navObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
@@ -526,13 +505,7 @@
       });
     }, { rootMargin: '-40% 0px -50% 0px' });
     document.querySelectorAll('section[id]').forEach(s => navObserver.observe(s));
-
-    // ===== PARALLAX =====
-    const heroBg = document.getElementById('hero-bg');
-    window.addEventListener('scroll', function() {
-      const scrollY = window.scrollY;
-      if (scrollY < window.innerHeight * 1.2) heroBg.style.transform = `translateY(${scrollY * 0.5}px)`;
-    }, { passive: true });
+    }
 
     // ===== CAROUSEL =====
     // De foto's zijn losgekoppeld van de HTML (data-src en data-bg). Ze worden pas
@@ -799,7 +772,7 @@
         }
 
         var card = document.createElement('div');
-        card.className = 'agenda-card reveal reveal-delay-' + (((i % 4) + 1)) + (ev.past ? ' afgelopen' : '');
+        card.className = 'agenda-card' + (ev.past ? ' afgelopen' : '');
 
         var dateBox = document.createElement('div');
         dateBox.className = 'agenda-card-date';
@@ -840,8 +813,6 @@
 
         grid.appendChild(card);
 
-        agendaObserver.observe(card);
-        revealObserver.observe(card);
       });
     }
 
@@ -890,7 +861,7 @@
         var linktekstTekst = (linktekstBron[currentLang] && String(linktekstBron[currentLang]).trim()) ? linktekstBron[currentLang] : (linktekstBron.nl || '');
 
         var card = document.createElement('div');
-        card.className = 'nieuws-card reveal reveal-delay-' + (((i % 4) + 1));
+        card.className = 'nieuws-card';
 
         if (item.date && /^\d{4}-\d{2}-\d{2}$/.test(item.date)) {
           var datumEl = document.createElement('div');
@@ -920,7 +891,6 @@
         }
 
         grid.appendChild(card);
-        revealObserver.observe(card);
       });
 
       sectie.style.display = zichtbaar > 0 ? '' : 'none';
@@ -1168,7 +1138,7 @@
     // variabelen hierboven hun initiële waarde hebben gekregen. Bij een directe
     // refresh op ?lang=en of ?lang=de riep setLang() eerder renderHomepageTeksten()
     // aan voordat o.a. CONTACT_WOORD was geïnitialiseerd; die JavaScript-fout
-    // voorkwam vervolgens dat de reveal/observer-code verderop werd uitgevoerd.
+    // voorkwam vervolgens dat de overige homepagecode werd uitgevoerd.
     if (currentLang !== 'nl') setLang(currentLang);
     else updateInternalLinks('nl');
   }

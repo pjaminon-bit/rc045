@@ -21,7 +21,7 @@
 </head>
 <body>
 <a href="#main-content" class="skip-link">Naar hoofdinhoud</a>
-<button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Terug naar boven">↑</button>
+<button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'auto'})" aria-label="Terug naar boven">↑</button>
 <?php $rc045NavPage = 'fotoboek'; require __DIR__ . '/site-nav.php'; ?>
 <div class="page-hero">
   <div class="page-hero-bg" id="hero-bg"></div>
@@ -145,11 +145,7 @@ fetch('data/fotoboek-pagina.json', { cache: 'no-store' })
 document.getElementById('footer-year').textContent = new Date().getFullYear();
 if (currentLang !== 'nl') setLang(currentLang);
 else updateInternalLinks('nl');
-const heroBg = document.getElementById('hero-bg');
-window.addEventListener('scroll', function() {
-  const scrollY = window.scrollY;
-  if (scrollY < window.innerHeight * 1.2) heroBg.style.transform = `translateY(${scrollY * 0.5}px)`;
-}, { passive: true });
+
 // ===== FOTOBOEK (data/fotoboek.json, bijwerken via beheer.php) =====
 // Albums staan in images/fotoboek/<album-slug>/, met thumbnails in de
 // submap thumbs/. Welk album open staat wordt bijgehouden via het
