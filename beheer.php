@@ -388,9 +388,9 @@ $homepageGroepen = [
   '"Wie zijn wij"' => ['about_label', 'about_title', 'about_p1', 'about_p2', 'about_medialink', 'about_storylink', 'about_photos_title', 'feat1_title', 'feat1_text', 'feat2_title', 'feat2_text', 'feat3_title', 'feat3_text', 'feat4_title', 'feat4_text'],
   '"Lidmaatschap"' => ['pricing_title', 'pricing_sub', 'guest_title', 'guest_text', 'guest_adult', 'guest_youth', 'guest_group', 'guest_btn', 'guest_note', 'member_title', 'member_text', 'member_youth', 'member_senior', 'member_fee', 'member_btn', 'member_note'],
   '"De baan"' => ['track_label', 'track_title', 'track_p1', 'track_p2', 'track_f1', 'track_f2', 'track_f3', 'track_f4', 'track_f5'],
-  'Agenda' => ['agenda_label', 'agenda_title', 'agenda_sub'],
-  '"Veiligheid staat voorop" (reglement-preview)' => ['rules_label', 'rules_title', 'rules_sub', 'rule1_title', 'rule1_text', 'rule2_title', 'rule2_text', 'rule3_title', 'rule3_text', 'rule4_title', 'rule4_text', 'rule5_title', 'rule5_text', 'rule6_title', 'rule6_text', 'rule7_title', 'rule7_text', 'rules_link'],
-  '"Bezoek ons"' => ['loc_label', 'loc_title', 'addr_title', 'addr_text', 'addr_route', 'instagram_soon'],
+  'Agenda' => ['agenda_sub'],
+  'Reglement (preview)' => ['rules_sub', 'rule1_title', 'rule1_text', 'rule2_title', 'rule2_text', 'rule3_title', 'rule3_text', 'rule4_title', 'rule4_text', 'rule5_title', 'rule5_text', 'rule6_title', 'rule6_text', 'rule7_title', 'rule7_text', 'rules_link'],
+  '"Hoe vind je ons?"' => ['loc_title', 'addr_title', 'addr_text', 'addr_route', 'instagram_soon'],
   'Openingstijden (teksten rond de tijden)' => ['hours_title', 'hours_sat', 'hours_sun', 'hours_wed', 'hours_weather', 'hours_note_attention', 'hours_note_text'],
   'Contact' => ['contact_label', 'contact_title', 'contact_text'],
   'Contactformulier' => ['form_name', 'form_email', 'form_phone', 'form_subject', 'form_select', 'form_opt1', 'form_opt4', 'form_opt5', 'form_message', 'form_send'],
@@ -404,8 +404,8 @@ $homepageGroepen = [
 // contact, footer.
 $homepageClusters = [
   'Bovenkant' => ['Navigatiemenu', 'Hero', 'Infobalk (onder de hero)'],
-  'Content op de homepage' => ['Nieuws', '"Wie zijn wij"', '"Lidmaatschap"', '"De baan"', 'Agenda', '"Veiligheid staat voorop" (reglement-preview)'],
-  'Locatie & openingstijden' => ['"Bezoek ons"', 'Openingstijden (teksten rond de tijden)'],
+  'Content op de homepage' => ['Nieuws', '"Wie zijn wij"', '"Lidmaatschap"', '"De baan"', 'Agenda', 'Reglement (preview)'],
+  'Locatie & openingstijden' => ['"Hoe vind je ons?"', 'Openingstijden (teksten rond de tijden)'],
   'Contact' => ['Contact', 'Contactformulier'],
   'Footer' => ['Footer'],
 ];
@@ -986,8 +986,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ingelogd) {
   } elseif ($formulier === 'homepage') {
     $nieuweHomepageData = [];
     foreach ($homepageVelden as $veld => $info) {
-      // De nieuwskop is een vaste vertaalde sectietitel; geen verouderde CMS-tekst terugplaatsen.
-      if (in_array($veld, ['nieuws_label', 'nieuws_title'], true)) continue;
+      // Vaste vertaalde sectietitels en verwijderde labels niet terugplaatsen uit oude CMS-teksten.
+      if (in_array($veld, ['nieuws_label', 'nieuws_title', 'agenda_label', 'agenda_title', 'rules_label', 'rules_title', 'loc_label'], true)) continue;
       $maxLengte = $info[1] === 'tekst' ? 100 : 600;
       $nieuweHomepageData[$veld] = [
         'nl' => kort($_POST['hp'][$veld]['nl'] ?? '', $maxLengte),
