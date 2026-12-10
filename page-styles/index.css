@@ -1,11 +1,10 @@
 /* RC045: pagina-specifieke opmaak index. De algemene stijlen staan in styles.css. */
 /* Ankers landen onder de vaste navigatiebalk in plaats van eronder te verdwijnen. */
     .hero, .section, .photo-strip { scroll-margin-top: 80px; }
-    /* Land met de eerste inhoud (inclusief sectielabel) 24px onder het menu.
-       De eerder afgestemde titelpositie van #lidmaatschap blijft apart. */
-    #nieuws, #over-ons, #baan, #activiteiten, #locatie, #contact { scroll-margin-top: calc(var(--nav-height) + 1px + 24px - var(--section-space)); }
+    /* Land met de eerste inhoud circa 24px onder het vaste menu. */
+    #nieuws, #over-ons, #lidmaatschap, #baan, #activiteiten, #locatie, #contact { scroll-margin-top: calc(var(--nav-height) + 1px + 24px - var(--section-space)); }
     @media (max-width: 700px) {
-      #nieuws, #over-ons, #baan, #activiteiten, #locatie, #contact { scroll-margin-top: calc(var(--nav-height) + 1px + 24px - var(--section-space-mobile)); }
+      #nieuws, #over-ons, #lidmaatschap, #baan, #activiteiten, #locatie, #contact { scroll-margin-top: calc(var(--nav-height) + 1px + 24px - var(--section-space-mobile)); }
     }
     
     /* De mededelingsbalk was een massief gouden vlak. Dat viel op als een
@@ -162,13 +161,6 @@
     .about-photo-wrap { overflow: hidden; }
     
     .pricing { background: var(--bg); }
-    /* Sticky menu 73px, sectiepadding volgens het gedeelde token en label ca. 31px.
-       Bij een anchorlandingspositie begint de titel circa 24px onder het menu.
-       De gewone sectiepadding blijft ongewijzigd. */
-    #lidmaatschap { scroll-margin-top: calc(var(--nav-height) + 1px + 24px - var(--section-space) - 31px); }
-    @media (max-width: 700px) {
-      #lidmaatschap { scroll-margin-top: calc(var(--nav-height) + 1px + 24px - var(--section-space-mobile) - 31px); }
-    }
     
     /* Eén vergelijkingspaneel, met doorlopende kolommen in plaats van losse kaarten. */
     .pricing-panel { max-width: 1000px; margin: 0 auto; border: 1px solid var(--border); border-radius: var(--panel-radius); overflow: hidden; background: var(--white); box-shadow: var(--panel-shadow); }
