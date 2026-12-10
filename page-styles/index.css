@@ -176,8 +176,6 @@
     .pricing-comparison th, .pricing-comparison td { width: 50%; padding: 18px clamp(16px, 3.2vw, 36px); vertical-align: top; overflow-wrap: anywhere; }
     .pricing-comparison thead th { padding-top: 26px; padding-bottom: 24px; background: var(--dark); color: #fff; font-weight: 400; }
     .pricing-comparison thead th.pricing-member { background: #294239; border-left: 1px solid rgba(255,255,255,.17); }
-    .pricing-eyebrow { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 5px 12px; color: #E8C76A; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 9px; }
-    .pricing-unit { font-weight: 500; text-transform: none; letter-spacing: 0; color: #E4E8DE; }
     .pricing-comparison h3 { font-family: 'Poppins', sans-serif; font-size: clamp(17px, 2.4vw, 26px); line-height: 1.3; color: #fff; margin: 0; }
     .pricing-comparison tbody td { border-bottom: 1px solid var(--border); }
     .pricing-comparison tbody td.pricing-member, .pricing-details-item.pricing-member { background: var(--teal-light); border-left: 1px solid var(--border); }
@@ -207,7 +205,6 @@
       .pricing-comparison th, .pricing-comparison td { padding-left: 12px; padding-right: 12px; }
       .pricing-comparison thead th { padding-top: 18px; padding-bottom: 18px; }
       .pricing-comparison h3 { font-size: 16px; }
-      .pricing-eyebrow { flex-direction: column; align-items: flex-start; font-size: 11px; }
       .pricing-age { font-size: 12px; }
       .pricing-extra-row td { font-size: 12px; }
       .pricing-extra-amount { display: block; margin-left: 0; }
