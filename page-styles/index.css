@@ -360,6 +360,9 @@
     .hours-day-cell { display: flex; align-items: center; gap: 2px; min-width: 0; }
     .hours-day { font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--heading); min-width: 0; overflow-wrap: anywhere; }
     .hours-time, .info-time { font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500; line-height: 1.45; text-align: right; font-variant-numeric: tabular-nums; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
+    .hours-block { display: block; min-width: 0; }
+    .hours-block + .hours-block { margin-top: 5px; }
+    .hours-block small { display: block; font-size: 11px; line-height: 1.45; color: var(--muted); font-weight: 500; }
     .hours-info {
       display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px;
       border: 0; background: transparent; color: var(--teal-dark); cursor: pointer;

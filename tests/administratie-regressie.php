@@ -52,6 +52,25 @@ $contact['openingstijden']['zaterdag']['status'] = 'onderhoud';
 verwacht(count(rc045OpeningstijdenSchema($contact)) === 1, 'Gesloten dag niet in SEO-schema');
 $contact['openingstijden']['zaterdag']['status_tot'] = '2026-01-01T20:00:00+01:00';
 verwacht(count(rc045OpeningstijdenSchema($contact, new DateTimeImmutable('2026-01-02'))) === 2, 'Verlopen sluiting');
+$contact = rc045ContactStandaard();
+$dag = new DateTimeImmutable('2026-12-13 12:00:00', new DateTimeZone('Europe/Amsterdam'));
+$afwijking = ['datum'=>'2026-12-13','blokken'=>[
+  ['van'=>'10:00','tot'=>'14:00','status'=>'open'],
+  ['van'=>'15:00','tot'=>'19:00','status'=>'leden']
+]];
+$contact['openingstijden']['zondag']['tijdblokken'] = $afwijking;
+verwacht(count(rc045Tijdblokken($contact['openingstijden']['zondag'], 'zondag', $dag)) === 2, 'Twee eenmalige tijdsblokken');
+$schema = rc045OpeningstijdenSchema($contact, $dag);
+verwacht(count($schema) === 2 && $schema[1]['opens'] === '10:00' && $schema[1]['closes'] === '14:00' && $schema[1]['validThrough'] === '2026-12-13', 'SEO vermeldt alleen openbare uren op evenementdatum');
+verwacht(rc045Tijdblokken($contact['openingstijden']['zondag'], 'zondag', $dag->modify('+1 day')) === [], 'Afwijking vervalt na evenement');
+verwacht(rc045OpeningstijdenSchema($contact, $dag->modify('+1 day'))[1]['closes'] === '15:00', 'Normaal rooster hersteld');
+$overlap = $afwijking;
+$overlap['blokken'][1]['van'] = '13:59';
+verwacht(rc045NormaliseerTijdblokken($overlap, 'zondag', $dag) === null, 'Overlap geweigerd');
+verwacht(rc045NormaliseerTijdblokken($afwijking, 'zaterdag', $dag) === null, 'Verkeerde weekdag geweigerd');
+$ongeldig = $afwijking;
+$ongeldig['blokken'][1]['status'] = 'onbekend';
+verwacht(rc045NormaliseerTijdblokken($ongeldig, 'zondag', $dag) === null, 'Onbekende toegang geweigerd');
 verwacht(ledenCsvVeiligeCel('=1+1') === "'=1+1", 'CSV-formule afschermen');
 $map = sys_get_temp_dir() . '/rc045-test-' . bin2hex(random_bytes(6));
 mkdir($map, 0700);

@@ -61,7 +61,7 @@
         'loc.title': 'Hoe vind je ons?',
         'hours.title': '🕐 Openingstijden', 'hours.wed': 'Woensdag', 'hours.sat': 'Zaterdag', 'hours.sun': 'Zondag',
         'hours.this.wed': 'Deze woensdag', 'hours.this.sat': 'Deze zaterdag', 'hours.this.sun': 'Deze zondag',
-        'hours.closed': 'gesloten', 'hours.closed.maintenance': 'gesloten i.v.m. onderhoud', 'hours.closed.weather': 'gesloten i.v.m. slecht weer', 'hours.members': 'alleen open voor leden', 'hours.animo': 'alleen bij voldoende animo', 'hours.animo.members': 'alleen bij voldoende animo en alleen voor leden', 'hours.unknown': 'Vrijdag voor 20.00 uur maken we de actuele openingstijden voor het weekend bekend.',
+        'hours.block.public': 'Iedereen', 'hours.block.members': 'Alleen voor leden', 'hours.closed': 'gesloten', 'hours.closed.maintenance': 'gesloten i.v.m. onderhoud', 'hours.closed.weather': 'gesloten i.v.m. slecht weer', 'hours.members': 'alleen open voor leden', 'hours.animo': 'alleen bij voldoende animo', 'hours.animo.members': 'alleen bij voldoende animo en alleen voor leden', 'hours.unknown': 'Vrijdag voor 20.00 uur maken we de actuele openingstijden voor het weekend bekend.',
         'hours.note.attention': 'Let op:', 'hours.note.text': 'We zijn de eerste zaterdag of zondag van de maand gesloten wegens onderhoud.',
         'hours.weather': 'Bij slecht weer kunnen we besluiten eerder te sluiten of helemaal niet open te gaan.',
         'addr.title': 'Adres', 'addr.text': 'Onze baan ligt op het terrein van Kok Lexmond, bij aankomst volg je de pijlen RC045.',
@@ -138,7 +138,7 @@
         'loc.title': 'How to find us?',
         'hours.title': '🕐 Opening hours', 'hours.wed': 'Wednesday', 'hours.sat': 'Saturday', 'hours.sun': 'Sunday',
         'hours.this.wed': 'This Wednesday', 'hours.this.sat': 'This Saturday', 'hours.this.sun': 'This Sunday',
-        'hours.closed': 'closed', 'hours.closed.maintenance': 'closed for maintenance', 'hours.closed.weather': 'closed due to bad weather', 'hours.members': 'open to members only', 'hours.animo': 'only if enough people turn up', 'hours.animo.members': 'members only, and only if enough people turn up', 'hours.unknown': 'We announce the current opening hours for the weekend on Friday before 20:00.',
+        'hours.block.public': 'Everyone', 'hours.block.members': 'Members only', 'hours.closed': 'closed', 'hours.closed.maintenance': 'closed for maintenance', 'hours.closed.weather': 'closed due to bad weather', 'hours.members': 'open to members only', 'hours.animo': 'only if enough people turn up', 'hours.animo.members': 'members only, and only if enough people turn up', 'hours.unknown': 'We announce the current opening hours for the weekend on Friday before 20:00.',
         'hours.note.attention': 'Please note:', 'hours.note.text': 'We are closed the first Saturday or Sunday of the month for maintenance.',
         'hours.weather': 'In bad weather we may decide to close early or not open at all.',
         'addr.title': 'Address', 'addr.text': 'Our track is on the Kok Lexmond site, follow the RC045 arrows on arrival.',
@@ -215,7 +215,7 @@
         'loc.title': 'Wie findest du uns?',
         'hours.title': '🕐 Öffnungszeiten', 'hours.wed': 'Mittwoch', 'hours.sat': 'Samstag', 'hours.sun': 'Sonntag',
         'hours.this.wed': 'Diesen Mittwoch', 'hours.this.sat': 'Diesen Samstag', 'hours.this.sun': 'Diesen Sonntag',
-        'hours.closed': 'geschlossen', 'hours.closed.maintenance': 'wegen Wartung geschlossen', 'hours.closed.weather': 'wegen schlechtem Wetter geschlossen', 'hours.members': 'nur für Mitglieder geöffnet', 'hours.animo': 'nur bei genügend Andrang', 'hours.animo.members': 'nur für Mitglieder und nur bei genügend Andrang', 'hours.unknown': 'Freitags vor 20.00 Uhr geben wir die aktuellen Öffnungszeiten für das Wochenende bekannt.',
+        'hours.block.public': 'Alle', 'hours.block.members': 'Nur für Mitglieder', 'hours.closed': 'geschlossen', 'hours.closed.maintenance': 'wegen Wartung geschlossen', 'hours.closed.weather': 'wegen schlechtem Wetter geschlossen', 'hours.members': 'nur für Mitglieder geöffnet', 'hours.animo': 'nur bei genügend Andrang', 'hours.animo.members': 'nur für Mitglieder und nur bei genügend Andrang', 'hours.unknown': 'Freitags vor 20.00 Uhr geben wir die aktuellen Öffnungszeiten für das Wochenende bekannt.',
         'hours.note.attention': 'Hinweis:', 'hours.note.text': 'Wir sind am ersten Samstag oder Sonntag des Monats wegen Wartungsarbeiten geschlossen.',
         'hours.weather': 'Bei schlechtem Wetter können wir früher schließen oder gar nicht öffnen.',
         'addr.title': 'Adresse', 'addr.text': 'Unsere Strecke liegt auf dem Gelände von Kok Lexmond, folge beim Ankommen den RC045-Schildern.',
@@ -420,6 +420,34 @@
       return uur * 60 + minuut;
     }
 
+    function tijdelijkeBlokken(tijden, dag, nu = new Date()) {
+      const afwijking = tijden && tijden.tijdblokken;
+      if (!afwijking || !Array.isArray(afwijking.blokken) || afwijking.blokken.length < 2 || afwijking.blokken.length > 3) return [];
+      const delen = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(nu).map(p=>[p.type,p.value]));
+      const datum = new Date(Date.UTC(+delen.year, +delen.month - 1, +delen.day));
+      datum.setUTCDate(datum.getUTCDate() + (dag - datum.getUTCDay() + 7) % 7);
+      if (afwijking.datum !== datum.toISOString().slice(0,10)) return [];
+      let vorigTot = -1;
+      for (const blok of afwijking.blokken) {
+        if (!blok || !['open','leden'].includes(blok.status)) return [];
+        const van = tijdInMinuten(blok.van), tot = tijdInMinuten(blok.tot);
+        if (!(tot > van) || !(van >= vorigTot)) return [];
+        vorigTot = tot;
+      }
+      return afwijking.blokken;
+    }
+
+    function blokStatus(blokken, minuut, t) {
+      // Een lopend blok heeft altijd voorrang op een aanstaand blok.
+      const actief = blokken.find(b => minuut >= tijdInMinuten(b.van) && minuut < tijdInMinuten(b.tot));
+      if (actief) return baanstatusVandaag({stand:actief.status,dicht:false,uren:{van:tijdInMinuten(actief.van),tot:tijdInMinuten(actief.tot)}}, minuut, t);
+      const volgend = blokken.find(b => tijdInMinuten(b.van) > minuut);
+      // Tussen twee blokken is de baan werkelijk gesloten, ook als het volgende
+      // blok binnen een uur begint. Voor het eerste blok blijft 'bijna geopend'.
+      if (!volgend || volgend !== blokken[0]) return ['status-closed', t['status.closed']];
+      return baanstatusVandaag({stand:volgend.status,dicht:false,uren:{van:tijdInMinuten(volgend.van),tot:tijdInMinuten(volgend.tot)}}, minuut,t);
+    }
+
     function baanstatusVandaag(vandaag, minuut, t) {
       if (!vandaag || vandaag.dicht) return ['status-closed', t['status.closed']];
       const { van, tot } = vandaag.uren;
@@ -452,8 +480,10 @@
         { dag: 0, rij: 'hours-sun-row', tijden: oh.zondag, terugval: 'open' },
       ].map(dag => {
         const tijden = dag.tijden || {};
-        const stand = dagStatus(tijden, dag.terugval);
-        return { ...dag, stand, dicht: isDicht(stand), uren: { van: tijdInMinuten(tijden.van), tot: tijdInMinuten(tijden.tot) } };
+        const blokken = tijdelijkeBlokken(tijden, dag.dag);
+        const stand = blokken.length ? 'open' : dagStatus(tijden, dag.terugval);
+        const laatste = blokken[blokken.length - 1];
+        return { ...dag, stand, blokken, dicht: isDicht(stand), uren: { van: tijdInMinuten(blokken[0]?.van ?? tijden.van), tot: tijdInMinuten(laatste?.tot ?? tijden.tot) } };
       });
       const vandaag = dagen.find(d => d.dag === day);
       const morgen = dagen.find(d => d.dag === (day + 1) % 7);
@@ -466,7 +496,7 @@
         document.getElementById(dag.rij).classList.toggle('is-eerstvolgend', dag === eerstvolgende && !dag.dicht);
       }
       const [klasse, tekst] = contactData && contactData.openingstijden
-        ? baanstatusVandaag(vandaag, minuut, t)
+        ? (vandaag?.blokken.length ? blokStatus(vandaag.blokken, minuut, t) : baanstatusVandaag(vandaag, minuut, t))
         : ['status-animo', t['status.unknown']];
       document.querySelectorAll('[data-baanstatus]').forEach(el => {
         if (el.className !== klasse) el.className = klasse;
@@ -1072,6 +1102,20 @@
         melding.hidden = status === 'open' || (weekendOnbekend && isOnbekend(status));
       }
     }
+    function toonTijdblokken(el, blokken, t) {
+      if (!el || !blokken.length) return;
+      el.replaceChildren();
+      for (const blok of blokken) {
+        const regel = document.createElement('span');
+        regel.className = 'hours-block';
+        const tijd = document.createElement('span');
+        tijd.textContent = vanTotTekst(blok);
+        const label = document.createElement('small');
+        label.textContent = t[blok.status === 'leden' ? 'hours.block.members' : 'hours.block.public'];
+        regel.append(tijd, label);
+        el.append(regel);
+      }
+    }
     // Structured data komt server-side uit dezelfde contactconfiguratie.
     function renderContact() {
       if (!contactData) return;
@@ -1085,9 +1129,12 @@
       var woensdagTekst = vanTotTekst(oh.woensdag);
       var zaterdagTekst = vanTotTekst(oh.zaterdag);
       var zondagTekst = vanTotTekst(oh.zondag);
-      var woensdagStatus = dagStatus(oh.woensdag, 'animo');
-      var zaterdagStatus = dagStatus(oh.zaterdag);
-      var zondagStatus = dagStatus(oh.zondag);
+      var woensdagBlokken = tijdelijkeBlokken(oh.woensdag, 3);
+      var zaterdagBlokken = tijdelijkeBlokken(oh.zaterdag, 6);
+      var zondagBlokken = tijdelijkeBlokken(oh.zondag, 0);
+      var woensdagStatus = woensdagBlokken.length ? 'open' : dagStatus(oh.woensdag, 'animo');
+      var zaterdagStatus = zaterdagBlokken.length ? 'open' : dagStatus(oh.zaterdag);
+      var zondagStatus = zondagBlokken.length ? 'open' : dagStatus(oh.zondag);
       // Gebruik de effectieve standen (inclusief vervaltijd uit beheer.php).
       // Ook bij één onbekende weekenddag staat de vrijdagmelding boven de tabel.
       var weekendOnbekend = isOnbekend(zaterdagStatus) || isOnbekend(zondagStatus);
@@ -1106,6 +1153,11 @@
       if (elHoursSat && zaterdagTekst) elHoursSat.textContent = zaterdagTekst;
       var elHoursSun = document.getElementById('hours-sun-time');
       if (elHoursSun && zondagTekst) elHoursSun.textContent = zondagTekst;
+      toonTijdblokken(elWed, woensdagBlokken, t);
+      toonTijdblokken(elHoursSat, zaterdagBlokken, t);
+      toonTijdblokken(elHoursSun, zondagBlokken, t);
+      toonTijdblokken(document.querySelector('#info-sat-value .info-time'), zaterdagBlokken, t);
+      toonTijdblokken(document.querySelector('#info-sun-value .info-time'), zondagBlokken, t);
 
       zetHoursRij('hours-wed-row', 'hours-wed-closed', 'wed', woensdagTekst ? woensdagStatus : 'open', t);
       zetHoursRij('hours-sat-row', 'hours-sat-closed', 'sat', zaterdagStatus, t, weekendOnbekend);

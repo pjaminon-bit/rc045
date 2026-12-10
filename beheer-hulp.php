@@ -55,6 +55,8 @@ function contactBeheerLees($pad) {
       'van' => $waarden['van'], 'tot' => $waarden['tot'], 'status' => $stand,
       'status_tot' => in_array($stand, contactVasteStanden(), true) ? '' : $waarden['status_tot'],
     ];
+    $blokken = rc045NormaliseerTijdblokken($waarden['tijdblokken'] ?? null, $dag);
+    if ($blokken) $contact['openingstijden'][$dag]['tijdblokken'] = $blokken;
   }
   return $contact;
 }
