@@ -117,6 +117,25 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
       assert.equal(await page.locator('#hamburger').getAttribute('aria-expanded'),'false','Mobiel menu sluit');
     }
    }
+   // Alleen synthetische paneelcomponenten; geen login of echte ledengegevens.
+   await page.route(base+'/__paneel-design-fixture',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="nl"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap"><div class="kaart"><h1>Testpaneel</h1><div class="melding ok">Fictieve bevestiging</div><div class="melding fout">Fictieve fout</div><div class="leden-filters"><input type="search" placeholder="Zoeken"><select><option>Alle statussen</option></select></div><button class="knop-toevoegen">Toevoegen</button><button class="knop-klein">Verwijderen</button><div class="leden-tabel-wrap"><table class="leden-tabel"><thead><tr><th>Naam</th><th>Status</th></tr></thead><tbody><tr><td class="lc-kop"><span class="lc">Testlid</span></td><td data-label="Status"><span class="lc"><span class="leden-badge lb-actief">Actief</span></span></td></tr></tbody></table></div></div></main></body></html>`}));
+   await page.goto(base+'/__paneel-design-fixture');
+   await page.waitForFunction(()=>!!document.querySelector('link[rel=stylesheet]').sheet);
+   for(const theme of ['licht','donker']){
+     await page.evaluate(theme=>document.documentElement.dataset.thema=theme,theme);
+     const state=await page.evaluate(()=>{
+       const css=s=>getComputedStyle(document.querySelector(s)), d=document.documentElement;
+       const rgb=s=>s.match(/[\\d.]+/g).slice(0,3).map(Number);
+       const lum=s=>rgb(s).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((a,b,i)=>a+b*[.2126,.7152,.0722][i],0);
+       const contrast=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
+       return {scroll:d.scrollWidth,width:d.clientWidth,search:css('input').fontSize,radius:css('input').borderRadius,add:contrast(css('.knop-toevoegen').color,css('.knop-toevoegen').backgroundColor),remove:contrast(css('.knop-klein').color,css('.kaart').backgroundColor),row:css('.leden-tabel tbody tr').display};
+     });
+     assert.ok(state.scroll<=state.width+2,'Paneel overflow '+theme+JSON.stringify(state));
+     assert.equal(state.search,'16px','Zoekveld voorkomt mobiele zoom');
+     assert.equal(state.radius,'10px','Zoekveld gedeelde radius');
+     assert.ok(state.add>=4.5&&state.remove>=4.5,'Paneel actiecontrast '+theme+JSON.stringify(state));
+     assert.equal(state.row,state.width<=760?'flex':'table-row','Mobiele tabelkaarten behouden');
+   }
    await context.close();
    console.log(engine+' '+name+': zeven pagina’s, NL/EN/DE, licht/donker geslaagd');
   }
