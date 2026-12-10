@@ -270,16 +270,30 @@ document.querySelectorAll('.lightbox-trigger').forEach(button => {
     lightboxClose.focus();
   });
 });
-lightboxClose.addEventListener('click', () => lightbox.close());
-lightbox.addEventListener('click', e => { if (e.target === lightbox) lightbox.close(); });
+function finishLightboxClose() {
+  const opener = photoOpener;
+  photoOpener = null;
+  lightbox.classList.remove('open');
+  document.body.style.overflow = previousOverflow;
+  if (opener) opener.focus();
+}
+function closeLightbox() {
+  if (!lightbox.open) return;
+  lightbox.close();
+  finishLightboxClose();
+}
+lightboxClose.addEventListener('click', closeLightbox);
+lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+lightbox.addEventListener('cancel', e => {
+  e.preventDefault();
+  closeLightbox();
+});
 lightbox.addEventListener('keydown', e => {
   if (e.key === 'Tab') { e.preventDefault(); lightboxClose.focus(); }
 });
+// Native close events are asynchronous; ignore a stale event after reopening.
 lightbox.addEventListener('close', () => {
-  lightbox.classList.remove('open');
-  document.body.style.overflow = previousOverflow;
-  if (photoOpener) photoOpener.focus();
-  photoOpener = null;
+  if (!lightbox.open && photoOpener) finishLightboxClose();
 });
 </script>
 </body>
