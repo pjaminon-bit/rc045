@@ -6,7 +6,7 @@ date_default_timezone_set('Europe/Amsterdam');
 $rt = rekentabelLees();
 $jaar = (int) date('Y');
 $tarieven = [
-  'jaar' => $jaar, 'maand' => (int) date('n'), 'vandaag' => date('Y-m-d'),
+  'jaar' => $jaar, 'maand' => (int) date('n'), 'vandaag' => date('Y-m-d'), 'betaaljaren' => rekentabelBetaaljaren(),
   'grens' => (int) $rt['jeugd_leeftijd_tot'], 'inschrijfgeld' => round((float) $rt['inschrijfkosten'], 2),
   'senior' => rekentabelJaarbedrag($rt, false, $jaar), 'jeugd' => rekentabelJaarbedrag($rt, true, $jaar),
   'seniorVolgend' => rekentabelJaarbedrag($rt, false, $jaar + 1), 'jeugdVolgend' => rekentabelJaarbedrag($rt, true, $jaar + 1),
@@ -179,7 +179,7 @@ $tarieven = [
       <div class="akkoord-group" style="margin-top: 10px;">
         <input type="checkbox" id="akkoord-betaling" name="akkoord_betaling" value="ja">
         <label for="akkoord-betaling">
-          <span data-i18n="form.agree2">Ik ga akkoord met de contributieverplichting en zal het verschuldigde bedrag z.s.m. overmaken naar</span> <span class="iban-copy-wrap"><strong id="am-iban-number-inline">NL51 RABO 0367 6153 63</strong><button class="iban-copy-btn" type="button" data-i18n="iban.copy">📋 Kopieer</button></span> <span data-i18n="form.agree2b">t.n.v. RC045, onder vermelding van mijn voor- en achternaam + "contributie RC045 {jaar}".</span> <span class="agreement-required-mark">*</span>
+          <span data-i18n="form.agree2">Ik ga akkoord met de contributieverplichting en zal het verschuldigde bedrag z.s.m. overmaken naar</span> <span class="iban-copy-wrap"><strong id="am-iban-number-inline">NL51 RABO 0367 6153 63</strong><button class="iban-copy-btn" type="button" data-i18n="iban.copy">📋 Kopieer</button></span> <span data-i18n="form.agree2b">t.n.v. RC045, onder vermelding van mijn voor- en achternaam + "contributie RC045 {betaaljaren}".</span> <span class="agreement-required-mark">*</span>
         </label>
       </div>
 
@@ -262,14 +262,14 @@ $tarieven = [
   <div class="modal-card">
     <button type="button" class="modal-close" id="bedankt-close" aria-label="Sluiten">&times;</button>
 
-    <div class="modal-icon" aria-hidden="true">🏎️</div>
+    <div class="modal-icon" aria-hidden="true">✅</div>
     <h2 id="bedankt-modal-title" data-i18n="bedankt.title">Welkom bij RC045!</h2>
     <p class="modal-sub" id="bd-sub" data-i18n="bedankt.sub">Je aanmelding is ontvangen. Het bestuur neemt zo snel mogelijk contact met je op om je aanmelding te bevestigen.</p>
 
     <div class="modal-stappen">
       <div class="modal-stap">
         <div class="modal-stap-num" aria-hidden="true">1</div>
-        <div class="modal-stap-text" id="bd-stap1" data-i18n="bedankt.stap1">Maak de contributie over via onderstaande gegevens. Vermeld je naam duidelijk.</div>
+        <div class="modal-stap-text" id="bd-stap1" data-i18n="bedankt.stap1">Maak het volledige verschuldigde bedrag (contributie en eenmalige inschrijfkosten) zo spoedig mogelijk over via onderstaande betaalgegevens.</div>
       </div>
       <div class="modal-stap">
         <div class="modal-stap-num" aria-hidden="true">2</div>
@@ -290,7 +290,7 @@ $tarieven = [
       </div>
       <div class="iban-detail">
         <span id="bd-iban-name" data-i18n="iban.name">T.n.v. RC045</span><br>
-        <span id="bd-iban-ref" data-i18n="iban.ref">Vermeld bij overboeking: voornaam + achternaam + "contributie RC045 {jaar}"</span>
+        <span id="bd-iban-ref" data-i18n="iban.ref">Vermeld bij overboeking: voornaam + achternaam + "contributie RC045 {betaaljaren}"</span>
       </div>
     </div>
 
@@ -324,13 +324,13 @@ $tarieven = [
       'form.agree1a': 'Ik ga akkoord met het', 'form.agree1link': 'baanreglement',
       'form.agree1b': 'van RC045 en verklaar dit gelezen en begrepen te hebben.',
       'form.agree2': 'Ik ga akkoord met de contributieverplichting en zal het verschuldigde bedrag z.s.m. overmaken naar',
-      'form.agree2b': 't.n.v. RC045, onder vermelding van mijn voor- en achternaam + "contributie RC045 {jaar}".',
+      'form.agree2b': 't.n.v. RC045, onder vermelding van mijn voor- en achternaam + "contributie RC045 {betaaljaren}".',
       'iban.title': 'Betalingsgegevens', 'iban.name': 'T.n.v. RC045',
-      'iban.ref': 'Vermeld bij overboeking: voornaam + achternaam + "contributie RC045 {jaar}"',
+      'iban.ref': 'Vermeld bij overboeking: voornaam + achternaam + "contributie RC045 {betaaljaren}"',
       'iban.copy': '📋 Kopieer', 'iban.copied': 'Gekopieerd!',
       'bedankt.title': 'Welkom bij RC045!',
       'bedankt.sub': 'Je aanmelding is ontvangen. Het bestuur neemt zo snel mogelijk contact met je op om je aanmelding te bevestigen.',
-      'bedankt.stap1': 'Maak de contributie over via onderstaande gegevens. Vermeld je naam duidelijk.',
+      'bedankt.stap1': 'Maak het volledige verschuldigde bedrag (contributie en eenmalige inschrijfkosten) zo spoedig mogelijk over via onderstaande betaalgegevens.',
       'bedankt.stap2': 'Wacht op bevestiging van het bestuur per e-mail of WhatsApp.',
       'bedankt.stap3': 'Je bent van harte welkom op onze baan zodra je lidmaatschap is bevestigd!',
       'bedankt.home': '🏠 Naar de hoofdpagina', 'bedankt.location': '📍 Hoe kom ik er?',
@@ -371,13 +371,13 @@ $tarieven = [
       'form.agree1a': 'I agree to the', 'form.agree1link': 'track regulations',
       'form.agree1b': 'of RC045 and declare that I have read and understood them.',
       'form.agree2': 'I agree to the membership fee obligation and will transfer the amount due as soon as possible to',
-      'form.agree2b': 'in the name of RC045, quoting my first and last name plus "contributie RC045 {jaar}".',
+      'form.agree2b': 'in the name of RC045, quoting my first and last name plus "contributie RC045 {betaaljaren}".',
       'iban.title': 'Payment details', 'iban.name': 'In the name of RC045',
-      'iban.ref': 'Reference: first name + last name + "contributie RC045 {jaar}"',
+      'iban.ref': 'Reference: first name + last name + "contributie RC045 {betaaljaren}"',
       'iban.copy': '📋 Copy', 'iban.copied': 'Copied!',
       'bedankt.title': 'Welcome to RC045!',
       'bedankt.sub': 'Your registration has been received. The board will contact you as soon as possible to confirm your membership.',
-      'bedankt.stap1': 'Transfer the membership fee using the details below. Include your name clearly.',
+      'bedankt.stap1': 'Transfer the full amount due (membership fee and one-time registration fee) as soon as possible using the payment details below.',
       'bedankt.stap2': 'Wait for confirmation from the board by email or WhatsApp.',
       'bedankt.stap3': 'You are very welcome at our track once your membership is confirmed!',
       'bedankt.home': '🏠 Go to the homepage', 'bedankt.location': '📍 How to find us?',
@@ -418,13 +418,13 @@ $tarieven = [
       'form.agree1a': 'Ich stimme dem', 'form.agree1link': 'Streckenreglement',
       'form.agree1b': 'von RC045 zu und erkläre, es gelesen und verstanden zu haben.',
       'form.agree2': 'Ich stimme der Beitragspflicht zu und überweise den fälligen Betrag schnellstmöglich an',
-      'form.agree2b': 'lautend auf RC045, unter Angabe meines Vor- und Nachnamens sowie "contributie RC045 {jaar}".',
+      'form.agree2b': 'lautend auf RC045, unter Angabe meines Vor- und Nachnamens sowie "contributie RC045 {betaaljaren}".',
       'iban.title': 'Zahlungsdaten', 'iban.name': 'Auf den Namen RC045',
-      'iban.ref': 'Verwendungszweck: Vorname + Nachname + "contributie RC045 {jaar}"',
+      'iban.ref': 'Verwendungszweck: Vorname + Nachname + "contributie RC045 {betaaljaren}"',
       'iban.copy': '📋 Kopieren', 'iban.copied': 'Kopiert!',
       'bedankt.title': 'Willkommen bei RC045!',
       'bedankt.sub': 'Deine Anmeldung ist eingegangen. Der Vorstand wird sich so schnell wie möglich bei dir melden, um deine Mitgliedschaft zu bestätigen.',
-      'bedankt.stap1': 'Überweise den Mitgliedsbeitrag mit den untenstehenden Angaben. Gib deinen Namen deutlich an.',
+      'bedankt.stap1': 'Überweise den gesamten fälligen Betrag (Mitgliedsbeitrag und einmalige Anmeldegebühr) so bald wie möglich mit den untenstehenden Zahlungsdaten.',
       'bedankt.stap2': 'Warte auf die Bestätigung des Vorstands per E-Mail oder WhatsApp.',
       'bedankt.stap3': 'Du bist herzlich willkommen auf unserer Strecke, sobald deine Mitgliedschaft bestätigt ist!',
       'bedankt.home': '🏠 Zur Hauptseite', 'bedankt.location': '📍 Wie komme ich hin?',
@@ -486,7 +486,7 @@ $tarieven = [
   function vulRekentabelTokens(tekst) {
     if (!tekst) return tekst;
     return String(tekst)
-      .replace(/contributie RC045 \{jaar\}/g, 'contributie RC045 ' + rekentabelJaar + (tarieven.maand === 12 ? ' / ' + (Number(rekentabelJaar) + 1) : ''))
+      .replace(/\{betaaljaren\}/g, tarieven.betaaljaren)
       .replace(/\{jaar\}/g, rekentabelJaar)
       .replace(/\{jaarnext\}/g, String(Number(rekentabelJaar) + 1))
       .replace(/\{leeftijd\}/g, rekentabelLeeftijdGrens)
@@ -568,7 +568,7 @@ $tarieven = [
   var bedanktModalData = null;
   var ontvangenContributie = null;
   var ibanGeformatteerd = 'NL51 RABO 0367 6153 63';
-  var bedanktModalVelden = ['sub', 'stap1', 'stap2', 'stap3', 'iban_title', 'iban_name', 'iban_ref', 'btn_home', 'btn_location'];
+  var bedanktModalVelden = ['sub', 'stap2', 'stap3', 'iban_title', 'iban_name', 'btn_home', 'btn_location'];
   function renderBedanktModalTekst() {
     renderBetaalsamenvatting();
     if (!bedanktModalData) return;
@@ -654,6 +654,9 @@ $tarieven = [
   function renderBetaalsamenvatting() {
     const el = document.getElementById('bd-contributie-samenvatting');
     if (!el || !ontvangenContributie) return;
+    const q = ontvangenContributie;
+    const jaren = String(q.jaar) + (q.volgend_nu_te_betalen ? ' / ' + q.volgend_jaar : '');
+    document.getElementById('bd-iban-ref').textContent = i18n[currentLang]['iban.ref'].replace('{betaaljaren}', jaren);
     el.hidden = false;
     el.replaceChildren();
     contributieRegels(ontvangenContributie).forEach((regel,i) => {
@@ -1013,7 +1016,9 @@ $tarieven = [
       antwoord.className = 'faq-answer';
       antwoord.id = 'faq-answer-' + index;
       antwoord.hidden = !open;
-      antwoord.textContent = antwoordTekst;
+      // Ook reeds opgeslagen oude standaardantwoorden volgen de actuele betaalregeling.
+      const correcties = <?= json_encode(rekentabelFaqCorrecties(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+      antwoord.textContent = Object.entries(correcties).reduce((tekst, [oud, nieuw]) => String(tekst).replaceAll(oud, nieuw), antwoordTekst);
       wrap.appendChild(vraag);
       wrap.appendChild(antwoord);
       container.appendChild(wrap);

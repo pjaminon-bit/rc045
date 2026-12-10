@@ -20,6 +20,10 @@ verwacht($hersteld['jeugd_jaarbedrag_volgend'] === 58.0 && $hersteld['senior_jaa
 verwacht(rekentabelPresentatieJaar($nov, new DateTimeImmutable('2026-11-30')) === 2026 && rekentabelPresentatieJaar($dec, new DateTimeImmutable('2026-12-09')) === 2027 && rekentabelPresentatieJaar($jan, new DateTimeImmutable('2027-01-01')) === 2027, 'Homepage toont aankomend vastgesteld jaar in december');
 $latereInvoer = rekentabelMetInvoer($hersteld, ['jaar'=>2026,'jeugd_jaarbedrag'=>50,'senior_jaarbedrag'=>100,'jeugd_jaarbedrag_volgend'=>59,'senior_jaarbedrag_volgend'=>116]);
 verwacht(rekentabelNormaliseer($latereInvoer, new DateTimeImmutable('2026-12-09'))['senior_jaarbedrag_volgend'] === 116.0, 'Latere beheerwijziging blijft mogelijk');
+verwacht(rekentabelBetaaljaren(new DateTimeImmutable('2026-11-30')) === '2026', 'Betaalreferentie november');
+verwacht(rekentabelBetaaljaren(new DateTimeImmutable('2026-12-01')) === '2026 / 2027', 'Betaalreferentie december');
+verwacht(rekentabelBetaaljaren(new DateTimeImmutable('2027-01-01')) === '2027', 'Betaalreferentie jaarwisseling');
+verwacht(rekentabelBetaaljaren(new DateTimeImmutable('2027-12-31')) === '2027 / 2028', 'Betaalreferentie volgend december');
 $jeugdDecember = rekentabelAanmelding($dec,'2015-01-01',new DateTimeImmutable('2026-12-01'));
 $seniorDecember = rekentabelAanmelding($dec,'2000-01-01',new DateTimeImmutable('2026-12-01'));
 $overgang = rekentabelAanmelding($dec,'2010-07-01',new DateTimeImmutable('2026-12-01'));

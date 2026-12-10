@@ -57,9 +57,9 @@ $faqStandaard = [
   [
     'q' => ['nl' => 'Wat als ik later in het jaar lid word?', 'en' => 'What if I join later in the year?', 'de' => 'Was ist, wenn ich erst später im Jahr beitrete?'],
     'a' => [
-      'nl' => 'Dan betaal je een pro-rata bedrag voor de resterende maanden. Schrijf je in december in? Dan betaal je alleen de eenmalige inschrijfkosten van €10; de volledige contributie voor het volgende jaar hoeft dan nog niet te worden overgemaakt.',
-      'en' => 'You pay a pro-rata amount for the remaining months. Joining in December? Then you only pay the one-time registration fee of €10; the full membership fee for the following year does not need to be transferred yet.',
-      'de' => 'Du zahlst dann einen anteiligen Betrag für die verbleibenden Monate. Wenn du im Dezember beitrittst, zahlst du nur die einmalige Anmeldegebühr von €10; der volle Mitgliedsbeitrag für das nächste Jahr muss dann noch nicht überwiesen werden.',
+      'nl' => 'Dan betaal je een pro-rata bedrag voor de resterende maanden. Schrijf je in december in? Dan betaal je geen contributie voor het lopende jaar, maar wel direct de eenmalige inschrijfkosten en de volledige contributie voor het volgende jaar.',
+      'en' => 'You pay a pro-rata amount for the remaining months. Joining in December? You pay no membership fee for the current year, but the one-time registration fee and the full membership fee for the following year are due immediately.',
+      'de' => 'Du zahlst dann einen anteiligen Betrag für die verbleibenden Monate. Wenn du im Dezember beitrittst, zahlst du keinen Mitgliedsbeitrag für das laufende Jahr, aber die einmalige Anmeldegebühr und den vollen Mitgliedsbeitrag für das nächste Jahr sofort.',
     ],
   ],
   [
@@ -753,9 +753,9 @@ $bedanktStandaard = [
     'de' => "Deine Anmeldung ist eingegangen. Der Vorstand wird sich so schnell wie möglich bei dir melden, um deine Mitgliedschaft zu bestätigen.",
   ],
   'stap1' => [
-    'nl' => "Maak de contributie over via onderstaande gegevens. Vermeld je naam duidelijk.",
-    'en' => "Transfer the membership fee using the details below. Include your name clearly.",
-    'de' => "Überweise den Mitgliedsbeitrag mit den untenstehenden Angaben. Gib deinen Namen deutlich an.",
+    'nl' => "Maak het volledige verschuldigde bedrag (contributie en eenmalige inschrijfkosten) zo spoedig mogelijk over via onderstaande betaalgegevens.",
+    'en' => "Transfer the full amount due (membership fee and one-time registration fee) as soon as possible using the payment details below.",
+    'de' => "Überweise den gesamten fälligen Betrag (Mitgliedsbeitrag und einmalige Anmeldegebühr) so bald wie möglich mit den untenstehenden Zahlungsdaten.",
   ],
   'stap2' => [
     'nl' => "Wacht op bevestiging van het bestuur per e-mail of WhatsApp.",
@@ -778,9 +778,9 @@ $bedanktStandaard = [
     'de' => "Auf den Namen RC045",
   ],
   'iban_ref' => [
-    'nl' => "Vermeld bij overboeking: voornaam + achternaam + \"contributie RC045 {jaar}\"",
-    'en' => "Reference: first name + last name + \"contributie RC045 {jaar}\"",
-    'de' => "Verwendungszweck: Vorname + Nachname + \"contributie RC045 {jaar}\"",
+    'nl' => "Vermeld bij overboeking: voornaam + achternaam + \"contributie RC045 {betaaljaren}\"",
+    'en' => "Reference: first name + last name + \"contributie RC045 {betaaljaren}\"",
+    'de' => "Verwendungszweck: Vorname + Nachname + \"contributie RC045 {betaaljaren}\"",
   ],
   'btn_home' => [
     'nl' => "🏠 Naar de hoofdpagina",
@@ -798,18 +798,16 @@ $bedanktStandaard = [
 $bedanktVelden = [
   'title' => ['Titel bovenaan de pagina ("Welkom bij RC045!")', 'tekst'],
   'sub' => ['Introtekst onder de titel', 'blok'],
-  'stap1' => ['Stap 1', 'blok'],
   'stap2' => ['Stap 2', 'blok'],
   'stap3' => ['Stap 3', 'blok'],
   'iban_title' => ['Titel boven de betaalgegevens ("Betalingsgegevens")', 'tekst'],
   'iban_name' => ['Naam rekeninghouder', 'tekst'],
-  'iban_ref' => ['Betalingsreferentie (laat {jaar} erin staan, dat wordt automatisch het huidige contributiejaar)', 'blok'],
   'btn_home' => ['Knoptekst "Naar de hoofdpagina"', 'tekst'],
   'btn_location' => ['Knoptekst "Hoe kom ik er?"', 'tekst'],
 ];
 $bedanktGroepen = [
-  'Introductie' => ['title', 'sub', 'stap1', 'stap2', 'stap3'],
-  'Betaalgegevens' => ['iban_title', 'iban_name', 'iban_ref'],
+  'Introductie' => ['title', 'sub', 'stap2', 'stap3'],
+  'Betaalgegevens' => ['iban_title', 'iban_name'],
   'Knoppen' => ['btn_home', 'btn_location'],
 ];
 
