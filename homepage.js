@@ -61,7 +61,7 @@
         'loc.title': 'Hoe vind je ons?',
         'hours.title': '🕐 Openingstijden', 'hours.wed': 'Woensdag', 'hours.sat': 'Zaterdag', 'hours.sun': 'Zondag',
         'hours.this.wed': 'Deze woensdag', 'hours.this.sat': 'Deze zaterdag', 'hours.this.sun': 'Deze zondag',
-        'hours.closed': 'gesloten', 'hours.closed.maintenance': 'gesloten i.v.m. onderhoud', 'hours.closed.weather': 'gesloten i.v.m. slecht weer', 'hours.members': 'alleen open voor leden', 'hours.animo': 'alleen bij voldoende animo', 'hours.animo.members': 'alleen bij voldoende animo, en alleen voor leden', 'hours.unknown': 'Vrijdag voor 20.00 uur maken we de actuele openingstijden voor het weekend bekend.',
+        'hours.closed': 'gesloten', 'hours.closed.maintenance': 'gesloten i.v.m. onderhoud', 'hours.closed.weather': 'gesloten i.v.m. slecht weer', 'hours.members': 'alleen open voor leden', 'hours.animo': 'alleen bij voldoende animo', 'hours.animo.members': 'alleen bij voldoende animo en alleen voor leden', 'hours.unknown': 'Vrijdag voor 20.00 uur maken we de actuele openingstijden voor het weekend bekend.',
         'hours.note.attention': 'Let op:', 'hours.note.text': 'We zijn de eerste zaterdag of zondag van de maand gesloten wegens onderhoud.',
         'hours.weather': 'Bij slecht weer kunnen we besluiten eerder te sluiten of helemaal niet open te gaan.',
         'addr.title': 'Adres', 'addr.text': 'Onze baan ligt op het terrein van Kok Lexmond, bij aankomst volg je de pijlen RC045.',
@@ -1025,7 +1025,7 @@
     // Vult een regel in de info-balk: "Zaterdag 10:00 – 15:00". Is de dag dicht,
     // dan wordt de tijd doorgestreept en komt de melding eronder te staan. Bij
     // 'alleen leden' blijft de tijd normaal staan en komt alleen de melding erbij.
-    function zetInfoTijd(id, dagSleutel, tijdTekst, status, t, beideDagenOnbekend) {
+    function zetInfoTijd(id, dagSleutel, tijdTekst, status, t, weekendOnbekend) {
       var el = document.getElementById(id);
       if (!el || !tijdTekst) return;
       var dicht = isDicht(status);
@@ -1040,9 +1040,9 @@
       if (dicht) tijd.classList.add('tijd-gesloten');
       else if (isOnbekend(status)) tijd.classList.add('tijd-onbekend');
       el.appendChild(tijd);
-      // Bij gelijke weekendstatus komt er één gezamenlijke melding per openingstijdenblok.
+      // Bij minstens één onbekende weekenddag komt er één algemene melding per blok.
       // De dagen en tijden blijven wel afzonderlijk zichtbaar.
-      if (status !== 'open' && !(beideDagenOnbekend && isOnbekend(status))) {
+      if (status !== 'open' && !(weekendOnbekend && isOnbekend(status))) {
         var melding = document.createElement('span');
         melding.className = 'info-closed-note' + (status === 'leden' ? ' is-leden' : isOnbekend(status) ? ' is-onbekend' : isAnimo(status) ? ' is-animo' : '');
         melding.textContent = statusTekst(status, dagSleutel, t);
@@ -1057,7 +1057,7 @@
       });
     });
 
-    function zetHoursRij(rijId, meldingId, dagSleutel, status, t, beideDagenOnbekend) {
+    function zetHoursRij(rijId, meldingId, dagSleutel, status, t, weekendOnbekend) {
       const rij = document.getElementById(rijId);
       const knop = rij.querySelector('.hours-info');
       const melding = document.getElementById(meldingId);
@@ -1074,7 +1074,7 @@
         melding.hidden = knop.getAttribute('aria-expanded') !== 'true';
       } else {
         melding.textContent = status === 'open' ? '' : statusTekst(status, dagSleutel, t);
-        melding.hidden = status === 'open' || (beideDagenOnbekend && isOnbekend(status));
+        melding.hidden = status === 'open' || (weekendOnbekend && isOnbekend(status));
       }
     }
     // Structured data komt server-side uit dezelfde contactconfiguratie.
@@ -1094,11 +1094,11 @@
       var zaterdagStatus = dagStatus(oh.zaterdag);
       var zondagStatus = dagStatus(oh.zondag);
       // Gebruik de effectieve standen (inclusief vervaltijd uit beheer.php).
-      // Alleen als beide dagen onbekend zijn, combineren we hun meldingen.
-      var beideDagenOnbekend = isOnbekend(zaterdagStatus) && isOnbekend(zondagStatus);
+      // Ook bij één onbekende weekenddag staat de vrijdagmelding boven de tabel.
+      var weekendOnbekend = isOnbekend(zaterdagStatus) || isOnbekend(zondagStatus);
 
-      zetInfoTijd('info-sat-value', 'sat', zaterdagTekst, zaterdagStatus, t, beideDagenOnbekend);
-      zetInfoTijd('info-sun-value', 'sun', zondagTekst, zondagStatus, t, beideDagenOnbekend);
+      zetInfoTijd('info-sat-value', 'sat', zaterdagTekst, zaterdagStatus, t, weekendOnbekend);
+      zetInfoTijd('info-sun-value', 'sun', zondagTekst, zondagStatus, t, weekendOnbekend);
 
       var elWed = document.getElementById('hours-wed-time');
       // Woensdag was eerder vrije tekst. Staat er in een oud contact.json nog een
@@ -1113,14 +1113,14 @@
       if (elHoursSun && zondagTekst) elHoursSun.textContent = zondagTekst;
 
       zetHoursRij('hours-wed-row', 'hours-wed-closed', 'wed', woensdagTekst ? woensdagStatus : 'open', t);
-      zetHoursRij('hours-sat-row', 'hours-sat-closed', 'sat', zaterdagStatus, t, beideDagenOnbekend);
-      zetHoursRij('hours-sun-row', 'hours-sun-closed', 'sun', zondagStatus, t, beideDagenOnbekend);
+      zetHoursRij('hours-sat-row', 'hours-sat-closed', 'sat', zaterdagStatus, t, weekendOnbekend);
+      zetHoursRij('hours-sun-row', 'hours-sun-closed', 'sun', zondagStatus, t, weekendOnbekend);
       // Iedere locatie toont de melding één keer, ook na een taalwissel.
       ['info-weekend-unknown', 'hours-weekend-unknown'].forEach(function(id) {
         var weekendMelding = document.getElementById(id);
         if (!weekendMelding) return;
-        weekendMelding.classList.toggle('is-visible', beideDagenOnbekend);
-        weekendMelding.textContent = beideDagenOnbekend
+        weekendMelding.classList.toggle('is-visible', weekendOnbekend);
+        weekendMelding.textContent = weekendOnbekend
           ? statusTekst('bekend_vrijdag', 'sat', t) : '';
       });
 

@@ -72,8 +72,8 @@ const fridayFixture = await cmd('Page.addScriptToEvaluateOnNewDocument',{source:
     const url = new URL(typeof input === 'string' ? input : input.url || String(input), location.href);
     if (url.origin === location.origin && url.pathname === '/data/contact.json') {
       return Promise.resolve(new Response(JSON.stringify({openingstijden:{
-        woensdag:{van:'18:00',tot:'22:00',status:'animo'},
-        zaterdag:{van:'14:00',tot:'20:00',status:'bekend_vrijdag'},
+        woensdag:{van:'18:00',tot:'22:00',status:'animo_leden'},
+        zaterdag:{van:'14:00',tot:'20:00',status:'leden'},
         zondag:{van:'10:00',tot:'12:00',status:'bekend_vrijdag'}
       }}),{status:200,headers:{'Content-Type':'application/json'}}));
     }
@@ -123,6 +123,10 @@ for(const width of widths){
     assert.equal(lowerStatus.padding,'0px');
     assert.equal(lowerStatus.background,'rgba(0, 0, 0, 0)');
     assert.equal(lowerStatus.dot,'5px');
+    assert.equal(await evaluate("getComputedStyle(document.querySelector('.opening-hours .info-hours-heading')).alignItems"),'center');
+    assert.equal(await evaluate("getComputedStyle(document.querySelector('.opening-hours [data-baanstatus]')).alignItems"),'center');
+    assert.ok(await evaluate("document.querySelector('.hours-intro-note').nextElementSibling.id==='hours-weekend-unknown' && document.getElementById('info-hours-note').nextElementSibling.id==='info-weekend-unknown' && document.getElementById('hours-sun-closed').hidden && document.querySelector('#hours-sun-row').classList.contains('is-onbekend') && document.querySelector('#hours-sat-row').classList.contains('is-leden') && document.getElementById('hours-weekend-unknown').classList.contains('is-visible')"),'Vrijdagmelding boven de tabel bij één onbekende weekenddag');
+    assert.equal(await evaluate("document.getElementById('hours-wed-closed').textContent"),'Woensdag alleen bij voldoende animo en alleen voor leden');
     assert.ok(lowerStatus.color && lowerStatus.text && lowerStatus.overflow<=1,'Beide statussen consistent bij '+width+'px');
     assert.equal(await evaluate("document.getElementById('info-weekend-unknown').textContent.trim()"),"Vrijdag voor 20.00 uur maken we de actuele openingstijden voor het weekend bekend.",'Actuele vrijdagmelding in de DOM');
     const fridayStyle = await evaluate(`(()=>{const el=document.getElementById('info-weekend-unknown');const single=document.createElement('span');single.className='info-closed-note is-onbekend';el.parentElement.appendChild(single);const styles=[el,single].map(e=>{const c=getComputedStyle(e);return {border:c.borderTopWidth,padding:c.paddingTop,font:c.fontSize,weight:c.fontWeight,background:c.backgroundColor}});single.remove();return styles})()`);
