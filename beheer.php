@@ -384,7 +384,7 @@ $homepageGroepen = [
   'Navigatiemenu' => ['nav_about', 'nav_membership', 'nav_track', 'nav_location', 'nav_photobook', 'nav_contact', 'nav_join'],
   'Hero' => ['hero_intro', 'hero_btn_member', 'hero_btn_more'],
   'Infobalk (onder de hero)' => ['update_label', 'info_hours', 'info_location', 'info_membership', 'info_weather'],
-  'Nieuws' => ['nieuws_label', 'nieuws_title', 'nieuws_sub'],
+  'Nieuws' => ['nieuws_sub'],
   '"Wie zijn wij"' => ['about_label', 'about_title', 'about_p1', 'about_p2', 'about_medialink', 'about_storylink', 'about_photos_title', 'feat1_title', 'feat1_text', 'feat2_title', 'feat2_text', 'feat3_title', 'feat3_text', 'feat4_title', 'feat4_text'],
   '"Lidmaatschap"' => ['pricing_title', 'pricing_sub', 'guest_title', 'guest_text', 'guest_adult', 'guest_youth', 'guest_group', 'guest_btn', 'guest_note', 'member_title', 'member_text', 'member_youth', 'member_senior', 'member_fee', 'member_btn', 'member_note'],
   '"De baan"' => ['track_label', 'track_title', 'track_p1', 'track_p2', 'track_f1', 'track_f2', 'track_f3', 'track_f4', 'track_f5'],
@@ -986,6 +986,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ingelogd) {
   } elseif ($formulier === 'homepage') {
     $nieuweHomepageData = [];
     foreach ($homepageVelden as $veld => $info) {
+      // De nieuwskop is een vaste vertaalde sectietitel; geen verouderde CMS-tekst terugplaatsen.
+      if (in_array($veld, ['nieuws_label', 'nieuws_title'], true)) continue;
       $maxLengte = $info[1] === 'tekst' ? 100 : 600;
       $nieuweHomepageData[$veld] = [
         'nl' => kort($_POST['hp'][$veld]['nl'] ?? '', $maxLengte),

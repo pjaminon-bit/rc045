@@ -139,8 +139,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 <section class="section nieuws" id="nieuws" style="display:none;">
   <div class="container">
     <div class="section-header reveal">
-      <div class="section-label" id="hp-nieuws-label" data-i18n="nieuws.label">Nieuws</div>
-      <h2 class="section-title" id="hp-nieuws-title" data-i18n="nieuws.title">Laatste updates</h2>
+      <h2 class="section-title" id="hp-nieuws-title" data-i18n="nieuws.title">Nieuws</h2>
       <p class="section-sub" id="hp-nieuws-sub" data-i18n="nieuws.sub">Het laatste nieuws van RC045.</p>
     </div>
     <div class="nieuws-grid" id="nieuws-grid">
@@ -210,7 +209,6 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 <section class="section pricing" id="lidmaatschap">
   <div class="container">
     <div class="section-header center reveal">
-      <div class="section-label" data-i18n="pricing.label">Meedoen</div>
       <h2 class="section-title" id="hp-pricing-title" data-i18n="pricing.title">Lid worden of een keer komen kijken?</h2>
       <p class="section-sub" id="hp-pricing-sub" data-i18n="pricing.sub">Je kunt altijd eerst als gast komen rijden om te ervaren of het iets voor jou is. Daarna kun je eventueel lid worden en volop genieten van onze banen.</p>
     </div>
