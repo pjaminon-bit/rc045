@@ -31,7 +31,7 @@ function fields(q) {
     FormData: TestFormData, Intl, Number, currentLang:'nl',
     i18n:{nl:{'contrib.jeugd':'Jeugd','contrib.senior':'Lid',
       'contrib.label':'Contributie','contrib.inschrijfkosten':'Inschrijfgeld',
-      'contrib.totaal':'Totaal','contrib.niet_overmaken':'Nog niet overmaken'}}
+      'contrib.totaal':'Totaal','contrib.niet_overmaken':'Nog niet overmaken','contrib.nu_overmaken':'Nu overmaken'}}
   };
   return vm.runInNewContext(payload +
     '\nformspreeGegevens([["volgend_bedrag","0.01"],["contributie","0.01"]], quote);',
@@ -48,9 +48,10 @@ test('Formspree ontvangt de juiste definitieve 2027 bedragen vanuit de PHP-serve
     assert.equal(f.get('volgend_jaar'), 2027);
     assert.equal(f.get('volgend_bedrag'), expected);
     assert.equal(f.get('volgend_jeugdlid'), youth);
-    assert.equal(f.get('volgend_nu_te_betalen'), 'Nee');
+    assert.equal(f.get('volgend_nu_te_betalen'), 'Ja');
     assert.equal(f.get('contributie'), '0.00');
-    assert.equal(f.get('totaalbedrag'), '10.00');
+    assert.equal(f.get('totaalbedrag'), (Number(expected)+10).toFixed(2));
+    assert.match(f.get('contributiebedrag'), /Nu overmaken/);
     assert.match(f.get('contributiebedrag'), new RegExp('2027.*'+Number(expected)));
   }
 });
@@ -59,6 +60,7 @@ test('Formspree volgt in 2027 de bestaande pro-rataberekening', () => {
     const q = quote(birth, '2027-01-01');
     const f = fields(q);
     assert.equal(f.get('contributiejaar'), 2027);
+    assert.equal(f.get('volgend_nu_te_betalen'), 'Nee');
     assert.equal(f.get('contributie'), expected);
     assert.equal(f.get('totaalbedrag'), (Number(expected)+10).toFixed(2));
   }

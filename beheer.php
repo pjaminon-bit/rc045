@@ -3479,7 +3479,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
             <p class="hint">Leeg laten = zelfde bedrag als <?php echo htmlspecialchars($rekentabelData['jaar']); ?>.</p>
           </div>
         </div>
-        <p class="hint">De maandbedragen hieronder worden automatisch berekend als pro-rata deel van de jaarcontributie (hele euro's, naar boven/beneden afgerond). December is altijd alleen inschrijfkosten.</p>
+        <p class="hint">De maandbedragen hieronder worden automatisch berekend als pro-rata deel van de jaarcontributie (hele euro's, naar boven/beneden afgerond). In december betaal je de inschrijfkosten én de volledige contributie voor het volgende jaar; de leeftijd op 1 januari van dat volgende jaar bepaalt het tarief.</p>
         <button type="submit">Rekentabel opslaan</button>
       </form>
     </div>
@@ -3497,7 +3497,8 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
         <tr<?php if ($m === $huidigeMaand) echo ' class="nu"'; ?>>
           <td><?php echo $naam; ?><?php if ($m === $huidigeMaand) echo ' ◀'; ?></td>
           <?php if ($tabelJeugd[$m] === null): ?>
-            <td colspan="2"><?php echo euro($inschrijfkosten); ?> (alleen inschrijfkosten, contributie volgend jaar later overmaken)</td>
+            <td><?php echo euro($inschrijfkosten + rekentabelJaarbedrag($rekentabelData, true, (int) $rekentabelData['jaar'] + 1)); ?></td>
+            <td><?php echo euro($inschrijfkosten + rekentabelJaarbedrag($rekentabelData, false, (int) $rekentabelData['jaar'] + 1)); ?></td>
           <?php else: ?>
             <td><?php echo euro($tabelJeugd[$m] + $inschrijfkosten); ?></td>
             <td><?php echo euro($tabelSenior[$m] + $inschrijfkosten); ?></td>
@@ -3508,8 +3509,8 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
       <h2 class="leden-kop">Referentietabel <?php echo (int) $rekentabelData['jaar'] + 1; ?></h2>
       <?php $volgendJaar = (int) $rekentabelData['jaar'] + 1; $vj = rekentabelProRata(rekentabelJaarbedrag($rekentabelData, true, $volgendJaar)); $vs = rekentabelProRata(rekentabelJaarbedrag($rekentabelData, false, $volgendJaar)); ?>
       <table class="reken"><tr><th>Maand</th><th>Jeugd</th><th>Senior</th></tr>
-      <?php foreach ($maandNamen as $m => $naam): ?><tr><td><?php echo $naam; ?></td><td><?php echo euro(($vj[$m] ?? 0) + $inschrijfkosten); ?></td><td><?php echo euro(($vs[$m] ?? 0) + $inschrijfkosten); ?></td></tr><?php endforeach; ?></table>
-      <p class="reken-noot">Bedragen zijn pro-rata contributie voor de resterende maanden plus <?php echo euro($inschrijfkosten); ?> eenmalige inschrijfkosten. Volledige jaarcontributie: jeugd <?php echo euro($rekentabelData['jeugd_jaarbedrag']); ?>, senior <?php echo euro($rekentabelData['senior_jaarbedrag']); ?>. Voor <?php echo (int) $rekentabelData['jaar'] + 1; ?><?php
+      <?php foreach ($maandNamen as $m => $naam): ?><tr><td><?php echo $naam; ?></td><td><?php echo euro(($vj[$m] ?? 0) + $inschrijfkosten + ($m === 12 ? rekentabelJaarbedrag($rekentabelData, true, $volgendJaar + 1) : 0)); ?></td><td><?php echo euro(($vs[$m] ?? 0) + $inschrijfkosten + ($m === 12 ? rekentabelJaarbedrag($rekentabelData, false, $volgendJaar + 1) : 0)); ?></td></tr><?php endforeach; ?></table>
+      <p class="reken-noot">In december geldt de categorie van het volgende jaar. Decemberbedragen bevatten ook de volledige contributie voor het volgende jaar. Overige bedragen zijn pro-rata contributie voor de resterende maanden plus <?php echo euro($inschrijfkosten); ?> eenmalige inschrijfkosten. Volledige jaarcontributie: jeugd <?php echo euro($rekentabelData['jeugd_jaarbedrag']); ?>, senior <?php echo euro($rekentabelData['senior_jaarbedrag']); ?>. Voor <?php echo (int) $rekentabelData['jaar'] + 1; ?><?php
   $volgendJeugd  = rekentabelJaarbedrag($rekentabelData, true,  (int) $rekentabelData['jaar'] + 1);
   $volgendSenior = rekentabelJaarbedrag($rekentabelData, false, (int) $rekentabelData['jaar'] + 1);
   $volgendIngevuld = ($rekentabelData['jeugd_jaarbedrag_volgend'] !== '' && $rekentabelData['jeugd_jaarbedrag_volgend'] !== null)

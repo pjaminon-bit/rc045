@@ -172,8 +172,10 @@ function rekentabelAanmelding($rt, $geboortedatum, $datum = null) {
   $tabel = rekentabelProRata(rekentabelJaarbedrag($rt, $jeugd, $jaar));
   $contributie = (float) ($tabel[$maand] ?? 0);
   $inschrijfkosten = round((float) $rt['inschrijfkosten'], 2);
+  $volgendBedrag = round(rekentabelJaarbedrag($rt, $jeugdVolgend, $jaar + 1), 2);
+  $volgendNu = $maand === 12;
   return ['jaar' => $jaar, 'jeugd' => $jeugd, 'contributie' => $contributie,
-    'inschrijfgeld' => $inschrijfkosten, 'totaal' => round($contributie + $inschrijfkosten, 2),
+    'inschrijfgeld' => $inschrijfkosten, 'totaal' => round($contributie + $inschrijfkosten + ($volgendNu ? $volgendBedrag : 0), 2),
     'volgend_jaar' => $jaar + 1, 'volgend_jeugd' => $jeugdVolgend,
-    'volgend_bedrag' => rekentabelJaarbedrag($rt, $jeugdVolgend, $jaar + 1), 'volgend_nu_te_betalen' => false];
+    'volgend_bedrag' => $volgendBedrag, 'volgend_nu_te_betalen' => $volgendNu];
 }
