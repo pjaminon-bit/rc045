@@ -111,3 +111,18 @@ test('homepage meldingen en locatiepaneel volgen de gedeelde stijl',()=>{
   contrast('Contactfout licht','#B91C1C','#FEF0F0');
   contrast('Contactfout donker','#F19393','#2D241D');
 });
+
+
+test('Subtiele openingstijdenlabels behouden leesbaar contrast in beide thema’s',()=>{
+  const css=read('styles.css');
+  for(const [selector,closedBg,closedText,memberBg,memberText,animoBg,animoText] of [
+    [':root {','#F9EEEA','#8B3319','#EAF4F3','#2D6260','#FBF4DF','#80600D'],
+    [':root[data-thema="donker"] {','#30221D','#F1B5A2','#1B2C2B','#7FC2BE','#262112','#D3A72B']
+  ]){
+    assert.equal(token(css,selector,'--hours-closed-bg').toUpperCase(),closedBg);
+    assert.equal(token(css,selector,'--hours-closed-text').toUpperCase(),closedText);
+    contrast('Gesloten '+selector,closedText,closedBg);
+    contrast('Leden '+selector,memberText,memberBg);
+    contrast('Animo '+selector,animoText,animoBg);
+  }
+});
