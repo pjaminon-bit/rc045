@@ -116,10 +116,10 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
           <div class="info-value" id="info-sat-value"><span class="hours-day">Zaterdag</span> <span class="info-time"><?php echo htmlspecialchars(rc045ContactTijd($uren['zaterdag'])); ?></span></div>
           <div class="info-value" id="info-sun-value"><span class="hours-day">Zondag</span> <span class="info-time"><?php echo htmlspecialchars(rc045ContactTijd($uren['zondag'])); ?></span></div>
         </div>
-        <div class="info-closed-note is-animo info-weekend-unknown" id="info-weekend-unknown" role="status"></div>
         <div class="info-hours-note" id="info-hours-note" data-hours-updated<?= $urenBijgewerkt === '' ? ' hidden' : '' ?>>
           <span data-i18n="hours.updated">laatst bijgewerkt</span> <span data-hours-updated-value><?= htmlspecialchars($urenBijgewerkt) ?></span>
         </div>
+        <div class="info-closed-note is-animo info-weekend-unknown" id="info-weekend-unknown" role="status"></div>
       </div>
       <svg class="info-action-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
     </a>
@@ -459,6 +459,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
             <div data-baanstatus class="status-animo"></div>
           </div>
           <p class="hours-intro-note" data-hours-updated<?= $urenBijgewerkt === '' ? ' hidden' : '' ?>><span data-i18n="hours.updated">laatst bijgewerkt</span> <span data-hours-updated-value><?= htmlspecialchars($urenBijgewerkt) ?></span></p>
+          <div class="hours-weekend-note" id="hours-weekend-unknown" role="status"></div>
           <div class="actueel-hours" id="actueel-hours">
             <strong id="hp-update-label" data-i18n="update.label">📣 Actueel:</strong> <span class="actueel-hours-text" id="actueel-hours-text"></span>
           </div>
@@ -474,7 +475,6 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
               </div>
             <?php endforeach; ?>
           </div>
-          <div class="hours-weekend-note" id="hours-weekend-unknown" role="status"></div>
           <ul class="hours-note">
             <li><strong id="hp-hours-note-attention" data-i18n="hours.note.attention">Let op:</strong> <span id="hp-hours-note-text" data-i18n="hours.note.text">We zijn de eerste zaterdag of zondag van de maand gesloten wegens onderhoud.</span></li>
             <li id="hp-hours-weather" data-i18n="hours.weather">Bij slecht weer kunnen we besluiten eerder te sluiten of helemaal niet open te gaan.</li>
