@@ -62,3 +62,14 @@ body { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: col
           .bedankt-card h1 { font-size: 26px; }
           .iban-number { font-size: 18px; }
         }
+
+/* Dezelfde persoonlijke betalingsspecificatie in bevestiging en op de bedanktpagina. */
+.payment-summary { text-align: left; margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.payment-summary[hidden], #bd-general-payment[hidden] { display: none; }
+.payment-summary-rows { margin: 0; display: grid; gap: 7px; font-size: 14px; }
+.payment-summary-rows > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.payment-summary-rows dt { min-width: 0; overflow-wrap: anywhere; }
+.payment-summary-rows dd { margin: 0; color: var(--heading); font-family: Poppins, sans-serif; font-weight: 700; white-space: nowrap; }
+.payment-summary-rows .payment-summary-total { margin-top: 5px; padding-top: 12px; border-top: 1px solid var(--border); font-weight: 700; }
+.payment-summary-total dd { font-size: clamp(18px, 4vw, 23px); }
+.payment-summary p.payment-summary-later, .general-payment-note { margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted); }

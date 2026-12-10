@@ -48,7 +48,9 @@
     </div>
 
     <div class="iban-card">
+      <div class="payment-summary" id="bd-contributie-samenvatting" hidden></div>
       <h4 id="bd-iban-title" data-i18n="iban.title">Betalingsgegevens</h4>
+      <div id="bd-general-payment">
       <?php if ($nu->format('n') === '12'): ?>
       <div class="dec-payment" id="bd-dec-payment">
         <p data-i18n="dec.now">Bij aanmelden in december betaal je direct de inschrijfkosten en de volledige contributie voor het volgende jaar.</p>
@@ -60,7 +62,10 @@
         </dl>
         <p class="dec-total-note" data-i18n="dec.total">Maak het totaalbedrag over dat bij je aanmelding is berekend.</p>
       </div>
+      <?php else: ?>
+      <p class="general-payment-note" data-i18n="dec.total">Maak het totaalbedrag over dat bij je aanmelding is berekend.</p>
       <?php endif; ?>
+      </div>
       <div class="iban-number-row">
         <div class="iban-number" id="iban-number">NL51 RABO 0367 6153 63</div>
         <button class="iban-copy-btn" type="button" data-i18n="iban.copy">📋 Kopieer</button>
@@ -129,6 +134,7 @@
 </footer>
 
 <script src="site-i18n.js"></script>
+<script src="payment-confirmation.js?v=<?= rc045CssVersion('payment-confirmation.js') ?>"></script>
   <script>
   const i18n = {
     nl: {
@@ -209,7 +215,15 @@
 
   // De betaalreferentie volgt dezelfde kalenderregel als de aanmeldpagina.
   const rekentabelJaar = <?php echo json_encode($nu->format('Y')); ?>;
-  const betaaljaren = <?= json_encode($betaaljaren) ?>;
+  const persoonlijkeBetaling = window.RC045PaymentConfirmation?.read() || null;
+  const betaaljaren = persoonlijkeBetaling ? RC045PaymentConfirmation.years(persoonlijkeBetaling) : <?= json_encode($betaaljaren) ?>;
+
+  function renderPersoonlijkeBetaling() {
+    if (!persoonlijkeBetaling) return;
+    if (RC045PaymentConfirmation.render(document.getElementById('bd-contributie-samenvatting'), persoonlijkeBetaling, currentLang)) {
+      document.getElementById('bd-general-payment').hidden = true;
+    }
+  }
 
   function vulRekentabelTokens(tekst) {
     if (!tekst) return tekst;
@@ -238,6 +252,7 @@
     updateInternalLinks(lang);
     renderNavFooterTeksten();
     renderBedanktGegevens();
+    renderPersoonlijkeBetaling();
   }
 
   // ===== INHOUD BEDANKT-PAGINA (data/bedankt.json, bewerkbaar via beheer.php) =====
@@ -279,6 +294,7 @@
   vulTokensInDOM();
   if (currentLang !== 'nl') setLang(currentLang);
   else updateInternalLinks('nl');
+  renderPersoonlijkeBetaling();
 
 </script>
 

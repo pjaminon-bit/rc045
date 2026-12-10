@@ -195,7 +195,44 @@ try{
   const safe=await evaluate("({form:!!document.querySelector('#faq-items button.faq-question').closest('form'),script:!!document.querySelector('#faq-items script')})");
   assert.equal(safe.form,false);
   assert.equal(safe.script,false);
-  console.log('Aanmelden: invoervelden 16px, FAQ toetsenbord/aria/lange tekst en NL/EN/DE GESLAAGD');
+  // Gebruik de serverresponsvorm, zonder een echte aanmelding of mail te verzenden.
+  const adult={jaar:2026,contributie:0,inschrijfgeld:10,volgend_jaar:2027,volgend_bedrag:115,volgend_nu_te_betalen:true,totaal:125};
+  assert.ok(await evaluate("RC045PaymentConfirmation.save("+JSON.stringify({...adult,voornaam:"Niet opslaan",geboortedatum:"2000-01-01"})+")"));
+  assert.deepEqual(await evaluate("RC045PaymentConfirmation.read()"),adult,'Uitsluitend de bedragen en betaaljaren bewaren');
+  await evaluate("ontvangenContributie="+JSON.stringify(adult)+"; renderBetaalsamenvatting(); openBedankt()");
+  assert.match(await evaluate("document.querySelector('#bd-contributie-samenvatting [data-payment-total]').textContent"),/125,00/);
+  assert.ok(await evaluate("document.querySelector('#bedankt-modal .modal-payment-link').getAttribute('href').startsWith('bedankt.html')"));
+  await cmd('Page.navigate',{url:'http://127.0.0.1:8123/bedankt.php?lang=nl'});
+  let betalingReady=false;
+  for(let i=0;i<60;i++){
+    betalingReady=await evaluate("!!document.querySelector('.bedankt-card [data-payment-total]')");
+    if(betalingReady)break;
+    await delay(100);
+  }
+  assert.ok(betalingReady,'Persoonlijke serverbedragen op bedanktpagina na navigatie');
+  assert.match(await evaluate("document.querySelector('[data-payment-total]').textContent"),/125,00/);
+  assert.ok(await evaluate("document.getElementById('bd-general-payment').hidden && document.getElementById('bd-iban-ref').textContent.includes('2026 / 2027')"));
+  for (const lang of ['en','de','nl']) {
+    await evaluate("setLang("+JSON.stringify(lang)+")");
+    assert.ok(await evaluate("document.getElementById('bd-iban-ref').textContent.includes('2026 / 2027')"));
+    assert.match(await evaluate("document.querySelector('[data-payment-total]').textContent"),/125[,.]00/);
+  }
+  await evaluate("RC045PaymentConfirmation.clear()");
+  await cmd('Page.navigate',{url:'http://127.0.0.1:8123/bedankt.php?lang=nl'});
+  let generalReady=false;
+  for(let i=0;i<60;i++){
+    generalReady=await evaluate("document.readyState==='complete' && !!document.querySelector('.bedankt-card') && typeof RC045PaymentConfirmation!=='undefined' && !document.getElementById('bd-general-payment').hidden");
+    if(generalReady)break;
+    await delay(100);
+  }
+  assert.ok(generalReady,'Rechtstreeks bezoek zonder persoonlijke betaalgegevens');
+  assert.equal(await evaluate("!!document.querySelector('[data-payment-total]')"),false);
+  const youth={jaar:2027,contributie:53,inschrijfgeld:10,volgend_jaar:2028,volgend_bedrag:58,volgend_nu_te_betalen:false,totaal:63};
+  assert.ok(await evaluate("RC045PaymentConfirmation.save("+JSON.stringify(youth)+")"));
+  assert.equal(await evaluate("RC045PaymentConfirmation.years(RC045PaymentConfirmation.read())"),'2027');
+  assert.equal(await evaluate("RC045PaymentConfirmation.save("+JSON.stringify({...youth,totaal:999})+")"),false,'Ongeldige bedragen worden geweigerd');
+  assert.equal(await evaluate("RC045PaymentConfirmation.read()"),null);
+  console.log('Aanmelden: invoervelden, FAQ, bevestigingsvenster en persoonlijke betaalgegevens GESLAAGD');
 }finally{
   ws.close();
 }

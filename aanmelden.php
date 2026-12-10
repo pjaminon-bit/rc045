@@ -188,7 +188,8 @@ $tarieven = [
       <div class="melding error" id="form-error" style="margin-top:12px;"><span data-i18n="warn.error">❌ Er ging iets mis. Probeer het opnieuw of mail naar bestuur@rc045.nl</span></div>
       <div class="melding success" id="form-success" style="margin-top:12px;">
         <span id="am-success-title" data-i18n="success.title">✅ Aanmelding ontvangen! We nemen zo snel mogelijk contact met je op.</span><br><br>
-        <span style="font-size:14px; font-weight:400;"><span id="am-success-sub" data-i18n="success.sub">Vergeet niet de contributie over te maken via de betalingsinstructies hierboven.</span></span>
+        <span style="font-size:14px; font-weight:400;"><span id="am-success-sub" data-i18n="success.sub">Vergeet niet de contributie over te maken via de betalingsinstructies hierboven.</span></span><br>
+        <a href="bedankt.html" data-i18n="bedankt.full">Bekijk de volledige betalingsgegevens</a>
       </div>
 
       <button type="submit" class="btn btn-primary" id="submit-btn" data-i18n="form.submit">Aanmelden bij RC045 →</button>
@@ -281,8 +282,8 @@ $tarieven = [
       </div>
     </div>
 
-    <div class="iban-card" id="bd-contributie-samenvatting" hidden></div>
     <div class="iban-card">
+      <div class="payment-summary" id="bd-contributie-samenvatting" hidden></div>
       <h4 id="bd-iban-title" data-i18n="iban.title">Betalingsgegevens</h4>
       <div class="iban-copy-wrap">
         <div class="iban-number" id="am-iban-number-modal">NL51 RABO 0367 6153 63</div>
@@ -294,6 +295,7 @@ $tarieven = [
       </div>
     </div>
 
+    <a class="modal-payment-link" href="bedankt.html" data-i18n="bedankt.full">Bekijk de volledige betalingsgegevens</a>
     <div class="modal-btns">
       <a href="index.html" class="modal-btn modal-btn-primary" id="bd-btn-home" data-i18n="bedankt.home">🏠 Naar de hoofdpagina</a>
       <a href="index.html#locatie" class="modal-btn modal-btn-outline" id="bd-btn-location" data-i18n="bedankt.location">📍 Hoe kom ik er?</a>
@@ -302,6 +304,7 @@ $tarieven = [
 </div>
 
 <script src="site-i18n.js"></script>
+<script src="payment-confirmation.js?v=<?= rc045CssVersion('payment-confirmation.js') ?>"></script>
   <script>
   // ===== VERTALINGEN =====
   const i18n = {
@@ -334,7 +337,7 @@ $tarieven = [
       'bedankt.stap2': 'Wacht op bevestiging van het bestuur per e-mail of WhatsApp.',
       'bedankt.stap3': 'Je bent van harte welkom op onze baan zodra je lidmaatschap is bevestigd!',
       'bedankt.home': '🏠 Naar de hoofdpagina', 'bedankt.location': '📍 Hoe kom ik er?',
-      'bedankt.close': 'Sluiten',
+      'bedankt.close': 'Sluiten', 'bedankt.full': 'Bekijk de volledige betalingsgegevens',
       'form.sent': '✓ Aanmelding verzonden', 'form.sending': '⏳ Aanmelding verzenden...',
       'faq.title': 'Veelgestelde vragen',
       'form.submit': 'Aanmelden bij RC045 →',
@@ -381,7 +384,7 @@ $tarieven = [
       'bedankt.stap2': 'Wait for confirmation from the board by email or WhatsApp.',
       'bedankt.stap3': 'You are very welcome at our track once your membership is confirmed!',
       'bedankt.home': '🏠 Go to the homepage', 'bedankt.location': '📍 How to find us?',
-      'bedankt.close': 'Close',
+      'bedankt.close': 'Close', 'bedankt.full': 'View the full payment details',
       'form.sent': '✓ Registration sent', 'form.sending': '⏳ Sending registration...',
       'faq.title': 'Frequently asked questions',
       'form.submit': 'Register with RC045 →',
@@ -428,7 +431,7 @@ $tarieven = [
       'bedankt.stap2': 'Warte auf die Bestätigung des Vorstands per E-Mail oder WhatsApp.',
       'bedankt.stap3': 'Du bist herzlich willkommen auf unserer Strecke, sobald deine Mitgliedschaft bestätigt ist!',
       'bedankt.home': '🏠 Zur Hauptseite', 'bedankt.location': '📍 Wie komme ich hin?',
-      'bedankt.close': 'Schließen',
+      'bedankt.close': 'Schließen', 'bedankt.full': 'Alle Zahlungsdaten anzeigen',
       'form.sent': '✓ Anmeldung gesendet', 'form.sending': '⏳ Anmeldung wird gesendet...',
       'faq.title': 'Häufig gestellte Fragen',
       'form.submit': 'Bei RC045 anmelden →',
@@ -657,6 +660,7 @@ $tarieven = [
     const q = ontvangenContributie;
     const jaren = String(q.jaar) + (q.volgend_nu_te_betalen ? ' / ' + q.volgend_jaar : '');
     document.getElementById('bd-iban-ref').textContent = i18n[currentLang]['iban.ref'].replace('{betaaljaren}', jaren);
+    if (window.RC045PaymentConfirmation?.render(el, q, currentLang)) return;
     el.hidden = false;
     el.replaceChildren();
     contributieRegels(ontvangenContributie).forEach((regel,i) => {
@@ -911,6 +915,7 @@ $tarieven = [
     btn.textContent = (i18n[currentLang] || i18n.nl)['form.sending'];
     btn.disabled = true;
 
+    window.RC045PaymentConfirmation?.clear();
     let opgeslagen = false;
     try {
       const lokaal = await fetch('aanmelden-ontvangst.php', {
@@ -929,6 +934,8 @@ $tarieven = [
         headers: { 'Accept': 'application/json' }
       });
       if (res.ok) {
+        // Alleen na een geslaagde aanmelding; geen persoonsgegevens of URL-parameters.
+        window.RC045PaymentConfirmation?.save(q);
         var tt = i18n[currentLang] || i18n.nl;
         // Knop blijft uitgeschakeld staan, zodat er niet twee keer wordt verzonden.
         btn.setAttribute('data-i18n', 'form.sent');
@@ -1050,7 +1057,7 @@ $tarieven = [
   var bedanktVorigeFocus = null;
 
   function openBedankt() {
-    if (!bedanktModal) { window.location.href = 'bedankt.html'; return; }
+    if (!bedanktModal) { window.location.href = 'bedankt.html' + (currentLang === 'nl' ? '' : '?lang=' + encodeURIComponent(currentLang)); return; }
     bedanktVorigeFocus = document.activeElement;
     bedanktModal.classList.add('open');
     document.body.style.overflow = 'hidden'; // achtergrond niet mee laten scrollen
