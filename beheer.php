@@ -1867,6 +1867,10 @@ if (file_exists($faqBestand)) {
 // blok aan het einde om een nieuwe vraag te beginnen. Meerdere vragen in
 // één keer toevoegen kan met de knop "Nog een vraag toevoegen" (JS kloont
 // dan clientside een extra leeg blok, zie itemBlokToevoegen()).
+foreach ($faqData as &$faqItem) {
+  foreach (['nl', 'en', 'de'] as $taal) $faqItem['a'][$taal] = strtr((string) ($faqItem['a'][$taal] ?? ''), rekentabelFaqCorrecties());
+}
+unset($faqItem);
 $faqData[] = ['q' => ['nl' => '', 'en' => '', 'de' => ''], 'a' => ['nl' => '', 'en' => '', 'de' => '']];
 
 $sponsorData = $sponsorStandaard;
@@ -3443,7 +3447,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
           <div class="veld">
             <label for="rekentabel-jaar">Contributiejaar</label>
             <input type="number" id="rekentabel-jaar" name="jaar" min="2020" max="2099" step="1" readonly value="<?php echo htmlspecialchars($rekentabelData['jaar']); ?>">
-            <p class="hint">Volgt automatisch het kalenderjaar en wordt gebruikt in de betaalreferentie.</p>
+            <p class="hint">De betaalreferentie volgt het kalenderjaar; in december worden het huidige en het volgende jaar vermeld.</p>
           </div>
           <div class="veld">
             <label for="rekentabel-inschrijfkosten">Inschrijfkosten (eenmalig)</label>

@@ -289,8 +289,14 @@ for(let i=0;i<75;i++){
   if(thanksReady)break;
 }
 assert.ok(thanksReady,'Bedanktpagina met volledige footer/CSS is niet geladen');
+const expectedBetaaljaren = await evaluate("betaaljaren");
+const decPayment = await evaluate("({count:document.querySelectorAll('.bedankt-card .iban-card').length,dec:!!document.getElementById('bd-dec-payment'),text:document.querySelector('.bedankt-card').innerText})");
+assert.equal(decPayment.count,1,'Eén betaalkaart');
+assert.equal(decPayment.dec,expectedBetaaljaren.includes(' / '),'Decemberinformatie alleen in december');
+assert.ok(!/nog niet overmaken|not due yet|noch nicht fällig/i.test(decPayment.text),'Geen oude betaalinstructie');
 for(const lang of ['nl','en','de']){
   await evaluate("setLang("+JSON.stringify(lang)+")");
+  assert.ok((await evaluate("document.getElementById('bd-iban-ref').textContent")).includes('contributie RC045 '+expectedBetaaljaren),'Betaalreferentie '+lang);
   for(const theme of ['licht','donker']){
     await evaluate("document.documentElement.setAttribute('data-thema',"+JSON.stringify(theme)+")");
     for(const width of [320,375,390,600,768,1200,1440]){

@@ -83,6 +83,7 @@ try{
   assert.equal(intro.size,'16px');
   assert.equal(intro.oldTitle,false);
   const bericht = await evaluate("(()=>{const q={jaar:2026,jeugd:true,contributie:0,inschrijfgeld:10,totaal:68,volgend_jaar:2027,volgend_jeugd:true,volgend_bedrag:58,volgend_nu_te_betalen:true};return Object.fromEntries(formspreeGegevens(document.getElementById('aanmeld-form'),q))})()");
+  assert.ok(await evaluate("document.getElementById('bd-iban-ref').textContent.includes('contributie RC045 '+tarieven.betaaljaren)"),'Aanmeldbevestiging juiste betaaljaren');
   assert.equal(bericht.contributiejaren,'2026 en 2027');
   assert.equal(bericht.contributiejaar,'2026');
   assert.equal(bericht.contributie,'0.00');

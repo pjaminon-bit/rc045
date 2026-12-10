@@ -161,6 +161,22 @@ function rekentabelLees($pad = null, $datum = null) {
   return rekentabelNormaliseer($data, $datum);
 }
 
+// In december zijn beide kalenderjaren onderdeel van de betaalreferentie.
+function rekentabelBetaaljaren($datum = null) {
+  $datum = $datum ?? new DateTimeImmutable('today', new DateTimeZone('Europe/Amsterdam'));
+  $jaar = (int) $datum->format('Y');
+  return (string) $jaar . ((int) $datum->format('n') === 12 ? ' / ' . ($jaar + 1) : '');
+}
+
+// Alleen bekende verouderde standaardzinnen vervangen; overige CMS-inhoud behouden.
+function rekentabelFaqCorrecties() {
+  return [
+    'Schrijf je in december in? Dan betaal je alleen de eenmalige inschrijfkosten van €10; de volledige contributie voor het volgende jaar hoeft dan nog niet te worden overgemaakt.' => 'Schrijf je in december in? Dan betaal je geen contributie voor het lopende jaar, maar wel direct de eenmalige inschrijfkosten en de volledige contributie voor het volgende jaar.',
+    'Joining in December? Then you only pay the one-time registration fee of €10; the full membership fee for the following year does not need to be transferred yet.' => 'Joining in December? You pay no membership fee for the current year, but the one-time registration fee and the full membership fee for the following year are due immediately.',
+    'Wenn du im Dezember beitrittst, zahlst du nur die einmalige Anmeldegebühr von €10; der volle Mitgliedsbeitrag für das nächste Jahr muss dann noch nicht überwiesen werden.' => 'Wenn du im Dezember beitrittst, zahlst du keinen Mitgliedsbeitrag für das laufende Jahr, aber die einmalige Anmeldegebühr und den vollen Mitgliedsbeitrag für das nächste Jahr sofort.',
+  ];
+}
+
 function rekentabelAanmelding($rt, $geboortedatum, $datum = null) {
   $datum = $datum ?? new DateTimeImmutable('today', new DateTimeZone('Europe/Amsterdam'));
   $jaar = (int) $datum->format('Y');
