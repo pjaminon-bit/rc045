@@ -67,6 +67,7 @@
     .datum-hint { font-size: 13px; color: var(--muted); margin-top: 4px; }
 
     .form-group input:focus, .form-group select:focus { border-color: var(--teal); box-shadow: var(--focus-ring); }
+    .form-group input:not(.geboortedatum-native):focus-visible, .form-group select:focus-visible { outline: 2px solid var(--teal-dark); outline-offset: 2px; }
     
     .phone-row { display: flex; gap: 8px; }
     
@@ -92,7 +93,7 @@
     
     .form-group label span.req { color: var(--teal); font-weight: 700; }
     
-    .field-error { display: none; font-size: 13px; color: #DC2626; margin-top: 4px; font-weight: 500; }
+    .field-error { display: none; font-size: 13px; color: #B91C1C; margin-top: 4px; font-weight: 500; }
     
     .form-group.has-error .field-error { display: block; }
     
@@ -102,13 +103,13 @@
     
     .melding.warning { background: #FEF3C7; color: #92400E; }
     
-    .melding.error { background: #FEE2E2; color: #DC2626; }
+    .melding.error { background: #FEE2E2; color: #B91C1C; }
     
     .melding.success { background: var(--teal-light); color: var(--teal-dark); font-size: 16px; font-weight: 700; text-align: center; padding: 20px; }
     
     .iban-copy-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
     
-    .iban-copy-btn { background: none; border: 1.5px solid var(--teal); border-radius: 6px; padding: 3px 10px; font-size: 12px; font-weight: 600; color: var(--teal-dark); cursor: pointer; transition: background 0.15s; flex-shrink: 0; }
+    .iban-copy-btn { background: none; border: 1.5px solid var(--teal); border-radius: 6px; padding: 6px 12px; min-height: 44px; font-size: 13px; font-weight: 600; color: var(--teal-dark); cursor: pointer; transition: background 0.15s; flex-shrink: 0; }
     
     .iban-copy-btn:hover { background: var(--teal-light); }
     
@@ -127,7 +128,7 @@
     .faq-item:last-child { border-bottom: none; padding-bottom: 0; }
 
     /* Semantische knoppen: via Tab bereikbaar, Enter en spatie werken native. */
-    .faq-question { width: 100%; border: none; background: transparent; text-align: left; padding: 4px 0; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.5; color: var(--text); display: flex; justify-content: space-between; align-items: center; gap: 16px; cursor: pointer; }
+    .faq-question { width: 100%; border: none; background: transparent; text-align: left; padding: 4px 0; min-height: 44px; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.5; color: var(--text); display: flex; justify-content: space-between; align-items: center; gap: 16px; cursor: pointer; }
 
     .faq-question:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 4px; }
 

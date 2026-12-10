@@ -21,10 +21,10 @@
 <body>
 <a href="#main-content" class="skip-link">Naar hoofdinhoud</a>
 <button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Terug naar boven">↑</button>
-<div class="lightbox" id="lightbox">
-<button class="lightbox-close" id="lightbox-close" aria-label="Sluiten">×</button>
-<img src="" alt="" id="lightbox-img">
-</div>
+<dialog class="lightbox" id="lightbox" aria-label="Foto bekijken">
+<button type="button" class="lightbox-close" id="lightbox-close" aria-label="Sluiten" autofocus>×</button>
+<img alt="" id="lightbox-img">
+</dialog>
 <?php $rc045NavPage = 'ontstaan'; require __DIR__ . '/site-nav.php'; ?>
 <div class="page-hero">
 <div class="page-hero-bg" id="hero-bg"></div>
@@ -46,26 +46,26 @@
 </div>
 <h2 class="photos-title" data-i18n="photos.title">Foto's door de jaren heen</h2>
 <div class="ontstaan-grid">
-<div class="ontstaan-photo-wrap tall">
-<img width="1024" height="768" src="images/basherbaaneersteaanleg.jpg" alt="Eerste aanleg van de RC045 baan" class="ontstaan-photo lightbox-trigger" loading="lazy" decoding="async">
-</div>
-<div class="ontstaan-photo-wrap">
-<img width="960" height="640" src="images/basherbaaneersteaanleghek.jpg" alt="Plaatsen van het hek tijdens de eerste aanleg" class="ontstaan-photo lightbox-trigger" loading="lazy" decoding="async">
-</div>
-<div class="ontstaan-photo-wrap">
-<img width="1024" height="768" src="images/basherbaaneersteaanleglucht.jpg" alt="Luchtfoto van de eerste aanleg van de baan" class="ontstaan-photo lightbox-trigger" loading="lazy" decoding="async">
-</div>
+<button type="button" class="ontstaan-photo-wrap tall lightbox-trigger" aria-haspopup="dialog">
+<img width="1024" height="768" src="images/basherbaaneersteaanleg.jpg" alt="Eerste aanleg van de RC045 baan" class="ontstaan-photo" loading="lazy" decoding="async">
+</button>
+<button type="button" class="ontstaan-photo-wrap lightbox-trigger" aria-haspopup="dialog">
+<img width="960" height="640" src="images/basherbaaneersteaanleghek.jpg" alt="Plaatsen van het hek tijdens de eerste aanleg" class="ontstaan-photo" loading="lazy" decoding="async">
+</button>
+<button type="button" class="ontstaan-photo-wrap lightbox-trigger" aria-haspopup="dialog">
+<img width="1024" height="768" src="images/basherbaaneersteaanleglucht.jpg" alt="Luchtfoto van de eerste aanleg van de baan" class="ontstaan-photo" loading="lazy" decoding="async">
+</button>
 </div>
 <div class="ontstaan-grid">
-<div class="ontstaan-photo-wrap tall">
-<img width="2000" height="934" src="images/basherbaaneersteaanlegmaaien.jpg" alt="Maaien tijdens de eerste aanleg van de baan" class="ontstaan-photo lightbox-trigger" loading="lazy" decoding="async">
-</div>
-<div class="ontstaan-photo-wrap">
-<img width="899" height="1599" src="images/basherbaaneersteaanlegtrack.jpg" alt="Aanleg van het parcours" class="ontstaan-photo lightbox-trigger" loading="lazy" decoding="async">
-</div>
-<div class="ontstaan-photo-wrap">
-<img width="1600" height="1066" src="images/crawlerbaaneersteaanleg.jpg" alt="Eerste aanleg van de crawlerbaan" class="ontstaan-photo lightbox-trigger" loading="lazy" decoding="async">
-</div>
+<button type="button" class="ontstaan-photo-wrap tall lightbox-trigger" aria-haspopup="dialog">
+<img width="2000" height="934" src="images/basherbaaneersteaanlegmaaien.jpg" alt="Maaien tijdens de eerste aanleg van de baan" class="ontstaan-photo" loading="lazy" decoding="async">
+</button>
+<button type="button" class="ontstaan-photo-wrap lightbox-trigger" aria-haspopup="dialog">
+<img width="899" height="1599" src="images/basherbaaneersteaanlegtrack.jpg" alt="Aanleg van het parcours" class="ontstaan-photo" loading="lazy" decoding="async">
+</button>
+<button type="button" class="ontstaan-photo-wrap lightbox-trigger" aria-haspopup="dialog">
+<img width="1600" height="1066" src="images/crawlerbaaneersteaanleg.jpg" alt="Eerste aanleg van de crawlerbaan" class="ontstaan-photo" loading="lazy" decoding="async">
+</button>
 </div>
 </main>
 <footer class="footer">
@@ -186,6 +186,14 @@ let currentLang = getInitialLang();
 function setLang(lang) {
 currentLang = lang;
 const t = i18n[lang];
+const photoLabels = {
+  nl: ['Foto bekijken','Sluiten','Eerste aanleg van de RC045 baan','Plaatsen van het hek tijdens de eerste aanleg','Luchtfoto van de eerste aanleg van de baan','Maaien tijdens de eerste aanleg van de baan','Aanleg van het parcours','Eerste aanleg van de crawlerbaan'],
+  en: ['View photo','Close','Initial construction of the RC045 track','Installing the fence during initial construction','Aerial photo of the initial track construction','Mowing during initial construction','Construction of the course','Initial construction of the crawler track'],
+  de: ['Foto ansehen','Schließen','Erster Bau der RC045-Strecke','Zaunbau während der ersten Bauphase','Luftbild vom ersten Streckenbau','Mähen während der ersten Bauphase','Bau des Parcours','Erster Bau der Crawler-Strecke']
+}[lang];
+document.getElementById('lightbox').setAttribute('aria-label', photoLabels[0]);
+document.getElementById('lightbox-close').setAttribute('aria-label', photoLabels[1]);
+document.querySelectorAll('.lightbox-trigger img').forEach((img, i) => { img.alt = photoLabels[i + 2]; });
 document.querySelectorAll('[data-i18n]').forEach(el => {
 const key = el.getAttribute('data-i18n');
 if (t[key]) el.textContent = t[key];
@@ -246,16 +254,33 @@ backToTop.classList.toggle('visible', window.scrollY > 400);
 }, { passive: true });
 const lightbox = document.getElementById('lightbox');
 const lightboxImg = document.getElementById('lightbox-img');
-document.querySelectorAll('.lightbox-trigger').forEach(img => {
-img.addEventListener('click', function() {
-lightboxImg.src = this.src; lightboxImg.alt = this.alt;
-lightbox.classList.add('open'); document.body.style.overflow = 'hidden';
+const lightboxClose = document.getElementById('lightbox-close');
+let photoOpener = null;
+let previousOverflow = '';
+document.querySelectorAll('.lightbox-trigger').forEach(button => {
+  button.addEventListener('click', function() {
+    if (lightbox.open) return;
+    const img = this.querySelector('img');
+    photoOpener = this;
+    previousOverflow = document.body.style.overflow;
+    lightboxImg.src = img.src; lightboxImg.alt = img.alt;
+    lightbox.classList.add('open');
+    lightbox.showModal();
+    document.body.style.overflow = 'hidden';
+    lightboxClose.focus();
+  });
 });
+lightboxClose.addEventListener('click', () => lightbox.close());
+lightbox.addEventListener('click', e => { if (e.target === lightbox) lightbox.close(); });
+lightbox.addEventListener('keydown', e => {
+  if (e.key === 'Tab') { e.preventDefault(); lightboxClose.focus(); }
 });
-document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
-lightbox.addEventListener('click', function(e) { if (e.target === lightbox) closeLightbox(); });
-document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeLightbox(); });
-function closeLightbox() { lightbox.classList.remove('open'); document.body.style.overflow = ''; }
+lightbox.addEventListener('close', () => {
+  lightbox.classList.remove('open');
+  document.body.style.overflow = previousOverflow;
+  if (photoOpener) photoOpener.focus();
+  photoOpener = null;
+});
 </script>
 </body>
 </html>

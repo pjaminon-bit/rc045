@@ -126,3 +126,19 @@ test('Subtiele openingstijdenlabels behouden leesbaar contrast in beide thema’
     contrast('Animo '+selector,animoText,animoBg);
   }
 });
+
+// De bestaande donkere override voor de gekopieerde IBAN blijft gelden.
+test('aanmeldfouten en gekopieerde IBAN behouden WCAG AA contrast',()=>{
+  const shared=read('styles.css'), registration=read('page-styles/aanmelden.css');
+  const err=block(registration,'.melding.error {');
+  const colour=name=>err.match(new RegExp(name+'\\s*:\\s*(#[0-9a-f]{6})','i'))[1];
+  contrast('Aanmeldfout licht',colour('color'),colour('background'));
+  for(const name of ['aanmelden','bedankt']){
+    const css=read('page-styles/'+name+'.css');
+    assert.match(block(css,'.iban-copy-btn.copied {'),/background:\s*var\(--teal\)/);
+    assert.match(block(css,'.iban-copy-btn {'),/min-height:\s*44px/);
+  }
+  contrast('IBAN gekopieerd licht','#FFFFFF',token(shared,':root {','--teal'));
+  contrast('IBAN gekopieerd donker','#FFFFFF',token(shared,':root[data-thema="donker"] {','--button-bg'));
+  assert.match(block(shared,':root[data-thema="donker"] .iban-copy-btn.copied,'),/background:\s*var\(--button-bg\)/);
+});

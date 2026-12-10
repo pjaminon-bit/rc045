@@ -36,7 +36,29 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
       assert.ok(m.navScroll<=m.navWidth+2,label+' menu te breed');
       assert.equal(m.sticky,'sticky',label+' sticky menu');
       if(slug==='index'){assert.ok(m.phone>=45,label+' telefoonveld');assert.ok(m.location<=m.locationClient+2,label+' locatiepaneel');}
+      const touch=await page.evaluate(()=>['.lang-trigger','.thema-switch','#hamburger','.iban-copy-btn'].flatMap(s=>[...document.querySelectorAll(s)].filter(el=>el.getClientRects().length).map(el=>({selector:s,height:el.getBoundingClientRect().height,width:el.getBoundingClientRect().width}))));
+      for(const target of touch) assert.ok(target.height>=43.5 && target.width>=43.5,label+' aanraakdoel '+JSON.stringify(target));
+      if(slug==='bedankt'){
+        const colors=await page.locator('.iban-copy-btn').evaluate(el=>{el.classList.add('copied');const cs=getComputedStyle(el);const colors=[cs.color,cs.backgroundColor];el.classList.remove('copied');return colors});
+        const luminance=rgb=>rgb.match(/\d+(?:\.\d+)?/g).slice(0,3).map(Number).map(v=>v/255).map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
+        const [a,b]=colors.map(luminance);assert.ok((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5,label+' IBAN contrast '+colors);
+      }
      }
+    }
+    if(slug==='ontstaan'){
+      const photo=page.locator('button.lightbox-trigger').first(), dialog=page.locator('#lightbox'), close=page.locator('#lightbox-close');
+      assert.equal(await page.locator('button.lightbox-trigger').count(),6,'Zes historische foto’s');
+      await photo.focus(); await page.keyboard.press('Enter');
+      assert.ok(await dialog.evaluate(el=>el.open),'Lightbox opent met Enter');
+      assert.equal(await close.evaluate(el=>document.activeElement===el),true,'Focus op sluiten');
+      await page.keyboard.press('Tab');
+      assert.equal(await close.evaluate(el=>document.activeElement===el),true,'Focus blijft in dialoog');
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(()=>!document.getElementById('lightbox').open && document.activeElement===document.querySelector('button.lightbox-trigger'));
+      await page.keyboard.press('Space');
+      assert.ok(await dialog.evaluate(el=>el.open),'Lightbox opent met spatie');
+      await close.click();
+      await page.waitForFunction(()=>!document.getElementById('lightbox').open && document.activeElement===document.querySelector('button.lightbox-trigger'));
     }
     if(slug==='fotoboek'){
       const hidden=await page.evaluate(()=>{const el=document.querySelector('#album-grid');const old=el.hidden;el.hidden=true;const result=getComputedStyle(el).display;el.hidden=old;return result});
