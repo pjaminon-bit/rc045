@@ -833,11 +833,6 @@ $aanmeldenStandaard = [
     'en' => "Fill in the form to register with RC045. We will contact you as soon as possible after receiving your registration.",
     'de' => "Fülle das Formular aus, um dich bei RC045 anzumelden. Nach Eingang melden wir uns so schnell wie möglich bei dir.",
   ],
-  'contrib_title' => [
-    'nl' => "Jouw contributie {jaar}",
-    'en' => "Your membership fee {jaar}",
-    'de' => "Dein Mitgliedsbeitrag {jaar}",
-  ],
   'contrib_placeholder' => [
     'nl' => "Vul je geboortedatum in om de contributie te berekenen.",
     'en' => "Enter your date of birth to calculate the membership fee.",
@@ -883,7 +878,6 @@ $aanmeldenVelden = [
   'hero_label' => ['Hero: sectielabel ("Lidmaatschap")', 'tekst'],
   'hero_title' => ['Hero: titel', 'tekst'],
   'hero_sub' => ['Hero: ondertitel', 'blok'],
-  'contrib_title' => ['Titel boven de contributie-berekening (laat {jaar} erin staan)', 'tekst'],
   'contrib_placeholder' => ['Tekst voordat een geboortedatum is ingevuld', 'blok'],
   'form_personal' => ['Formulier: kop "Persoonsgegevens"', 'tekst'],
   'form_address' => ['Formulier: kop "Adresgegevens"', 'tekst'],
@@ -895,7 +889,7 @@ $aanmeldenVelden = [
 ];
 $aanmeldenGroepen = [
   'Hero' => ['hero_label', 'hero_title', 'hero_sub'],
-  'Contributie' => ['contrib_title', 'contrib_placeholder'],
+  'Contributie' => ['contrib_placeholder'],
   'Formulier (koppen)' => ['form_personal', 'form_address', 'form_contact', 'form_agreement'],
   'Bevestiging na versturen' => ['success_title', 'success_sub'],
   'FAQ' => ['faq_title'],
