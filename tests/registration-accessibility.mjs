@@ -29,7 +29,7 @@ const cmd=(method,params={})=>new Promise((resolve,reject)=>{
 });
 const evaluate=async expression=>{
   const res=await cmd('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
-  if(res.exceptionDetails)throw Error(res.exceptionDetails.text);
+  if(res.exceptionDetails)throw Error(res.exceptionDetails.exception?.description || res.exceptionDetails.text);
   return res.result?.value;
 };
 const viewport=async width=>{
@@ -65,7 +65,9 @@ async function press(key,code,windowsVirtualKeyCode){
 try{
   await cmd('Page.enable');
   await cmd('Runtime.enable');
-  await cmd('Page.navigate',{url:'http://127.0.0.1:8123/aanmelden.php'});
+  // De voorgaande browsertest kan Duits in localStorage achterlaten.
+  // Kies de taal expliciet voor de Nederlandse controles.
+  await cmd('Page.navigate',{url:'http://127.0.0.1:8123/aanmelden.php?lang=nl'});
   let ready=false;
   for(let i=0;i<100;i++){
     await delay(150);
@@ -73,6 +75,7 @@ try{
     if(ready)break;
   }
   assert.ok(ready,'Aanmeldpagina en drie FAQ-testitems niet correct geladen');
+  assert.equal(await evaluate('document.documentElement.lang'),'nl','Nederlandse testtaal expliciet geladen');
   const intro = await evaluate("(()=>{const el=document.getElementById('am-contrib-placeholder');const cs=getComputedStyle(el);return {tekst:document.getElementById('contributie-card').innerText.trim(),font:cs.fontFamily,weight:cs.fontWeight,size:cs.fontSize,oldTitle:!!document.getElementById('am-contrib-title')}})()");
   assert.equal(intro.tekst,'Vul je geboortedatum in om de contributie te berekenen.');
   assert.match(intro.font,/Poppins/);
@@ -179,6 +182,8 @@ try{
 
   for(const lang of ['en','de','nl']){
     await evaluate("setLang("+JSON.stringify(lang)+")");
+    const instruction=await evaluate("document.getElementById('contributie-card').innerText.trim()");
+    assert.equal(instruction,({nl:'Vul je geboortedatum in om de contributie te berekenen.',en:'Enter your date of birth to calculate the membership fee.',de:'Gib dein Geburtsdatum ein, um den Mitgliedsbeitrag zu berechnen.'})[lang],'Enige contributie-instructie in '+lang);
     items=await faq();
     assert.equal(items.length,3);
     assert.equal(items[1].aria,'true','Open FAQ-status verloren bij '+lang);
