@@ -82,7 +82,7 @@
     @media (max-width: 640px) { details.kaart > summary { padding: 16px 20px; } details.kaart > .kaart-uitklap-inhoud { padding: 0 20px 20px; } }
     .sub { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
     label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; color: var(--dark); }
-    textarea, input[type="password"], input[type="text"], input[type="email"], input[type="date"], input[type="number"], input[type="search"], input[type="tel"], input[type="url"], select {
+    textarea, input[type="password"], input[type="text"], input[type="email"], input[type="date"], input[type="time"], input[type="number"], input[type="search"], input[type="tel"], input[type="url"], select {
       width: 100%; font-family: inherit; font-size: 16px; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: var(--control-radius); background: var(--bg); color: var(--text);
     }
     textarea { min-height: 100px; resize: vertical; }
@@ -685,3 +685,7 @@
 #tab-mijn details > div { margin-top: 8px; white-space: pre-wrap; font-size: 15px; }
 #tab-mijn .acties { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 #tab-mijn .leeg { font-size: 15px; color: var(--muted); }
+
+/* Eenmalige openingstijden: bestaande velden en rustige uitklapbediening. */
+.tijdblokken-beheer > summary { cursor: pointer; font-weight: 600; color: var(--teal-dark); }
+.tijdblokken-beheer > label { display: flex; align-items: center; gap: 8px; margin: 12px 0; }

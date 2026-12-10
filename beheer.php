@@ -781,10 +781,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ingelogd) {
           'facebook' => $facebook,
           'updated' => date('c'),
         ];
+        $blokkenFout = false;
+        foreach (['woensdag', 'zaterdag', 'zondag'] as $dag) {
+          $invoer = $_POST['tijdblokken'][$dag] ?? [];
+          if (!is_array($invoer)) { $blokkenFout = true; break; }
+          if (empty($invoer['actief'])) continue;
+          $invoerBlokken = $invoer['blokken'] ?? [];
+          if (!is_array($invoerBlokken)) { $blokkenFout = true; break; }
+          // Het derde blok is optioneel, maar mag niet half ingevuld zijn.
+          if (isset($invoerBlokken[2]) && ($invoerBlokken[2]['van'] ?? '') === '' && ($invoerBlokken[2]['tot'] ?? '') === '') unset($invoerBlokken[2]);
+          $invoer['blokken'] = $invoerBlokken;
+          $afwijking = rc045NormaliseerTijdblokken($invoer, $dag);
+          if (!$afwijking) { $blokkenFout = true; break; }
+          $contactData['openingstijden'][$dag]['tijdblokken'] = $afwijking;
+        }
         $contactData['openingstijden_bijgewerkt'] = contactUrenBijgewerkt(
           contactBeheerLees($contactBestand), $contactData['openingstijden']
         );
-        if (schrijfJson($contactBestand, $contactData)) {
+        if ($blokkenFout) {
+          $melding['contact'] = 'Controleer de eenmalige tijdsblokken: kies een geldige datum en twee of drie chronologische, niet-overlappende tijdsblokken.';
+          $meldingType['contact'] = 'fout';
+        } elseif (schrijfJson($contactBestand, $contactData)) {
           $melding['contact'] = 'Opgeslagen. De contactgegevens en openingstijden op de website zijn bijgewerkt.';
           $meldingType['contact'] = 'ok';
           // In het logboek is vooral terug te willen zien wanneer een dag is
@@ -793,7 +810,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ingelogd) {
           $afwijkendeDagen = [];
           foreach (['woensdag', 'zaterdag', 'zondag'] as $dag) {
             $status = $contactData['openingstijden'][$dag]['status'] ?? 'open';
-            if (!in_array($status, contactVasteStanden(), true)) $afwijkendeDagen[] = $dag . ' (' . $status . ')';
+            if (!empty($contactData['openingstijden'][$dag]['tijdblokken'])) $afwijkendeDagen[] = $dag . ' (eenmalige tijdsblokken)';
+            elseif (!in_array($status, contactVasteStanden(), true)) $afwijkendeDagen[] = $dag . ' (' . $status . ')';
           }
           $logTekst = 'contactgegevens bijgewerkt';
           $logTekst .= $afwijkendeDagen ? ', afwijkende stand: ' . implode(' + ', $afwijkendeDagen) : ', alle dagen op hun normale stand';
@@ -2862,6 +2880,38 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
               if ($vervalTekst) echo ' <strong>Deze melding verdwijnt ' . htmlspecialchars($vervalTekst) . '.</strong>';
             ?></p>
           </div>
+          <?php
+            $afwijking = $contactData['openingstijden'][$dag]['tijdblokken'] ?? null;
+            $datumBlokken = rc045VolgendeOpeningsdatum($dag);
+            $prefix = 'tijdblokken[' . $dag . ']';
+          ?>
+          <details class="veld tijdblokken-beheer"<?= $afwijking ? ' open' : '' ?>>
+            <summary>Eenmalige tijdsblokken – <?= htmlspecialchars($dagLabel) ?> (<?= htmlspecialchars(date('d-m-Y', strtotime($datumBlokken))) ?>)</summary>
+            <p class="hint">Optioneel: vervang alleen op deze datum het normale dagrooster. Na deze dag geldt het normale rooster weer. Laat een pauze tussen de tijden als de baan tussendoor dicht is.</p>
+            <label><input type="checkbox" name="<?= $prefix ?>[actief]" value="1"<?= $afwijking ? ' checked' : '' ?>> Eenmalige tijdsblokken gebruiken</label>
+            <input type="hidden" name="<?= $prefix ?>[datum]" value="<?= htmlspecialchars($datumBlokken) ?>">
+            <?php for ($i = 0; $i < 3; $i++):
+              $blok = $afwijking['blokken'][$i] ?? [];
+              $id = 'tijdblok-' . $dag . '-' . $i;
+            ?>
+              <p><strong>Blok <?= $i + 1 ?><?= $i === 2 ? ' (optioneel)' : '' ?></strong></p>
+              <div class="rij-2">
+                <?php foreach (['van' => 'Van', 'tot' => 'Tot'] as $veld => $label): ?>
+                  <div class="veld">
+                    <label for="<?= $id . '-' . $veld ?>"><?= $label ?></label>
+                    <input type="time" step="60" id="<?= $id . '-' . $veld ?>" name="<?= $prefix ?>[blokken][<?= $i ?>][<?= $veld ?>]" value="<?= htmlspecialchars($blok[$veld] ?? '') ?>">
+                  </div>
+                <?php endforeach; ?>
+              </div>
+              <div class="veld">
+                <label for="<?= $id ?>-status">Toegang blok <?= $i + 1 ?></label>
+                <select id="<?= $id ?>-status" name="<?= $prefix ?>[blokken][<?= $i ?>][status]">
+                  <option value="open"<?= ($blok['status'] ?? 'open') === 'open' ? ' selected' : '' ?>>Iedereen</option>
+                  <option value="leden"<?= ($blok['status'] ?? '') === 'leden' ? ' selected' : '' ?>>Alleen leden</option>
+                </select>
+              </div>
+            <?php endfor; ?>
+          </details>
         <?php endforeach; ?>
 
         <div class="veld">

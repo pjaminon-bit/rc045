@@ -394,5 +394,64 @@ for(const language of ['nl','en','de']){
   }
   console.log('Homepage horizontale overflow getest in '+language+': 11 breedtes, licht/donker');
 }
+// Eenmalige tijdsblokken: echte publieke DOM, vaste Amsterdamse klok.
+if (!diagnostic) {
+  const blockFixture = await cmd('Page.addScriptToEvaluateOnNewDocument',{source:`(() => {
+    const OriginalDate=window.Date;
+    window.rc045TestClock='2026-12-13T08:30:00Z';
+    window.Date=class extends OriginalDate {
+      constructor(...args){super(...(args.length?args:[window.rc045TestClock]));}
+      static now(){return new OriginalDate(window.rc045TestClock).getTime();}
+    };
+    const originalFetch=window.fetch.bind(window);
+    window.fetch=(input,options)=>{
+      const url=new URL(typeof input==='string'?input:input.url||String(input),location.href);
+      if(url.origin===location.origin&&url.pathname==='/data/contact.json')return Promise.resolve(new Response(JSON.stringify({openingstijden:{
+        woensdag:{van:'19:00',tot:'22:00',status:'animo'},
+        zaterdag:{van:'10:00',tot:'15:00',status:'open'},
+        zondag:{van:'10:00',tot:'15:00',status:'open',tijdblokken:{datum:'2026-12-13',blokken:[
+          {van:'10:00',tot:'14:00',status:'open'},{van:'15:00',tot:'19:00',status:'leden'}
+        ]}}
+      }}),{status:200,headers:{'Content-Type':'application/json'}}));
+      return originalFetch(input,options);
+    };
+  })()`});
+  await cmd('Page.navigate',{url:'http://127.0.0.1:8123/index.php?lang=nl'});
+  let blocksReady=false;
+  for(let i=0;i<60;i++){
+    await delay(150);
+    blocksReady=await evaluate("document.querySelectorAll('#hours-sun-time .hours-block').length===2");
+    if(blocksReady)break;
+  }
+  assert.ok(blocksReady,'Eenmalige blokken zichtbaar');
+  await cmd('Page.removeScriptToEvaluateOnNewDocument',{identifier:blockFixture.identifier});
+  for(const [clock,expected] of [
+    ['2026-12-13T08:30:00Z','Bijna geopend'],
+    ['2026-12-13T09:00:00Z','Nu open'],
+    ['2026-12-13T12:45:00Z','Bijna gesloten'],
+    ['2026-12-13T13:00:00Z','Nu gesloten'],
+    ['2026-12-13T14:00:00Z','Nu open voor leden'],
+    ['2026-12-13T17:45:00Z','Bijna gesloten · alleen open voor leden'],
+    ['2026-12-13T18:00:00Z','Nu gesloten']
+  ]){
+    await evaluate("window.rc045TestClock="+JSON.stringify(clock)+";document.dispatchEvent(new Event('visibilitychange'));");
+    assert.deepEqual(await evaluate("[...document.querySelectorAll('[data-baanstatus]')].map(e=>e.textContent)"),[expected,expected],clock);
+  }
+  for(const [lang,label] of [['nl','Alleen voor leden'],['en','Members only'],['de','Nur für Mitglieder']]){
+    await evaluate("setLang("+JSON.stringify(lang)+")");
+    for(const theme of ['licht','donker']){
+      await evaluate("document.documentElement.setAttribute('data-thema',"+JSON.stringify(theme)+")");
+      for(const width of [320,390,768,1024,1440]){
+        await viewport(width);
+        const result=await evaluate("({labels:[...document.querySelectorAll('#info-sun-value .hours-block:last-child small,#hours-sun-time .hours-block:last-child small')].map(e=>e.textContent),overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth})");
+        assert.deepEqual(result.labels,[label,label],lang);
+        assert.ok(result.overflow<=1,'Tijdsblokken zonder overflow '+lang+'/'+theme+'/'+width);
+      }
+    }
+  }
+  await evaluate("window.rc045TestClock='2026-12-14T00:00:00Z';document.dispatchEvent(new Event('visibilitychange'));");
+  assert.equal(await evaluate("document.querySelector('#hours-sun-time').textContent"),'10:00 – 15:00','Normale tijden na middernacht');
+  assert.equal(await evaluate("document.querySelectorAll('#info-sun-value .hours-block').length"),0,'Normale infobalk na middernacht');
+}
 ws.close();
 console.log('Viewporttests gereed'+(diagnostic?' (diagnostiek)':' (geslaagd)'));

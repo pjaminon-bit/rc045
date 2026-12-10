@@ -57,11 +57,72 @@ function rc045ContactTijd($dag) {
   if (!is_string($van) || !is_string($tot) || !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D', $van) || !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D', $tot)) return '';
   return $van . ' – ' . $tot;
 }
+// Eenmalige afwijking voor de eerstvolgende betreffende kalenderdag.
+// Het basisrooster blijft onaangetast; vanaf de volgende dag geldt het weer.
+function rc045VolgendeOpeningsdatum($dag, $nu = null) {
+  $dagen = ['woensdag' => 3, 'zaterdag' => 6, 'zondag' => 7];
+  if (!isset($dagen[$dag])) return '';
+  $tz = new DateTimeZone('Europe/Amsterdam');
+  $vandaag = ($nu ?? new DateTimeImmutable('now', $tz))->setTimezone($tz);
+  $afstand = ($dagen[$dag] - (int)$vandaag->format('N') + 7) % 7;
+  return $vandaag->modify('+' . $afstand . ' days')->format('Y-m-d');
+}
+
+function rc045NormaliseerTijdblokken($invoer, $dag, $nu = null) {
+  $datum = rc045VolgendeOpeningsdatum($dag, $nu);
+  if ($datum === '' || !is_array($invoer) || ($invoer['datum'] ?? '') !== $datum) return null;
+  $blokken = $invoer['blokken'] ?? null;
+  if (!is_array($blokken) || count($blokken) < 2 || count($blokken) > 3) return null;
+  $resultaat = [];
+  $vorigTot = '';
+  foreach ($blokken as $blok) {
+    if (!is_array($blok)) return null;
+    $van = $blok['van'] ?? '';
+    $tot = $blok['tot'] ?? '';
+    $status = $blok['status'] ?? '';
+    if (rc045ContactTijd($blok) === '' || $van >= $tot || $van < $vorigTot || !in_array($status, ['open', 'leden'], true)) return null;
+    $resultaat[] = ['van' => $van, 'tot' => $tot, 'status' => $status];
+    $vorigTot = $tot;
+  }
+  return ['datum' => $invoer['datum'], 'blokken' => $resultaat];
+}
+
+function rc045Tijdblokken($waarden, $dag, $nu = null) {
+  $afwijking = rc045NormaliseerTijdblokken($waarden['tijdblokken'] ?? null, $dag, $nu);
+  return $afwijking['blokken'] ?? [];
+}
+
+function rc045TijdblokkenHtml($waarden, $dag) {
+  $blokken = rc045Tijdblokken($waarden, $dag);
+  if (!$blokken) return htmlspecialchars(rc045ContactTijd($waarden));
+  $labels = [
+    'nl' => ['open' => 'Iedereen', 'leden' => 'Alleen voor leden'],
+    'en' => ['open' => 'Everyone', 'leden' => 'Members only'],
+    'de' => ['open' => 'Alle', 'leden' => 'Nur für Mitglieder'],
+  ];
+  $taal = function_exists('rc045Taal') ? rc045Taal() : 'nl';
+  $html = '<small class="hours-block-date">' . htmlspecialchars(substr($waarden['tijdblokken']['datum'], 8, 2) . '-' . substr($waarden['tijdblokken']['datum'], 5, 2)) . '</small>';
+  foreach ($blokken as $blok) {
+    $html .= '<span class="hours-block"><span>' . htmlspecialchars(rc045ContactTijd($blok)) . '</span><small>' . htmlspecialchars(($labels[$taal] ?? $labels['nl'])[$blok['status']]) . '</small></span>';
+  }
+  return $html;
+}
+
 function rc045OpeningstijdenSchema($contact, $nu = null) {
   $schema = [];
   foreach (['zaterdag' => 'Saturday', 'zondag' => 'Sunday'] as $dag => $engels) {
     $waarden = $contact['openingstijden'][$dag] ?? [];
-    if (!is_array($waarden) || rc045ContactStand($waarden, 'open', $nu) !== 'open' || rc045ContactTijd($waarden) === '') continue;
+    if (!is_array($waarden)) continue;
+    $blokken = rc045Tijdblokken($waarden, $dag, $nu);
+    if ($blokken) {
+      foreach ($blokken as $blok) {
+        if ($blok['status'] !== 'open') continue;
+        $datum = $waarden['tijdblokken']['datum'];
+        $schema[] = ['@type'=>'OpeningHoursSpecification', 'dayOfWeek'=>$engels, 'opens'=>$blok['van'], 'closes'=>$blok['tot'], 'validFrom'=>$datum, 'validThrough'=>$datum];
+      }
+      continue;
+    }
+    if (rc045ContactStand($waarden, 'open', $nu) !== 'open' || rc045ContactTijd($waarden) === '') continue;
     $schema[] = ['@type'=>'OpeningHoursSpecification', 'dayOfWeek'=>$engels, 'opens'=>$waarden['van'], 'closes'=>$waarden['tot']];
   }
   return $schema;

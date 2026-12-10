@@ -114,8 +114,8 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
           <div id="status-indicator" data-baanstatus class="status-animo" role="status" aria-live="polite"></div>
         </div>
         <div class="info-days">
-          <div class="info-value" id="info-sat-value"><span class="hours-day">Zaterdag</span> <span class="info-time"><?php echo htmlspecialchars(rc045ContactTijd($uren['zaterdag'])); ?></span></div>
-          <div class="info-value" id="info-sun-value"><span class="hours-day">Zondag</span> <span class="info-time"><?php echo htmlspecialchars(rc045ContactTijd($uren['zondag'])); ?></span></div>
+          <div class="info-value" id="info-sat-value"><span class="hours-day">Zaterdag</span> <span class="info-time"><?php echo rc045TijdblokkenHtml($uren['zaterdag'], 'zaterdag'); ?></span></div>
+          <div class="info-value" id="info-sun-value"><span class="hours-day">Zondag</span> <span class="info-time"><?php echo rc045TijdblokkenHtml($uren['zondag'], 'zondag'); ?></span></div>
         </div>
         <div class="info-hours-note" id="info-hours-note" data-hours-updated<?= $urenBijgewerkt === '' ? ' hidden' : '' ?>>
           <span data-i18n="hours.updated">laatst bijgewerkt</span> <span data-hours-updated-value><?= htmlspecialchars($urenBijgewerkt) ?></span>
@@ -472,7 +472,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
                   <span class="hours-day" id="hp-hours-<?= $key ?>" data-i18n="hours.<?= $key ?>"><?= ucfirst($dag) ?></span>
                   <button type="button" class="hours-info" aria-expanded="false" aria-controls="hours-<?= $key ?>-closed" hidden><span aria-hidden="true">i</span></button>
                 </div>
-                <span class="hours-time" id="hours-<?= $key ?>-time"><?= htmlspecialchars(rc045ContactTijd($uren[$dag])) ?></span>
+                <span class="hours-time" id="hours-<?= $key ?>-time"><?= rc045TijdblokkenHtml($uren[$dag], $dag) ?></span>
                 <span class="hours-closed-note" id="hours-<?= $key ?>-closed" hidden></span>
               </div>
             <?php endforeach; ?>
