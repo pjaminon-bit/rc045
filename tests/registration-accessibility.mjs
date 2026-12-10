@@ -83,7 +83,7 @@ try{
   assert.equal(intro.size,'16px');
   assert.equal(intro.oldTitle,false);
   const bericht = await evaluate("(()=>{const q={jaar:2026,jeugd:true,contributie:0,inschrijfgeld:10,totaal:68,volgend_jaar:2027,volgend_jeugd:true,volgend_bedrag:58,volgend_nu_te_betalen:true};return Object.fromEntries(formspreeGegevens(document.getElementById('aanmeld-form'),q))})()");
-  assert.ok(await evaluate("document.getElementById('bd-iban-ref').textContent.includes('contributie RC045 '+tarieven.betaaljaren)"),'Aanmeldbevestiging juiste betaaljaren');
+  assert.ok(await evaluate("document.querySelector('[data-i18n=\"form.agree2b\"]').textContent.includes('contributie RC045 '+tarieven.betaaljaren)"),'Aanmeldformulier juiste betaaljaren');
   assert.equal(bericht.contributiejaren,'2026 en 2027');
   assert.equal(bericht.contributiejaar,'2026');
   assert.equal(bericht.contributie,'0.00');
@@ -195,14 +195,53 @@ try{
   const safe=await evaluate("({form:!!document.querySelector('#faq-items button.faq-question').closest('form'),script:!!document.querySelector('#faq-items script')})");
   assert.equal(safe.form,false);
   assert.equal(safe.script,false);
-  // Gebruik de serverresponsvorm, zonder een echte aanmelding of mail te verzenden.
-  const adult={jaar:2026,contributie:0,inschrijfgeld:10,volgend_jaar:2027,volgend_bedrag:115,volgend_nu_te_betalen:true,totaal:125};
-  assert.ok(await evaluate("RC045PaymentConfirmation.save("+JSON.stringify({...adult,voornaam:"Niet opslaan",geboortedatum:"2000-01-01"})+")"));
-  assert.deepEqual(await evaluate("RC045PaymentConfirmation.read()"),adult,'Uitsluitend de bedragen en betaaljaren bewaren');
-  await evaluate("ontvangenContributie="+JSON.stringify(adult)+"; renderBetaalsamenvatting(); openBedankt()");
-  assert.match(await evaluate("document.querySelector('#bd-contributie-samenvatting [data-payment-total]').textContent"),/125,00/);
-  assert.ok(await evaluate("document.querySelector('#bedankt-modal .modal-payment-link').getAttribute('href').startsWith('bedankt.html')"));
-  await cmd('Page.navigate',{url:'http://127.0.0.1:8123/bedankt.php?lang=nl'});
+  // Test de echte submit-handler, maar onderschep alle POST-verzoeken.
+  const adult={jaar:2026,jeugd:false,contributie:0,inschrijfgeld:10,volgend_jaar:2027,volgend_jeugd:false,volgend_bedrag:115,volgend_nu_te_betalen:true,totaal:125};
+  const {jeugd,volgend_jeugd,...payment}=adult;
+  assert.equal(await evaluate("!!document.getElementById('bedankt-modal')"),false);
+  await evaluate(`(()=>{
+    const realFetch=window.fetch.bind(window);
+    window.testSubmission={mode:'local-fail',local:0,mail:0};
+    window.fetch=async (input,options={})=>{
+      if ((options.method||'GET').toUpperCase()!=='POST') return realFetch(input,options);
+      const state=window.testSubmission;
+      if(String(input).endsWith('aanmelden-ontvangst.php')){
+        state.local++;
+        sessionStorage.setItem('rc045_test_submit_counts',JSON.stringify({local:state.local,mail:state.mail}));
+        const ok=state.mode!=='local-fail';
+        return new Response(JSON.stringify(ok?{ok:true,contributie:${JSON.stringify(adult)}}:{ok:false}),{status:ok?200:503});
+      }
+      if(String(input).startsWith('https://formspree.io/')){
+        state.mail++;
+        sessionStorage.setItem('rc045_test_submit_counts',JSON.stringify({local:state.local,mail:state.mail}));
+        const payload=Object.fromEntries(options.body);
+        if(payload.totaalbedrag!=='125.00'||payload.volgend_jaar!=='2027') throw Error('Onjuist Formspree-bedrag');
+        const ok=state.mode==='success';
+        return new Response('{}',{status:ok?200:500});
+      }
+      throw Error('Onverwacht POST-verzoek');
+    };
+    for(const [id,value] of Object.entries({voornaam:'Test',achternaam:'Test',geboortedatum:'01 / 01 / 2000',straat:'Teststraat',huisnummer:'1',postcode:'1234 AB',stad:'Teststad',email:'test@example.invalid'})) document.getElementById(id).value=value;
+    document.getElementById('akkoord-reglement').checked=true;
+    document.getElementById('akkoord-betaling').checked=true;
+    document.getElementById('aanmeld-form').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));
+  })()`);
+  async function waitFailure() {
+    for(let i=0;i<60;i++){
+      if(await evaluate("getComputedStyle(document.getElementById('form-error')).display!=='none' && !document.getElementById('submit-btn').disabled"))return;
+      await delay(100);
+    }
+    assert.fail('Foutmelding ontbreekt of formulier blijft vergrendeld');
+  }
+  await waitFailure();
+  assert.deepEqual(await evaluate('window.testSubmission'),{mode:'local-fail',local:1,mail:0});
+  assert.equal(await evaluate('RC045PaymentConfirmation.read()'),null);
+  await evaluate("window.testSubmission.mode='mail-fail'; document.getElementById('aanmeld-form').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}))");
+  await waitFailure();
+  assert.deepEqual(await evaluate('window.testSubmission'),{mode:'mail-fail',local:2,mail:1});
+  assert.equal(await evaluate('RC045PaymentConfirmation.read()'),null);
+  // Dubbele submit tijdens de verwerking mag geen tweede verzoek starten.
+  await evaluate("window.testSubmission.mode='success'; const event=()=>new Event('submit',{cancelable:true,bubbles:true}); document.getElementById('aanmeld-form').dispatchEvent(event()); document.getElementById('aanmeld-form').dispatchEvent(event());");
   let betalingReady=false;
   for(let i=0;i<60;i++){
     betalingReady=await evaluate("!!document.querySelector('.bedankt-card [data-payment-total]')");
@@ -210,6 +249,10 @@ try{
     await delay(100);
   }
   assert.ok(betalingReady,'Persoonlijke serverbedragen op bedanktpagina na navigatie');
+  assert.equal(await evaluate("location.pathname"),'/bedankt.html','Succesvolle aanmelding leidt direct naar publieke bevestigingspagina');
+  assert.deepEqual(await evaluate('RC045PaymentConfirmation.read()'),payment,'Uitsluitend bedragen en betaaljaren bewaren');
+  assert.deepEqual(await evaluate("JSON.parse(sessionStorage.getItem('rc045_test_submit_counts'))"),{local:3,mail:2},'Dubbele submit veroorzaakt geen extra verzoek');
+  assert.equal(await evaluate("document.getElementById('bd-confirmation-steps').hidden"),false);
   assert.match(await evaluate("document.querySelector('[data-payment-total]').textContent"),/125,00/);
   assert.ok(await evaluate("document.getElementById('bd-general-payment').hidden && document.getElementById('bd-iban-ref').textContent.includes('2026 / 2027')"));
   for (const lang of ['en','de','nl']) {
@@ -217,6 +260,18 @@ try{
     assert.ok(await evaluate("document.getElementById('bd-iban-ref').textContent.includes('2026 / 2027')"));
     assert.match(await evaluate("document.querySelector('[data-payment-total]').textContent"),/125[,.]00/);
   }
+  // Herladen moet dezelfde specificatie tonen en mag geen tweede inzending doen.
+  await cmd('Page.reload',{});
+  let reloaded=false;
+  for(let i=0;i<60;i++){
+    await delay(100);
+    reloaded=await evaluate("document.readyState==='complete' && !!document.querySelector('[data-payment-total]')");
+    if(reloaded)break;
+  }
+  assert.ok(reloaded,'Betaalgegevens blijven beschikbaar na herladen');
+  assert.deepEqual(await evaluate("JSON.parse(sessionStorage.getItem('rc045_test_submit_counts'))"),{local:3,mail:2},'Herladen veroorzaakt geen extra verzoek');
+  await evaluate("sessionStorage.removeItem('rc045_test_submit_counts')");
+  assert.match(await evaluate("document.querySelector('[data-payment-total]')?.textContent"),/125,00/);
   await evaluate("RC045PaymentConfirmation.clear()");
   await cmd('Page.navigate',{url:'http://127.0.0.1:8123/bedankt.php?lang=nl'});
   let generalReady=false;
@@ -227,12 +282,14 @@ try{
   }
   assert.ok(generalReady,'Rechtstreeks bezoek zonder persoonlijke betaalgegevens');
   assert.equal(await evaluate("!!document.querySelector('[data-payment-total]')"),false);
+  assert.equal(await evaluate("document.getElementById('bd-confirmation-steps').hidden"),true);
+  assert.equal(await evaluate("document.getElementById('bd-title').textContent"),'Betalingsinformatie RC045');
   const youth={jaar:2027,contributie:53,inschrijfgeld:10,volgend_jaar:2028,volgend_bedrag:58,volgend_nu_te_betalen:false,totaal:63};
   assert.ok(await evaluate("RC045PaymentConfirmation.save("+JSON.stringify(youth)+")"));
   assert.equal(await evaluate("RC045PaymentConfirmation.years(RC045PaymentConfirmation.read())"),'2027');
   assert.equal(await evaluate("RC045PaymentConfirmation.save("+JSON.stringify({...youth,totaal:999})+")"),false,'Ongeldige bedragen worden geweigerd');
   assert.equal(await evaluate("RC045PaymentConfirmation.read()"),null);
-  console.log('Aanmelden: invoervelden, FAQ, bevestigingsvenster en persoonlijke betaalgegevens GESLAAGD');
+  console.log('Aanmelden: invoervelden, FAQ, foutafhandeling, doorverwijzing en persoonlijke betaalgegevens GESLAAGD');
 }finally{
   ws.close();
 }

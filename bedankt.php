@@ -28,11 +28,11 @@
 
 <main class="main" id="main-content">
   <div class="bedankt-card">
-    <div class="bedankt-icon" aria-hidden="true">✅</div>
-    <h1 id="bd-title" data-i18n="title">Welkom bij RC045!</h1>
-    <p id="bd-sub" data-i18n="sub">Je aanmelding is ontvangen. Het bestuur neemt zo snel mogelijk contact met je op om je aanmelding te bevestigen.</p>
+    <div class="bedankt-icon" id="bd-confirmation-icon" aria-hidden="true" hidden>✅</div>
+    <h1 id="bd-title" data-i18n="general.title">Betalingsinformatie RC045</h1>
+    <p id="bd-sub" data-i18n="general.sub">Er zijn geen persoonlijke aanmeldgegevens beschikbaar. Gebruik het bedrag dat bij je aanmelding is berekend. Neem bij twijfel contact op met het bestuur.</p>
 
-    <div class="stappen">
+    <div class="stappen" id="bd-confirmation-steps" hidden>
       <div class="stap">
         <div class="stap-num">1</div>
         <div class="stap-text" id="bd-stap1" data-i18n="stap1">Maak het volledige verschuldigde bedrag (contributie en eenmalige inschrijfkosten) zo spoedig mogelijk over via onderstaande betaalgegevens.</div>
@@ -140,6 +140,7 @@
     nl: {
       'dec.now': "Bij aanmelden in december betaal je direct de inschrijfkosten en de volledige contributie voor het volgende jaar.", 'dec.current': "Contributie", 'dec.fee': "Eenmalige inschrijfkosten", 'dec.next': "Contributie", 'dec.youth': "Jeugdlid", 'dec.senior': "Lid", 'dec.total': "Maak het totaalbedrag over dat bij je aanmelding is berekend.",
       'nav.back': '← Terug naar de site',
+      'general.title': 'Betalingsinformatie RC045', 'general.sub': 'Er zijn geen persoonlijke aanmeldgegevens beschikbaar. Gebruik het bedrag dat bij je aanmelding is berekend. Neem bij twijfel contact op met het bestuur.',
       'title': 'Welkom bij RC045!',
       'sub': 'Je aanmelding is ontvangen. Het bestuur neemt zo snel mogelijk contact met je op om je aanmelding te bevestigen.',
       'stap1': 'Maak het volledige verschuldigde bedrag (contributie en eenmalige inschrijfkosten) zo spoedig mogelijk over via onderstaande betaalgegevens.',
@@ -154,6 +155,7 @@
     en: {
       'dec.now': "When joining in December, the registration fee and the full membership fee for the following year are due immediately.", 'dec.current': "Membership fee", 'dec.fee': "One-time registration fee", 'dec.next': "Membership fee", 'dec.youth': "Youth member", 'dec.senior': "Member", 'dec.total': "Transfer the total amount calculated during registration.",
       'nav.back': '← Back to the site',
+      'general.title': 'RC045 payment information', 'general.sub': 'No personal registration details are available. Use the amount calculated during registration. If in doubt, contact the board.',
       'title': 'Welcome to RC045!',
       'sub': 'Your registration has been received. The board will contact you as soon as possible to confirm your membership.',
       'stap1': 'Transfer the full amount due (membership fee and one-time registration fee) as soon as possible using the payment details below.',
@@ -168,6 +170,7 @@
     de: {
       'dec.now': "Bei einer Anmeldung im Dezember sind die Anmeldegebühr und der volle Mitgliedsbeitrag für das Folgejahr sofort fällig.", 'dec.current': "Mitgliedsbeitrag", 'dec.fee': "Einmalige Anmeldegebühr", 'dec.next': "Mitgliedsbeitrag", 'dec.youth': "Jugendmitglied", 'dec.senior': "Mitglied", 'dec.total': "Überweise den bei der Anmeldung berechneten Gesamtbetrag.",
       'nav.back': '← Zurück zur Website',
+      'general.title': 'Zahlungsinformationen RC045', 'general.sub': 'Es sind keine persönlichen Anmeldedaten verfügbar. Verwende den bei der Anmeldung berechneten Betrag. Wende dich im Zweifelsfall an den Vorstand.',
       'title': 'Willkommen bei RC045!',
       'sub': 'Deine Anmeldung ist eingegangen. Der Vorstand wird sich so schnell wie möglich bei dir melden, um deine Mitgliedschaft zu bestätigen.',
       'stap1': 'Überweise den gesamten fälligen Betrag (Mitgliedsbeitrag und einmalige Anmeldegebühr) so bald wie möglich mit den untenstehenden Zahlungsdaten.',
@@ -222,6 +225,11 @@
     if (!persoonlijkeBetaling) return;
     if (RC045PaymentConfirmation.render(document.getElementById('bd-contributie-samenvatting'), persoonlijkeBetaling, currentLang)) {
       document.getElementById('bd-general-payment').hidden = true;
+      document.getElementById('bd-confirmation-icon').hidden = false;
+      document.getElementById('bd-confirmation-steps').hidden = false;
+      const t = i18n[currentLang];
+      document.getElementById('bd-title').textContent = t.title;
+      document.getElementById('bd-sub').textContent = t.sub;
     }
   }
 
@@ -248,11 +256,11 @@
     activeBtn.classList.add('active');
     activeBtn.setAttribute('aria-pressed', 'true');
     document.documentElement.lang = lang;
-    localStorage.setItem('rc045_lang', lang);
+    try { localStorage.setItem('rc045_lang', lang); } catch (_) { /* opslag geblokkeerd */ }
     updateInternalLinks(lang);
     renderNavFooterTeksten();
-    renderBedanktGegevens();
     renderPersoonlijkeBetaling();
+    renderBedanktGegevens();
   }
 
   // ===== INHOUD BEDANKT-PAGINA (data/bedankt.json, bewerkbaar via beheer.php) =====
@@ -272,6 +280,7 @@
       if (numEl) numEl.textContent = bedanktGegevens.iban_number;
     }
     bedanktVelden.forEach(function (veld) {
+      if (!persoonlijkeBetaling && (veld === 'title' || veld === 'sub')) return;
       var bron = bedanktGegevens[veld];
       if (!bron) return;
       var tekst = (bron[currentLang] && String(bron[currentLang]).trim()) ? bron[currentLang] : (bron.nl || '');

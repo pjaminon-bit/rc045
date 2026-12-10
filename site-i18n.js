@@ -7,8 +7,10 @@ function getInitialLang(translations) {
     var bron = translations || (typeof i18n !== 'undefined' ? i18n : null) || {};
     const urlLang = new URLSearchParams(window.location.search).get('lang');
     if (urlLang && bron[urlLang]) return urlLang;
-    const storedLang = localStorage.getItem('rc045_lang');
-    if (storedLang && bron[storedLang]) return storedLang;
+    try {
+      const storedLang = localStorage.getItem('rc045_lang');
+      if (storedLang && bron[storedLang]) return storedLang;
+    } catch (_) { /* opslag geblokkeerd: gebruik de URL of Nederlands */ }
     return 'nl';
   }
 

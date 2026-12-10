@@ -89,7 +89,7 @@ test('navigatieglow en zeven gedeelde pagina-templates blijven bestaan',()=>{
 test('publieke componenten gebruiken dezelfde ontwerpvariabelen zonder fotostijlen te vervangen',()=>{
   const shared=read('styles.css');
   for(const name of ['--panel-radius','--control-radius','--panel-shadow','--section-space','--focus-ring']) assert.ok(shared.includes(name+':'));
-  for(const [page,selectors] of Object.entries({index:['.info-bar-inner {','.pricing-panel {','.agenda-card {','.nieuws-card {','.location-grid {','.contact-form {'],aanmelden:['.form-card {','.faq-card {','.contributie-card {','.iban-card {'],baanreglement:['.artikel {','.intro-card {'],bedankt:['.bedankt-card {','.iban-card {'],media:['.media-card {'],ontstaan:['.story-card {']})) {
+  for(const [page,selectors] of Object.entries({index:['.info-bar-inner {','.pricing-panel {','.agenda-card {','.nieuws-card {','.location-grid {','.contact-form {'],aanmelden:['.form-card {','.faq-card {','.contributie-card {'],baanreglement:['.artikel {','.intro-card {'],bedankt:['.bedankt-card {','.iban-card {'],media:['.media-card {'],ontstaan:['.story-card {']})) {
     const css=read('page-styles/'+page+'.css');
     for(const selector of selectors) assert.ok(block(css,selector).includes('var(--panel-radius)'),page+' '+selector);
   }

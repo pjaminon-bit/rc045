@@ -257,52 +257,6 @@ $tarieven = [
   </div>
 </footer>
 
-<!-- Bedankt-overlay. Wordt geopend door openBedankt() zodra het formulier
-     succesvol is verstuurd. Staat standaard verborgen via .modal-overlay. -->
-<div class="modal-overlay" id="bedankt-modal" role="dialog" aria-modal="true" aria-labelledby="bedankt-modal-title">
-  <div class="modal-card">
-    <button type="button" class="modal-close" id="bedankt-close" aria-label="Sluiten">&times;</button>
-
-    <div class="modal-icon" aria-hidden="true">✅</div>
-    <h2 id="bedankt-modal-title" data-i18n="bedankt.title">Welkom bij RC045!</h2>
-    <p class="modal-sub" id="bd-sub" data-i18n="bedankt.sub">Je aanmelding is ontvangen. Het bestuur neemt zo snel mogelijk contact met je op om je aanmelding te bevestigen.</p>
-
-    <div class="modal-stappen">
-      <div class="modal-stap">
-        <div class="modal-stap-num" aria-hidden="true">1</div>
-        <div class="modal-stap-text" id="bd-stap1" data-i18n="bedankt.stap1">Maak het volledige verschuldigde bedrag (contributie en eenmalige inschrijfkosten) zo spoedig mogelijk over via onderstaande betaalgegevens.</div>
-      </div>
-      <div class="modal-stap">
-        <div class="modal-stap-num" aria-hidden="true">2</div>
-        <div class="modal-stap-text" id="bd-stap2" data-i18n="bedankt.stap2">Wacht op bevestiging van het bestuur per e-mail of WhatsApp.</div>
-      </div>
-      <div class="modal-stap">
-        <div class="modal-stap-num" aria-hidden="true">3</div>
-        <div class="modal-stap-text" id="bd-stap3" data-i18n="bedankt.stap3">Je bent van harte welkom op onze baan zodra je lidmaatschap is bevestigd!</div>
-      </div>
-    </div>
-
-    <div class="iban-card">
-      <div class="payment-summary" id="bd-contributie-samenvatting" hidden></div>
-      <h4 id="bd-iban-title" data-i18n="iban.title">Betalingsgegevens</h4>
-      <div class="iban-copy-wrap">
-        <div class="iban-number" id="am-iban-number-modal">NL51 RABO 0367 6153 63</div>
-        <button type="button" class="iban-copy-btn" data-i18n="iban.copy">📋 Kopieer</button>
-      </div>
-      <div class="iban-detail">
-        <span id="bd-iban-name" data-i18n="iban.name">T.n.v. RC045</span><br>
-        <span id="bd-iban-ref" data-i18n="iban.ref">Vermeld bij overboeking: voornaam + achternaam + "contributie RC045 {betaaljaren}"</span>
-      </div>
-    </div>
-
-    <a class="modal-payment-link" href="bedankt.html" data-i18n="bedankt.full">Bekijk de volledige betalingsgegevens</a>
-    <div class="modal-btns">
-      <a href="index.html" class="modal-btn modal-btn-primary" id="bd-btn-home" data-i18n="bedankt.home">🏠 Naar de hoofdpagina</a>
-      <a href="index.html#locatie" class="modal-btn modal-btn-outline" id="bd-btn-location" data-i18n="bedankt.location">📍 Hoe kom ik er?</a>
-    </div>
-  </div>
-</div>
-
 <script src="site-i18n.js"></script>
 <script src="payment-confirmation.js?v=<?= rc045CssVersion('payment-confirmation.js') ?>"></script>
   <script>
@@ -328,8 +282,6 @@ $tarieven = [
       'form.agree1b': 'van RC045 en verklaar dit gelezen en begrepen te hebben.',
       'form.agree2': 'Ik ga akkoord met de contributieverplichting en zal het verschuldigde bedrag z.s.m. overmaken naar',
       'form.agree2b': 't.n.v. RC045, onder vermelding van mijn voor- en achternaam + "contributie RC045 {betaaljaren}".',
-      'iban.title': 'Betalingsgegevens', 'iban.name': 'T.n.v. RC045',
-      'iban.ref': 'Vermeld bij overboeking: voornaam + achternaam + "contributie RC045 {betaaljaren}"',
       'iban.copy': '📋 Kopieer', 'iban.copied': 'Gekopieerd!',
       'bedankt.title': 'Welkom bij RC045!',
       'bedankt.sub': 'Je aanmelding is ontvangen. Het bestuur neemt zo snel mogelijk contact met je op om je aanmelding te bevestigen.',
@@ -337,7 +289,7 @@ $tarieven = [
       'bedankt.stap2': 'Wacht op bevestiging van het bestuur per e-mail of WhatsApp.',
       'bedankt.stap3': 'Je bent van harte welkom op onze baan zodra je lidmaatschap is bevestigd!',
       'bedankt.home': '🏠 Naar de hoofdpagina', 'bedankt.location': '📍 Hoe kom ik er?',
-      'bedankt.close': 'Sluiten', 'bedankt.full': 'Bekijk de volledige betalingsgegevens',
+      'bedankt.full': 'Bekijk de volledige betalingsgegevens',
       'form.sent': '✓ Aanmelding verzonden', 'form.sending': '⏳ Aanmelding verzenden...',
       'faq.title': 'Veelgestelde vragen',
       'form.submit': 'Aanmelden bij RC045 →',
@@ -375,8 +327,6 @@ $tarieven = [
       'form.agree1b': 'of RC045 and declare that I have read and understood them.',
       'form.agree2': 'I agree to the membership fee obligation and will transfer the amount due as soon as possible to',
       'form.agree2b': 'in the name of RC045, quoting my first and last name plus "contributie RC045 {betaaljaren}".',
-      'iban.title': 'Payment details', 'iban.name': 'In the name of RC045',
-      'iban.ref': 'Reference: first name + last name + "contributie RC045 {betaaljaren}"',
       'iban.copy': '📋 Copy', 'iban.copied': 'Copied!',
       'bedankt.title': 'Welcome to RC045!',
       'bedankt.sub': 'Your registration has been received. The board will contact you as soon as possible to confirm your membership.',
@@ -384,7 +334,7 @@ $tarieven = [
       'bedankt.stap2': 'Wait for confirmation from the board by email or WhatsApp.',
       'bedankt.stap3': 'You are very welcome at our track once your membership is confirmed!',
       'bedankt.home': '🏠 Go to the homepage', 'bedankt.location': '📍 How to find us?',
-      'bedankt.close': 'Close', 'bedankt.full': 'View the full payment details',
+      'bedankt.full': 'View the full payment details',
       'form.sent': '✓ Registration sent', 'form.sending': '⏳ Sending registration...',
       'faq.title': 'Frequently asked questions',
       'form.submit': 'Register with RC045 →',
@@ -422,8 +372,6 @@ $tarieven = [
       'form.agree1b': 'von RC045 zu und erkläre, es gelesen und verstanden zu haben.',
       'form.agree2': 'Ich stimme der Beitragspflicht zu und überweise den fälligen Betrag schnellstmöglich an',
       'form.agree2b': 'lautend auf RC045, unter Angabe meines Vor- und Nachnamens sowie "contributie RC045 {betaaljaren}".',
-      'iban.title': 'Zahlungsdaten', 'iban.name': 'Auf den Namen RC045',
-      'iban.ref': 'Verwendungszweck: Vorname + Nachname + "contributie RC045 {betaaljaren}"',
       'iban.copy': '📋 Kopieren', 'iban.copied': 'Kopiert!',
       'bedankt.title': 'Willkommen bei RC045!',
       'bedankt.sub': 'Deine Anmeldung ist eingegangen. Der Vorstand wird sich so schnell wie möglich bei dir melden, um deine Mitgliedschaft zu bestätigen.',
@@ -431,7 +379,7 @@ $tarieven = [
       'bedankt.stap2': 'Warte auf die Bestätigung des Vorstands per E-Mail oder WhatsApp.',
       'bedankt.stap3': 'Du bist herzlich willkommen auf unserer Strecke, sobald deine Mitgliedschaft bestätigt ist!',
       'bedankt.home': '🏠 Zur Hauptseite', 'bedankt.location': '📍 Wie komme ich hin?',
-      'bedankt.close': 'Schließen', 'bedankt.full': 'Alle Zahlungsdaten anzeigen',
+      'bedankt.full': 'Alle Zahlungsdaten anzeigen',
       'form.sent': '✓ Anmeldung gesendet', 'form.sending': '⏳ Anmeldung wird gesendet...',
       'faq.title': 'Häufig gestellte Fragen',
       'form.submit': 'Bei RC045 anmelden →',
@@ -520,10 +468,8 @@ $tarieven = [
     const activeBtn = document.querySelector(`.lang-flag[onclick="setLang('${lang}')"]`);
     activeBtn.classList.add('active');
     activeBtn.setAttribute('aria-pressed', 'true');
-    var sluitKnop = document.getElementById('bedankt-close');
-    if (sluitKnop) sluitKnop.setAttribute('aria-label', t['bedankt.close'] || 'Sluiten');
     document.documentElement.lang = lang;
-    localStorage.setItem('rc045_lang', lang);
+    try { localStorage.setItem('rc045_lang', lang); } catch (_) { /* opslag geblokkeerd */ }
     const currentUrl = new URL(window.location.href);
     if (lang === 'nl') currentUrl.searchParams.delete('lang');
     else currentUrl.searchParams.set('lang', lang);
@@ -534,7 +480,6 @@ $tarieven = [
     renderSponsorCta();
     renderNavFooterTeksten();
     renderAanmeldenTekst();
-    renderBedanktModalTekst();
   }
 
   // ===== TEKST AANMELDPAGINA (data/aanmelden.json, bewerkbaar via beheer.php) =====
@@ -562,49 +507,15 @@ $tarieven = [
     })
     .catch(function () {});
 
-  // ===== BEDANKT-OVERLAY EN IBAN (data/bedankt.json, bewerkbaar via beheer.php) =====
-  // De overlay die opent na een geslaagde aanmelding toont dezelfde tekst en
-  // betaalgegevens als bedankt.html, dus die lezen hier bewust hetzelfde
-  // bestand: één plek in beheer om de IBAN of tekst aan te passen, in plaats
-  // van twee plekken die uit elkaar kunnen gaan lopen. ibanRaw (zonder
-  // spaties) wordt ook gebruikt door de kopieerknoppen hieronder.
-  var bedanktModalData = null;
-  var ontvangenContributie = null;
+  // De bankrekening blijft op het formulier en de bevestigingspagina uit hetzelfde CMS komen.
   var ibanGeformatteerd = 'NL51 RABO 0367 6153 63';
-  var bedanktModalVelden = ['sub', 'stap2', 'stap3', 'iban_title', 'iban_name', 'btn_home', 'btn_location'];
-  function renderBedanktModalTekst() {
-    renderBetaalsamenvatting();
-    if (!bedanktModalData) return;
-    if (bedanktModalData.iban_number) {
-      ibanGeformatteerd = bedanktModalData.iban_number;
-      var inlineEl = document.getElementById('am-iban-number-inline');
-      if (inlineEl) inlineEl.textContent = ibanGeformatteerd;
-      var modalNumEl = document.getElementById('am-iban-number-modal');
-      if (modalNumEl) modalNumEl.textContent = ibanGeformatteerd;
-    }
-    var titelBron = bedanktModalData.title;
-    if (titelBron) {
-      var titel = (titelBron[currentLang] && String(titelBron[currentLang]).trim()) ? titelBron[currentLang] : (titelBron.nl || '');
-      var titelEl = document.getElementById('bedankt-modal-title');
-      if (titel && titelEl) titelEl.textContent = titel;
-    }
-    bedanktModalVelden.forEach(function (veld) {
-      var bron = bedanktModalData[veld];
-      if (!bron) return;
-      var tekst = (bron[currentLang] && String(bron[currentLang]).trim()) ? bron[currentLang] : (bron.nl || '');
-      if (!tekst) return;
-      var el = document.getElementById('bd-' + veld.replace(/_/g, '-'));
-      if (el) el.textContent = vulRekentabelTokens(tekst);
-    });
-  }
   fetch('data/bedankt.json', { cache: 'no-store' })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (d) {
-      if (!d) return;
-      bedanktModalData = d;
-      renderBedanktModalTekst();
-    })
-    .catch(function () {});
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      if (!d || !d.iban_number) return;
+      ibanGeformatteerd = d.iban_number;
+      document.getElementById('am-iban-number-inline').textContent = ibanGeformatteerd;
+    }).catch(() => {});
 
   document.getElementById('footer-year').textContent = new Date().getFullYear();
 
@@ -654,22 +565,6 @@ $tarieven = [
     gegevens.set('contributiebedrag', contributieRegels(q).join('; '));
     return gegevens;
   }
-  function renderBetaalsamenvatting() {
-    const el = document.getElementById('bd-contributie-samenvatting');
-    if (!el || !ontvangenContributie) return;
-    const q = ontvangenContributie;
-    const jaren = String(q.jaar) + (q.volgend_nu_te_betalen ? ' / ' + q.volgend_jaar : '');
-    document.getElementById('bd-iban-ref').textContent = i18n[currentLang]['iban.ref'].replace('{betaaljaren}', jaren);
-    if (window.RC045PaymentConfirmation?.render(el, q, currentLang)) return;
-    el.hidden = false;
-    el.replaceChildren();
-    contributieRegels(ontvangenContributie).forEach((regel,i) => {
-      const rij = document.createElement(i === 3 ? 'strong' : 'div');
-      rij.textContent = regel;
-      el.appendChild(rij);
-    });
-  }
-
   // De zichtbare datum is altijd dag/maand/jaar, ongeacht browserlocale.
   // ISO blijft de enige interne en verzonden datumvorm.
   function geboortedatumNaarIso(tekst) {
@@ -829,8 +724,11 @@ $tarieven = [
     }
   }
 
+  let aanmeldingBezig = false;
+  let aanmeldingVerzonden = false;
   form.addEventListener('submit', async function(e) {
     e.preventDefault();
+    if (aanmeldingBezig || aanmeldingVerzonden) return;
 
     // Honeypot: als dit verborgen veld is ingevuld, is het een bot. Stilletjes niets doen.
     if (document.getElementById('website').value.trim() !== '') {
@@ -912,6 +810,7 @@ $tarieven = [
     }
 
     // Verzenden
+    aanmeldingBezig = true;
     btn.textContent = (i18n[currentLang] || i18n.nl)['form.sending'];
     btn.disabled = true;
 
@@ -926,33 +825,36 @@ $tarieven = [
       opgeslagen = true;
       const q = registratie.contributie;
       const gegevens = formspreeGegevens(form, q);
-      ontvangenContributie = q;
-      renderBetaalsamenvatting();
       const res = await fetch(form.action, {
         method: 'POST',
         body: gegevens,
         headers: { 'Accept': 'application/json' }
       });
       if (res.ok) {
-        // Alleen na een geslaagde aanmelding; geen persoonsgegevens of URL-parameters.
+        // Beide inzendingen zijn geslaagd. Vergrendel vóór statistieken/navigatie.
+        aanmeldingVerzonden = true;
         window.RC045PaymentConfirmation?.save(q);
         var tt = i18n[currentLang] || i18n.nl;
-        // Knop blijft uitgeschakeld staan, zodat er niet twee keer wordt verzonden.
         btn.setAttribute('data-i18n', 'form.sent');
         btn.textContent = tt['form.sent'];
-        btn.disabled = true;
-        // Bevestiging blijft ook in de pagina staan nadat de overlay is gesloten.
+        // Alleen een inline vangnet als navigatie niet lukt, geen tweede bevestigingsscherm.
         formSuccess.style.display = 'block';
-        // Voorheen telde GoatCounter de weergave van bedankt.html als aanmelding.
-        // De overlay is geen paginaweergave, dus die telling gebeurt nu hier.
-        if (window.goatcounter && typeof window.goatcounter.count === 'function') {
-          window.goatcounter.count({ path: 'aanmelding-verzonden', title: 'Aanmelding verzonden', event: true });
-        }
-        openBedankt();
+        const bestemming = 'bedankt.html?lang=' + encodeURIComponent(currentLang);
+        formSuccess.querySelector('a').href = bestemming;
+        // Alleen echte inzendingen tellen als conversie, geen bezoeken aan bedankt.html.
+        try {
+          if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+            window.goatcounter.count({ path: 'aanmelding-verzonden', title: 'Aanmelding verzonden', event: true });
+          }
+        } catch (_) { /* statistieken mogen een aanmelding nooit blokkeren */ }
+        // Vervang de ingediende formulierpagina in de geschiedenis.
+        window.location.replace(bestemming);
       } else {
         throw new Error();
       }
     } catch {
+      // Een navigatiefout mag een geslaagde aanmelding niet opnieuw activeerbaar maken.
+      if (aanmeldingVerzonden) return;
       const fout = formError.querySelector('span');
       if (fout) {
         const berichten = {nl:'Je aanmelding is opgeslagen, maar de e-mail aan het bestuur kon niet worden verzonden. Probeer opnieuw of mail bestuur@rc045.nl.',en:'Your registration was saved, but the email to the board could not be sent. Please retry or email bestuur@rc045.nl.',de:'Deine Anmeldung wurde gespeichert, aber die E-Mail an den Vorstand konnte nicht gesendet werden. Bitte erneut versuchen oder an bestuur@rc045.nl schreiben.'};
@@ -961,6 +863,8 @@ $tarieven = [
       formError.style.display = 'block';
       btn.textContent = (i18n[currentLang] || i18n.nl)['form.submit'];
       btn.disabled = false;
+    } finally {
+      aanmeldingBezig = false;
     }
   });
   // ===== FAQ (native knop: klik, Enter en spatie) =====
@@ -1049,50 +953,7 @@ $tarieven = [
     else el.classList.remove('input-error');
   }
 
-  // ===== BEDANKT-OVERLAY =====
-  // Een laag binnen de pagina, geen apart venster: popupblokkers grijpen hier
-  // niet in. Valt terug op bedankt.html als de overlay om wat voor reden dan
-  // ook niet in de pagina staat.
-  var bedanktModal = document.getElementById('bedankt-modal');
-  var bedanktVorigeFocus = null;
-
-  function openBedankt() {
-    if (!bedanktModal) { window.location.href = 'bedankt.html' + (currentLang === 'nl' ? '' : '?lang=' + encodeURIComponent(currentLang)); return; }
-    bedanktVorigeFocus = document.activeElement;
-    bedanktModal.classList.add('open');
-    document.body.style.overflow = 'hidden'; // achtergrond niet mee laten scrollen
-    var sluit = document.getElementById('bedankt-close');
-    if (sluit) sluit.focus();
-    document.addEventListener('keydown', bedanktToetsen);
-  }
-
-  function sluitBedankt() {
-    if (!bedanktModal) return;
-    bedanktModal.classList.remove('open');
-    document.body.style.overflow = '';
-    document.removeEventListener('keydown', bedanktToetsen);
-    if (bedanktVorigeFocus && typeof bedanktVorigeFocus.focus === 'function') bedanktVorigeFocus.focus();
-  }
-
-  function bedanktToetsen(e) {
-    if (e.key === 'Escape') { sluitBedankt(); return; }
-    if (e.key !== 'Tab') return;
-    // Focus binnen de overlay houden zolang die openstaat
-    var velden = bedanktModal.querySelectorAll('button, a[href]');
-    if (!velden.length) return;
-    var eerste = velden[0];
-    var laatste = velden[velden.length - 1];
-    if (e.shiftKey && document.activeElement === eerste) { e.preventDefault(); laatste.focus(); }
-    else if (!e.shiftKey && document.activeElement === laatste) { e.preventDefault(); eerste.focus(); }
-  }
-
-  if (bedanktModal) {
-    document.getElementById('bedankt-close').addEventListener('click', sluitBedankt);
-    // Klik naast de kaart sluit de overlay
-    bedanktModal.addEventListener('click', function(e) { if (e.target === bedanktModal) sluitBedankt(); });
-  }
-
-  // ===== IBAN KOPIEER KNOP (formulier en overlay) =====
+  // ===== IBAN KOPIEER KNOP (formulier) =====
   // Gebruikt ibanGeformatteerd (zie hierboven), dat wordt bijgewerkt zodra
   // data/bedankt.json geladen is, zodat een gewijzigd IBAN-nummer via beheer
   // ook meteen hier klopt.
@@ -1105,7 +966,7 @@ $tarieven = [
         btn.classList.add('copied');
         setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
       };
-      navigator.clipboard.writeText(ibanGeformatteerd).then(gelukt).catch(function() {
+      (navigator.clipboard ? navigator.clipboard.writeText(ibanGeformatteerd) : Promise.reject()).then(gelukt).catch(function() {
         // Terugval voor browsers zonder clipboard-API (of zonder https)
         var hulp = document.createElement('textarea');
         hulp.value = ibanGeformatteerd;

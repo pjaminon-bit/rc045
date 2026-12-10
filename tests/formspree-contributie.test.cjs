@@ -8,7 +8,8 @@ const { execFileSync } = require('node:child_process');
 const root = path.join(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'aanmelden.php'), 'utf8');
 const start = source.indexOf('  function bedragTekst(');
-const end = source.indexOf('  function renderBetaalsamenvatting(', start);
+// The payment serializer is followed by the date parsing helpers, not an overlay.
+const end = source.indexOf('  function geboortedatumNaarIso(', start);
 assert.ok(start >= 0 && end > start);
 const payload = source.slice(start, end);
 
