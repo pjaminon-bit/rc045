@@ -2899,7 +2899,16 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
                 <?php foreach (['van' => 'Van', 'tot' => 'Tot'] as $veld => $label): ?>
                   <div class="veld">
                     <label for="<?= $id . '-' . $veld ?>"><?= $label ?></label>
-                    <input type="time" step="60" id="<?= $id . '-' . $veld ?>" name="<?= $prefix ?>[blokken][<?= $i ?>][<?= $veld ?>]" value="<?= htmlspecialchars($blok[$veld] ?? '') ?>">
+                    <?php $gekozenTijd = $blok[$veld] ?? ''; ?>
+                    <select id="<?= $id . '-' . $veld ?>" name="<?= $prefix ?>[blokken][<?= $i ?>][<?= $veld ?>]">
+                      <option value=""<?= $gekozenTijd === '' ? ' selected' : '' ?>>–</option>
+                      <?php if ($gekozenTijd !== '' && !in_array($gekozenTijd, $tijdOpties, true)): ?>
+                        <option value="<?= htmlspecialchars($gekozenTijd) ?>" selected><?= htmlspecialchars($gekozenTijd) ?></option>
+                      <?php endif; ?>
+                      <?php foreach ($tijdOpties as $optie): ?>
+                        <option value="<?= $optie ?>"<?= $gekozenTijd === $optie ? ' selected' : '' ?>><?= $optie ?></option>
+                      <?php endforeach; ?>
+                    </select>
                   </div>
                 <?php endforeach; ?>
               </div>
