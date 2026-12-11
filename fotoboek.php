@@ -20,7 +20,7 @@
         async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
-<a href="#main-content" class="skip-link">Naar hoofdinhoud</a>
+<a href="#main-content" class="skip-link" data-i18n="skip.main"><?= rc045I18nText("skip.main", "Naar hoofdinhoud") ?></a>
 <button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'auto'})" aria-label="Terug naar boven">↑</button>
 <?php $rc045NavPage = 'fotoboek'; require __DIR__ . '/site-nav.php'; ?>
 <div class="page-hero">
@@ -57,7 +57,7 @@ function setLang(lang) {
   });
   rc045UpdateLanguageMenu(lang);
   document.documentElement.lang = lang;
-  localStorage.setItem('rc045_lang', lang);
+  try { localStorage.setItem('rc045_lang', lang); } catch (_) { /* opslag geblokkeerd */ }
   const currentUrl = new URL(window.location.href);
   if (lang === 'nl') currentUrl.searchParams.delete('lang');
   else currentUrl.searchParams.set('lang', lang);
