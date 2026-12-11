@@ -19,3 +19,6 @@
   of kalendermaanden of vaste dagintervallen de bedoelde bedrijfsregel zijn.
 - Serverbeheer: scherm ook de nieuwe interne CMS-modules af in de server-side
   .htaccess als die handmatig wordt bijgewerkt. De modules hebben een eigen guard.
+
+- Publieke vertalingen staan in `site-translations.json`; `site-translations.php` gebruikt hetzelfde woordenboek server-side en levert het aan de bestaande JavaScript-taalwissel. Voeg nieuwe sleutels in alle drie de talen toe. De URL is leidend: zonder taalparameter Nederlands, `?lang=en` Engels, `?lang=de` Duits. CMS-tekst heeft voorrang met dezelfde Nederlandse fallback als de bestaande browserweergave. Gebruik `rc045I18nText()` voor tekst en `rc045I18nHref()` voor publieke links; dynamische nieuws-, agenda- en fotoboekgegevens behouden vooralsnog hun eigen renderflow.
+- `python3 tests/seo-multilingual.py` controleert de oorspronkelijke HTML met geïsoleerde fictieve CMS-data (zonder JavaScript).
