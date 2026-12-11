@@ -27,7 +27,7 @@
       });
       rc045UpdateLanguageMenu(lang);
       document.documentElement.lang = lang;
-      localStorage.setItem('rc045_lang', lang);
+      try { localStorage.setItem('rc045_lang', lang); } catch (_) { /* opslag geblokkeerd */ }
       const currentUrl = new URL(window.location.href);
       if (lang === 'nl') currentUrl.searchParams.delete('lang');
       else currentUrl.searchParams.set('lang', lang);
@@ -44,7 +44,7 @@
       updatePhotoLabels();
     }
 
-    // Alleen deze hook is bewust globaal: de bestaande taalbuttons gebruiken onclick.
+    // De gedeelde taallinks wisselen met deze hook van taal zonder reload.
     window.setLang = setLang;
 
     // ===== CONTACTFORMULIER =====
