@@ -1058,7 +1058,10 @@
       var dag = document.createElement('span');
       dag.className = 'hours-day';
       dag.textContent = t['hours.' + dagSleutel];
-      el.appendChild(dag);
+      var dagGroep = document.createElement('span');
+       dagGroep.className = 'hours-day-group';
+       dagGroep.appendChild(dag);
+       el.appendChild(dagGroep);
       var tijd = document.createElement('span');
       tijd.className = 'info-time';
       tijd.textContent = tijdTekst;
@@ -1103,18 +1106,24 @@
       }
     }
     function toonTijdblokken(el, blokken, t, datum) {
-      if (!el || !blokken.length) return;
+      if (!el) return;
+      const dagGroep = el.parentElement.querySelector('.hours-day-group');
+      if (dagGroep) dagGroep.querySelector('.hours-block-date')?.remove();
+      if (!blokken.length) return;
       el.replaceChildren();
-      const datumLabel = document.createElement('small');
-      datumLabel.className = 'hours-block-date';
-      datumLabel.textContent = datum.slice(8,10) + '-' + datum.slice(5,7);
-      el.append(datumLabel);
+      if (dagGroep) {
+        const datumLabel = document.createElement('small');
+        datumLabel.className = 'hours-block-date';
+        datumLabel.textContent = datum.slice(8,10) + '-' + datum.slice(5,7);
+        dagGroep.append(datumLabel);
+      }
       for (const blok of blokken) {
         const regel = document.createElement('span');
         regel.className = 'hours-block';
         const tijd = document.createElement('span');
         tijd.textContent = vanTotTekst(blok);
         const label = document.createElement('small');
+        label.className = 'hours-access ' + (blok.status === 'leden' ? 'is-leden' : 'is-openbaar');
         label.textContent = t[blok.status === 'leden' ? 'hours.block.members' : 'hours.block.public'];
         regel.append(tijd, label);
         el.append(regel);

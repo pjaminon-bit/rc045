@@ -437,7 +437,7 @@ if (!diagnostic) {
     await evaluate("window.rc045TestClock="+JSON.stringify(clock)+";document.dispatchEvent(new Event('visibilitychange'));");
     assert.deepEqual(await evaluate("[...document.querySelectorAll('[data-baanstatus]')].map(e=>e.textContent)"),[expected,expected],clock);
   }
-  for(const [lang,label] of [['nl','Alleen voor leden'],['en','Members only'],['de','Nur für Mitglieder']]){
+  for(const [lang,label,publicLabel] of [['nl','Alleen voor leden','Iedereen'],['en','Members only','Everyone'],['de','Nur für Mitglieder','Alle']]){
     await evaluate("setLang("+JSON.stringify(lang)+")");
     for(const theme of ['licht','donker']){
       await evaluate("document.documentElement.setAttribute('data-thema',"+JSON.stringify(theme)+")");
@@ -446,12 +446,23 @@ if (!diagnostic) {
         const result=await evaluate("({labels:[...document.querySelectorAll('#info-sun-value .hours-block:last-child small,#hours-sun-time .hours-block:last-child small')].map(e=>e.textContent),overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth})");
         assert.deepEqual(result.labels,[label,label],lang);
         assert.ok(result.overflow<=1,'Tijdsblokken zonder overflow '+lang+'/'+theme+'/'+width);
+        const presentation=await evaluate(`(()=>['#info-sun-value','#hours-sun-row'].map(selector=>{const row=document.querySelector(selector),group=row.querySelector('.hours-day-group'),date=group.querySelector('.hours-block-date'),labels=[...row.querySelectorAll('.hours-access')];return {date:date?.textContent,dateNextToDay:date?.previousElementSibling?.classList.contains('hours-day'),dates:row.querySelectorAll('.hours-block-date').length,labels:labels.map(e=>e.textContent),classes:labels.map(e=>e.className),styles:labels.map(e=>{const c=getComputedStyle(e);return [c.fontSize,c.fontWeight,c.backgroundColor,c.borderRadius,c.color]})}}))()`);
+        for(const row of presentation){
+          assert.equal(row.date,'13-12');
+          assert.equal(row.dateNextToDay,true);
+          assert.equal(row.dates,1);
+          assert.deepEqual(row.labels,[publicLabel,label]);
+          assert.deepEqual(row.classes,['hours-access is-openbaar','hours-access is-leden']);
+          assert.notEqual(row.styles[0][4],row.styles[1][4],'Toegang visueel onderscheiden');
+        }
+        assert.deepEqual(presentation[0].styles,presentation[1].styles,'Gelijke labels boven en onder');
       }
     }
   }
   await evaluate("window.rc045TestClock='2026-12-14T00:00:00Z';document.dispatchEvent(new Event('visibilitychange'));");
   assert.equal(await evaluate("document.querySelector('#hours-sun-time').textContent"),'10:00 – 15:00','Normale tijden na middernacht');
   assert.equal(await evaluate("document.querySelectorAll('#info-sun-value .hours-block').length"),0,'Normale infobalk na middernacht');
+  assert.equal(await evaluate("document.querySelectorAll('.hours-block-date').length"),0,'Datum verdwijnt na afloop');
 }
 ws.close();
 console.log('Viewporttests gereed'+(diagnostic?' (diagnostiek)':' (geslaagd)'));

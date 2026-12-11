@@ -114,8 +114,8 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
           <div id="status-indicator" data-baanstatus class="status-animo" role="status" aria-live="polite"></div>
         </div>
         <div class="info-days">
-          <div class="info-value" id="info-sat-value"><span class="hours-day">Zaterdag</span> <span class="info-time"><?php echo rc045TijdblokkenHtml($uren['zaterdag'], 'zaterdag'); ?></span></div>
-          <div class="info-value" id="info-sun-value"><span class="hours-day">Zondag</span> <span class="info-time"><?php echo rc045TijdblokkenHtml($uren['zondag'], 'zondag'); ?></span></div>
+          <div class="info-value" id="info-sat-value"><span class="hours-day-group"><span class="hours-day">Zaterdag</span><?= rc045TijdblokkenDatumHtml($uren['zaterdag'], 'zaterdag') ?></span> <span class="info-time"><?php echo rc045TijdblokkenHtml($uren['zaterdag'], 'zaterdag'); ?></span></div>
+          <div class="info-value" id="info-sun-value"><span class="hours-day-group"><span class="hours-day">Zondag</span><?= rc045TijdblokkenDatumHtml($uren['zondag'], 'zondag') ?></span> <span class="info-time"><?php echo rc045TijdblokkenHtml($uren['zondag'], 'zondag'); ?></span></div>
         </div>
         <div class="info-hours-note" id="info-hours-note" data-hours-updated<?= $urenBijgewerkt === '' ? ' hidden' : '' ?>>
           <span data-i18n="hours.updated">laatst bijgewerkt</span> <span data-hours-updated-value><?= htmlspecialchars($urenBijgewerkt) ?></span>
@@ -469,7 +469,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
             <?php foreach (['wed' => 'woensdag', 'sat' => 'zaterdag', 'sun' => 'zondag'] as $key => $dag): ?>
               <div class="hours-row" id="hours-<?= $key ?>-row">
                 <div class="hours-day-cell">
-                  <span class="hours-day" id="hp-hours-<?= $key ?>" data-i18n="hours.<?= $key ?>"><?= ucfirst($dag) ?></span>
+                  <span class="hours-day-group"><span class="hours-day" id="hp-hours-<?= $key ?>" data-i18n="hours.<?= $key ?>"><?= ucfirst($dag) ?></span><?= rc045TijdblokkenDatumHtml($uren[$dag], $dag) ?></span>
                   <button type="button" class="hours-info" aria-expanded="false" aria-controls="hours-<?= $key ?>-closed" hidden><span aria-hidden="true">i</span></button>
                 </div>
                 <span class="hours-time" id="hours-<?= $key ?>-time"><?= rc045TijdblokkenHtml($uren[$dag], $dag) ?></span>
