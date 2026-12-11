@@ -19,6 +19,7 @@ jobs:
       - name: PHP syntaxis controleren
         run: |
           set -euo pipefail
+          php -l site-translations.php
           php -l site-nav.php
           php -l site-footer.php
           php -l site-styles.php
@@ -36,6 +37,7 @@ jobs:
             sudo apt-get install -y apache2
           fi
           python3 tests/seo-technical.py
+          python3 tests/seo-multilingual.py
 
       - name: Gedeelde menustructuur testen
         run: node --test tests/shared-navigation.test.cjs
