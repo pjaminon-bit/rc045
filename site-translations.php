@@ -128,6 +128,14 @@ function rc045I18nText($sleutel, $fallback = '', $id = '') {
     // De bestaande aanmeld- en bedanklogica vult jaartokens in, ook voor
     // persoonlijke betaalgegevens uit de browsersessie. Niets veranderen
     // aan die berekening of aan de teksttokens.
+    if ($pagina === 'aanmelden' && isset($GLOBALS['tarieven'])) {
+        $t = $GLOBALS['tarieven'];
+        $tekst = strtr($tekst, [
+            '{betaaljaren}' => (string) $t['betaaljaren'], '{jaar}' => (string) $t['jaar'],
+            '{jaarnext}' => (string) ($t['jaar'] + 1), '{leeftijd}' => (string) $t['grens'],
+            '{leeftijdplus}' => (string) ($t['grens'] + 1),
+        ]);
+    }
     return rc045I18nEscape($tekst);
 }
 
@@ -161,6 +169,43 @@ function rc045I18nParagraphs($bestand, $veld) {
     $html = '';
     foreach (preg_split('/\n\s*\n/u', $tekst) as $alinea) {
         if (trim($alinea) !== '') $html .= '<p>' . rc045I18nEscape(trim($alinea)) . '</p>';
+    }
+    return $html;
+}
+
+/** Zelfde tekst, volgorde en linkvorming als renderNotities() in homepage.js. */
+function rc045I18nNotes($veld, $sleutel) {
+    $taal = rc045Taal();
+    $tekst = rc045I18nCms('homepage', $veld);
+    if (trim($tekst) === '') $tekst = rc045I18nDictionaries()['index'][$taal][$sleutel];
+    $regels = array_values(array_filter(array_map('trim', preg_split('/\r?\n/u', $tekst)), static fn($s) => $s !== ''));
+    if (count($regels) > 1) $regels[] = array_shift($regels);
+    $html = '';
+    $contact = ['nl' => 'contactformulier', 'en' => 'contact form', 'de' => 'Kontaktformular'][$taal];
+    $afkortingen = ['i.v.m.', 'bijv.', 'o.a.', 'ca.', 'evt.', 'nr.', 'incl.', 'excl.', 'max.', 'min.', 'dhr.', 'mevr.'];
+    foreach ($regels as $regel) {
+        // Splits enkel na een punt en vóór een hoofdletter, niet na afkortingen.
+        $delen = preg_split('/(?<=\.)\s+(?=[A-Z\x{00C0}-\x{00D6}\x{00D8}-\x{00DE}])/u', $regel);
+        $punten = [];
+        foreach ($delen as $deel) {
+            if ($punten) {
+                $vorige = $punten[count($punten)-1];
+                preg_match('/\S+$/u', $vorige, $m);
+                $laatste = strtolower($m[0] ?? '');
+                if (in_array($laatste, $afkortingen, true) || preg_match('/\.[a-z]{2,4}\.$/', $laatste)) {
+                    $punten[count($punten)-1] .= ' ' . $deel;
+                    continue;
+                }
+            }
+            $punten[] = $deel;
+        }
+        foreach ($punten as $punt) {
+            if (trim($punt) === '') continue;
+            $veilig = rc045I18nEscape(trim($punt));
+            $veilig = preg_replace('/([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/', '<a href="mailto:$1">$1</a>', $veilig);
+            $veilig = preg_replace('/(' . preg_quote($contact, '/') . ')/iu', '<a href="#contact">$1</a>', $veilig, 1);
+            $html .= '<li>' . $veilig . '</li>';
+        }
     }
     return $html;
 }
