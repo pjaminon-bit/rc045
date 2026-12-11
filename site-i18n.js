@@ -1,14 +1,10 @@
 // RC045 gedeelde taal helpers (gebruikt door elke pagina)
 
 function getInitialLang(translations) {
-    // Pagina's mogen hun vertalingen lokaal houden en ze expliciet meegeven.
-    // Voor bestaande pagina's zonder argument blijft de oude globale i18n-opzet
-    // volledig ondersteund.
+    // De server bepaalt de initiële taal uit de URL (geen browseropslag).
     var bron = translations || (typeof i18n !== 'undefined' ? i18n : null) || {};
-    const urlLang = new URLSearchParams(window.location.search).get('lang');
-    if (['nl', 'en', 'de'].includes(urlLang) && bron[urlLang]) return urlLang;
-    // De canonieke URL zonder taalparameter is altijd Nederlands.
-    return 'nl';
+    const lang = document.documentElement.lang;
+    return ['nl', 'en', 'de'].includes(lang) && bron[lang] ? lang : 'nl';
   }
 
 function updateLiveDocumentTitle(lang) {
