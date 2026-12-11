@@ -41,8 +41,8 @@
   </div>
 
   <div class="artikel-actions" hidden>
-    <button type="button" class="artikel-action" id="br-open-all" data-i18n="articles.expand">Alles uitklappen</button>
-    <button type="button" class="artikel-action" id="br-close-all" data-i18n="articles.collapse">Alles inklappen</button>
+    <button type="button" class="artikel-action" id="br-open-all" data-i18n="articles.expand"><?= rc045I18nText("articles.expand", "Alles uitklappen") ?></button>
+    <button type="button" class="artikel-action" id="br-close-all" data-i18n="articles.collapse"><?= rc045I18nText("articles.collapse", "Alles inklappen") ?></button>
   </div>
 
   <details class="artikel" id="artikel-1" open>
@@ -52,7 +52,7 @@
       <svg class="artikel-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
     </summary>
     <div class="artikel-body" id="br-a1-body">
-      <div id="br-a1-text"></div>
+      <div id="br-a1-text"><?= rc045I18nParagraphs("baanreglement", "a1_body") ?></div>
     </div>
   </details>
 
@@ -63,6 +63,7 @@
       <svg class="artikel-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
     </summary>
     <div class="artikel-body" id="br-a2-body">
+      <?php $artikelTekst = rc045I18nParagraphs('baanreglement', 'a2_body'); if ($artikelTekst !== ''): echo $artikelTekst; else: ?>
       <div class="sub-artikel sub-artikel-no-divider">
         <div class="sub-artikel-title" data-i18n="a2.1.title"><?= rc045I18nText('a2.1.title', '2.1 Rijderspodium', '') ?></div>
         <p data-i18n="a2.1.p1"><?= rc045I18nText('a2.1.p1', 'Het is verboden voor niet-rijders zich op de baan te bevinden. Alleen rijders bevinden zich op de baan (rijderspodium). Aangewezen personen met een hesje mogen op de baan zijn in de rol van baanmeester. Kijkers dienen achter de draad te staan.', '') ?></p>
@@ -93,6 +94,7 @@
         <div class="sub-artikel-title" data-i18n="a2.7.title"><?= rc045I18nText('a2.7.title', '2.7 Verantwoordelijkheid gasten', '') ?></div>
         <p data-i18n="a2.7.p1"><?= rc045I18nText('a2.7.p1', 'Ieder lid is verantwoordelijk voor het gedrag en de acties van zijn/haar gasten en/of bezoekers.', '') ?></p>
       </div>
+      <?php endif; ?>
     </div>
   </details>
 
@@ -103,7 +105,9 @@
       <svg class="artikel-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
     </summary>
     <div class="artikel-body" id="br-a3-body">
+      <?php $artikelTekst = rc045I18nParagraphs('baanreglement', 'a3_body'); if ($artikelTekst !== ''): echo $artikelTekst; else: ?>
       <p data-i18n="a3.p1"><?= rc045I18nText('a3.p1', 'Een gastrijder moet zich altijd aanmelden bij een bestuurslid of sleuteldrager. De baanregels moeten worden besproken met de gastrijder. Ieder verenigingslid moet zorgdragen dat een gastrijder op de hoogte is van de geldende regels. Gastrijders krijgen het reglement.', '') ?></p>
+      <?php endif; ?>
     </div>
   </details>
 
@@ -114,8 +118,10 @@
       <svg class="artikel-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
     </summary>
     <div class="artikel-body" id="br-a4-body">
+      <?php $artikelTekst = rc045I18nParagraphs('baanreglement', 'a4_body'); if ($artikelTekst !== ''): echo $artikelTekst; else: ?>
       <p data-i18n="a4.p1"><?= rc045I18nText('a4.p1', 'De aangewezen baanmeester is herkenbaar door een oranje hesje en heeft op het moment dat hij op de baan staat de leiding. Dat wil zeggen dat alles wat hij zegt moet worden uitgevoerd. Het stil leggen van een race dient per direct opgevolgd te worden.', '') ?></p>
       <p data-i18n="a4.p2"><?= rc045I18nText('a4.p2', 'De baanmeester kan uit meerdere personen bestaan. Het is een roulerende taak en ieder lid zal zijn rol hierin nemen.', '') ?></p>
+      <?php endif; ?>
     </div>
   </details>
 
@@ -126,7 +132,9 @@
       <svg class="artikel-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
     </summary>
     <div class="artikel-body" id="br-a5-body">
+      <?php $artikelTekst = rc045I18nParagraphs('baanreglement', 'a5_body'); if ($artikelTekst !== ''): echo $artikelTekst; else: ?>
       <p data-i18n="a5.p1"><?= rc045I18nText('a5.p1', 'Nitro en benzine zijn niet toegestaan. Alleen elektrisch aangedreven voertuigen zijn welkom op ons terrein.', '') ?></p>
+      <?php endif; ?>
     </div>
   </details>
 
@@ -137,7 +145,9 @@
       <svg class="artikel-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
     </summary>
     <div class="artikel-body" id="br-a6-body">
+      <?php $artikelTekst = rc045I18nParagraphs('baanreglement', 'a6_body'); if ($artikelTekst !== ''): echo $artikelTekst; else: ?>
       <p data-i18n="a6.p1"><?= rc045I18nText('a6.p1', 'Het is verboden op en rond de baan verdovende middelen te gebruiken.', '') ?></p>
+      <?php endif; ?>
     </div>
   </details>
 
@@ -148,7 +158,9 @@
       <svg class="artikel-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
     </summary>
     <div class="artikel-body" id="br-a7-body">
+      <?php $artikelTekst = rc045I18nParagraphs('baanreglement', 'a7_body'); if ($artikelTekst !== ''): echo $artikelTekst; else: ?>
       <p data-i18n="a7.p1"><?= rc045I18nText('a7.p1', 'Het is niet toegestaan te roken of te drinken op de baan. Alcoholhoudende dranken zijn tijdens openingstijden verboden op het gehele terrein.', '') ?></p>
+      <?php endif; ?>
     </div>
   </details>
 
@@ -159,6 +171,7 @@
       <svg class="artikel-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
     </summary>
     <div class="artikel-body" id="br-a8-body">
+      <?php $artikelTekst = rc045I18nParagraphs('baanreglement', 'a8_body'); if ($artikelTekst !== ''): echo $artikelTekst; else: ?>
       <div class="sub-artikel sub-artikel-no-divider">
         <div class="sub-artikel-title" data-i18n="a8.1.title"><?= rc045I18nText('a8.1.title', '8.1 Terrein netjes houden', '') ?></div>
         <p data-i18n="a8.1.p1"><?= rc045I18nText('a8.1.p1', 'Ieder lid en gastrijder verplicht zich tot het opruimen en netjes houden van ons terrein. Zwerfafval moet worden voorkomen, waar nodig ruimen we dit met z\'n allen op. Afval doen we scheiden in de daarvoor aangewezen prullenbakken en zakken. De kantine wordt door iedereen opgeruimd en schoongemaakt.', '') ?></p>
@@ -167,6 +180,7 @@
         <div class="sub-artikel-title" data-i18n="a8.2.title"><?= rc045I18nText('a8.2.title', '8.2 Chemisch afval', '') ?></div>
         <p data-i18n="a8.2.p1"><?= rc045I18nText('a8.2.p1', 'Elke rijder is verplicht milieubelastende materialen mee naar huis te nemen en zelf in te leveren als chemisch afval (bv. een defecte accu).', '') ?></p>
       </div>
+      <?php endif; ?>
     </div>
   </details>
 
@@ -177,7 +191,9 @@
       <svg class="artikel-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
     </summary>
     <div class="artikel-body" id="br-a9-body">
+      <?php $artikelTekst = rc045I18nParagraphs('baanreglement', 'a9_body'); if ($artikelTekst !== ''): echo $artikelTekst; else: ?>
       <p data-i18n="a9.p1"><?= rc045I18nText('a9.p1', 'Bij het betreden van het RC045-terrein stem je in met het delen van foto\'s en video\'s op social media.', '') ?></p>
+      <?php endif; ?>
     </div>
   </details>
 
@@ -188,7 +204,9 @@
       <svg class="artikel-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
     </summary>
     <div class="artikel-body" id="br-a10-body">
+      <?php $artikelTekst = rc045I18nParagraphs('baanreglement', 'a10_body'); if ($artikelTekst !== ''): echo $artikelTekst; else: ?>
       <p data-i18n="a10.p1"><?= rc045I18nText('a10.p1', 'Indien er een geschil ontstaat over bovengenoemde regels moet dit met het bestuur worden besproken. Een uitspraak van het bestuur is bindend en niet discutabel. Eventuele wijzigingen worden gecommuniceerd via de nieuwsbrief of in een ALV.', '') ?></p>
+      <?php endif; ?>
     </div>
   </details>
 
@@ -199,12 +217,6 @@
 <script src="site-i18n.js?v=<?= rc045CssVersion('site-i18n.js') ?>"></script>
   <script>
 const i18n = <?= rc045I18nJson() ?>;
-
-  
-
-  Object.assign(i18n.nl, {'articles.expand':'Alles uitklappen','articles.collapse':'Alles inklappen'});
-  Object.assign(i18n.en, {'articles.expand':'Expand all','articles.collapse':'Collapse all'});
-  Object.assign(i18n.de, {'articles.expand':'Alle ausklappen','articles.collapse':'Alle einklappen'});
   let currentLang = getInitialLang();
 
   const artikelen = [...document.querySelectorAll('details.artikel')];
