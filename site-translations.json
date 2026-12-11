@@ -155,7 +155,8 @@
       "status.animo": "Open bij voldoende animo",
       "status.animo.members": "Open voor leden bij voldoende animo",
       "status.unknown": "Openingstijden nog niet bekend",
-      "meta.description": "RC045 – Bashers of the South: een gezellige vereniging in Zuid-Limburg voor liefhebbers van elektrisch aangedreven, radiografisch bestuurbare auto's. Voor beginners en ervaren hobbyisten, jong en oud."
+      "meta.description": "RC045 – Bashers of the South: een gezellige vereniging in Zuid-Limburg voor liefhebbers van elektrisch aangedreven, radiografisch bestuurbare auto's. Voor beginners en ervaren hobbyisten, jong en oud.",
+      "skip.main": "Naar hoofdinhoud"
     },
     "en": {
       "nav.about": "About us",
@@ -312,7 +313,8 @@
       "status.animo": "Open if enough people turn up",
       "status.animo.members": "Open for members if enough people turn up",
       "status.unknown": "Opening hours not yet announced",
-      "meta.description": "RC045 – Bashers of the South: a friendly club in South Limburg for fans of electric radio controlled cars. For beginners and experienced hobbyists, young and old."
+      "meta.description": "RC045 – Bashers of the South: a friendly club in South Limburg for fans of electric radio controlled cars. For beginners and experienced hobbyists, young and old.",
+      "skip.main": "Skip to main content"
     },
     "de": {
       "nav.about": "Über uns",
@@ -469,7 +471,8 @@
       "status.animo": "Geöffnet bei genügend Andrang",
       "status.animo.members": "Für Mitglieder geöffnet bei genügend Andrang",
       "status.unknown": "Öffnungszeiten noch nicht bekannt",
-      "meta.description": "RC045 – Bashers of the South: ein geselliger Verein in Süd-Limburg für Freunde elektrisch angetriebener, ferngesteuerter Autos. Für Anfänger und erfahrene Hobbyisten, jung und alt."
+      "meta.description": "RC045 – Bashers of the South: ein geselliger Verein in Süd-Limburg für Freunde elektrisch angetriebener, ferngesteuerter Autos. Für Anfänger und erfahrene Hobbyisten, jung und alt.",
+      "skip.main": "Zum Hauptinhalt"
     }
   },
   "aanmelden": {
@@ -552,7 +555,8 @@
       "contrib.totaal": "Totaal over te maken",
       "contrib.volledig": "Contributie {jaarnext}",
       "contrib.niet_overmaken": "nog niet over te maken",
-      "contrib.nu_overmaken": "nu over te maken"
+      "contrib.nu_overmaken": "nu over te maken",
+      "skip.main": "Naar hoofdinhoud"
     },
     "en": {
       "nav.about": "About us",
@@ -633,7 +637,8 @@
       "contrib.totaal": "Total to transfer",
       "contrib.volledig": "Membership fee {jaarnext}",
       "contrib.niet_overmaken": "not due yet",
-      "contrib.nu_overmaken": "due now"
+      "contrib.nu_overmaken": "due now",
+      "skip.main": "Skip to main content"
     },
     "de": {
       "nav.about": "Über uns",
@@ -714,7 +719,8 @@
       "contrib.totaal": "Gesamt zu überweisen",
       "contrib.volledig": "Mitgliedsbeitrag {jaarnext}",
       "contrib.niet_overmaken": "noch nicht fällig",
-      "contrib.nu_overmaken": "jetzt fällig"
+      "contrib.nu_overmaken": "jetzt fällig",
+      "skip.main": "Zum Hauptinhalt"
     }
   },
   "ontstaan": {
@@ -749,7 +755,8 @@
       "story.p6": "In 2022 kregen we de mogelijkheid om een mooi stukje terrein in Eygelshoven te huren. Na heel hard ploeteren konden we daar eindelijk onze RC-baan realiseren.",
       "story.p7": "Nog steeds voegen we optimalisaties en veranderingen door aan onze baan, het is nooit af.",
       "photos.title": "Foto's door de jaren heen",
-      "photo.placeholder": "Foto volgt"
+      "photo.placeholder": "Foto volgt",
+      "skip.main": "Naar hoofdinhoud"
     },
     "en": {
       "nav.about": "About us",
@@ -782,7 +789,8 @@
       "story.p6": "In 2022 we got the opportunity to rent a beautiful piece of land in Eygelshoven. After a lot of hard work, we were finally able to build our RC track there.",
       "story.p7": "We are still adding improvements and changes to our track, it is never truly finished.",
       "photos.title": "Photos through the years",
-      "photo.placeholder": "Photo coming soon"
+      "photo.placeholder": "Photo coming soon",
+      "skip.main": "Skip to main content"
     },
     "de": {
       "nav.about": "Über uns",
@@ -815,7 +823,8 @@
       "story.p6": "Im Jahr 2022 bekamen wir die Möglichkeit, ein schönes Stück Gelände in Eygelshoven zu mieten. Nach harter Arbeit konnten wir dort endlich unsere RC-Strecke verwirklichen.",
       "story.p7": "Wir fügen unserer Strecke noch immer Verbesserungen und Änderungen hinzu, sie ist nie wirklich fertig.",
       "photos.title": "Fotos im Laufe der Jahre",
-      "photo.placeholder": "Foto folgt"
+      "photo.placeholder": "Foto folgt",
+      "skip.main": "Zum Hauptinhalt"
     }
   },
   "baanreglement": {
@@ -885,7 +894,10 @@
       "a9.title": "AVG",
       "a9.p1": "Bij het betreden van het RC045-terrein stem je in met het delen van foto's en video's op social media.",
       "a10.title": "Het bestuur",
-      "a10.p1": "Indien er een geschil ontstaat over bovengenoemde regels moet dit met het bestuur worden besproken. Een uitspraak van het bestuur is bindend en niet discutabel. Eventuele wijzigingen worden gecommuniceerd via de nieuwsbrief of in een ALV."
+      "a10.p1": "Indien er een geschil ontstaat over bovengenoemde regels moet dit met het bestuur worden besproken. Een uitspraak van het bestuur is bindend en niet discutabel. Eventuele wijzigingen worden gecommuniceerd via de nieuwsbrief of in een ALV.",
+      "articles.expand": "Alles uitklappen",
+      "articles.collapse": "Alles inklappen",
+      "skip.main": "Naar hoofdinhoud"
     },
     "en": {
       "nav.about": "About us",
@@ -953,7 +965,10 @@
       "a9.title": "GDPR",
       "a9.p1": "By entering the RC045 grounds, you consent to the sharing of photos and videos on social media.",
       "a10.title": "The Board",
-      "a10.p1": "If a dispute arises regarding the above rules, it must be discussed with the board. A decision by the board is binding and not open to discussion. Any changes will be communicated via the newsletter or at a general meeting."
+      "a10.p1": "If a dispute arises regarding the above rules, it must be discussed with the board. A decision by the board is binding and not open to discussion. Any changes will be communicated via the newsletter or at a general meeting.",
+      "articles.expand": "Expand all",
+      "articles.collapse": "Collapse all",
+      "skip.main": "Skip to main content"
     },
     "de": {
       "nav.about": "Über uns",
@@ -1021,7 +1036,10 @@
       "a9.title": "DSGVO",
       "a9.p1": "Mit dem Betreten des RC045-Geländes stimmst du der Veröffentlichung von Fotos und Videos in sozialen Medien zu.",
       "a10.title": "Der Vorstand",
-      "a10.p1": "Wenn ein Streit über die oben genannten Regeln entsteht, muss dieser mit dem Vorstand besprochen werden. Eine Entscheidung des Vorstands ist bindend und nicht diskutierbar. Etwaige Änderungen werden über den Newsletter oder in einer Hauptversammlung kommuniziert."
+      "a10.p1": "Wenn ein Streit über die oben genannten Regeln entsteht, muss dieser mit dem Vorstand besprochen werden. Eine Entscheidung des Vorstands ist bindend und nicht diskutierbar. Etwaige Änderungen werden über den Newsletter oder in einer Hauptversammlung kommuniziert.",
+      "articles.expand": "Alle ausklappen",
+      "articles.collapse": "Alle einklappen",
+      "skip.main": "Zum Hauptinhalt"
     }
   },
   "media": {
@@ -1047,7 +1065,8 @@
       "footer.sponsor": "Sponsoring",
       "footer.sponsors.title": "Met dank aan onze sponsoren",
       "footer.credit": "Website door",
-      "guest.tag": "Gastrijden"
+      "guest.tag": "Gastrijden",
+      "skip.main": "Naar hoofdinhoud"
     },
     "en": {
       "nav.about": "About us",
@@ -1071,7 +1090,8 @@
       "footer.sponsor": "Sponsorship",
       "footer.sponsors.title": "With thanks to our sponsors",
       "footer.credit": "Website by",
-      "guest.tag": "Guest riding"
+      "guest.tag": "Guest riding",
+      "skip.main": "Skip to main content"
     },
     "de": {
       "nav.about": "Über uns",
@@ -1095,7 +1115,8 @@
       "footer.sponsor": "Sponsoring",
       "footer.sponsors.title": "Mit Dank an unsere Sponsoren",
       "footer.credit": "Website von",
-      "guest.tag": "Gastfahren"
+      "guest.tag": "Gastfahren",
+      "skip.main": "Zum Hauptinhalt"
     }
   },
   "fotoboek": {
@@ -1125,7 +1146,8 @@
       "footer.sponsor": "Sponsoring",
       "footer.sponsors.title": "Met dank aan onze sponsoren",
       "footer.credit": "Website door",
-      "guest.tag": "Gastrijden"
+      "guest.tag": "Gastrijden",
+      "skip.main": "Naar hoofdinhoud"
     },
     "en": {
       "nav.about": "About us",
@@ -1153,7 +1175,8 @@
       "footer.sponsor": "Sponsorship",
       "footer.sponsors.title": "With thanks to our sponsors",
       "footer.credit": "Website by",
-      "guest.tag": "Guest riding"
+      "guest.tag": "Guest riding",
+      "skip.main": "Skip to main content"
     },
     "de": {
       "nav.about": "Über uns",
@@ -1181,7 +1204,8 @@
       "footer.sponsor": "Sponsoring",
       "footer.sponsors.title": "Mit Dank an unsere Sponsoren",
       "footer.credit": "Website von",
-      "guest.tag": "Gastfahren"
+      "guest.tag": "Gastfahren",
+      "skip.main": "Zum Hauptinhalt"
     }
   },
   "bedankt": {
@@ -1226,7 +1250,8 @@
       "footer.rules": "Baanreglement",
       "footer.sponsor": "Sponsoring",
       "footer.credit": "Website door",
-      "footer.sponsors.title": "Met dank aan onze sponsoren"
+      "footer.sponsors.title": "Met dank aan onze sponsoren",
+      "skip.main": "Naar hoofdinhoud"
     },
     "en": {
       "dec.now": "When joining in December, the registration fee and the full membership fee for the following year are due immediately.",
@@ -1269,7 +1294,8 @@
       "footer.rules": "Track regulations",
       "footer.sponsor": "Sponsorship",
       "footer.credit": "Website by",
-      "footer.sponsors.title": "With thanks to our sponsors"
+      "footer.sponsors.title": "With thanks to our sponsors",
+      "skip.main": "Skip to main content"
     },
     "de": {
       "dec.now": "Bei einer Anmeldung im Dezember sind die Anmeldegebühr und der volle Mitgliedsbeitrag für das Folgejahr sofort fällig.",
@@ -1312,7 +1338,8 @@
       "footer.rules": "Streckenreglement",
       "footer.sponsor": "Sponsoring",
       "footer.credit": "Website von",
-      "footer.sponsors.title": "Mit Dank an unsere Sponsoren"
+      "footer.sponsors.title": "Mit Dank an unsere Sponsoren",
+      "skip.main": "Zum Hauptinhalt"
     }
   }
 }
