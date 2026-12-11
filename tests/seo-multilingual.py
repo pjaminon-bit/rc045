@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""Verify the HTML received by crawlers, without executing JavaScript."""
+from html.parser import HTMLParser
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+from urllib.parse import urljoin
+
+ROOT = Path(__file__).resolve().parents[1]
+PAGES = ("index", "aanmelden", "ontstaan", "baanreglement", "media", "fotoboek", "bedankt")
+LANGS = ("nl", "en", "de")
+BASE = "https://rc045.nl/"
+CHECKS = {
+    "index": ("hp-hero-intro", "hero.intro"),
+    "aanmelden": ("am-hero-title", "hero.title"),
+    "ontstaan": ("ont-hero-sub", "hero.sub"),
+    "baanreglement": ("br-hero-sub", "hero.sub"),
+    "media": ("mt-hero-sub", "hero.sub"),
+    "fotoboek": ("ft-hero-sub", "hero.sub"),
+    "bedankt": ("bd-title", "general.title"),
+}
+
+
+class Html(HTMLParser):
+    def __init__(self, source):
+        super().__init__(convert_charrefs=True)
+        self.tags = {}
+        self.text = {}
+        self.lang = None
+        self.links = []
+        self.stack = []
+        self.feed(source)
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        ident = attrs.get("id")
+        if ident:
+            self.tags[ident] = attrs
+        if tag == "html":
+            self.lang = attrs.get("lang")
+        if tag == "a":
+            self.links.append(attrs)
+        if tag not in ("area", "base", "br", "col", "embed", "hr", "img",
+                       "input", "link", "meta", "param", "source", "track", "wbr"):
+            self.stack.append((tag, ident))
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if self.stack and self.stack[-1][0] == tag:
+            self.stack.pop()
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i][0] == tag:
+                del self.stack[i:]
+                return
+
+    def handle_data(self, data):
+        if any(tag in ("script", "style") for tag, _ in self.stack):
+            return
+        for _, ident in self.stack:
+            if ident:
+                self.text[ident] = self.text.get(ident, "") + data
+
+    def value(self, ident):
+        return " ".join(self.text.get(ident, "").split())
+
+
+class MultilingualSEO(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix="rc045-multilingual-")
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        dependencies = ("seo-head.php", "site-translations.php", "site-translations.json",
+                        "site-css-version.php", "site-contact.php", "paneel-hulp.php",
+                        "data-slot.php", "standby.php", "site-nav.php", "site-footer.php")
+        for file in (*dependencies, *(p + ".php" for p in PAGES)):
+            shutil.copyfile(ROOT / file, self.root / file)
+        (self.root / "data").mkdir()
+        self.dictionaries = json.loads((self.root / "site-translations.json").read_text())
+
+    def render(self, page, lang):
+        command = (
+            '$_GET = $argv[2] === "bare" ? [] : ["lang" => $argv[2]]; '
+            '$_SERVER["REQUEST_METHOD"] = "GET"; '
+            '$_SERVER["REQUEST_URI"] = "/" . $argv[1] . ".php"; '
+            'require $argv[1] . ".php";'
+        )
+        result = subprocess.run(
+            ["php", "-d", "display_errors=stderr", "-r", command, "--", page, lang],
+            cwd=self.root, capture_output=True, text=True, check=True
+        )
+        self.assertEqual(result.stderr, "", f"{page}/{lang}: PHP warnings")
+        return Html(result.stdout), result.stdout
+
+    def test_dictionary_keys_and_raw_html(self):
+        self.assertEqual(set(self.dictionaries), set(PAGES))
+        for page in PAGES:
+            d = self.dictionaries[page]
+            self.assertEqual(set(d["nl"]), set(d["en"]))
+            self.assertEqual(set(d["nl"]), set(d["de"]))
+            for lang in LANGS:
+                with self.subTest(page=page, lang=lang):
+                    doc, source = self.render(page, lang)
+                    self.assertEqual(doc.lang, lang)
+                    ident, key = CHECKS[page]
+                    self.assertEqual(doc.value(ident), " ".join(d[lang][key].split()))
+                    self.assertEqual(doc.value("nav-about"), d[lang]["nav.about"])
+                    self.assertEqual(doc.value("nav-join"), d[lang]["nav.join"])
+                    self.assertEqual(doc.value("footer-brand-text"), d[lang]["footer.brand"])
+                    current_path = "" if page == "index" else page + ".html"
+                    current_url = BASE + current_path
+                    switch = [a for a in doc.links if "lang-flag" in a.get("class", "").split()]
+                    self.assertEqual(len(switch), 3)
+                    self.assertEqual(
+                        {a["data-code"].lower(): urljoin(current_url, a["href"]) for a in switch},
+                        {l: current_url + ("" if l == "nl" else "?lang=" + l) for l in LANGS}
+                    )
+                    self.assertEqual([a["data-code"].lower() for a in switch
+                                      if a.get("aria-current") == "page"], [lang])
+                    suffix = "" if lang == "nl" else "?lang=" + lang
+                    self.assertEqual(urljoin(current_url, doc.tags["nav-join"]["href"]),
+                                     BASE + "aanmelden.html" + suffix)
+                    self.assertEqual(urljoin(current_url, doc.tags["footer-link-origin"]["href"]),
+                                     BASE + "ontstaan.html" + suffix)
+                    self.assertIn("site-i18n.js?", source)
+        for lang in ("bare", "unknown"):
+            doc, _ = self.render("index", lang)
+            self.assertEqual(doc.lang, "nl")
+            self.assertEqual(doc.value("nav-about"), self.dictionaries["index"]["nl"]["nav.about"])
+
+    def test_cms_override_and_safe_fallback(self):
+        data = self.root / "data"
+        (data / "homepage.json").write_text(json.dumps({
+            "about_title": {"nl": "Fictieve titel <test>", "en": "Fixture heading", "de": ""},
+            "nav_about": {"nl": "Fictief menu", "en": "Fixture menu", "de": "Testmenü"},
+        }))
+        (data / "ontstaan.json").write_text(json.dumps({
+            "hero_sub": {"nl": "Fictief verhaal", "en": "Fixture story", "de": ""}
+        }))
+        (data / "baanreglement.json").write_text(json.dumps({
+            "a1_body": {"nl": "Fictieve openingstijden", "de": "Testzeiten\n\nZweiter Absatz"},
+            "a2_body": {"nl": "Fictieve regel", "en": "Fixture rule <script>alert(1)</script>"}
+        }))
+        doc, source = self.render("index", "de")
+        self.assertEqual(doc.value("hp-about-title"), "Fictieve titel <test>")
+        self.assertIn("Fictieve titel &lt;test&gt;", source)
+        self.assertEqual(doc.value("nav-about"), "Testmenü")
+        doc, _ = self.render("index", "en")
+        self.assertEqual(doc.value("hp-about-title"), "Fixture heading")
+        doc, _ = self.render("ontstaan", "de")
+        self.assertEqual(doc.value("ont-hero-sub"), "Fictief verhaal")
+        self.assertEqual(doc.value("nav-about"), "Testmenü")
+        doc, source = self.render("baanreglement", "en")
+        self.assertIn("Fixture rule <script>alert(1)</script>", doc.value("br-a2-body"))
+        self.assertNotIn("<script>alert(1)</script>", source)
+        doc, _ = self.render("baanreglement", "de")
+        self.assertIn("Testzeiten", doc.value("br-a1-text"))
+        self.assertIn("Zweiter Absatz", doc.value("br-a1-text"))
+        self.assertEqual(doc.value("br-a2-body"), "Fictieve regel")
+
+    def test_pricing_notes_and_annual_tokens(self):
+        for lang in LANGS:
+            doc, source = self.render("index", lang)
+            self.assertIn("bestuur@rc045.nl", doc.value("hp-guest-notes"))
+            self.assertIn("mailto:bestuur@rc045.nl", source)
+            self.assertTrue(doc.value("hp-member-notes"))
+            _, registration = self.render("aanmelden", lang)
+            # Inline JS still contains template tokens; only the initial visible
+            # form (before the script) should have had them replaced.
+            initial_html = registration.split('<script src="site-i18n.js', 1)[0]
+            self.assertNotIn("{betaaljaren}", initial_html)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
