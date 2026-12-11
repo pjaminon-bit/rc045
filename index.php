@@ -62,7 +62,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
         async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
-<a href="#main-content" class="skip-link">Naar hoofdinhoud</a>
+<a href="#main-content" class="skip-link" data-i18n="skip.main"><?= rc045I18nText("skip.main", "Naar hoofdinhoud") ?></a>
 
 <!-- ===== LIGHTBOX ===== -->
 <dialog class="lightbox" id="lightbox" aria-label="Foto bekijken">
@@ -244,19 +244,13 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
         <div class="pricing-details-item">
           <h4 data-i18n="pricing.visit"><?= rc045I18nText('pricing.visit', 'Een dag kennismaken', '') ?></h4>
           <p id="hp-guest-text" data-i18n="guest.text"><?= rc045I18nText('guest.text', 'Rij een hele dag mee op onze baan zonder lidmaatschap. Check onze openingstijden en kom gewoon langs, meld je wel even bij een (bestuurs)lid als je er bent!', 'hp-guest-text') ?></p>
-          <ul class="price-notes" id="hp-guest-notes">
-            <li>Kom je met 4 of meer personen? Meld je dan van te voren via het <a href="#contact">contactformulier</a> of <a href="mailto:bestuur@rc045.nl">bestuur@rc045.nl</a></li>
-            <li>Begeleiding door ouder/verzorger verplicht voor -16 jaar.</li>
-            <li>Tijdens besloten- of ledenevenementen is gastrijden niet mogelijk.</li>
-          </ul>
+          <ul class="price-notes" id="hp-guest-notes"><?= rc045I18nNotes('guest_note', 'guest.notes') ?></ul>
           <a href="#contact" class="btn pricing-guest-action" id="hp-guest-btn" data-i18n="guest.btn"><?= rc045I18nText('guest.btn', 'Stuur ons een berichtje', 'hp-guest-btn') ?></a>
         </div>
         <div class="pricing-details-item pricing-member">
           <h4 data-i18n="pricing.join"><?= rc045I18nText('pricing.join', 'Het hele jaar rijden', '') ?></h4>
           <p id="hp-member-text" data-i18n="member.text"><?= rc045I18nText('member.text', 'Onbeperkt rijden op alle banen, toegang tot de groepsapp, kennis delen met medehobbyisten en altijd iemand om je mee te helpen.', 'hp-member-text') ?></p>
-          <ul class="price-notes" id="hp-member-notes">
-            <li>Contributie pro-rata: je betaalt alleen voor de resterende maanden van het jaar.</li>
-          </ul>
+          <ul class="price-notes" id="hp-member-notes"><?= rc045I18nNotes('member_note', 'member.notes') ?></ul>
           <a href="<?= rc045I18nHref('aanmelden.html') ?>" class="btn btn-primary" id="hp-member-btn" data-i18n="member.btn"><?= rc045I18nText('member.btn', 'Lid worden!', 'hp-member-btn') ?></a>
         </div>
       </div>
