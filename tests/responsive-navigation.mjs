@@ -153,6 +153,10 @@ for(const width of widths){
     assert.equal(hoursType.styles[2].numerals,'tabular-nums');
     assert.ok(Math.abs(hoursType.rightEdges[0]-hoursType.rightEdges[1])<=1 && Math.abs(hoursType.rightEdges[2]-hoursType.rightEdges[3])<=1,'Tijden rechts uitgelijnd bij '+width+'px');
     assert.ok(hoursType.overflow.every(n=>n<=1),'Geen overflow in openingstijden '+width+'px');
+    const leaders=await evaluate(`(()=>['#info-sat-value','#info-sun-value','#hours-wed-row','#hours-sat-row','#hours-sun-row'].map(selector=>{const row=document.querySelector(selector),cell=row.querySelector('.hours-day-cell'),time=row.querySelector('.info-time,.hours-time'),leader=getComputedStyle(cell,'::after');return {style:leader.borderTopStyle,thickness:leader.borderTopWidth,opacity:leader.opacity,ordered:cell.getBoundingClientRect().right<=time.getBoundingClientRect().left+1}}))()`);
+    for(const leader of leaders){
+      assert.deepEqual(leader,{style:'dotted',thickness:'1px',opacity:'0.4',ordered:true},'Subtiele verbindingslijn zonder overlap '+width+'px');
+    }
     assert.equal(info.stacked,width<=900,'Infobalk responsive bij '+width+'px');
     assert.ok(await evaluate("!!document.querySelector('#status-indicator[role=status]') && !!document.querySelector('.feature-card-icon svg.rc045-ui-icon') && !!document.querySelector('#weather-icon svg.rc045-ui-icon')"),'Baanstatus en SVG-interface-iconen zichtbaar');
     assert.equal(await evaluate("document.querySelectorAll('#lidmaatschap .section-header .section-label, #nieuws .section-header .section-label').length"),0,'Geen dubbele sectielabels bij nieuws en lidmaatschap');
@@ -456,6 +460,8 @@ if (!diagnostic) {
           assert.notEqual(row.styles[0][4],row.styles[1][4],'Toegang visueel onderscheiden');
         }
         assert.deepEqual(presentation[0].styles,presentation[1].styles,'Gelijke labels boven en onder');
+        const leaders=await evaluate(`(()=>['#info-sun-value','#hours-sun-row'].map(selector=>{const row=document.querySelector(selector),cell=row.querySelector('.hours-day-cell'),time=row.querySelector('.info-time,.hours-time'),leader=getComputedStyle(cell,'::after');return {style:leader.borderTopStyle,opacity:leader.opacity,ordered:cell.getBoundingClientRect().right<=time.getBoundingClientRect().left+1}}))()`);
+        for(const leader of leaders) assert.deepEqual(leader,{style:'dotted',opacity:'0.4',ordered:true},'Verbindingslijn bij eenmalige blokken '+lang+'/'+theme+'/'+width);
       }
     }
   }

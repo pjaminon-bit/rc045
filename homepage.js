@@ -1059,9 +1059,12 @@
       dag.className = 'hours-day';
       dag.textContent = t['hours.' + dagSleutel];
       var dagGroep = document.createElement('span');
-       dagGroep.className = 'hours-day-group';
-       dagGroep.appendChild(dag);
-       el.appendChild(dagGroep);
+      dagGroep.className = 'hours-day-group';
+      dagGroep.appendChild(dag);
+      var dagCel = document.createElement('span');
+      dagCel.className = 'hours-day-cell';
+      dagCel.appendChild(dagGroep);
+      el.appendChild(dagCel);
       var tijd = document.createElement('span');
       tijd.className = 'info-time';
       tijd.textContent = tijdTekst;
