@@ -105,6 +105,12 @@ function rc045Tijdblokken($waarden, $dag, $nu = null) {
   return $afwijking['blokken'] ?? [];
 }
 
+function rc045TijdblokkenDatumHtml($waarden, $dag) {
+  if (!rc045Tijdblokken($waarden, $dag)) return '';
+  $datum = $waarden['tijdblokken']['datum'];
+  return '<small class="hours-block-date">' . htmlspecialchars(substr($datum, 8, 2) . '-' . substr($datum, 5, 2)) . '</small>';
+}
+
 function rc045TijdblokkenHtml($waarden, $dag) {
   $blokken = rc045Tijdblokken($waarden, $dag);
   if (!$blokken) return htmlspecialchars(rc045ContactTijd($waarden));
@@ -114,9 +120,10 @@ function rc045TijdblokkenHtml($waarden, $dag) {
     'de' => ['open' => 'Alle', 'leden' => 'Nur für Mitglieder'],
   ];
   $taal = function_exists('rc045Taal') ? rc045Taal() : 'nl';
-  $html = '<small class="hours-block-date">' . htmlspecialchars(substr($waarden['tijdblokken']['datum'], 8, 2) . '-' . substr($waarden['tijdblokken']['datum'], 5, 2)) . '</small>';
+  $html = '';
   foreach ($blokken as $blok) {
-    $html .= '<span class="hours-block"><span>' . htmlspecialchars(rc045ContactTijd($blok)) . '</span><small>' . htmlspecialchars(($labels[$taal] ?? $labels['nl'])[$blok['status']]) . '</small></span>';
+    $toegang = $blok['status'] === 'leden' ? 'is-leden' : 'is-openbaar';
+    $html .= '<span class="hours-block"><span>' . htmlspecialchars(rc045ContactTijd($blok)) . '</span><small class="hours-access ' . $toegang . '">' . htmlspecialchars(($labels[$taal] ?? $labels['nl'])[$blok['status']]) . '</small></span>';
   }
   return $html;
 }
