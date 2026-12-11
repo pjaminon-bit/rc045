@@ -30,21 +30,21 @@
 <div class="page-hero-bg" id="hero-bg"></div>
 <div class="page-hero-gradient"></div>
 <div class="page-hero-content">
-<h1 data-i18n="hero.title">Het ontstaan van RC045</h1>
-<p id="ont-hero-sub" data-i18n="hero.sub">Van een vakantie met vrienden tot een bloeiende vereniging, dit is ons verhaal.</p>
+<h1 data-i18n="hero.title"><?= rc045I18nText('hero.title', 'Het ontstaan van RC045', '') ?></h1>
+<p id="ont-hero-sub" data-i18n="hero.sub"><?= rc045I18nText('hero.sub', 'Van een vakantie met vrienden tot een bloeiende vereniging, dit is ons verhaal.', 'ont-hero-sub') ?></p>
 </div>
 </div>
 <main class="main" id="main-content">
 <div class="story-card">
-<p id="ont-story-p1" data-i18n="story.p1">In 2020 zijn wij met een groep vrienden op vakantie geweest waarbij ook enkele RC-auto's werden meegenomen. Het RC-virus werd hier al snel overgedragen en kort na deze vakantie had één ieder al snel één of meerdere RC-auto's aangeschaft.</p>
-<p id="ont-story-p2" data-i18n="story.p2">Tijdens de zoektocht naar een locatie om te kunnen rijden kwamen wij al snel uit op het grasveld bij sportpark Strijthagen (naast het MTB parcours). Al snel bleek dat hier meer hobbyisten met hun RC-auto hun rondje kwamen rijden.</p>
-<p id="ont-story-p3" data-i18n="story.p3">Dit groeide al snel uit tot een wekelijkse samenkomst op zondag, en de groep hobbyisten én toeschouwers werd steeds groter.</p>
-<p id="ont-story-p4" data-i18n="story.p4">We kregen ook steeds meer aandacht van de media, o.a. RTV Parkstad, Omroep Landgraaf en L1 hebben ons één of meerdere keren bezocht en hebben eraan meegeholpen dat onze activiteiten steeds meer bekendheid kregen.</p>
-<p id="ont-story-p5" data-i18n="story.p5">Door de steeds groter wordende belangstelling en omdat wij één en ander op een goede, gezellige en veilige manier wilden faciliteren hebben wij al snel onze vereniging RC045 opgericht.</p>
-<p id="ont-story-p6" data-i18n="story.p6">In 2022 kregen we de mogelijkheid om een mooi stukje terrein in Eygelshoven te huren. Na heel hard ploeteren konden we daar eindelijk onze RC-baan realiseren.</p>
-<p id="ont-story-p7" data-i18n="story.p7">Nog steeds voegen we optimalisaties en veranderingen door aan onze baan, het is nooit af.</p>
+<p id="ont-story-p1" data-i18n="story.p1"><?= rc045I18nText('story.p1', 'In 2020 zijn wij met een groep vrienden op vakantie geweest waarbij ook enkele RC-auto\'s werden meegenomen. Het RC-virus werd hier al snel overgedragen en kort na deze vakantie had één ieder al snel één of meerdere RC-auto\'s aangeschaft.', 'ont-story-p1') ?></p>
+<p id="ont-story-p2" data-i18n="story.p2"><?= rc045I18nText('story.p2', 'Tijdens de zoektocht naar een locatie om te kunnen rijden kwamen wij al snel uit op het grasveld bij sportpark Strijthagen (naast het MTB parcours). Al snel bleek dat hier meer hobbyisten met hun RC-auto hun rondje kwamen rijden.', 'ont-story-p2') ?></p>
+<p id="ont-story-p3" data-i18n="story.p3"><?= rc045I18nText('story.p3', 'Dit groeide al snel uit tot een wekelijkse samenkomst op zondag, en de groep hobbyisten én toeschouwers werd steeds groter.', 'ont-story-p3') ?></p>
+<p id="ont-story-p4" data-i18n="story.p4"><?= rc045I18nText('story.p4', 'We kregen ook steeds meer aandacht van de media, o.a. RTV Parkstad, Omroep Landgraaf en L1 hebben ons één of meerdere keren bezocht en hebben eraan meegeholpen dat onze activiteiten steeds meer bekendheid kregen.', 'ont-story-p4') ?></p>
+<p id="ont-story-p5" data-i18n="story.p5"><?= rc045I18nText('story.p5', 'Door de steeds groter wordende belangstelling en omdat wij één en ander op een goede, gezellige en veilige manier wilden faciliteren hebben wij al snel onze vereniging RC045 opgericht.', 'ont-story-p5') ?></p>
+<p id="ont-story-p6" data-i18n="story.p6"><?= rc045I18nText('story.p6', 'In 2022 kregen we de mogelijkheid om een mooi stukje terrein in Eygelshoven te huren. Na heel hard ploeteren konden we daar eindelijk onze RC-baan realiseren.', 'ont-story-p6') ?></p>
+<p id="ont-story-p7" data-i18n="story.p7"><?= rc045I18nText('story.p7', 'Nog steeds voegen we optimalisaties en veranderingen door aan onze baan, het is nooit af.', 'ont-story-p7') ?></p>
 </div>
-<h2 class="photos-title" data-i18n="photos.title">Foto's door de jaren heen</h2>
+<h2 class="photos-title" data-i18n="photos.title"><?= rc045I18nText('photos.title', 'Foto\'s door de jaren heen', '') ?></h2>
 <div class="ontstaan-grid">
 <button type="button" class="ontstaan-photo-wrap tall lightbox-trigger" aria-haspopup="dialog">
 <img width="1024" height="768" src="images/basherbaaneersteaanleg.jpg" alt="Eerste aanleg van de RC045 baan" class="ontstaan-photo" loading="lazy" decoding="async">
@@ -71,68 +71,7 @@
 <?php require __DIR__ . '/site-footer.php'; ?>
 <script src="site-i18n.js?v=<?= rc045CssVersion('site-i18n.js') ?>"></script>
   <script>
-const i18n = {
-nl: {
-'nav.about': 'Over ons', 'nav.membership': 'Lidmaatschap', 'nav.track': 'De baan',
-'nav.location': 'Locatie', 'nav.photobook': 'Fotoboek', 'nav.contact': 'Contact', 'nav.join': 'Lid worden',
-'footer.brand': 'Een gezellige vereniging voor liefhebbers van elektrisch aangedreven RC-auto\'s in de regio Zuid-Limburg. Voor beginners én ervaren rijders.',
-'footer.nav': 'Navigatie', 'footer.origin': 'Het ontstaan', 'footer.media': 'Media', 'footer.photobook': 'Fotoboek', 'footer.calendar': 'Activiteitenkalender', 'footer.join': 'Meedoen',
-'footer.become': 'Lid worden', 'footer.rules': 'Baanreglement', 'footer.sponsor': 'Sponsoring',
-'footer.sponsors.title': 'Met dank aan onze sponsoren',
-'footer.credit': 'Website door',
-'guest.tag': 'Gastrijden',
-'hero.title': 'Het ontstaan van RC045',
-'hero.sub': 'Van een vakantie met vrienden tot een bloeiende vereniging, dit is ons verhaal.',
-'story.p1': 'In 2020 zijn wij met een groep vrienden op vakantie geweest waarbij ook enkele RC-auto\'s werden meegenomen. Het RC-virus werd hier al snel overgedragen en kort na deze vakantie had één ieder al snel één of meerdere RC-auto\'s aangeschaft.',
-'story.p2': 'Tijdens de zoektocht naar een locatie om te kunnen rijden kwamen wij al snel uit op het grasveld bij sportpark Strijthagen (naast het MTB parcours). Al snel bleek dat hier meer hobbyisten met hun RC-auto hun rondje kwamen rijden.',
-'story.p3': 'Dit groeide al snel uit tot een wekelijkse samenkomst op zondag, en de groep hobbyisten én toeschouwers werd steeds groter.',
-'story.p4': 'We kregen ook steeds meer aandacht van de media, o.a. RTV Parkstad, Omroep Landgraaf en L1 hebben ons één of meerdere keren bezocht en hebben eraan meegeholpen dat onze activiteiten steeds meer bekendheid kregen.',
-'story.p5': 'Door de steeds groter wordende belangstelling en omdat wij één en ander op een goede, gezellige en veilige manier wilden faciliteren hebben wij al snel onze vereniging RC045 opgericht.',
-'story.p6': 'In 2022 kregen we de mogelijkheid om een mooi stukje terrein in Eygelshoven te huren. Na heel hard ploeteren konden we daar eindelijk onze RC-baan realiseren.',
-'story.p7': 'Nog steeds voegen we optimalisaties en veranderingen door aan onze baan, het is nooit af.',
-'photos.title': 'Foto\'s door de jaren heen', 'photo.placeholder': 'Foto volgt'
-},
-en: {
-'nav.about': 'About us', 'nav.membership': 'Membership', 'nav.track': 'The track',
-'nav.location': 'Location', 'nav.photobook': 'Photo book', 'nav.contact': 'Contact', 'nav.join': 'Become a member',
-'footer.brand': 'A friendly club for enthusiasts of electrically powered RC cars in the South Limburg region. For beginners and experienced riders alike.',
-'footer.nav': 'Navigation', 'footer.origin': 'Our history', 'footer.media': 'Media', 'footer.photobook': 'Photo book', 'footer.calendar': 'Events calendar', 'footer.join': 'Get involved',
-'footer.become': 'Become a member', 'footer.rules': 'Track regulations', 'footer.sponsor': 'Sponsorship',
-'footer.sponsors.title': 'With thanks to our sponsors',
-'footer.credit': 'Website by',
-'guest.tag': 'Guest riding',
-'hero.title': 'The origin of RC045',
-'hero.sub': 'From a holiday with friends to a thriving club, this is our story.',
-'story.p1': 'In 2020 we went on holiday together with a group of friends, bringing along a few RC cars. The RC virus spread quickly here, and shortly after this holiday everyone soon had one or more RC cars of their own.',
-'story.p2': 'While searching for a location to drive, we soon found the grass field at Sportpark Strijthagen (next to the MTB course). It quickly became clear that other hobbyists were already coming there with their RC cars too.',
-'story.p3': 'This soon grew into a weekly gathering on Sundays, and the group of hobbyists and spectators kept getting bigger.',
-'story.p4': 'We also received more and more media attention. RTV Parkstad, Omroep Landgraaf, and L1 visited us on several occasions and helped our activities become increasingly well known.',
-'story.p5': 'Because of the growing interest, and because we wanted to facilitate everything in a proper, friendly, and safe way, we soon founded our club RC045.',
-'story.p6': 'In 2022 we got the opportunity to rent a beautiful piece of land in Eygelshoven. After a lot of hard work, we were finally able to build our RC track there.',
-'story.p7': 'We are still adding improvements and changes to our track, it is never truly finished.',
-'photos.title': 'Photos through the years', 'photo.placeholder': 'Photo coming soon'
-},
-de: {
-'nav.about': 'Über uns', 'nav.membership': 'Mitgliedschaft', 'nav.track': 'Die Strecke',
-'nav.location': 'Standort', 'nav.photobook': 'Fotobuch', 'nav.contact': 'Kontakt', 'nav.join': 'Mitglied werden',
-'footer.brand': 'Ein freundlicher Verein für Liebhaber von elektrisch angetriebenen RC-Autos in der Region Südlimburg. Für Anfänger und erfahrene Fahrer.',
-'footer.nav': 'Navigation', 'footer.origin': 'Unsere Geschichte', 'footer.media': 'Medien', 'footer.photobook': 'Fotobuch', 'footer.calendar': 'Veranstaltungskalender', 'footer.join': 'Mitmachen',
-'footer.become': 'Mitglied werden', 'footer.rules': 'Streckenreglement', 'footer.sponsor': 'Sponsoring',
-'footer.sponsors.title': 'Mit Dank an unsere Sponsoren',
-'footer.credit': 'Website von',
-'guest.tag': 'Gastfahren',
-'hero.title': 'Die Entstehung von RC045',
-'hero.sub': 'Von einem Urlaub mit Freunden zu einem blühenden Verein, das ist unsere Geschichte.',
-'story.p1': 'Im Jahr 2020 waren wir mit einer Gruppe von Freunden gemeinsam im Urlaub und hatten dabei auch einige RC-Autos mitgenommen. Das RC-Virus wurde hier schnell übertragen, und kurz nach diesem Urlaub hatte bald jeder eines oder mehrere RC-Autos gekauft.',
-'story.p2': 'Bei der Suche nach einem Ort zum Fahren landeten wir schnell auf der Wiese beim Sportpark Strijthagen (neben der MTB-Strecke). Schnell stellte sich heraus, dass auch andere Hobbyisten hier mit ihren RC-Autos ihre Runden drehten.',
-'story.p3': 'Daraus wuchs schnell ein wöchentliches Treffen sonntags, und die Gruppe von Hobbyisten und Zuschauern wurde immer größer.',
-'story.p4': 'Wir bekamen auch immer mehr Aufmerksamkeit von den Medien, u.a. haben uns RTV Parkstad, Omroep Landgraaf und L1 mehrmals besucht und dazu beigetragen, dass unsere Aktivitäten immer bekannter wurden.',
-'story.p5': 'Wegen des wachsenden Interesses und weil wir alles auf eine gute, gesellige und sichere Weise gestalten wollten, gründeten wir bald unseren Verein RC045.',
-'story.p6': 'Im Jahr 2022 bekamen wir die Möglichkeit, ein schönes Stück Gelände in Eygelshoven zu mieten. Nach harter Arbeit konnten wir dort endlich unsere RC-Strecke verwirklichen.',
-'story.p7': 'Wir fügen unserer Strecke noch immer Verbesserungen und Änderungen hinzu, sie ist nie wirklich fertig.',
-'photos.title': 'Fotos im Laufe der Jahre', 'photo.placeholder': 'Foto folgt'
-}
-};
+const i18n = <?= rc045I18nJson() ?>;
 
 let currentLang = getInitialLang();
 function setLang(lang) {
@@ -150,10 +89,7 @@ document.querySelectorAll('[data-i18n]').forEach(el => {
 const key = el.getAttribute('data-i18n');
 if (t[key]) el.textContent = t[key];
 });
-document.querySelectorAll('.lang-flag').forEach(btn => { btn.classList.remove('active'); btn.setAttribute('aria-pressed', 'false'); });
-const activeBtn = document.querySelector(`.lang-flag[onclick="setLang('${lang}')"]`);
-activeBtn.classList.add('active');
-activeBtn.setAttribute('aria-pressed', 'true');
+rc045UpdateLanguageMenu(lang);
 document.documentElement.lang = lang;
 localStorage.setItem('rc045_lang', lang);
 const currentUrl = new URL(window.location.href);
