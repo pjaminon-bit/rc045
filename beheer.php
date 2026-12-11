@@ -781,25 +781,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ingelogd) {
           'facebook' => $facebook,
           'updated' => date('c'),
         ];
-        $blokkenFout = false;
+        $blokkenFout = [];
         foreach (['woensdag', 'zaterdag', 'zondag'] as $dag) {
-          $invoer = $_POST['tijdblokken'][$dag] ?? [];
-          if (!is_array($invoer)) { $blokkenFout = true; break; }
-          if (empty($invoer['actief'])) continue;
-          $invoerBlokken = $invoer['blokken'] ?? [];
-          if (!is_array($invoerBlokken)) { $blokkenFout = true; break; }
-          // Het derde blok is optioneel, maar mag niet half ingevuld zijn.
-          if (isset($invoerBlokken[2]) && ($invoerBlokken[2]['van'] ?? '') === '' && ($invoerBlokken[2]['tot'] ?? '') === '') unset($invoerBlokken[2]);
-          $invoer['blokken'] = $invoerBlokken;
-          $afwijking = rc045NormaliseerTijdblokken($invoer, $dag);
-          if (!$afwijking) { $blokkenFout = true; break; }
-          $contactData['openingstijden'][$dag]['tijdblokken'] = $afwijking;
+          $afwijking = rc045TijdblokkenUitFormulier($_POST['tijdblokken'][$dag] ?? [], $dag);
+          if ($afwijking === false) { $blokkenFout[] = $dag; continue; }
+          if ($afwijking !== null) $contactData['openingstijden'][$dag]['tijdblokken'] = $afwijking;
         }
         $contactData['openingstijden_bijgewerkt'] = contactUrenBijgewerkt(
           contactBeheerLees($contactBestand), $contactData['openingstijden']
         );
         if ($blokkenFout) {
-          $melding['contact'] = 'Controleer de eenmalige tijdsblokken: kies een geldige datum en twee of drie chronologische, niet-overlappende tijdsblokken.';
+          $melding['contact'] = 'Niet opgeslagen. Controleer de eenmalige tijdsblokken voor ' . implode(', ', $blokkenFout) . ': vul twee of drie volledige, chronologische, niet-overlappende tijdsblokken in voor de getoonde datum. Het derde blok mag geheel leeg blijven.';
           $meldingType['contact'] = 'fout';
         } elseif (schrijfJson($contactBestand, $contactData)) {
           $melding['contact'] = 'Opgeslagen. De contactgegevens en openingstijden op de website zijn bijgewerkt.';
@@ -2884,10 +2876,29 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
             $afwijking = $contactData['openingstijden'][$dag]['tijdblokken'] ?? null;
             $datumBlokken = rc045VolgendeOpeningsdatum($dag);
             $prefix = 'tijdblokken[' . $dag . ']';
+            // Bij een opslagfout de ingediende tijdskeuzes niet weggooien.
+            if (($meldingType['contact'] ?? '') === 'fout' && ($_POST['formulier'] ?? '') === 'contact') {
+              $concept = $_POST['tijdblokken'][$dag] ?? [];
+              if (is_array($concept)) {
+                $afwijking = null;
+                if (!empty($concept['actief']) && ($concept['datum'] ?? '') === $datumBlokken && is_array($concept['blokken'] ?? null)) {
+                  $afwijking = ['datum' => $datumBlokken, 'blokken' => []];
+                  for ($j = 0; $j < 3; $j++) {
+                    $rij = $concept['blokken'][$j] ?? [];
+                    if (!is_array($rij)) continue;
+                    foreach (['van', 'tot'] as $sleutel) {
+                      $waarde = $rij[$sleutel] ?? '';
+                      $afwijking['blokken'][$j][$sleutel] = is_string($waarde) && preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D', $waarde) ? $waarde : '';
+                    }
+                    $afwijking['blokken'][$j]['status'] = ($rij['status'] ?? '') === 'leden' ? 'leden' : 'open';
+                  }
+                }
+              }
+            }
           ?>
           <details class="veld tijdblokken-beheer"<?= $afwijking ? ' open' : '' ?>>
             <summary>Eenmalige tijdsblokken – <?= htmlspecialchars($dagLabel) ?> (<?= htmlspecialchars(date('d-m-Y', strtotime($datumBlokken))) ?>)</summary>
-            <p class="hint">Optioneel: vervang alleen op deze datum het normale dagrooster. Na deze dag geldt het normale rooster weer. Laat een pauze tussen de tijden als de baan tussendoor dicht is.</p>
+            <p class="hint">Optioneel: vervang alleen op deze datum het normale dagrooster. Na deze dag geldt het normale rooster weer. Laat een pauze tussen de tijden als de baan tussendoor dicht is. Bij het wijzigen van een blok wordt de uitzondering automatisch aangevinkt. Vink uit om het normale rooster te gebruiken.</p>
             <label><input type="checkbox" name="<?= $prefix ?>[actief]" value="1"<?= $afwijking ? ' checked' : '' ?>> Eenmalige tijdsblokken gebruiken</label>
             <input type="hidden" name="<?= $prefix ?>[datum]" value="<?= htmlspecialchars($datumBlokken) ?>">
             <?php for ($i = 0; $i < 3; $i++):
@@ -2940,7 +2951,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
           </div>
         </div>
 
-        <button type="submit">Contactgegevens opslaan</button>
+        <button type="submit">Contactgegevens en openingstijden opslaan</button>
       </form>
     </div>
     </div>

@@ -87,6 +87,19 @@ function rc045NormaliseerTijdblokken($invoer, $dag, $nu = null) {
   return ['datum' => $invoer['datum'], 'blokken' => $resultaat];
 }
 
+// Verwerk het beheerformulier: null = uitgeschakeld, false = ongeldige invoer.
+function rc045TijdblokkenUitFormulier($invoer, $dag, $nu = null) {
+  if (!is_array($invoer)) return false;
+  if (empty($invoer['actief'])) return null;
+  $blokken = $invoer['blokken'] ?? null;
+  if (!is_array($blokken)) return false;
+  if (isset($blokken[2]) && is_array($blokken[2]) && ($blokken[2]['van'] ?? '') === '' && ($blokken[2]['tot'] ?? '') === '') {
+    unset($blokken[2]);
+  }
+  $invoer['blokken'] = $blokken;
+  return rc045NormaliseerTijdblokken($invoer, $dag, $nu) ?? false;
+}
+
 function rc045Tijdblokken($waarden, $dag, $nu = null) {
   $afwijking = rc045NormaliseerTijdblokken($waarden['tijdblokken'] ?? null, $dag, $nu);
   return $afwijking['blokken'] ?? [];

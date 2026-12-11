@@ -71,6 +71,28 @@ verwacht(rc045NormaliseerTijdblokken($afwijking, 'zaterdag', $dag) === null, 'Ve
 $ongeldig = $afwijking;
 $ongeldig['blokken'][1]['status'] = 'onbekend';
 verwacht(rc045NormaliseerTijdblokken($ongeldig, 'zondag', $dag) === null, 'Onbekende toegang geweigerd');
+// Test de echte formulierstructuur met een leeg optioneel derde blok.
+$vrijdag = $dag->modify('-2 days');
+$formulier = $afwijking;
+$formulier['actief'] = '1';
+$formulier['blokken'][] = ['van'=>'','tot'=>'','status'=>'open'];
+parse_str(http_build_query(['tijdblokken'=>['zondag'=>$formulier]]), $post);
+$opgeslagenBlokken = rc045TijdblokkenUitFormulier($post['tijdblokken']['zondag'], 'zondag', $vrijdag);
+verwacht($opgeslagenBlokken === $afwijking, 'Zondag: twee blokken uit formulier met leeg derde blok');
+$contact['openingstijden']['zondag']['tijdblokken'] = $opgeslagenBlokken;
+$contactPad = tempnam(sys_get_temp_dir(), 'rc045-contact-');
+try {
+  verwacht(dataSchrijfAtomair($contactPad, json_encode($contact)), 'Zondag: tijdelijke contactopslag');
+  $herlezen = rc045ContactLees($contactPad);
+  verwacht($herlezen['openingstijden']['zondag']['tijdblokken'] === $afwijking, 'Zondag: blokken na opslag opnieuw gelezen');
+  verwacht($herlezen['openingstijden']['zondag']['tot'] === '15:00', 'Regulier rooster blijft behouden');
+} finally { unlink($contactPad); }
+$formulier['blokken'][2]['van'] = '19:30';
+verwacht(rc045TijdblokkenUitFormulier($formulier, 'zondag', $vrijdag) === false, 'Half ingevuld derde blok geweigerd');
+$formulier['blokken'][2]['tot'] = '20:00';
+verwacht(count(rc045TijdblokkenUitFormulier($formulier, 'zondag', $vrijdag)['blokken']) === 3, 'Volledig derde blok geaccepteerd');
+unset($formulier['actief']);
+verwacht(rc045TijdblokkenUitFormulier($formulier, 'zondag', $vrijdag) === null, 'Expliciet uitgeschakelde uitzondering niet opgeslagen');
 verwacht(ledenCsvVeiligeCel('=1+1') === "'=1+1", 'CSV-formule afschermen');
 $map = sys_get_temp_dir() . '/rc045-test-' . bin2hex(random_bytes(6));
 mkdir($map, 0700);
