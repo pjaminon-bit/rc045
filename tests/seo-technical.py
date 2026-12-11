@@ -39,7 +39,7 @@ class Head(HTMLParser):
         elif tag == "meta":
             key = attrs.get("name", attrs.get("property"))
             if key:
-                if key in self.meta:
+                if key in self.meta and key != "og:locale:alternate":
                     raise AssertionError("Duplicate meta: " + key)
                 self.meta[key] = attrs.get("content")
         elif tag == "link":
