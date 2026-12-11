@@ -1,4 +1,15 @@
 (function() {
+      // Een wijziging aan een tijdsblok activeert die dag. Uitvinken blijft
+      // een expliciete keuze om naar de normale openingstijden terug te gaan.
+      document.addEventListener('change', function(e) {
+        var veld = e.target;
+        if (!veld || !veld.name || veld.name.indexOf('[blokken]') === -1) return;
+        var groep = veld.closest('.tijdblokken-beheer');
+        if (!groep) return;
+        var actief = groep.querySelector('input[type="checkbox"][name$="[actief]"]');
+        if (actief) actief.checked = true;
+      });
+
       // ===== Datumvelden: meteen herschrijven naar dd-mm-jjjj =====
       // Al deze velden hebben hetzelfde format-attribuut (placeholder
       // dd-mm-jjjj), ook de velden die pas later worden toegevoegd (extra
