@@ -26,8 +26,8 @@
   <div class="page-hero-bg" id="hero-bg"></div>
   <div class="page-hero-gradient"></div>
   <div class="page-hero-content">
-    <h1 data-i18n="hero.title">Media</h1>
-    <p id="mt-hero-sub" data-i18n="hero.sub">Voordat wij een eigen baan hadden, gaf de media ons veelvuldig aandacht. Hier vind je een overzicht van die berichtgevingen.</p>
+    <h1 data-i18n="hero.title"><?= rc045I18nText('hero.title', 'Media', '') ?></h1>
+    <p id="mt-hero-sub" data-i18n="hero.sub"><?= rc045I18nText('hero.sub', 'Voordat wij een eigen baan hadden, gaf de media ons veelvuldig aandacht. Hier vind je een overzicht van die berichtgevingen.', 'mt-hero-sub') ?></p>
   </div>
 </div>
 <main class="main" id="main-content">
@@ -38,47 +38,7 @@
 <?php require __DIR__ . '/site-footer.php'; ?>
 <script src="site-i18n.js?v=<?= rc045CssVersion('site-i18n.js') ?>"></script>
   <script>
-const i18n = {
-  nl: {
-    'nav.about': 'Over ons', 'nav.membership': 'Lidmaatschap', 'nav.track': 'De baan',
-    'nav.location': 'Locatie', 'nav.photobook': 'Fotoboek', 'nav.contact': 'Contact', 'nav.join': 'Lid worden',
-    'hero.title': 'Media',
-    'hero.sub': 'Voordat wij een eigen baan hadden, gaf de media ons veelvuldig aandacht. Hier vind je een overzicht van die berichtgevingen.',
-    'footer.brand': 'Een gezellige vereniging voor liefhebbers van elektrisch aangedreven RC-auto\'s in de regio Zuid-Limburg. Voor beginners én ervaren rijders.',
-    'footer.nav': 'Navigatie', 'footer.origin': 'Het ontstaan', 'footer.media': 'Media', 'footer.photobook': 'Fotoboek',
-    'footer.calendar': 'Activiteitenkalender', 'footer.join': 'Meedoen',
-    'footer.become': 'Lid worden', 'footer.rules': 'Baanreglement',
-    'footer.sponsor': 'Sponsoring',    'footer.sponsors.title': 'Met dank aan onze sponsoren',
-    'footer.credit': 'Website door',
-    'guest.tag': 'Gastrijden'
-  },
-  en: {
-    'nav.about': 'About us', 'nav.membership': 'Membership', 'nav.track': 'The track',
-    'nav.location': 'Location', 'nav.photobook': 'Photo book', 'nav.contact': 'Contact', 'nav.join': 'Become a member',
-    'hero.title': 'Media',
-    'hero.sub': 'Before we had our own track, the media paid us frequent attention. Here you will find an overview of those features.',
-    'footer.brand': 'A friendly club for enthusiasts of electrically powered RC cars in the South Limburg region. For beginners and experienced riders alike.',
-    'footer.nav': 'Navigation', 'footer.origin': 'Our history', 'footer.media': 'Media', 'footer.photobook': 'Photo book',
-    'footer.calendar': 'Events calendar', 'footer.join': 'Get involved',
-    'footer.become': 'Become a member', 'footer.rules': 'Track regulations',
-    'footer.sponsor': 'Sponsorship',    'footer.sponsors.title': 'With thanks to our sponsors',
-    'footer.credit': 'Website by',
-    'guest.tag': 'Guest riding'
-  },
-  de: {
-    'nav.about': 'Über uns', 'nav.membership': 'Mitgliedschaft', 'nav.track': 'Die Strecke',
-    'nav.location': 'Standort', 'nav.photobook': 'Fotobuch', 'nav.contact': 'Kontakt', 'nav.join': 'Mitglied werden',
-    'hero.title': 'Medien',
-    'hero.sub': 'Bevor wir eine eigene Strecke hatten, schenkten uns die Medien häufig Aufmerksamkeit. Hier findest du eine Übersicht dieser Berichterstattungen.',
-    'footer.brand': 'Ein freundlicher Verein für Liebhaber von elektrisch angetriebenen RC-Autos in der Region Südlimburg. Für Anfänger und erfahrene Fahrer.',
-    'footer.nav': 'Navigation', 'footer.origin': 'Unsere Geschichte', 'footer.media': 'Medien', 'footer.photobook': 'Fotobuch',
-    'footer.calendar': 'Veranstaltungskalender', 'footer.join': 'Mitmachen',
-    'footer.become': 'Mitglied werden', 'footer.rules': 'Streckenreglement',
-    'footer.sponsor': 'Sponsoring',    'footer.sponsors.title': 'Mit Dank an unsere Sponsoren',
-    'footer.credit': 'Website von',
-    'guest.tag': 'Gastfahren'
-  }
-};
+const i18n = <?= rc045I18nJson() ?>;
 
 let currentLang = getInitialLang();
 function setLang(lang) {
@@ -88,10 +48,7 @@ function setLang(lang) {
     const key = el.getAttribute('data-i18n');
     if (t[key]) el.textContent = t[key];
   });
-  document.querySelectorAll('.lang-flag').forEach(btn => { btn.classList.remove('active'); btn.setAttribute('aria-pressed', 'false'); });
-  const activeBtn = document.querySelector(`.lang-flag[onclick="setLang('${lang}')"]`);
-  activeBtn.classList.add('active');
-  activeBtn.setAttribute('aria-pressed', 'true');
+  rc045UpdateLanguageMenu(lang);
   document.documentElement.lang = lang;
   localStorage.setItem('rc045_lang', lang);
   const currentUrl = new URL(window.location.href);
