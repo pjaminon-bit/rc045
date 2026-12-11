@@ -6,7 +6,7 @@ function getInitialLang(translations) {
     // volledig ondersteund.
     var bron = translations || (typeof i18n !== 'undefined' ? i18n : null) || {};
     const urlLang = new URLSearchParams(window.location.search).get('lang');
-    if (urlLang && bron[urlLang]) return urlLang;
+    if (['nl', 'en', 'de'].includes(urlLang) && bron[urlLang]) return urlLang;
     // De canonieke URL zonder taalparameter is altijd Nederlands.
     return 'nl';
   }
@@ -42,6 +42,13 @@ function rc045UpdateLanguageMenu(lang) {
     if (active) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
   });
+  var selected = document.querySelector('.lang-flag.active');
+  var flag = document.querySelector('.lang-trigger-flag');
+  var code = document.querySelector('.lang-trigger-code');
+  if (selected && flag && code) {
+    flag.innerHTML = selected.querySelector('.lang-menu-flag').innerHTML;
+    code.textContent = selected.dataset.code;
+  }
   updateLiveDocumentTitle(lang);
 }
 
@@ -75,9 +82,7 @@ function updateInternalLinks(lang) {
     });
   }
 
-// Taalkeuze als uitklapmenu. De knoppen in het menu roepen nog steeds setLang()
-// aan via hun onclick, dit stuk regelt alleen openen, sluiten en het bijwerken
-// van de knop bovenin.
+// Crawlbare taallinks; bij een normale klik blijft de taalwissel zonder reload.
 (function () {
   function init() {
     var wrap = document.getElementById('lang-switch');
