@@ -52,15 +52,15 @@ $RC045_PAGINAS = [
   'index' => [
     'pad' => '/',
     'nl' => [
-      'titel' => 'RC045 – Bashers of the South',
-      'omschrijving' => 'Gezellige RC-vereniging in Zuid-Limburg voor elektrisch aangedreven, radiografisch bestuurbare auto\'s. Eigen baan in Eygelshoven, voor jong en oud.',
+      'titel' => 'RC045 | RC-baan en RC-club in Kerkrade, Zuid-Limburg',
+      'omschrijving' => 'Rijd met je elektrische RC-auto bij RC045 in Eygelshoven (Kerkrade). Ontdek onze crawlerbaan en jump-track in Zuid-Limburg. Ook gastrijders zijn welkom.',
     ],
     'en' => [
-      'titel' => 'RC045 – Bashers of the South | RC car club in South Limburg',
+      'titel' => 'RC045 | RC car track and club in Kerkrade, South Limburg',
       'omschrijving' => 'Friendly RC car club in South Limburg for electric radio controlled cars. Our own track in Eygelshoven, for beginners and experienced drivers.',
     ],
     'de' => [
-      'titel' => 'RC045 – Bashers of the South | RC-Car-Verein in Süd-Limburg',
+      'titel' => 'RC045 | RC-Car-Strecke und Verein in Kerkrade bei Aachen',
       'omschrijving' => 'Geselliger RC-Car-Verein in Süd-Limburg für ferngesteuerte Elektroautos. Eigene Bahn in Eygelshoven nahe Aachen, für Jung und Alt.',
     ],
   ],
@@ -68,15 +68,15 @@ $RC045_PAGINAS = [
   'aanmelden' => [
     'pad' => '/aanmelden.html',
     'nl' => [
-      'titel' => 'Aanmelden – RC045 Bashers of the South',
+      'titel' => 'Lid worden bij RC045 | RC-club in Zuid-Limburg',
       'omschrijving' => 'Lid worden van RC045 in Eygelshoven. Bekijk de contributie, de voorwaarden en meld je online aan bij onze RC-vereniging in Zuid-Limburg.',
     ],
     'en' => [
-      'titel' => 'Join us – RC045 Bashers of the South',
+      'titel' => 'Join RC045 | RC car club in South Limburg',
       'omschrijving' => 'Become a member of RC045 in Eygelshoven. Check the membership fees and conditions and sign up online with our RC car club in South Limburg.',
     ],
     'de' => [
-      'titel' => 'Mitglied werden – RC045 Bashers of the South',
+      'titel' => 'Mitglied werden bei RC045 | RC-Car-Verein',
       'omschrijving' => 'Mitglied werden bei RC045 in Eygelshoven. Beitrag und Bedingungen ansehen und sich online bei unserem RC-Car-Verein in Süd-Limburg anmelden.',
     ],
   ],
@@ -132,15 +132,15 @@ $RC045_PAGINAS = [
   'fotoboek' => [
     'pad' => '/fotoboek.html',
     'nl' => [
-      'titel' => 'Fotoboek – RC045 Bashers of the South',
+      'titel' => 'Fotoboek | RC-banen en evenementen van RC045',
       'omschrijving' => 'Bekijk foto\'s van RC045 evenementen en onze banen, gerangschikt per album.',
     ],
     'en' => [
-      'titel' => 'Photo album – RC045 Bashers of the South',
+      'titel' => 'Photo albums | RC045 tracks and events',
       'omschrijving' => 'Photos of RC045 events and our tracks, sorted by album.',
     ],
     'de' => [
-      'titel' => 'Fotoalbum – RC045 Bashers of the South',
+      'titel' => 'Fotoalbum | RC045-Strecken und Veranstaltungen',
       'omschrijving' => 'Fotos von RC045-Veranstaltungen und unseren Bahnen, nach Album sortiert.',
     ],
   ],
@@ -208,6 +208,7 @@ function rc045SeoHead($pagina, $indexeerbaar = true) {
   echo "  <meta property=\"og:description\" content=\"$omschrijving\">\n";
   echo "  <meta property=\"og:image\" content=\"$afbeelding\">\n";
   echo "  <meta property=\"og:url\" content=\"$url\">\n";
+  echo "  <meta property=\"og:site_name\" content=\"RC045 – Bashers of the South\">\n";
   echo "  <meta property=\"og:type\" content=\"website\">\n";
   echo "  <meta property=\"og:locale\" content=\"{$RC045_TALEN[$taal]}\">\n";
   foreach ($RC045_TALEN as $t => $locale) {

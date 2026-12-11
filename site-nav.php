@@ -16,19 +16,19 @@ $rc045NavHome = $rc045NavPage === 'index';
 ?>
 <nav class="nav" id="main-nav">
   <div class="nav-inner">
-    <a href="<?= $rc045NavHome ? '#' : 'index.html' ?>" class="nav-logo">
+    <a href="<?= $rc045NavHome ? '#' : './' ?>" class="nav-logo">
       <img width="400" height="423" src="rc045-logo.png" alt="RC045 logo">
       <div>
         <span class="nav-logo-text">RC045</span>
       </div>
     </a>
     <ul class="nav-links" id="nav-links">
-      <li<?= $rc045NavHome ? ' data-section="over-ons"' : '' ?>><a href="<?= $rc045NavHome ? '' : 'index.html' ?>#over-ons" id="nav-about" data-i18n="nav.about">Over ons</a></li>
-      <li<?= $rc045NavHome ? ' data-section="lidmaatschap"' : '' ?>><a href="<?= $rc045NavHome ? '' : 'index.html' ?>#lidmaatschap" id="nav-membership" data-i18n="nav.membership">Lidmaatschap</a></li>
-      <li<?= $rc045NavHome ? ' data-section="baan"' : '' ?>><a href="<?= $rc045NavHome ? '' : 'index.html' ?>#baan" id="nav-track" data-i18n="nav.track">De baan</a></li>
-      <li<?= $rc045NavHome ? ' data-section="locatie"' : '' ?>><a href="<?= $rc045NavHome ? '' : 'index.html' ?>#locatie" id="nav-location" data-i18n="nav.location">Locatie</a></li>
+      <li<?= $rc045NavHome ? ' data-section="over-ons"' : '' ?>><a href="<?= $rc045NavHome ? '' : './' ?>#over-ons" id="nav-about" data-i18n="nav.about">Over ons</a></li>
+      <li<?= $rc045NavHome ? ' data-section="lidmaatschap"' : '' ?>><a href="<?= $rc045NavHome ? '' : './' ?>#lidmaatschap" id="nav-membership" data-i18n="nav.membership">Lidmaatschap</a></li>
+      <li<?= $rc045NavHome ? ' data-section="baan"' : '' ?>><a href="<?= $rc045NavHome ? '' : './' ?>#baan" id="nav-track" data-i18n="nav.track">De baan</a></li>
+      <li<?= $rc045NavHome ? ' data-section="locatie"' : '' ?>><a href="<?= $rc045NavHome ? '' : './' ?>#locatie" id="nav-location" data-i18n="nav.location">Locatie</a></li>
       <li<?= $rc045NavPage === 'fotoboek' ? ' class="nav-active"' : '' ?>><a href="fotoboek.html" id="nav-photobook" data-i18n="nav.photobook">Fotoboek</a></li>
-      <li class="nav-cta"<?= $rc045NavHome ? ' data-section="contact"' : '' ?>><a href="<?= $rc045NavHome ? '' : 'index.html' ?>#contact" id="nav-contact" data-i18n="nav.contact">Contact</a></li>
+      <li class="nav-cta"<?= $rc045NavHome ? ' data-section="contact"' : '' ?>><a href="<?= $rc045NavHome ? '' : './' ?>#contact" id="nav-contact" data-i18n="nav.contact">Contact</a></li>
       <li class="nav-lid<?= $rc045NavPage === 'aanmelden' ? ' nav-active' : '' ?>"><a href="aanmelden.html" id="nav-join" data-i18n="nav.join">Lid worden</a></li>
     </ul>
     <div class="lang-switch" id="lang-switch">

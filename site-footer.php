@@ -3,7 +3,7 @@
 if (!isset($rc045NavPage) || !in_array($rc045NavPage, ['index','aanmelden','bedankt','baanreglement','fotoboek','media','ontstaan'], true)) {
     return;
 }
-$rc045FooterPrefix = $rc045NavPage === 'index' ? '' : 'index.html';
+$rc045FooterPrefix = $rc045NavPage === 'index' ? '' : './';
 ?>
 <footer class="footer">
   <div class="footer-inner">

@@ -28,6 +28,15 @@ jobs:
             php -l "$file"
           done
 
+      - name: Technische SEO en Apache redirects controleren
+        run: |
+          set -euo pipefail
+          if ! test -x /usr/sbin/apache2; then
+            sudo apt-get update
+            sudo apt-get install -y apache2
+          fi
+          python3 tests/seo-technical.py
+
       - name: Gedeelde menustructuur testen
         run: node --test tests/shared-navigation.test.cjs
 

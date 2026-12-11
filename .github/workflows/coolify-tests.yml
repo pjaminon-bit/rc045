@@ -48,10 +48,16 @@ jobs:
           test "$(request aanmelden.html)" = 200
           curl -fsSI -H 'X-Forwarded-Proto: https' http://127.0.0.1:8123/ | tr -d '\r' | grep -i '^X-RC045-Origin: coolify$'
           # Cloudflare TLS terminates before Traefik, which may forward HTTP.
-          for host in rc045.holox.nl rc045.nl www.rc045.nl; do
+          for host in rc045.holox.nl rc045.nl; do
             for path in / /aanmelden.html; do
               test "$(curl -sS -H "Host: $host" -H 'X-Forwarded-Proto: http' -H 'CF-Visitor: {"scheme":"https"}' -o /dev/null -w '%{http_code}' "http://127.0.0.1:8123$path")" = 200
             done
+          done
+          # www must canonicalize rather than return a duplicate 200.
+          # The original Cloudflare HTTPS scheme and query must survive.
+          for path in / /aanmelden.html '/aanmelden.html?lang=de&utm_source=test'; do
+            test "$(curl -sS -H 'Host: www.rc045.nl' -H 'X-Forwarded-Proto: http' -H 'CF-Visitor: {"scheme":"https"}' -o /dev/null -w '%{http_code}' "http://127.0.0.1:8123$path")" = 301
+            curl -sSI -H 'Host: www.rc045.nl' -H 'X-Forwarded-Proto: http' -H 'CF-Visitor: {"scheme":"https"}' "http://127.0.0.1:8123$path" | tr -d '\r' | grep -Fx "Location: https://rc045.nl$path"
           done
           curl -sSI -H 'Host: rc045.holox.nl' -H 'X-Forwarded-Proto: http' -H 'CF-Visitor: {"scheme":"http"}' http://127.0.0.1:8123/ | tr -d '\r' | grep -Fx 'Location: https://rc045.holox.nl/'
           curl -sSI -H 'Host: rc045.nl' -H 'X-Forwarded-Proto: http' http://127.0.0.1:8123/ | tr -d '\r' | grep -Fx 'Location: https://rc045.nl/'

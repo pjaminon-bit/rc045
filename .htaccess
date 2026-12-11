@@ -47,6 +47,35 @@ RewriteCond %{SERVER_PORT} !=443
 RewriteRule ^ https://rc045.nl%{REQUEST_URI} [R=301,L]
 
 
+# ===== Canonieke publieke URL's (alleen GET/HEAD) =====
+# THE_REQUEST blijft het oorspronkelijke browserverzoek, ook na een interne
+# .html -> .php rewrite. Zo ontstaat geen lus en blijven formulier-POSTs intact.
+# De Coolify-preview en lokale testhosts houden hun eigen hostname.
+RewriteCond %{HTTP_HOST} ^(?:www\.)?rc045\.nl(?::[0-9]+)?$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+RewriteCond %{THE_REQUEST} \s/+index\.(?:html|php)[\s?]
+RewriteRule ^index\.(?:html|php)$ https://rc045.nl/ [R=301,L]
+
+RewriteCond %{HTTP_HOST} ^(?:www\.)?rc045\.nl(?::[0-9]+)?$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+RewriteCond %{THE_REQUEST} \s/+(?:aanmelden|ontstaan|baanreglement|media|fotoboek|bedankt)\.php[\s?]
+RewriteRule ^(aanmelden|ontstaan|baanreglement|media|fotoboek|bedankt)\.php$ https://rc045.nl/$1.html [R=301,L]
+
+# Oude publieke sectie-URL's ook direct naar de HTTPS-hoofdpagina.
+RewriteCond %{HTTP_HOST} ^(?:www\.)?rc045\.nl(?::[0-9]+)?$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+RewriteRule ^Over-ons/?$ https://rc045.nl/#over-ons [R=301,L,NC,NE]
+RewriteCond %{HTTP_HOST} ^(?:www\.)?rc045\.nl(?::[0-9]+)?$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+RewriteRule ^Lidmaatschap/?$ https://rc045.nl/#lidmaatschap [R=301,L,NC,NE]
+
+# www-varianten van publieke GET/HEAD-verzoeken naar de vaste domeinnaam.
+# Queryparameters (taal, tracking) blijven behouden; POST blijft ongemoeid.
+RewriteCond %{HTTP_HOST} ^www\.rc045\.nl(?::[0-9]+)?$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+RewriteRule ^ https://rc045.nl%{REQUEST_URI} [R=301,L,NE]
+
+
 # ===== Algemene security headers =====
 # Bewust nog geen volledige Content-Security-Policy voor de publieke site:
 # daarvoor moeten eerst alle gebruikte externe bronnen en inline scripts/styles
@@ -168,7 +197,7 @@ RewriteRule ^data-backups(?:/|$) - [F,L,NC]
 # ============================================================
 
 # ===== Oude /Over-ons URL =====
-RewriteRule ^Over-ons/?$ /index.html#over-ons [R=301,L,NC,NE]
+RewriteRule ^Over-ons/?$ /#over-ons [R=301,L,NC,NE]
 
 # ===== Oude /Lidmaatschap URL =====
 # De oude losse lidmaatschapspagina is vervallen. Verwijs oude bookmarks en
