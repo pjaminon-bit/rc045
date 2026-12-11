@@ -114,8 +114,8 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
           <div id="status-indicator" data-baanstatus class="status-animo" role="status" aria-live="polite"></div>
         </div>
         <div class="info-days">
-          <div class="info-value" id="info-sat-value"><span class="hours-day-group"><span class="hours-day">Zaterdag</span><?= rc045TijdblokkenDatumHtml($uren['zaterdag'], 'zaterdag') ?></span> <span class="info-time"><?php echo rc045TijdblokkenHtml($uren['zaterdag'], 'zaterdag'); ?></span></div>
-          <div class="info-value" id="info-sun-value"><span class="hours-day-group"><span class="hours-day">Zondag</span><?= rc045TijdblokkenDatumHtml($uren['zondag'], 'zondag') ?></span> <span class="info-time"><?php echo rc045TijdblokkenHtml($uren['zondag'], 'zondag'); ?></span></div>
+          <div class="info-value" id="info-sat-value"><span class="hours-day-cell"><span class="hours-day-group"><span class="hours-day">Zaterdag</span><?= rc045TijdblokkenDatumHtml($uren['zaterdag'], 'zaterdag') ?></span></span> <span class="info-time"><?php echo rc045TijdblokkenHtml($uren['zaterdag'], 'zaterdag'); ?></span></div>
+          <div class="info-value" id="info-sun-value"><span class="hours-day-cell"><span class="hours-day-group"><span class="hours-day">Zondag</span><?= rc045TijdblokkenDatumHtml($uren['zondag'], 'zondag') ?></span></span> <span class="info-time"><?php echo rc045TijdblokkenHtml($uren['zondag'], 'zondag'); ?></span></div>
         </div>
         <div class="info-hours-note" id="info-hours-note" data-hours-updated<?= $urenBijgewerkt === '' ? ' hidden' : '' ?>>
           <span data-i18n="hours.updated">laatst bijgewerkt</span> <span data-hours-updated-value><?= htmlspecialchars($urenBijgewerkt) ?></span>
