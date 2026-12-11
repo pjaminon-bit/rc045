@@ -7,21 +7,48 @@ function getInitialLang(translations) {
     var bron = translations || (typeof i18n !== 'undefined' ? i18n : null) || {};
     const urlLang = new URLSearchParams(window.location.search).get('lang');
     if (urlLang && bron[urlLang]) return urlLang;
-    try {
-      const storedLang = localStorage.getItem('rc045_lang');
-      if (storedLang && bron[storedLang]) return storedLang;
-    } catch (_) { /* opslag geblokkeerd: gebruik de URL of Nederlands */ }
+    // De canonieke URL zonder taalparameter is altijd Nederlands.
     return 'nl';
   }
 
 function updateLiveDocumentTitle(lang) {
-  var meta = document.querySelector('meta[name="rc045-title-' + lang + '"]');
-  if (meta && meta.getAttribute('content')) document.title = meta.getAttribute('content');
+  function meta(name) {
+    return document.querySelector('meta[name="rc045-' + name + '-' + lang + '"]')?.content;
+  }
+  function update(selector, value) {
+    var el = document.querySelector(selector);
+    if (el && value) el.content = value;
+  }
+  var title = meta('title'), description = meta('description'), url = meta('url');
+  if (title) document.title = title;
+  update('meta[name="description"]', description);
+  update('meta[property="og:title"]', title);
+  update('meta[property="og:description"]', description);
+  update('meta[property="og:url"]', url);
+  update('meta[name="twitter:title"]', title);
+  update('meta[name="twitter:description"]', description);
+  var canonical = document.getElementById('canonical-link');
+  if (canonical && url) canonical.href = url;
+  var locales = {nl:'nl_NL', en:'en_GB', de:'de_DE'};
+  update('meta[property="og:locale"]', locales[lang]);
+  document.querySelectorAll('meta[property="og:locale:alternate"]').forEach(function (el, i) {
+    el.content = Object.keys(locales).filter(function (l) { return l !== lang; }).map(function (l) { return locales[l]; })[i];
+  });
+}
+function rc045UpdateLanguageMenu(lang) {
+  document.querySelectorAll('.lang-flag').forEach(function (el) {
+    var active = el.dataset.code === lang.toUpperCase();
+    el.classList.toggle('active', active);
+    if (active) el.setAttribute('aria-current', 'page');
+    else el.removeAttribute('aria-current');
+  });
+  updateLiveDocumentTitle(lang);
 }
 
 function updateInternalLinks(lang) {
     document.querySelectorAll('a[href]').forEach(a => {
       const href = a.getAttribute('href');
+      if (a.classList.contains('lang-flag')) return; // vaste crawlbare taalbestemmingen
       // Externe/mailto/tel-links en puur lokale anchors blijven ongemoeid.
       if (!href || href.startsWith('http') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('#')) return;
 
@@ -55,6 +82,7 @@ function updateInternalLinks(lang) {
   function init() {
     var wrap = document.getElementById('lang-switch');
     if (!wrap) return;
+    wrap.classList.add('lang-js');
     var trigger = wrap.querySelector('.lang-trigger');
     var vlag = wrap.querySelector('.lang-trigger-flag');
     var code = wrap.querySelector('.lang-trigger-code');
@@ -82,8 +110,11 @@ function updateInternalLinks(lang) {
     });
 
     Array.prototype.forEach.call(opties, function (btn) {
-      // Het onclick attribuut (setLang) draait als eerste, daarna pas dit.
-      btn.addEventListener('click', function () {
+      // Een gewone link blijft bruikbaar zonder JavaScript en bij Ctrl/Cmd-klik.
+      btn.addEventListener('click', function (event) {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0 || typeof window.setLang !== 'function') return;
+        event.preventDefault();
+        window.setLang(btn.dataset.code.toLowerCase());
         zetOpen(false);
         toonKeuze();
         updateLiveDocumentTitle(document.documentElement.lang || 'nl');
