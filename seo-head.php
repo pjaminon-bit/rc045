@@ -14,10 +14,9 @@
 //     garantie, en raadt af om rel=canonical via JavaScript te zetten. De
 //     <title> werd bovendien helemaal nooit aangepast, ook niet in de browser.
 //
-// Daarom staan deze tags nu in PHP: ze komen meteen goed uit de server, in de
-// taal die in de URL staat. De rest van de pagina blijft gewoon door
-// JavaScript vertaald worden. Dat mag, want Google rendert dat wel en de
-// social scrapers kijken alleen naar de head.
+// Metadata en publieke teksten komen server-side in de juiste taal.
+// De gedeelde woordenboeken worden ook door JavaScript gebruikt voor
+// taalwissels zonder herladen. Dynamische gegevens behouden hun eigen flow.
 //
 // Gebruik, als allereerste regel van een pagina (vóór <!DOCTYPE>):
 //   require_once __DIR__ . '/seo-head.php';
