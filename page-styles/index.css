@@ -591,3 +591,7 @@
 .track-feature-list .track-detail-row { align-items: flex-start; }
 .track-detail-row > div { min-width: 0; }
 .track-detail-row .track-detail-copy { font-size: 14px; line-height: 1.6; color: var(--text-body); margin: 4px 0 0; overflow-wrap: anywhere; }
+
+/* Titel blijft onderdeel van de bestaande kaart, maar is nu een echte link. */
+.content-card-title { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--teal); }
+.content-card-title:focus-visible { outline: 2px solid var(--teal-dark); outline-offset: 3px; }

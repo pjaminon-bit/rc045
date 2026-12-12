@@ -53,6 +53,22 @@ jobs:
             curl -fsSI -H 'Host: rc045.nl' -H 'X-Forwarded-Proto: https' "http://127.0.0.1:8123/$page.php?lang=de" | tr -d '\r' | grep -Fx "Location: https://rc045.nl/$page.html?lang=de"
           done
           test "$(request site-landing.php)" = 403
+          for type in nieuws agenda fotoboek; do
+            docker cp "tests/seo-content-fixtures/$type.json" "rc045-test:/var/www/html/data/$type.json"
+          done
+          test "$(request 'bericht.html?id=111111111111111111111111&lang=en')" = 200
+          test "$(request 'activiteit.html?id=222222222222222222222222&lang=de')" = 200
+          test "$(request 'fotoboek.html?album=seo-fixture&lang=de')" = 200
+          test "$(request 'fotoboek.html?album=hidden-fixture')" = 404
+          test "$(request 'bericht.html?id=unknown')" = 404
+          test "$(request 'activiteit.html?id%5B%5D=bad')" = 404
+          test "$(request site-content.php)" = 403
+          test "$(request site-content-detail.php)" = 403
+          curl -fsS -H 'X-Forwarded-Proto: https' http://127.0.0.1:8123/sitemap.xml > /tmp/rc045-dynamic-sitemap.xml
+          grep -F 'bericht.html?id=111111111111111111111111&amp;lang=en' /tmp/rc045-dynamic-sitemap.xml
+          grep -F 'fotoboek.html?album=seo-fixture' /tmp/rc045-dynamic-sitemap.xml
+          ! grep -F 'hidden-fixture' /tmp/rc045-dynamic-sitemap.xml
+          curl -fsSI -H 'Host: rc045.nl' -H 'X-Forwarded-Proto: https' 'http://127.0.0.1:8123/bericht.php?id=111111111111111111111111' | tr -d '\r' | grep -Fx 'Location: https://rc045.nl/bericht.html?id=111111111111111111111111'
           curl -fsSI -H 'X-Forwarded-Proto: https' http://127.0.0.1:8123/ | tr -d '\r' | grep -i '^X-RC045-Origin: coolify$'
           # Cloudflare TLS terminates before Traefik, which may forward HTTP.
           for host in rc045.holox.nl rc045.nl; do

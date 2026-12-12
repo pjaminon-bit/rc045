@@ -25,3 +25,7 @@
 .landing-guest-notes { padding-left: 1.25em; margin-bottom: 28px; }
 .landing-guest-notes li + li { margin-top: 8px; }
 .landing-guest-notes a { color: var(--teal-dark); text-decoration: underline; }
+
+.content-detail { max-width: 800px; }
+.content-detail p { white-space: pre-line; overflow-wrap: anywhere; color: var(--text-body); line-height: 1.75; }
+.content-detail .content-meta { color: var(--muted); font-size: 15px; margin-bottom: 20px; }

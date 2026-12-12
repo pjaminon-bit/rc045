@@ -1,6 +1,6 @@
 <?php
 /** Gedeelde publieke footer; dezelfde paginacontext als site-nav.php. */
-if (!isset($rc045NavPage) || !in_array($rc045NavPage, ['index','aanmelden','bedankt','baanreglement','fotoboek','media','ontstaan','crawlerbaan','basherbaan','jump-track','gastrijden'], true)) {
+if (!isset($rc045NavPage) || !in_array($rc045NavPage, ['index','aanmelden','bedankt','baanreglement','fotoboek','media','ontstaan','crawlerbaan','basherbaan','jump-track','gastrijden','bericht','activiteit'], true)) {
     return;
 }
 $rc045FooterPrefix = $rc045NavPage === 'index' ? '' : './';

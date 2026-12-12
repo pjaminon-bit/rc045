@@ -181,7 +181,11 @@
       "landing.link.gastrijden": "Gastrijden",
       "track.detail.1": "Hou je van offroad rijden met elektrische RC-auto’s? Op de basherbaan van RC045 in Eygelshoven kun je met bochten en wisselend terrein aan de slag, samen met andere liefhebbers.",
       "track.detail.2": "Bij RC045 draait crawlen om controle, grip en het kiezen van een goede lijn. Op ons offroadparcours in Zuid-Limburg kun je met je elektrische RC-crawler oefenen en nieuwe uitdagingen ontdekken.",
-      "track.detail.3": "Op de jump-track van RC045 in Eygelshoven staat springen met elektrische RC-auto’s centraal. Met de schans kun je oefenen met aanrijden, controle in de lucht en gecontroleerd landen."
+      "track.detail.3": "Op de jump-track van RC045 in Eygelshoven staat springen met elektrische RC-auto’s centraal. Met de schans kun je oefenen met aanrijden, controle in de lucht en gecontroleerd landen.",
+      "content.missing": "Dit item is niet (meer) beschikbaar.",
+      "content.news.back": "Terug naar nieuws",
+      "content.agenda.back": "Terug naar agenda",
+      "content.more": "Meer informatie"
     },
     "en": {
       "nav.about": "About us",
@@ -364,7 +368,11 @@
       "landing.link.gastrijden": "Guest driving",
       "track.detail.1": "Enjoy off-road driving with electric RC cars? At RC045’s bashing track in Eygelshoven you can tackle corners and varied terrain alongside other enthusiasts.",
       "track.detail.2": "Crawling at RC045 is about control, grip and choosing a good line. Practise with your electric RC crawler and discover new challenges on our off-road course in South Limburg.",
-      "track.detail.3": "Jumping with electric RC cars is the focus of RC045’s jump track in Eygelshoven. Practise your approach, control in the air and controlled landings on the ramp."
+      "track.detail.3": "Jumping with electric RC cars is the focus of RC045’s jump track in Eygelshoven. Practise your approach, control in the air and controlled landings on the ramp.",
+      "content.missing": "This item is no longer available.",
+      "content.news.back": "Back to news",
+      "content.agenda.back": "Back to events",
+      "content.more": "More information"
     },
     "de": {
       "nav.about": "Über uns",
@@ -547,7 +555,11 @@
       "landing.link.gastrijden": "Gastfahren",
       "track.detail.1": "Du fährst gerne mit elektrischen RC-Autos im Gelände? Auf der Basher-Strecke von RC045 in Eygelshoven kannst du mit anderen Hobbyfahrern Kurven und wechselndes Gelände meistern.",
       "track.detail.2": "Beim Crawlen bei RC045 geht es um Kontrolle, Grip und die richtige Linie. Übe mit deinem Elektro-Crawler auf unserem Offroad-Parcours in Südlimburg.",
-      "track.detail.3": "Auf dem Jump-Track von RC045 in Eygelshoven dreht sich alles um Sprünge mit Elektro-RC-Autos. Übe Anfahrt, Kontrolle in der Luft und kontrollierte Landungen an der Schanze."
+      "track.detail.3": "Auf dem Jump-Track von RC045 in Eygelshoven dreht sich alles um Sprünge mit Elektro-RC-Autos. Übe Anfahrt, Kontrolle in der Luft und kontrollierte Landungen an der Schanze.",
+      "content.missing": "Dieser Eintrag ist nicht mehr verfügbar.",
+      "content.news.back": "Zurück zu Neuigkeiten",
+      "content.agenda.back": "Zurück zum Kalender",
+      "content.more": "Weitere Informationen"
     }
   },
   "aanmelden": {
@@ -1222,7 +1234,9 @@
       "footer.sponsors.title": "Met dank aan onze sponsoren",
       "footer.credit": "Website door",
       "guest.tag": "Gastrijden",
-      "skip.main": "Naar hoofdinhoud"
+      "skip.main": "Naar hoofdinhoud",
+      "content.missing": "Dit album is niet (meer) beschikbaar.",
+      "content.photos": "Foto’s en video’s"
     },
     "en": {
       "nav.about": "About us",
@@ -1251,7 +1265,9 @@
       "footer.sponsors.title": "With thanks to our sponsors",
       "footer.credit": "Website by",
       "guest.tag": "Guest riding",
-      "skip.main": "Skip to main content"
+      "skip.main": "Skip to main content",
+      "content.missing": "This album is no longer available.",
+      "content.photos": "Photos and videos"
     },
     "de": {
       "nav.about": "Über uns",
@@ -1280,7 +1296,9 @@
       "footer.sponsors.title": "Mit Dank an unsere Sponsoren",
       "footer.credit": "Website von",
       "guest.tag": "Gastfahren",
-      "skip.main": "Zum Hauptinhalt"
+      "skip.main": "Zum Hauptinhalt",
+      "content.missing": "Dieses Album ist nicht mehr verfügbar.",
+      "content.photos": "Fotos und Videos"
     }
   },
   "bedankt": {

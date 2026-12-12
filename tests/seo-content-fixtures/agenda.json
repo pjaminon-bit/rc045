@@ -1,0 +1,19 @@
+[
+  {
+    "id": "222222222222222222222222",
+    "date": "2099-06-07",
+    "title": {
+      "nl": "Fictieve open dag",
+      "en": "Fixture open day",
+      "de": "Testtag"
+    },
+    "desc": {
+      "nl": "Activiteit voor test",
+      "en": "Event body",
+      "de": "Testveranstaltung"
+    },
+    "tag": "opendag",
+    "time": "10:00 - 15:00",
+    "past": false
+  }
+]

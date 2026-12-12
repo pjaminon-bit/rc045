@@ -80,21 +80,22 @@ class MultilingualSEO(unittest.TestCase):
         self.root = Path(temp.name)
         dependencies = ("seo-head.php", "site-translations.php", "site-translations.json",
                         "site-css-version.php", "site-contact.php", "paneel-hulp.php",
-                        "data-slot.php", "standby.php", "site-nav.php", "site-footer.php", "site-landing.php")
+                        "data-slot.php", "standby.php", "site-nav.php", "site-footer.php", "site-landing.php", "site-content.php", "site-content-detail.php", "bericht.php", "activiteit.php", "sitemap.php", "sitemap.xml")
         for file in (*dependencies, *(p + ".php" for p in PAGES)):
             shutil.copyfile(ROOT / file, self.root / file)
         (self.root / "data").mkdir()
         self.dictionaries = json.loads((self.root / "site-translations.json").read_text())
 
-    def render(self, page, lang):
+    def render(self, page, lang, query=None):
         command = (
             '$_GET = $argv[2] === "bare" ? [] : ["lang" => $argv[2]]; '
+            'if (isset($argv[3])) parse_str($argv[3], $extra); $_GET += $extra ?? []; '
             '$_SERVER["REQUEST_METHOD"] = "GET"; '
             '$_SERVER["REQUEST_URI"] = "/" . $argv[1] . ".php"; '
             'require $argv[1] . ".php";'
         )
         result = subprocess.run(
-            ["php", "-d", "display_errors=stderr", "-r", command, "--", page, lang],
+            ["php", "-d", "display_errors=stderr", "-r", command, "--", page, lang, query or ""],
             cwd=self.root, capture_output=True, text=True, check=True
         )
         self.assertEqual(result.stderr, "", f"{page}/{lang}: PHP warnings")
@@ -271,6 +272,76 @@ class MultilingualSEO(unittest.TestCase):
             self.assertEqual(guest.value("landing-region"), home.value("hp-track-region"))
             self.assertEqual(guest.value("landing-route"), home.value("hp-track-p2"))
             self.assertEqual(guest.value("landing-intro"), "Guest intro" if lang == "en" else "Gastrijden tekst")
+
+    def test_dynamic_content_and_sitemap(self):
+        import xml.etree.ElementTree as ET
+        from urllib.parse import parse_qs, urlparse
+        news = {"date":"2026-01-02","title":{"nl":"Nieuws <test>","en":"News fixture","de":""},
+                "desc":{"nl":"Berichttekst","en":"News body","de":""},"link":"javascript:alert(1)"}
+        agenda = {"date":"2099-06-07","title":"Open dag fixture","desc":"Agenda tekst","tag":"opendag","time":"10:00 - 15:00","past":False}
+        album = {"slug":"test-album","title":{"nl":"Testalbum","en":"Test album","de":""},
+                 "beschrijving":{"nl":"Albumtekst","en":"Album body","de":""},"cover":"image.jpg",
+                 "photos":[{"file":"image.jpg","width":800,"height":600,"caption":{"nl":"Foto test","en":"Photo test"}},
+                           {"file":"clip.mp4","type":"video","poster":"poster.jpg"}]}
+        hidden = dict(album,slug="hidden-test",verborgen=True)
+        for file, value in (("nieuws",[news]),("agenda",[agenda]),("fotoboek",{"albums":[album,hidden]}),("media",[dict(news,bron="Fixture bron")])):
+            (self.root / "data" / (file+".json")).write_text(json.dumps(value))
+        for lang in LANGS:
+            home, source = self.render("index",lang)
+            self.assertIn("News fixture" if lang == "en" else "Nieuws &lt;test&gt;",source)
+            self.assertNotIn('href="javascript:',source)
+            n = next(a["href"] for a in home.links if a.get("href","").startswith("bericht.html?id="))
+            a = next(a["href"] for a in home.links if a.get("href","").startswith("activiteit.html?id="))
+            for page, href, expected in (("bericht",n,"Article"),("activiteit",a,"Event")):
+                query = urlparse(href).query
+                detail, raw = self.render(page,lang,query)
+                self.assertIn(expected,raw)
+                self.assertEqual(detail.tags["canonical-link"]["href"],BASE+href)
+                self.assertTrue(detail.value("content-title"))
+                flags = [x for x in detail.links if "lang-flag" in x.get("class","").split()]
+                self.assertTrue(all(parse_qs(urlparse(x["href"]).query).get("id")==parse_qs(query).get("id") for x in flags))
+            _, media_raw = self.render("media",lang)
+            self.assertIn("Fixture bron",media_raw)
+            self.assertNotIn('href="javascript:',media_raw)
+            overview, raw = self.render("fotoboek",lang)
+            self.assertNotIn("hidden-test",raw)
+            href = next(a["href"] for a in overview.links if a.get("href","").startswith("fotoboek.html?album="))
+            detail, raw = self.render("fotoboek",lang,urlparse(href).query)
+            self.assertEqual(detail.tags["canonical-link"]["href"],BASE+href)
+            self.assertIn('data-pswp-caption=',raw)
+            self.assertEqual(detail.value("album-hero-title"), "Test album" if lang == "en" else "Testalbum")
+            self.assertIn('<video controls',raw)
+            self.assertIn("Photo test" if lang == "en" else "Foto test",raw)
+        _, hidden_raw = self.render("fotoboek","nl","album=hidden-test")
+        self.assertNotIn('id="canonical-link"',hidden_raw)
+        _, unknown_raw = self.render("bericht","nl","id=unknown")
+        self.assertNotIn('id="canonical-link"',unknown_raw)
+        result = subprocess.run(["php","sitemap.php"],cwd=self.root,capture_output=True,text=True,check=True)
+        self.assertEqual(result.stderr,"")
+        ns = {"s":"http://www.sitemaps.org/schemas/sitemap/0.9"}
+        locs = [x.text for x in ET.fromstring(result.stdout).findall("s:url/s:loc",ns)]
+        self.assertEqual(len(locs),39)
+        self.assertFalse(any("hidden-test" in loc for loc in locs))
+        self.assertEqual(sum("bericht.html?id=" in loc for loc in locs),3)
+        self.assertEqual(sum("activiteit.html?id=" in loc for loc in locs),3)
+        self.assertEqual(sum("fotoboek.html?album=" in loc for loc in locs),3)
+
+    def test_public_ids_survive_edit_and_reorder(self):
+        cmd = r'''require "site-content.php";
+        $legacy = [["date"=>"2026-01-02","title"=>"Test"],["date"=>"2026-01-02","title"=>"Test"]];
+        $ids = rc045ContentWithIds($legacy);
+        if ($ids !== rc045ContentWithIds($legacy) || $ids[0]["id"] === $ids[1]["id"]) exit(1);
+        $used = []; $saved = [];
+        foreach ($ids as $i) { $i["id"] = rc045ContentSaveId($i["id"],$used); $saved[] = $i; }
+        $saved[0]["title"] = "Gewijzigd"; $saved[0]["date"] = "2026-02-02";
+        $saved = rc045ContentWithIds(array_reverse($saved));
+        if ($saved[1]["id"] !== $ids[0]["id"] || $saved[0]["id"] !== $ids[1]["id"]) exit(2);
+        $new = rc045ContentSaveId("",$used);
+        if (!rc045ContentValidId($new) || in_array($new,array_column($saved,"id"),true)) exit(3);
+        '''
+        result = subprocess.run(["php","-r",cmd],cwd=self.root,capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertEqual(result.stderr,"")
 
     def test_pricing_notes_and_annual_tokens(self):
         for lang in LANGS:

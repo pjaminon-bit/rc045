@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const postcss=require(path.join(process.env.RC045_BROWSER_TOOLS,'node_modules','postcss'));
-const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','bedankt'];
+const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','bedankt','landing'];
 const files=['styles.css',...pages.map(p=>'page-styles/'+p+'.css')];
 const roots=files.map(file=>postcss.parse(fs.readFileSync(file,'utf8'),{from:file}));
 const tokens=new Set();

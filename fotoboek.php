@@ -1,9 +1,28 @@
-<?php require_once __DIR__ . '/seo-head.php'; require_once __DIR__ . '/site-css-version.php'; ?><!DOCTYPE html>
+<?php
+require_once __DIR__ . '/seo-head.php';
+require_once __DIR__ . '/site-css-version.php';
+require_once __DIR__ . '/site-content.php';
+$albums = rc045ContentRead('fotoboek');
+$albumRequested = array_key_exists('album', $_GET);
+$album = $albumRequested ? rc045ContentFind('fotoboek', $_GET['album']) : null;
+$albumMissing = $albumRequested && !$album;
+if ($albumMissing) { http_response_code(404); header('X-Robots-Tag: noindex'); }
+if ($album) $RC045_PAGINAS['fotoboek'] = rc045ContentMeta('fotoboek',$album);
+$albumViews = [];
+foreach (['nl','en','de'] as $l) {
+    $albumViews[$l] = $album ? [
+        'title'=>rc045AlbumTitle($album,$l),
+        'desc'=>rc045ContentText($album['beschrijving'] ?? '',$l),
+        'photos'=>rc045AlbumPhotos($album,$l),
+    ] : ['grid'=>rc045AlbumGrid($albums,$l)];
+}
+$albumView = $albumViews[rc045Taal()];
+?><!DOCTYPE html>
 <html lang="<?php echo rc045Taal(); ?>">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php rc045SeoHead('fotoboek'); ?>
+<?php rc045SeoHead('fotoboek', !$albumMissing); ?>
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
@@ -27,25 +46,30 @@
   <div class="page-hero-bg" id="hero-bg"></div>
   <div class="page-hero-gradient"></div>
   <div class="page-hero-content">
-    <h1 data-i18n="hero.title"><?= rc045I18nText('hero.title', 'Fotoboek', '') ?></h1>
-    <p id="ft-hero-sub" data-i18n="hero.sub"><?= rc045I18nText('hero.sub', 'Foto\'s van onze evenementen en banen, gerangschikt per album. Klik op een album om de foto\'s te bekijken.', 'ft-hero-sub') ?></p>
+    <?php if ($album): ?><h1 id="album-hero-title"><?= rc045I18nEscape($albumView['title']) ?></h1>
+    <?php else: ?><h1 data-i18n="hero.title"><?= rc045I18nText('hero.title','Fotoboek','') ?></h1><?php endif; ?>
+    <?php if ($album): ?><p data-i18n="hero.title"><?= rc045I18nText('hero.title','Fotoboek') ?></p>
+    <?php else: ?>    <p id="ft-hero-sub" data-i18n="hero.sub"><?= rc045I18nText('hero.sub', 'Foto\'s van onze evenementen en banen, gerangschikt per album. Klik op een album om de foto\'s te bekijken.', 'ft-hero-sub') ?></p><?php endif; ?>
   </div>
 </div>
 <main class="main" id="main-content">
-  <div id="album-grid" class="album-grid">
-    <p class="album-empty" data-i18n="fotoboek.loading"><?= rc045I18nText('fotoboek.loading', 'Albums worden geladen...', '') ?></p>
+  <div id="album-grid" class="album-grid"<?= $album ? ' hidden' : '' ?>>
+    <?php if ($albumMissing): ?><p class="album-empty" data-i18n="content.missing"><?= rc045I18nText('content.missing','Dit album is niet (meer) beschikbaar.') ?></p><?php endif; ?>
+    <?= $album ? '' : $albumView['grid'] ?>
   </div>
-  <div id="album-detail" class="album-detail" hidden>
-    <a href="#" id="back-to-albums" class="back-link" data-i18n="fotoboek.back"><?= rc045I18nText('fotoboek.back', '← Terug naar albums', 'back-to-albums') ?></a>
-    <h2 id="album-detail-title" class="album-detail-title"></h2>
-    <p id="album-detail-beschrijving" class="album-detail-beschrijving" hidden></p>
-    <div id="photo-grid" class="photo-grid"></div>
+  <div id="album-detail" class="album-detail"<?= $album ? '' : ' hidden' ?>>
+    <a href="<?= rc045I18nHref('fotoboek.html') ?>" id="back-to-albums" class="back-link" data-i18n="fotoboek.back"><?= rc045I18nText('fotoboek.back', '← Terug naar albums', 'back-to-albums') ?></a>
+    <h2 id="album-detail-title" class="album-detail-title" data-i18n="content.photos"><?= rc045I18nText('content.photos','Foto’s en video’s') ?></h2>
+    <p id="album-detail-beschrijving" class="album-detail-beschrijving"<?= empty($albumView['desc']) ? ' hidden' : '' ?>><?= rc045I18nEscape($albumView['desc'] ?? '') ?></p>
+    <div id="photo-grid" class="photo-grid"><?= $albumView['photos'] ?? '' ?></div>
   </div>
 </main>
 <?php require __DIR__ . '/site-footer.php'; ?>
 <script src="site-i18n.js?v=<?= rc045CssVersion('site-i18n.js') ?>"></script>
   <script>
 const i18n = <?= rc045I18nJson() ?>;
+const albumViews = <?= rc045ContentJson($albumViews) ?>;
+const albumMissing = <?= $albumMissing ? 'true' : 'false' ?>;
 
 let currentLang = getInitialLang();
 function setLang(lang) {
@@ -91,198 +115,39 @@ document.getElementById('footer-year').textContent = new Date().getFullYear();
 if (currentLang !== 'nl') setLang(currentLang);
 else updateInternalLinks('nl');
 
-// ===== FOTOBOEK (data/fotoboek.json, bijwerken via beheer.php) =====
-// Albums staan in images/fotoboek/<album-slug>/, met thumbnails in de
-// submap thumbs/. Welk album open staat wordt bijgehouden via het
-// hash-gedeelte van de URL (#album=<slug>), zodat de terug-knop van de
-// browser gewoon werkt en een album ook direct te linken is.
-var fotoboekData = null;
-
-function fotoboekAlbumFromHash() {
-  var m = /^#album=(.+)$/.exec(window.location.hash);
-  return m ? decodeURIComponent(m[1]) : null;
+// Oude hash-links blijven bruikbaar; nieuwe links zijn echte crawlbare URLs.
+function legacyAlbumLink() {
+  const match = /^#album=(.+)$/.exec(window.location.hash);
+  if (!match) return;
+  try {
+    const url = new URL('fotoboek.html', window.location.href);
+    url.searchParams.set('album', decodeURIComponent(match[1]));
+    if (currentLang !== 'nl') url.searchParams.set('lang', currentLang);
+    window.location.replace(url.href);
+  } catch (_) { /* ongeldige oude hash */ }
 }
-
-var fotoboekMaanden = {
-  nl: ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'],
-  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-  de: ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sep.', 'Okt.', 'Nov.', 'Dez.']
-};
-function fotoboekFormatDatum(datumStr) {
-  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(datumStr || '');
-  if (!m) return '';
-  var maanden = fotoboekMaanden[currentLang] || fotoboekMaanden.nl;
-  var dag = parseInt(m[3], 10);
-  var maand = maanden[parseInt(m[2], 10) - 1];
-  return dag + ' ' + maand + ' ' + m[1];
-}
-
-function renderAlbumGrid() {
-  var grid = document.getElementById('album-grid');
-  grid.innerHTML = '';
-  var zichtbareAlbums = (fotoboekData && Array.isArray(fotoboekData.albums))
-    ? fotoboekData.albums.filter(function(a) { return !a.verborgen; })
-    : [];
-  if (zichtbareAlbums.length === 0) {
-    var p = document.createElement('p');
-    p.className = 'album-empty';
-    p.textContent = i18n[currentLang]['fotoboek.empty'];
-    grid.appendChild(p);
-    return;
-  }
-  zichtbareAlbums.forEach(function(album) {
-    var titel = (album.title && (album.title[currentLang] || album.title.nl)) || album.slug;
-    var items = Array.isArray(album.photos) ? album.photos : [];
-    var aantal = items.length;
-    // Cover is altijd een foto (nooit een video); bestaat die niet (bijv. een
-    // album met alleen video's), val dan terug op de thumbnail van de eerste
-    // video, en anders op een generiek video-icoon in plaats van een kapotte
-    // afbeelding.
-    var eersteVideoMetPoster = items.find(function(f) { return f.type === 'video' && f.poster; });
-    var cover = album.cover || (eersteVideoMetPoster && eersteVideoMetPoster.poster);
-
-    var kaart = document.createElement('a');
-    kaart.href = '#album=' + encodeURIComponent(album.slug);
-    kaart.className = 'album-card';
-
-    if (cover) {
-      var img = document.createElement('img');
-      img.src = 'images/fotoboek/' + encodeURIComponent(album.slug) + '/thumbs/' + encodeURIComponent(cover);
-      img.alt = '';
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      kaart.appendChild(img);
-    } else {
-      var placeholder = document.createElement('div');
-      placeholder.className = 'album-card-placeholder';
-      placeholder.textContent = '🎬';
-      kaart.appendChild(placeholder);
-    }
-
-    var caption = document.createElement('div');
-    caption.className = 'album-caption';
-    var titelEl = document.createElement('div');
-    titelEl.className = 'album-card-title';
-    titelEl.textContent = titel;
-    var countEl = document.createElement('div');
-    countEl.className = 'album-card-count';
-    var datumTekst = fotoboekFormatDatum(album.date);
-    countEl.textContent = aantal + ' ' + i18n[currentLang]['footer.photos'] + (datumTekst ? ' · ' + datumTekst : '');
-    caption.appendChild(titelEl);
-    caption.appendChild(countEl);
-    kaart.appendChild(caption);
-
-    grid.appendChild(kaart);
-  });
-}
-
-function renderAlbumDetail(slug) {
-  var album = fotoboekData && Array.isArray(fotoboekData.albums)
-    ? fotoboekData.albums.find(function(a) { return a.slug === slug; })
-    : null;
-  if (!album || album.verborgen) { window.location.hash = ''; return; }
-
-  var titel = (album.title && (album.title[currentLang] || album.title.nl)) || album.slug;
-  document.getElementById('album-detail-title').textContent = titel;
-
-  // Kort verhaal onder de titel: optioneel, NL-terugval, helemaal verborgen
-  // als er ook geen Nederlandse tekst is ingevuld.
-  var beschrijvingEl = document.getElementById('album-detail-beschrijving');
-  var beschrijving = (album.beschrijving && (album.beschrijving[currentLang] || album.beschrijving.nl)) || '';
-  beschrijvingEl.textContent = beschrijving;
-  beschrijvingEl.hidden = beschrijving === '';
-
-  var photoGrid = document.getElementById('photo-grid');
-  photoGrid.innerHTML = '';
-  (album.photos || []).forEach(function(foto) {
-    var bijschrift = (foto.caption && (foto.caption[currentLang] || foto.caption.nl)) || titel;
-
-    // Video's worden inline afgespeeld met de standaard browserbediening, niet
-    // via de foto-lightbox (PhotoSwipe bindt alleen aan <a>-elementen in dit
-    // raster, dus een video buiten een <a> doet daar vanzelf niet aan mee).
-    if (foto.type === 'video') {
-      var videoBlok = document.createElement('div');
-      videoBlok.className = 'photo-video';
-      var video = document.createElement('video');
-      video.controls = true;
-      video.preload = 'metadata';
-      video.playsInline = true;
-      if (foto.width && foto.height) {
-        video.width = foto.width;
-        video.height = foto.height;
-      }
-      if (foto.poster) video.poster = 'images/fotoboek/' + encodeURIComponent(album.slug) + '/thumbs/' + encodeURIComponent(foto.poster);
-      var bron = document.createElement('source');
-      bron.src = 'images/fotoboek/' + encodeURIComponent(album.slug) + '/' + encodeURIComponent(foto.file);
-      bron.type = 'video/mp4';
-      video.appendChild(bron);
-      videoBlok.appendChild(video);
-      if (bijschrift) {
-        var onderschrift = document.createElement('div');
-        onderschrift.className = 'photo-video-caption';
-        onderschrift.textContent = bijschrift;
-        videoBlok.appendChild(onderschrift);
-      }
-      photoGrid.appendChild(videoBlok);
-      return;
-    }
-
-    var link = document.createElement('a');
-    link.href = 'images/fotoboek/' + encodeURIComponent(album.slug) + '/' + encodeURIComponent(foto.file);
-    link.setAttribute('data-pswp-width', foto.width);
-    link.setAttribute('data-pswp-height', foto.height);
-    link.setAttribute('target', '_blank');
-    if (bijschrift) link.setAttribute('data-pswp-caption', bijschrift);
-
-    var img = document.createElement('img');
-    img.src = 'images/fotoboek/' + encodeURIComponent(album.slug) + '/thumbs/' + encodeURIComponent(foto.file);
-    img.alt = bijschrift;
-    img.loading = 'lazy';
-    img.decoding = 'async';
-    // Afmetingen meegeven zodat de browser de ruimte al reserveert voordat de
-    // thumb binnen is. De thumb heeft dezelfde verhouding als het origineel,
-    // dus de waarden uit fotoboek.json kloppen. Voorkomt springen in het raster.
-    if (foto.width && foto.height) {
-      img.width = foto.width;
-      img.height = foto.height;
-    }
-    link.appendChild(img);
-
-    photoGrid.appendChild(link);
-  });
-
-  document.getElementById('album-grid').hidden = true;
-  document.getElementById('album-detail').hidden = false;
-}
-
 function renderFotoboekView() {
-  if (!fotoboekData) return;
-  var slug = fotoboekAlbumFromHash();
-  if (slug) {
-    renderAlbumDetail(slug);
+  const view = albumViews[currentLang];
+  if (!view) return;
+  if (Object.hasOwn(view, 'photos')) {
+    document.getElementById('album-hero-title').textContent = view.title;
+    const desc = document.getElementById('album-detail-beschrijving');
+    desc.textContent = view.desc;
+    desc.hidden = !view.desc;
+    document.getElementById('photo-grid').innerHTML = view.photos;
   } else {
-    document.getElementById('album-detail').hidden = true;
-    document.getElementById('album-grid').hidden = false;
-    renderAlbumGrid();
+    const grid = document.getElementById('album-grid');
+    grid.innerHTML = view.grid;
+    if (albumMissing) {
+      const message = document.createElement('p');
+      message.className = 'album-empty';
+      message.textContent = i18n[currentLang]['content.missing'];
+      grid.prepend(message);
+    }
   }
 }
-
-document.getElementById('back-to-albums').addEventListener('click', function(e) {
-  e.preventDefault();
-  window.location.hash = '';
-});
-window.addEventListener('hashchange', renderFotoboekView);
-
-fetch('data/fotoboek.json', { cache: 'no-store' })
-  .then(function(r) { return r.ok ? r.json() : null; })
-  .then(function(d) {
-    fotoboekData = d && Array.isArray(d.albums) ? d : { albums: [] };
-    renderFotoboekView();
-  })
-  .catch(function() {
-    fotoboekData = { albums: [] };
-    renderFotoboekView();
-  });
+window.addEventListener('hashchange', legacyAlbumLink);
+legacyAlbumLink();
 </script>
 <script type="module">
   import PhotoSwipeLightbox from './vendor/photoswipe/photoswipe-lightbox.esm.min.js';
