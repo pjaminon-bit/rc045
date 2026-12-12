@@ -27,3 +27,19 @@ function rc045ResponsiveImageAttrs(string $source,string $sizes): string {
     $parts[] = $source.' '.$entry['width'].'w';
     return ' srcset="'.htmlspecialchars(implode(', ',$parts),ENT_QUOTES,'UTF-8').'" sizes="'.htmlspecialchars($sizes,ENT_QUOTES,'UTF-8').'"';
 }
+
+/** Alleen bekende, door de build gegenereerde assets; geen dynamische bestandspaden. */
+function rc045CriticalImage(string $key): string {
+    $assets = [
+        'logo-small'=>['logo-144','rc045-logo.png'],
+        'logo-home'=>['logo-320','rc045-logo.png'],
+        'fotoboek-mobile'=>['fotoboek-hero-mobile','images/crawlercollage.jpg'],
+        'fotoboek-desktop'=>['fotoboek-hero-desktop','images/crawlercollage.jpg'],
+    ];
+    if (!isset($assets[$key])) throw new InvalidArgumentException('Onbekend asset');
+    [$name,$fallback] = $assets[$key];
+    $path = 'images/optimized/'.$name.'.webp';
+    $file = __DIR__.'/'.$path;
+    if (!is_file($file)) return $fallback;
+    return $path.'?v='.substr(hash_file('sha256',$file),0,16);
+}

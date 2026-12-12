@@ -64,6 +64,10 @@ jobs:
           test "$(request 'activiteit.html?id%5B%5D=bad')" = 404
           test "$(request site-content.php)" = 403
           test "$(request site-image.php)" = 403
+          docker exec rc045-test php -r '$base="/var/www/html/"; foreach(["fonts/InterPublicLatin.woff2"=>130000,"images/optimized/logo-144.webp"=>60000,"images/optimized/logo-320.webp"=>100000,"images/optimized/fotoboek-hero-mobile.webp"=>150000,"images/optimized/fotoboek-hero-desktop.webp"=>500000] as $path=>$limit) { if (!is_file($base.$path) || filesize($base.$path)>$limit) exit(1); }'
+          curl -fsS -H 'X-Forwarded-Proto: https' http://127.0.0.1:8123/ | grep -F 'class="hero-watermark" fetchpriority="high"'
+          curl -fsS -H 'X-Forwarded-Proto: https' http://127.0.0.1:8123/aanmelden.html | grep -F 'fonts/InterPublicLatin.woff2?v='
+          curl -fsS -H 'X-Forwarded-Proto: https' http://127.0.0.1:8123/fotoboek.html | grep -F 'images/optimized/fotoboek-hero-mobile.webp?v='
           docker exec rc045-test php -r '$m=json_decode(file_get_contents("/var/www/html/images/optimized/manifest.json"),true,512,JSON_THROW_ON_ERROR); if (!$m) exit(1); foreach($m as $src=>$entry) foreach($entry["variants"] as $v) { $base="/var/www/html/"; $dim=getimagesize($base.$v["path"]); if (!$dim || $dim[0]!==$v["width"] || filesize($base.$v["path"])>=filesize($base.$src)) exit(2); }'
           curl -fsS -H 'X-Forwarded-Proto: https' http://127.0.0.1:8123/ | grep -F 'srcset="images/optimized/'
           test "$(request site-seo.php)" = 403
