@@ -1261,7 +1261,7 @@
                 teVertalen.forEach(function(t, i) {
                   var doelId = t.veld.id.replace(/-nl(?=(-\d+)?$)/, '-' + taal);
                   var doelVeld = document.getElementById(doelId);
-                  if (doelVeld && typeof vertalingen[i] === 'string') doelVeld.value = vertalingen[i];
+                  if (doelVeld && typeof vertalingen[i] === 'string') { doelVeld.value = vertalingen[i]; doelVeld.dispatchEvent(new Event('input',{bubbles:true})); }
                 });
                 // Klapt het EN/DE-blok open via de bestaande toon-knop, zodat
                 // ook de "onthouden welke talen openstaan"-logica hierboven
@@ -1331,16 +1331,35 @@
     if(!tab)return;
     const search=tab.querySelector('#seo-search');
     const pages=Array.from(tab.querySelectorAll('.seo-page'));
-    search.addEventListener('input',()=>{
+    const category=tab.querySelector('#seo-category'), status=tab.querySelector('#seo-status');
+    function filterPages(){
       const q=search.value.trim().toLocaleLowerCase();
-      pages.forEach(card=>{card.hidden=!card.dataset.seoSearch.toLocaleLowerCase().includes(q);});
+      let count=0;
+      pages.forEach(card=>{
+        const titles=Array.from(card.querySelectorAll('[data-seo-preview="titel"]'),el=>el.textContent).join(' ');
+        const matches=(card.dataset.seoSearch+' '+titles).toLocaleLowerCase().includes(q)
+          && (!category.value||card.dataset.seoCategory===category.value)
+          && (!status.value||card.dataset.seoStatus===status.value);
+        card.hidden=!matches;
+        if(matches)count++;
+      });
+      tab.querySelector('#seo-result-count').textContent=count+' van '+pages.length+' pagina’s';
+      tab.querySelector('#seo-empty').hidden=count!==0;
       tab.querySelectorAll('.seo-group').forEach(group=>{
         let next=group.nextElementSibling, visible=false;
         while(next&&next.classList.contains('seo-page')){if(!next.hidden)visible=true;next=next.nextElementSibling;}
         group.hidden=!visible;
       });
-    });
+    }
+    search.addEventListener('input',filterPages);
+    category.addEventListener('change',filterPages);
+    status.addEventListener('change',filterPages);
     tab.querySelectorAll('.seo-form').forEach(form=>{
+      form.querySelectorAll('[data-seo-language]').forEach(button=>button.addEventListener('click',()=>{
+        const lang=button.dataset.seoLanguage;
+        form.querySelectorAll('[data-seo-language]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+        form.querySelectorAll('[data-seo-language-panel]').forEach(panel=>panel.hidden=panel.dataset.seoLanguagePanel!==lang);
+      }));
       function refresh(){
         for(const field of ['titel','omschrijving']){
           const nl=form.querySelector('[data-seo-field="'+field+'"][data-seo-lang="nl"]');
@@ -1349,6 +1368,8 @@
             const preview=form.querySelector('[data-seo-preview="'+field+'"][data-seo-lang="'+lang+'"]');
             const count=form.querySelector('[data-seo-count="'+field+'"][data-seo-lang="'+lang+'"]');
             const value=input.value.trim()||nl.value.trim()||input.dataset.seoDefault;
+            const origin=form.querySelector('[data-seo-origin="'+field+'"][data-seo-lang="'+lang+'"]');
+            origin.textContent=input.value.trim()?'Handmatig ingesteld':(nl.value.trim()?'Automatisch uit Nederlands':'Automatische standaardtekst');
             const size=Array.from(value).length, limit=field==='titel'?60:160;
             preview.textContent=value;
             count.textContent=size+' / '+limit+' tekens (richtlijn)';
@@ -1362,7 +1383,64 @@
       form.addEventListener('change',refresh);
       refresh();
     });
+    filterPages();
+    const returned=tab.querySelector('[data-seo-return]');
+    if(returned && getComputedStyle(tab).display!=='none') requestAnimationFrame(()=>{returned.scrollIntoView({block:'start'});returned.querySelector('summary').focus({preventScroll:true});});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initSeo);
   else initSeo();
+})();
+
+/* CMS-only: non-persistent unsaved changes tracking. Existing forms and validation remain authoritative. */
+(function(){
+  function initCmsDirty(){
+    const nav=document.querySelector('[data-cms-menu]');
+    if(!nav)return;
+    const forms=Array.from(document.querySelectorAll('.beheer-inhoud form[method="post"]')).filter(f=>!f.matches('.fotoboek-album-form') && !f.querySelector('input[name="formulier"][value$="_verwijderen"]') && !f.querySelector('input[name="formulier"][value="backup_herstellen"]'));
+    const baseline=new Map();
+    const indicators=new Map();
+    let leaving=false;
+    const snapshot=form=>JSON.stringify(Array.from(new FormData(form),([key,value])=>[key,typeof value==='string'?value:[value.name,value.size,value.lastModified]]));
+    const dirty=form=>baseline.has(form)&&snapshot(form)!==baseline.get(form);
+    const refresh=form=>{
+      if(!baseline.has(form))return;
+      const changed=dirty(form);
+      form.classList.toggle('cms-form-dirty',changed);
+      indicators.get(form).hidden=!changed;
+      const paneel=form.closest('.tab-paneel');
+      if(paneel){
+        const btn=nav.querySelector('[data-tab="'+paneel.id.replace(/^tab-/,'')+'"]');
+        if(btn)btn.classList.toggle('cms-tab-dirty',forms.some(f=>f.closest('.tab-paneel')===paneel&&dirty(f)));
+      }
+    };
+    forms.forEach(form=>{
+      baseline.set(form,snapshot(form));
+      const submit=form.querySelector('button[type="submit"]:last-child');
+      const hint=document.createElement('p');
+      hint.className='cms-dirty-note';hint.setAttribute('role','status');hint.textContent='Niet-opgeslagen wijzigingen';hint.hidden=true;
+      if(submit)submit.before(hint);else form.append(hint);
+      indicators.set(form,hint);
+    });
+    function updateFromEvent(e){const form=e.target.closest('form');if(form&&baseline.has(form))refresh(form);}
+    document.addEventListener('input',updateFromEvent);
+    document.addEventListener('change',updateFromEvent);
+    document.addEventListener('click',e=>{
+      const paneel=e.target.closest('.tab-paneel');
+      if(paneel)requestAnimationFrame(()=>forms.filter(f=>f.closest('.tab-paneel')===paneel).forEach(refresh));
+    });
+    document.addEventListener('submit',e=>{
+      if(e.defaultPrevented)return;
+      if(forms.some(f=>f!==e.target&&dirty(f)) && !window.confirm('Er zijn niet-opgeslagen wijzigingen in een ander formulier. Toch doorgaan?')){
+        e.preventDefault();e.stopImmediatePropagation();return;
+      }
+    },true);
+    document.addEventListener('submit',e=>{
+      if(!e.defaultPrevented)leaving=true;
+    });
+    window.addEventListener('pageshow',()=>{leaving=false;forms.forEach(refresh);});
+    window.addEventListener('beforeunload',e=>{
+      if(!leaving&&forms.some(dirty)){e.preventDefault();e.returnValue='';}
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initCmsDirty);else initCmsDirty();
 })();

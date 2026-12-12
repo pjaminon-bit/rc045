@@ -2152,7 +2152,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
     </div>
 
     <?php if (isset($melding['csrf'])): ?>
-      <div class="melding <?php echo $meldingType['csrf']; ?>"><?php echo htmlspecialchars($melding['csrf']); ?></div>
+      <div class="melding <?php echo $meldingType['csrf']; ?>" role="<?= ($meldingType['csrf'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['csrf']); ?></div>
     <?php endif; ?>
 
     <div class="beheer-layout">
@@ -2175,7 +2175,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
       <p class="sub">De tekstblokken op de hoofdpagina: de intro boven aan, "Wie zijn wij", "De baan" en de omschrijvingen bij Lidmaatschap. De prijzen zelf staan bij Rekentabel.</p>
 
       <?php if (isset($melding['homepage'])): ?>
-        <div class="melding <?php echo $meldingType['homepage']; ?>"><?php echo htmlspecialchars($melding['homepage']); ?></div>
+        <div class="melding <?php echo $meldingType['homepage']; ?>" role="<?= ($meldingType['homepage'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['homepage']); ?></div>
       <?php endif; ?>
 
       <div class="melding" style="background:var(--gold-light); border:1px solid rgba(200,154,26,0.35); color:var(--rust);">
@@ -2241,7 +2241,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
       <p class="sub">De tekst op de pagina "Het ontstaan": de ondertitel boven het verhaal en de zeven alinea's van het verhaal zelf.</p>
 
       <?php if (isset($melding['ontstaan'])): ?>
-        <div class="melding <?php echo $meldingType['ontstaan']; ?>"><?php echo htmlspecialchars($melding['ontstaan']); ?></div>
+        <div class="melding <?php echo $meldingType['ontstaan']; ?>" role="<?= ($meldingType['ontstaan'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['ontstaan']); ?></div>
       <?php endif; ?>
 
       <div class="melding" style="background:var(--gold-light); border:1px solid rgba(200,154,26,0.35); color:var(--rust);">
@@ -2290,7 +2290,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
       <p class="sub">De ondertitel, de introtekst en de tien artikelen van het baanreglement. Per artikel is er één tekstvak: gebruik een lege regel om alinea's te scheiden.</p>
 
       <?php if (isset($melding['baanreglement'])): ?>
-        <div class="melding <?php echo $meldingType['baanreglement']; ?>"><?php echo htmlspecialchars($melding['baanreglement']); ?></div>
+        <div class="melding <?php echo $meldingType['baanreglement']; ?>" role="<?= ($meldingType['baanreglement'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['baanreglement']); ?></div>
       <?php endif; ?>
 
       <div class="melding" style="background:var(--gold-light); border:1px solid rgba(200,154,26,0.35); color:var(--rust);">
@@ -2348,7 +2348,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
       <p class="sub">Alle tekst op de pagina die een nieuw lid ziet direct na het aanmelden: de titel, de introtekst, de drie stappen en de betaalgegevens.</p>
 
       <?php if (isset($melding['bedankt'])): ?>
-        <div class="melding <?php echo $meldingType['bedankt']; ?>"><?php echo htmlspecialchars($melding['bedankt']); ?></div>
+        <div class="melding <?php echo $meldingType['bedankt']; ?>" role="<?= ($meldingType['bedankt'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['bedankt']); ?></div>
       <?php endif; ?>
 
       <div class="melding" style="background:var(--gold-light); border:1px solid rgba(200,154,26,0.35); color:var(--rust);">
@@ -2415,7 +2415,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
       <p class="sub">De vaste tekst op de aanmeldpagina: de hero, de kop boven de contributie-berekening, de formulierkoppen, de bevestiging na versturen en de FAQ-titel. De vragen zelf staan bij Vragen, de contributiebedragen bij Rekentabel.</p>
 
       <?php if (isset($melding['aanmelden'])): ?>
-        <div class="melding <?php echo $meldingType['aanmelden']; ?>"><?php echo htmlspecialchars($melding['aanmelden']); ?></div>
+        <div class="melding <?php echo $meldingType['aanmelden']; ?>" role="<?= ($meldingType['aanmelden'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['aanmelden']); ?></div>
       <?php endif; ?>
 
       <div class="melding" style="background:var(--gold-light); border:1px solid rgba(200,154,26,0.35); color:var(--rust);">
@@ -2469,11 +2469,12 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
     <div class="tab-paneel" id="tab-mededeling">
     <!-- ===== AFWIJKENDE OPENINGSTIJDEN ===== -->
     <div class="kaart">
-      <h1>Afwijkende openingstijden</h1>
-      <p class="sub">Tijdelijke aanvulling op de vaste openingstijden (tab Contact), bijvoorbeeld een keer dicht of een andere sluitingstijd. Verschijnt bovenaan de homepage en bij de openingstijden.</p>
+      <h1>Mededelingen</h1>
+      <p class="sub">Een tijdelijke tekstmelding bovenaan de website en bij de openingstijden. Deze tekst wijzigt de openingstijden zelf niet.</p>
+      <?php if (in_array('contact', $toegestaneTabs, true)): ?><p class="hint"><button type="button" class="cms-inline-link" data-cms-tab="contact">Openingstijden aanpassen</button></p><?php endif; ?>
 
       <?php if (isset($melding['actueel'])): ?>
-        <div class="melding <?php echo $meldingType['actueel']; ?>"><?php echo htmlspecialchars($melding['actueel']); ?></div>
+        <div class="melding <?php echo $meldingType['actueel']; ?>" role="<?= ($meldingType['actueel'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['actueel']); ?></div>
       <?php endif; ?>
 
       <form method="post" action="beheer.php#mededeling">
@@ -2484,7 +2485,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
           <textarea id="tekst" name="tekst" maxlength="500" placeholder="Bijv.: Zaterdag geopend van 10:00 tot 15:00, zondag gesloten wegens regen."><?php echo htmlspecialchars($huidigeTekst); ?></textarea>
           <p class="hint">Veld leegmaken en opslaan verbergt de strook.</p>
         </div>
-        <button type="submit">Opslaan</button>
+        <button type="submit">Mededeling opslaan</button>
       </form>
 
       <?php if ($laatstBijgewerkt): ?>
@@ -2508,7 +2509,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
       </div>
 
       <?php if (isset($melding['nieuws'])): ?>
-        <div class="melding <?php echo $meldingType['nieuws']; ?>"><?php echo htmlspecialchars($melding['nieuws']); ?></div>
+        <div class="melding <?php echo $meldingType['nieuws']; ?>" role="<?= ($meldingType['nieuws'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['nieuws']); ?></div>
       <?php endif; ?>
 
       <div class="melding" style="background:var(--gold-light); border:1px solid rgba(200,154,26,0.35); color:var(--rust);">
@@ -2606,7 +2607,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
       </div>
 
       <?php if (isset($melding['agenda'])): ?>
-        <div class="melding <?php echo $meldingType['agenda']; ?>"><?php echo htmlspecialchars($melding['agenda']); ?></div>
+        <div class="melding <?php echo $meldingType['agenda']; ?>" role="<?= ($meldingType['agenda'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['agenda']); ?></div>
       <?php endif; ?>
 
       <div class="melding" style="background:var(--gold-light); border:1px solid rgba(200,154,26,0.35); color:var(--rust);">
@@ -2723,7 +2724,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
       </div>
 
       <?php if (isset($melding['faq'])): ?>
-        <div class="melding <?php echo $meldingType['faq']; ?>"><?php echo htmlspecialchars($melding['faq']); ?></div>
+        <div class="melding <?php echo $meldingType['faq']; ?>" role="<?= ($meldingType['faq'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['faq']); ?></div>
       <?php endif; ?>
 
       <div class="melding" style="background:var(--gold-light); border:1px solid rgba(200,154,26,0.35); color:var(--rust);">
@@ -2795,7 +2796,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
       </div>
 
       <?php if (isset($melding['sponsors'])): ?>
-        <div class="melding <?php echo $meldingType['sponsors']; ?>"><?php echo htmlspecialchars($melding['sponsors']); ?></div>
+        <div class="melding <?php echo $meldingType['sponsors']; ?>" role="<?= ($meldingType['sponsors'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['sponsors']); ?></div>
       <?php endif; ?>
 
       <form method="post" action="beheer.php#sponsors" enctype="multipart/form-data">
@@ -2857,33 +2858,32 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
     <div class="tab-paneel" id="tab-contact">
     <!-- ===== CONTACT & OPENINGSTIJDEN ===== -->
     <div class="kaart">
-      <h1>Contact & openingstijden</h1>
-      <p class="sub">Adres, openingstijden, lidmaatschapsprijs, e-mail en Facebook-link. Deze gegevens staan op meerdere plekken op de website en worden overal automatisch bijgewerkt.</p>
+      <h1>Openingstijden & contact</h1>
+      <p class="sub">Beheer het vaste rooster, eenmalige tijdsblokken en contactgegevens. Alle wijzigingen in dit formulier worden samen opgeslagen.</p>
+      <?php if (in_array('mededeling', $toegestaneTabs, true)): ?><p class="hint"><button type="button" class="cms-inline-link" data-cms-tab="mededeling">Tijdelijke mededeling plaatsen</button></p><?php endif; ?>
 
       <?php if (isset($melding['contact'])): ?>
-        <div class="melding <?php echo $meldingType['contact']; ?>"><?php echo htmlspecialchars($melding['contact']); ?></div>
+        <div class="melding <?php echo $meldingType['contact']; ?>" role="<?= ($meldingType['contact'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['contact']); ?></div>
       <?php endif; ?>
 
       <form method="post" action="beheer.php#contact">
         <input type="hidden" name="formulier" value="contact">
         <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($csrfToken); ?>">
 
-        <div class="rij-2">
-          <div class="veld">
-            <label for="contact-straat">Straat + huisnummer</label>
-            <input type="text" id="contact-straat" name="adres_straat" maxlength="80" value="<?php echo htmlspecialchars($contactData['adres_straat'] ?? ''); ?>">
-          </div>
-          <div class="veld">
-            <label for="contact-postcode">Postcode + plaats</label>
-            <input type="text" id="contact-postcode" name="adres_postcode_plaats" maxlength="80" value="<?php echo htmlspecialchars($contactData['adres_postcode_plaats'] ?? ''); ?>">
-          </div>
-        </div>
+        <h2 class="cms-form-kop">Openingstijden</h2>
+        <p class="hint">Per dag: kies de reguliere tijden en de stand. Eenmalige tijdsblokken vervangen het normale rooster alleen op de getoonde datum.</p>
+        <details class="cms-uitleg">
+          <summary>Hoe werken de standen en automatische vervalmomenten?</summary>
+          <p class="hint">Bij gesloten-standen wordt de reguliere tijd doorgestreept; bij leden- en animo-standen blijft de tijd zichtbaar met een toelichting. Bij de vrijdagmelding staat de tijd nog niet vast. De reguliere tijden blijven altijd bewaard.</p>
+          <p class="hint">Gesloten-standen en alleen voor leden vervallen automatisch na de betreffende dag. De vrijdagmelding vervalt op de eerstvolgende vrijdag om 20:00. De vaste animo-standen blijven staan.</p>
+        </details>
 
         <?php $tijdOpties = contactTijdOpties(); ?>
         <?php foreach (['woensdag' => 'Woensdag', 'zaterdag' => 'Zaterdag', 'zondag' => 'Zondag'] as $dag => $dagLabel): ?>
+          <fieldset class="cms-dag"><legend><?= htmlspecialchars($dagLabel) ?></legend>
           <div class="rij-2">
             <div class="veld">
-              <label for="contact-<?php echo $dag; ?>-van"><?php echo $dagLabel; ?> van</label>
+              <label for="contact-<?php echo $dag; ?>-van">Van</label>
               <select id="contact-<?php echo $dag; ?>-van" name="openingstijden[<?php echo $dag; ?>][van]">
                 <?php foreach ($tijdOpties as $optie): ?>
                   <option value="<?php echo $optie; ?>" <?php if (($contactData['openingstijden'][$dag]['van'] ?? '') === $optie) echo 'selected'; ?>><?php echo $optie; ?></option>
@@ -2891,7 +2891,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
               </select>
             </div>
             <div class="veld">
-              <label for="contact-<?php echo $dag; ?>-tot"><?php echo $dagLabel; ?> tot</label>
+              <label for="contact-<?php echo $dag; ?>-tot">Tot</label>
               <select id="contact-<?php echo $dag; ?>-tot" name="openingstijden[<?php echo $dag; ?>][tot]">
                 <?php foreach ($tijdOpties as $optie): ?>
                   <option value="<?php echo $optie; ?>" <?php if (($contactData['openingstijden'][$dag]['tot'] ?? '') === $optie) echo 'selected'; ?>><?php echo $optie; ?></option>
@@ -2900,16 +2900,14 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
             </div>
           </div>
           <div class="veld">
-            <label for="contact-<?php echo $dag; ?>-status"><?php echo $dagLabel; ?>: stand</label>
+            <label for="contact-<?php echo $dag; ?>-status">Stand</label>
             <select id="contact-<?php echo $dag; ?>-status" name="openingstijden[<?php echo $dag; ?>][status]">
               <?php foreach (contactStatusOpties() as $waarde => $label): ?>
                 <option value="<?php echo $waarde; ?>" <?php if (($contactData['openingstijden'][$dag]['status'] ?? 'open') === $waarde) echo 'selected'; ?>><?php echo htmlspecialchars($label); ?></option>
               <?php endforeach; ?>
             </select>
-            <p class="hint">Staat dit op een gesloten-stand, dan wordt de tijd op de website doorgestreept getoond met de reden eronder, automatisch in alle talen. Bij de leden- en animo-standen blijft de tijd gewoon leesbaar staan en komt er alleen een melding onder: de baan is die dag immers open, alleen niet voor iedereen of niet gegarandeerd. Bij <strong>Vrijdag voor 20.00 uur maken we de actuele openingstijden voor het weekend bekend.</strong> blijft de tijd staan maar wordt hij gedempt getoond, want die tijd staat op dat moment nog niet vast. De tijden hierboven blijven in alle gevallen bewaard.<br>Een gesloten-stand en <strong>Alleen open voor leden</strong> vervallen vanzelf na afloop van de betreffende dag, dus vergeten terug te zetten kan geen kwaad. De bekendmakingsstand vervalt eerder, namelijk op de eerstvolgende vrijdag om 20:00, het moment waarop de openingstijden er hadden moeten staan. De twee animo-standen blijven wel staan: die horen bij de vaste opzet van woensdag en zijn geen tijdelijke afwijking. Ook de open/gesloten-melding bovenaan de homepage houdt hier rekening mee.<?php
-              $vervalTekst = contactVervalTekst($contactData['openingstijden'][$dag]['status_tot'] ?? '');
-              if ($vervalTekst) echo ' <strong>Deze melding verdwijnt ' . htmlspecialchars($vervalTekst) . '.</strong>';
-            ?></p>
+            <?php $vervalTekst = contactVervalTekst($contactData['openingstijden'][$dag]['status_tot'] ?? ''); ?>
+            <?php if ($vervalTekst): ?><p class="hint">Deze melding verdwijnt <?= htmlspecialchars($vervalTekst) ?>.</p><?php endif; ?>
           </div>
           <?php
             $afwijking = $contactData['openingstijden'][$dag]['tijdblokken'] ?? null;
@@ -2971,12 +2969,25 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
               </div>
             <?php endfor; ?>
           </details>
+          </fieldset>
         <?php endforeach; ?>
+
+        <h2 class="cms-form-kop">Contactgegevens</h2>
+        <div class="rij-2">
+          <div class="veld">
+            <label for="contact-straat">Straat + huisnummer</label>
+            <input type="text" id="contact-straat" name="adres_straat" maxlength="80" value="<?php echo htmlspecialchars($contactData['adres_straat'] ?? ''); ?>">
+          </div>
+          <div class="veld">
+            <label for="contact-postcode">Postcode + plaats</label>
+            <input type="text" id="contact-postcode" name="adres_postcode_plaats" maxlength="80" value="<?php echo htmlspecialchars($contactData['adres_postcode_plaats'] ?? ''); ?>">
+          </div>
+        </div>
 
         <div class="veld">
           <label>Lidmaatschap vanaf-bedrag</label>
           <input type="hidden" name="lidmaatschap_vanaf" value="<?php echo htmlspecialchars($contactData['lidmaatschap_vanaf'] ?? ''); ?>">
-          <p class="hint">De homepage toont automatisch de jeugdcontributie uit Rekentabel; wijzig bedragen daar.</p>
+          <p class="hint">De homepage toont automatisch de jeugdcontributie uit Contributietarieven. <?php if (in_array('rekentabel', $toegestaneTabs, true)): ?><button type="button" class="cms-inline-link" data-cms-tab="rekentabel">Tarieven wijzigen</button><?php endif; ?></p>
         </div>
 
         <div class="rij-2">
@@ -2990,7 +3001,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
           </div>
         </div>
 
-        <button type="submit">Contactgegevens en openingstijden opslaan</button>
+        <button type="submit">Openingstijden en contactgegevens opslaan</button>
       </form>
     </div>
     </div>
@@ -3005,7 +3016,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
       <p class="sub">De ondertitel bovenaan de pagina en de lijst met persaandacht. Laat een Nederlandse titel bij een item leeg om die kaart te verbergen.</p>
 
       <?php if (isset($melding['media'])): ?>
-        <div class="melding <?php echo $meldingType['media']; ?>"><?php echo htmlspecialchars($melding['media']); ?></div>
+        <div class="melding <?php echo $meldingType['media']; ?>" role="<?= ($meldingType['media'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['media']); ?></div>
       <?php endif; ?>
 
       <div class="melding" style="background:var(--gold-light); border:1px solid rgba(200,154,26,0.35); color:var(--rust);">
@@ -3016,7 +3027,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
     <div class="kaart">
       <h1>Ondertitel bovenaan de pagina</h1>
       <?php if (isset($melding['media_tekst'])): ?>
-        <div class="melding <?php echo $meldingType['media_tekst']; ?>"><?php echo htmlspecialchars($melding['media_tekst']); ?></div>
+        <div class="melding <?php echo $meldingType['media_tekst']; ?>" role="<?= ($meldingType['media_tekst'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['media_tekst']); ?></div>
       <?php endif; ?>
       <form method="post" action="beheer.php#media">
         <input type="hidden" name="formulier" value="media_tekst">
@@ -3133,7 +3144,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
     <div class="kaart">
       <h1>Ondertitel bovenaan de pagina</h1>
       <?php if (isset($melding['fotoboek_tekst'])): ?>
-        <div class="melding <?php echo $meldingType['fotoboek_tekst']; ?>"><?php echo htmlspecialchars($melding['fotoboek_tekst']); ?></div>
+        <div class="melding <?php echo $meldingType['fotoboek_tekst']; ?>" role="<?= ($meldingType['fotoboek_tekst'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['fotoboek_tekst']); ?></div>
       <?php endif; ?>
       <form method="post" action="beheer.php#fotoboek">
         <input type="hidden" name="formulier" value="fotoboek_tekst">
@@ -3155,7 +3166,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
       <p class="sub">Maak een album aan, daarna kun je er hieronder foto's aan toevoegen.</p>
 
       <?php if (isset($melding['fotoboek'])): ?>
-        <div class="melding <?php echo $meldingType['fotoboek']; ?>"><?php echo htmlspecialchars($melding['fotoboek']); ?></div>
+        <div class="melding <?php echo $meldingType['fotoboek']; ?>" role="<?= ($meldingType['fotoboek'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['fotoboek']); ?></div>
       <?php endif; ?>
 
       <form method="post" action="beheer.php#fotoboek">
@@ -3353,7 +3364,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
       <p class="sub">Iedereen die kan inloggen. Zonder aangevinkte tabbladen komt iemand alleen op de ledenpagina; met vinkjes ook hier in het beheer. Koppel een account bij Leden aan het juiste lid, anders ziet die persoon op de ledenpagina niets persoonlijks.</p>
 
       <?php if (isset($melding['gebruikers'])): ?>
-        <div class="melding <?php echo $meldingType['gebruikers']; ?>"><?php echo htmlspecialchars($melding['gebruikers']); ?></div>
+        <div class="melding <?php echo $meldingType['gebruikers']; ?>" role="<?= ($meldingType['gebruikers'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['gebruikers']); ?></div>
       <?php endif; ?>
 
       <?php if (count($gebruikersLijst) === 0): ?>
@@ -3500,7 +3511,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
     <div class="tab-paneel" id="tab-backups">
     <!-- ===== BACK-UPS ===== -->
     <?php if (isset($melding['backups'])): ?>
-      <div class="melding <?php echo $meldingType['backups']; ?>"><?php echo htmlspecialchars($melding['backups']); ?></div>
+      <div class="melding <?php echo $meldingType['backups']; ?>" role="<?= ($meldingType['backups'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['backups']); ?></div>
     <?php endif; ?>
 
     <?php foreach ($dataBackupBestanden as $sleutel => $info): ?>
@@ -3546,7 +3557,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
       <p class="sub">Deze bedragen bepalen zowel de referentietabel hieronder als de contributiecalculator op aanmelden.html. Wijzig ze hier één keer per jaar; beide plekken gebruiken automatisch dezelfde waarden. De jaarcontributie voor volgend jaar staat er apart onder, omdat aanmelden.html die aan een nieuw lid laat zien.</p>
 
       <?php if (isset($melding['rekentabel'])): ?>
-        <div class="melding <?php echo $meldingType['rekentabel']; ?>"><?php echo htmlspecialchars($melding['rekentabel']); ?></div>
+        <div class="melding <?php echo $meldingType['rekentabel']; ?>" role="<?= ($meldingType['rekentabel'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['rekentabel']); ?></div>
       <?php endif; ?>
 
       <form method="post" action="beheer.php#rekentabel">
@@ -3644,7 +3655,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
       <p class="sub">Wat er aan de website en dit beheerpaneel is veranderd, nieuwste bovenaan. De regels over de website zelf worden bij elke aanpassing meegeleverd met de code. Regels die je hier zelf toevoegt (bijvoorbeeld over de inhoud van de site) komen erbij en zijn wel te bewerken.</p>
 
       <?php if (isset($melding['changelog'])): ?>
-        <div class="melding <?php echo $meldingType['changelog']; ?>"><?php echo htmlspecialchars($melding['changelog']); ?></div>
+        <div class="melding <?php echo $meldingType['changelog']; ?>" role="<?= ($meldingType['changelog'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['changelog']); ?></div>
       <?php endif; ?>
     </div>
 

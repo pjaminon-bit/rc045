@@ -732,3 +732,42 @@
 .cms-overzicht-lijst small { display: block; }
 @media (max-width:860px) { [data-cms-menu] { width: 100%; flex-basis: auto; } [data-cms-menu] .menu-item, [data-cms-menu] .menu-groep-label { min-height: 44px; } }
 @media (max-width:480px) { .cms-taken { grid-template-columns: minmax(0,1fr); } .cms-overzicht-lijst li { flex-direction: column; align-items: flex-start; gap: 2px; } }
+
+/* CMS fase 3–6: taakgerichte formulieren en compact SEO-overzicht. */
+.cms-inline-link { width:auto; padding: 4px 0; min-height:32px; border:0; background:transparent; color:var(--teal-dark); font-size:13px; text-decoration:underline; text-align:left; }
+.cms-inline-link:hover { background:transparent; color:var(--teal-dark); }
+.cms-form-kop { margin:24px 0 12px; font-size:17px; color:var(--dark); border-bottom:1px solid var(--border); padding-bottom:8px; }
+.cms-uitleg { margin:12px 0 18px; }
+.cms-uitleg summary { cursor:pointer; color:var(--teal-dark); font-size:14px; font-weight:600; padding:8px 0; }
+.cms-dag { min-width:0; border:1px solid var(--border); border-radius:var(--control-radius); padding:16px; margin:0 0 16px; }
+.cms-dag legend { padding:0 6px; font-size:15px; font-weight:700; color:var(--dark); }
+.cms-dag .rij-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.cms-dag .tijdblokken-beheer { margin:0; border-top:1px solid var(--border); padding-top:10px; }
+.cms-dag .tijdblokken-beheer > summary { min-height:36px; display:list-item; padding:8px 0; overflow-wrap:anywhere; }
+.cms-dag .tijdblokken-beheer p { margin-bottom:8px; }
+.cms-dirty-note { font-size:13px; color:var(--danger-text); margin:8px 0; font-weight:600; }
+.cms-tab-dirty::after { content:' •'; color:var(--danger-text); font-weight:700; }
+.seo-filters { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr); gap:12px; align-items:end; margin-top:16px; }
+.seo-filters .veld { margin:0; min-width:0; }
+.seo-list { padding:var(--panel-padding); }
+.seo-list .seo-group { margin:20px 0 4px; }
+.seo-list .seo-group:first-of-type { margin-top:0; }
+.seo-page { border-bottom:1px solid var(--border); min-width:0; scroll-margin-top:16px; }
+.seo-page > summary { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,auto) 16px; align-items:center; gap:12px; min-height:56px; padding:10px 4px; cursor:pointer; list-style:none; }
+.seo-page > summary::-webkit-details-marker { display:none; }
+.seo-page > summary::after { content:'▾'; color:var(--muted); justify-self:end; }
+.seo-page[open] > summary::after { transform:rotate(180deg); }
+.seo-page > summary:hover { color:var(--teal-dark); }
+.seo-row-name { display:flex; flex-direction:column; min-width:0; gap:3px; }
+.seo-row-name strong { font-size:14px; color:var(--dark); overflow-wrap:anywhere; }
+.seo-row-name small { font-size:12px; color:var(--muted); overflow-wrap:anywhere; }
+.seo-row-status { color:var(--muted); font-size:12px; text-align:right; }
+.seo-page[data-seo-status="issues"] .seo-row-status { color:var(--danger-text); }
+.seo-page .kaart-uitklap-inhoud { padding:8px 4px 18px; }
+.seo-lang-buttons { display:flex; flex-wrap:wrap; gap:6px; margin-top:16px; }
+.seo-lang-buttons button { width:auto; min-height:40px; padding:8px 12px; background:var(--bg); color:var(--teal-dark); border:1px solid var(--border); font-size:13px; }
+.seo-lang-buttons button[aria-pressed="true"], .seo-lang-buttons button:hover { background:var(--teal-light); color:var(--teal-dark); border-color:var(--teal); }
+.seo-language[hidden] { display:none!important; }
+.seo-origin { color:var(--teal-dark); font-size:12px; }
+.seo-image-preview { max-width:100%; }
+@media(max-width:640px) { .seo-filters { grid-template-columns: minmax(0,1fr); } .seo-list { padding:var(--panel-padding-mobile); } .seo-page > summary { grid-template-columns:minmax(0,1fr) 16px; gap:4px 8px; } .seo-row-status { grid-column:1; text-align:left; } .seo-page > summary::after { grid-column:2; grid-row:1 / span 2; } .cms-dag { padding:12px; } }
