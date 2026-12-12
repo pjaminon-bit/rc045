@@ -113,6 +113,27 @@ RewriteRule ^ https://rc045.nl%{REQUEST_URI} [R=301,L,NE]
 </FilesMatch>
 </IfModule>
 
+# ===== Publieke assets: compressie en voorzichtige browsercache =====
+# Geen cachebeleid voor PHP, JSON, HTML, uploads of radio/PWA wijzigen.
+<IfModule mod_deflate.c>
+  <IfModule mod_filter.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json application/xml text/xml image/svg+xml
+  </IfModule>
+</IfModule>
+<IfModule mod_headers.c>
+  # Alleen succesvolle, bekende statische bestanden, geen brede immutable
+  # regel op basis van een willekeurige queryparameter.
+  <FilesMatch "^(site-i18n|homepage|payment-confirmation)\.js$">
+    Header set Cache-Control "public, max-age=3600, must-revalidate" "expr=%{REQUEST_STATUS} == 200"
+  </FilesMatch>
+  <FilesMatch "^(rc045-logo\.png|favicon(?:-[0-9]+x[0-9]+)?\.(?:ico|png)|apple-touch-icon\.png)$">
+    Header set Cache-Control "public, max-age=86400, must-revalidate" "expr=%{REQUEST_STATUS} == 200"
+  </FilesMatch>
+  # Alleen statische foto's direct onder images/ en lokale fonts.
+  # CMS-albums en sponsoruploads zitten in submappen en zijn uitgesloten.
+  Header set Cache-Control "public, max-age=604800, must-revalidate" "expr=%{REQUEST_STATUS} == 200 && %{REQUEST_URI} =~ m#/(?:images/[^/]+\.(?:jpg|jpeg|png|webp)|fonts/[^/]+\.(?:woff2|ttf))$#"
+</IfModule>
+
 # ===== Standaard homepage =====
 DirectoryIndex index.php index.html
 

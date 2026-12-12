@@ -6,7 +6,7 @@ RUN set -eux; \
     docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp; \
     docker-php-ext-install -j"$(nproc)" gd; \
     php -r 'foreach (["gd", "curl", "mbstring"] as $ext) { if (!extension_loaded($ext)) { fwrite(STDERR, "Missing extension: $ext\n"); exit(1); } }'; \
-    a2enmod rewrite headers; \
+    a2enmod rewrite headers deflate filter; \
     rm -rf /var/lib/apt/lists/*
 
 COPY . /opt/rc045/source/

@@ -139,10 +139,14 @@ class ApacheTest(unittest.TestCase):
         shutil.copyfile(ROOT / "sitemap.xml", docroot / "sitemap.xml")
         for page in (*PAGES, "bedankt", "beheer", "leden"):
             (docroot / (page + ".php")).write_text("fixture:" + page)
+        for directory in ("images", "images/fotoboek", "fonts", "data"):
+            (docroot / directory).mkdir(exist_ok=True)
+        for file in ("site-i18n.js", "homepage.js", "payment-confirmation.js", "radio-sw.js", "fonts/fixture.woff2", "images/test.jpg", "images/fotoboek/test.jpg", "data/contact.json"):
+            (docroot / file).write_text("fixture " * 2048)
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
             cls.port = sock.getsockname()[1]
-        modules = ("mpm_event", "authz_core", "dir", "rewrite", "headers", "setenvif")
+        modules = ("mpm_event", "authz_core", "dir", "rewrite", "headers", "setenvif", "mime", "filter", "deflate")
         conf = work / "httpd.conf"
         config = [
             f'ServerRoot "{work}"',
@@ -154,6 +158,7 @@ class ApacheTest(unittest.TestCase):
             "LogLevel warn",
             "User www-data",
             "Group www-data",
+            "TypesConfig /etc/mime.types",
             *[f"LoadModule {m}_module /usr/lib/apache2/modules/mod_{m}.so" for m in modules],
             f'DocumentRoot "{docroot}"',
             (ROOT / "scripts/coolify/apache.conf").read_text().replace("/var/www/html", str(docroot)),
@@ -203,6 +208,25 @@ class ApacheTest(unittest.TestCase):
         status, headers, _ = self.request(path, **kwargs)
         self.assertEqual(status, 301)
         self.assertEqual(headers["location"], BASE + target)
+
+    def test_public_asset_cache_and_compression(self):
+        import gzip
+        status, headers, body = self.request("/site-i18n.js?v=test", extra={"Accept-Encoding":"gzip"})
+        self.assertEqual(status,200)
+        self.assertEqual(headers.get("content-encoding"),"gzip")
+        self.assertIn(b"fixture",gzip.decompress(body))
+        self.assertIn("max-age=3600",headers.get("cache-control",""))
+        self.assertIn("accept-encoding",headers.get("vary","").lower())
+        for path in ("/images/test.jpg","/fonts/fixture.woff2"):
+            status, headers, _ = self.request(path)
+            self.assertEqual(status,200)
+            self.assertIn("max-age=604800",headers.get("cache-control",""))
+        for path in ("/images/fotoboek/test.jpg","/data/contact.json","/"):
+            _, headers, _ = self.request(path)
+            self.assertNotIn("max-age=604800",headers.get("cache-control",""))
+            self.assertNotIn("immutable",headers.get("cache-control",""))
+        _, headers, _ = self.request("/radio-sw.js")
+        self.assertIn("no-cache",headers.get("cache-control",""))
 
     def test_aliases_and_query_strings(self):
         for host in ("rc045.nl", "www.rc045.nl"):

@@ -412,6 +412,18 @@ class MultilingualSEO(unittest.TestCase):
         self.assertNotIn('id="tab-seo"',blocked.stdout)
         self.assertEqual(blocked.stderr,"")
 
+    def test_announcement_server_rendered(self):
+        (self.root / "data" / "actueel.json").write_text(json.dumps({"text":"Fictieve mededeling <test>"}))
+        for lang in LANGS:
+            doc, raw = self.render("index",lang)
+            self.assertEqual(doc.value("announce-text"),"Fictieve mededeling <test>")
+            self.assertEqual(doc.value("actueel-hours-text"),"Fictieve mededeling <test>")
+            self.assertNotIn('display:none',doc.tags["announce-bar"].get("style",""))
+            self.assertIn("Fictieve mededeling &lt;test&gt;",raw)
+        (self.root / "data" / "actueel.json").write_text(json.dumps({"text":"   "}))
+        doc, _ = self.render("index","nl")
+        self.assertIn("display:none",doc.tags["announce-bar"].get("style",""))
+
     def test_pricing_notes_and_annual_tokens(self):
         for lang in LANGS:
             doc, source = self.render("index", lang)

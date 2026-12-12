@@ -8,6 +8,9 @@ $agendaItems = rc045ContentRead('agenda');
 $homeContent = [];
 foreach (['nl','en','de'] as $l) $homeContent[$l] = ['nieuws'=>rc045ContentCards('nieuws',$nieuwsItems,$l),'agenda'=>rc045ContentCards('agenda',$agendaItems,$l)];
 $contact = rc045ContactLees();
+$actueelPad = __DIR__ . '/data/actueel.json';
+$actueel = is_readable($actueelPad) ? json_decode((string) @file_get_contents($actueelPad), true) : null;
+$actueelTekst = is_string($actueel['text'] ?? null) ? trim($actueel['text']) : '';
 $uren = $contact['openingstijden'];
 $urenBijgewerkt = $contact['openingstijden_bijgewerkt'] ?? '';
 require_once __DIR__ . '/paneel-hulp.php';
@@ -30,7 +33,8 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
   <meta name="theme-color" content="#1E2C13">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site-styles.php?v=<?= rc045CssVersion('styles.css') ?>">
   <link rel="stylesheet" href="page-styles.php?page=index&amp;v=<?= rc045CssVersion('page-styles/index.css') ?>">
   <script type="application/ld+json" id="structured-data">
@@ -83,9 +87,9 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 
 <main id="main-content" tabindex="-1">
 <!-- ===== MEDEDELING (inhoud komt uit data/actueel.json, bijwerken via beheer.php) ===== -->
-<div class="announce-bar" id="announce-bar" style="display:none;">
+<div class="announce-bar" id="announce-bar"<?= $actueelTekst === '' ? ' style="display:none;"' : '' ?>>
   <span class="announce-bar-icon" aria-hidden="true">📣</span>
-  <span id="announce-text"></span>
+  <span id="announce-text"><?= rc045I18nEscape($actueelTekst) ?></span>
 </div>
 
 
@@ -96,7 +100,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
   <div class="hero-gradient"></div>
   <img width="400" height="423" src="rc045-logo.png" alt="" aria-hidden="true" class="hero-watermark">
   <div class="hero-content">
-    <img width="400" height="423" src="rc045-logo.png" alt="RC045" class="hero-logo">
+    <img width="400" height="423" src="rc045-logo.png" alt="RC045" class="hero-logo" fetchpriority="high" decoding="async">
     <h1>RC045<br><span>BASHERS OF THE SOUTH</span></h1>
     <p id="hp-hero-intro" data-i18n="hero.intro"><?= rc045I18nText('hero.intro', 'Wij zijn een gezellige vereniging uit het zuiden van Limburg voor liefhebbers van elektrisch aangedreven, radiografisch bestuurbare auto\'s. Voor beginners én ervaren hobbyisten. Jong én oud.', 'hp-hero-intro') ?></p>
     <div class="hero-buttons">
@@ -463,8 +467,8 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
           </div>
           <p class="hours-intro-note" data-hours-updated<?= $urenBijgewerkt === '' ? ' hidden' : '' ?>><span data-i18n="hours.updated"><?= rc045I18nText('hours.updated', 'laatst bijgewerkt', '') ?></span> <span data-hours-updated-value><?= htmlspecialchars($urenBijgewerkt) ?></span></p>
           <div class="hours-weekend-note" id="hours-weekend-unknown" role="status"></div>
-          <div class="actueel-hours" id="actueel-hours">
-            <strong id="hp-update-label" data-i18n="update.label"><?= rc045I18nText('update.label', '📣 Actueel:', 'hp-update-label') ?></strong> <span class="actueel-hours-text" id="actueel-hours-text"></span>
+          <div class="actueel-hours" id="actueel-hours"<?= $actueelTekst !== '' ? ' style="display:block;"' : '' ?>>
+            <strong id="hp-update-label" data-i18n="update.label"><?= rc045I18nText('update.label', '📣 Actueel:', 'hp-update-label') ?></strong> <span class="actueel-hours-text" id="actueel-hours-text"><?= rc045I18nEscape($actueelTekst) ?></span>
           </div>
           <div class="hours-table">
             <?php foreach (['wed' => 'woensdag', 'sat' => 'zaterdag', 'sun' => 'zondag'] as $key => $dag): ?>
