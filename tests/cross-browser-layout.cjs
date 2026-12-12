@@ -190,7 +190,11 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    assert.equal(await newsLink.textContent(),'Fixture news');
    const newsHref=await newsLink.getAttribute('href');
    assert.ok(newsHref.includes('id=111111111111111111111111')&&newsHref.includes('lang=en'));
-   await newsLink.click();
+   await Promise.all([
+     page.waitForURL(base+'/bericht.html?id=111111111111111111111111&lang=en',{waitUntil:'domcontentloaded'}),
+     newsLink.click()
+   ]);
+   await page.waitForFunction(()=>typeof window.setLang==='function');
    assert.equal(await page.locator('#content-title').textContent(),'Fixture news');
    await page.evaluate(()=>setLang('de'));
    assert.equal(await page.locator('#content-title').textContent(),'Testnachricht');
@@ -199,7 +203,11 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    assert.equal(await page.locator('#content-title').textContent(),'Fixture open day');
    await page.goto(base+'/fotoboek.php?lang=en',{waitUntil:'domcontentloaded'});
    assert.equal(await page.locator('.album-card').count(),1);
-   await page.locator('.album-card').click();
+   await Promise.all([
+     page.waitForURL(base+'/fotoboek.html?album=seo-fixture&lang=en',{waitUntil:'domcontentloaded'}),
+     page.locator('.album-card').click()
+   ]);
+   await page.waitForFunction(()=>typeof window.setLang==='function');
    assert.equal(await page.locator('#album-hero-title').textContent(),'Fixture album');
    assert.equal(await page.locator('#photo-grid a').count(),1);
    await page.evaluate(()=>setLang('de'));
@@ -209,7 +217,10 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
      await page.evaluate(theme=>document.documentElement.dataset.thema=theme,theme);
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),'Albumdetail geen overflow');
    }
-   await page.locator('#back-to-albums').click();
+   await Promise.all([
+     page.waitForURL(url=>url.pathname==='/fotoboek.html'&&!url.searchParams.has('album'),{waitUntil:'domcontentloaded'}),
+     page.locator('#back-to-albums').click()
+   ]);
    assert.equal(await page.locator('.album-card').count(),1);
    // De oude hash-URL veroorzaakt een tweede navigatie via location.replace.
    // Wacht niet op het load-event van de pagina die juist wordt verlaten.

@@ -69,7 +69,7 @@ if ($item && $isNews && $date !== '') {
   <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="<?= rc045PublicFontPreload() ?>" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site-styles.php?v=<?= rc045CssVersion('styles.css') ?>">
   <link rel="stylesheet" href="page-styles.php?page=landing&amp;v=<?= rc045CssVersion('page-styles/landing.css') ?>">
   <script data-goatcounter="https://rc045.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

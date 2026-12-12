@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/seo-head.php';
 require_once __DIR__ . '/site-css-version.php';
+require_once __DIR__ . '/site-image.php';
 require_once __DIR__ . '/site-content.php';
 $albums = rc045ContentRead('fotoboek');
 $albumRequested = array_key_exists('album', $_GET);
@@ -54,8 +55,13 @@ $albumView = $albumViews[rc045Taal()];
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/photoswipe/photoswipe.css">
-<link rel="preload" href="images/crawlercollage.jpg" as="image">
-<link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<?php if (rc045CriticalImage('fotoboek-mobile') !== 'images/crawlercollage.jpg'): ?>
+<link rel="preload" href="<?= rc045CriticalImage('fotoboek-mobile') ?>" as="image" media="(max-width: 700px)" fetchpriority="high">
+<link rel="preload" href="<?= rc045CriticalImage('fotoboek-desktop') ?>" as="image" media="(min-width: 701px)" fetchpriority="high">
+<?php else: ?>
+<link rel="preload" href="images/crawlercollage.jpg" as="image" fetchpriority="high">
+<?php endif; ?>
+<link rel="preload" href="<?= rc045PublicFontPreload() ?>" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site-styles.php?v=<?= rc045CssVersion('styles.css') ?>">
   <link rel="stylesheet" href="page-styles.php?page=fotoboek&amp;v=<?= rc045CssVersion('page-styles/fotoboek.css') ?>">
   <script data-goatcounter="https://rc045.goatcounter.com/count"
