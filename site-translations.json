@@ -156,7 +156,20 @@
       "status.animo.members": "Open voor leden bij voldoende animo",
       "status.unknown": "Openingstijden nog niet bekend",
       "meta.description": "RC045 – Bashers of the South: een gezellige vereniging in Zuid-Limburg voor liefhebbers van elektrisch aangedreven, radiografisch bestuurbare auto's. Voor beginners en ervaren hobbyisten, jong en oud.",
-      "skip.main": "Naar hoofdinhoud"
+      "skip.main": "Naar hoofdinhoud",
+      "track.region": "Onze RC-baan ligt in Eygelshoven (gemeente Kerkrade), in Parkstad Limburg. Zoek je een plek om met je RC-auto te rijden vanuit Heerlen, Landgraaf of elders in Zuid-Limburg? Ook bezoekers uit Belgisch Limburg en de Duitse grensregio rond Herzogenrath en Aken zijn welkom.",
+      "visit.title": "Veelgestelde vragen over RC rijden bij RC045",
+      "visit.intro": "Voor je eerste bezoek aan onze RC-baan in Zuid-Limburg: dit is handig om te weten.",
+      "visit.q1": "Waar kan ik met mijn RC-auto rijden in Zuid-Limburg?",
+      "visit.a1": "Bij RC045 in Eygelshoven (Kerkrade) kun je met elektrische RC-auto’s rijden. We hebben een offroad race- en basherbaan, een crawlerparcours en een jump-track. Bekijk de actuele openingstijden en de route op deze pagina.",
+      "visit.q2": "Kan ik een dag gastrijden zonder lid te zijn?",
+      "visit.a2": "Ja, tijdens openbare openingstijden kun je als gastrijder kennismaken met onze banen. Meld je bij aankomst bij een bestuurslid of sleuteldrager. Tijdens besloten evenementen en ledenactiviteiten is gastrijden niet mogelijk. De actuele tarieven staan bij lidmaatschap en gastrijden.",
+      "visit.q3": "Welke RC-auto’s zijn toegestaan op de banen?",
+      "visit.a3": "Alleen elektrisch aangedreven RC-auto’s zijn toegestaan; nitro en benzine niet. Op de crawlerbaan mag je alleen met crawlerauto’s rijden. Lees het baanreglement voor de voorwaarden en veiligheidsregels per baan.",
+      "visit.q4": "Is RC045 ook geschikt voor beginners en kinderen?",
+      "visit.a4": "Ja, beginners en ervaren hobbyisten zijn welkom. Kinderen vanaf 4 jaar kunnen kennismaken met de hobby; rijders jonger dan 16 jaar moeten worden begeleid door een ouder of verzorger. Houd je altijd aan de veiligheidsregels op het terrein.",
+      "visit.q5": "Wanneer is de RC-baan open?",
+      "visit.a5": "Bekijk altijd de actuele openingstijden op deze website voordat je vertrekt. Het weer, onderhoud en besloten evenementen kunnen invloed hebben op de openingstijden en de toegang voor gastrijders."
     },
     "en": {
       "nav.about": "About us",
@@ -314,7 +327,20 @@
       "status.animo.members": "Open for members if enough people turn up",
       "status.unknown": "Opening hours not yet announced",
       "meta.description": "RC045 – Bashers of the South: a friendly club in South Limburg for fans of electric radio controlled cars. For beginners and experienced hobbyists, young and old.",
-      "skip.main": "Skip to main content"
+      "skip.main": "Skip to main content",
+      "track.region": "Our RC track is in Eygelshoven, Kerkrade, in the Parkstad region of South Limburg. If you are looking for somewhere to drive your RC car from Heerlen, Landgraaf or elsewhere in South Limburg, come and visit us. Visitors from Belgian Limburg and the German border region around Herzogenrath and Aachen are welcome too.",
+      "visit.title": "Frequently asked questions about driving RC cars at RC045",
+      "visit.intro": "Planning your first visit to our RC track in South Limburg? Here is what you need to know.",
+      "visit.q1": "Where can I drive my RC car in South Limburg?",
+      "visit.a1": "At RC045 in Eygelshoven (Kerkrade), you can drive electric RC cars on our off-road racing and bashing track, crawler course and jump track. Check the current opening hours and directions on this page.",
+      "visit.q2": "Can I drive as a guest without joining the club?",
+      "visit.a2": "Yes, during public opening hours you can try our tracks as a guest. Check in with a board member or keyholder on arrival. Guest driving is not available during private or members-only events. Current rates are listed in the membership and guest driving section.",
+      "visit.q3": "Which RC cars are allowed on the tracks?",
+      "visit.a3": "Only electric RC cars are permitted; nitro and petrol cars are not allowed. The crawler course is reserved for crawler vehicles. Read the track regulations for the conditions and safety rules for each track.",
+      "visit.q4": "Is RC045 suitable for beginners and children?",
+      "visit.a4": "Yes, beginners and experienced hobbyists are welcome. Children aged four and above can discover the hobby; drivers under 16 must be accompanied by a parent or guardian. Always follow the safety rules on site.",
+      "visit.q5": "When is the RC track open?",
+      "visit.a5": "Always check the current opening hours on this website before travelling. Weather, maintenance and private events can affect opening times and guest access."
     },
     "de": {
       "nav.about": "Über uns",
@@ -472,7 +498,20 @@
       "status.animo.members": "Für Mitglieder geöffnet bei genügend Andrang",
       "status.unknown": "Öffnungszeiten noch nicht bekannt",
       "meta.description": "RC045 – Bashers of the South: ein geselliger Verein in Süd-Limburg für Freunde elektrisch angetriebener, ferngesteuerter Autos. Für Anfänger und erfahrene Hobbyisten, jung und alt.",
-      "skip.main": "Zum Hauptinhalt"
+      "skip.main": "Zum Hauptinhalt",
+      "track.region": "Unsere RC-Car-Strecke liegt in Eygelshoven bei Kerkrade in der Region Parkstad (Südlimburg, Niederlande). Sie ist ein Anlaufpunkt für RC-Fahrer aus Heerlen, Landgraaf, dem belgischen Limburg sowie dem deutschen Grenzgebiet rund um Herzogenrath und Aachen.",
+      "visit.title": "Häufige Fragen zum RC-Fahren bei RC045",
+      "visit.intro": "Du planst deinen ersten Besuch auf unserer RC-Strecke in Südlimburg? Das solltest du wissen.",
+      "visit.q1": "Wo kann ich in Südlimburg mit meinem RC-Auto fahren?",
+      "visit.a1": "Bei RC045 in Eygelshoven (Kerkrade) kannst du mit elektrischen RC-Autos auf unserer Offroad-Renn- und Basher-Strecke, dem Crawler-Parcours und der Jump-Track fahren. Aktuelle Öffnungszeiten und Anfahrt findest du auf dieser Seite.",
+      "visit.q2": "Kann ich ohne Mitgliedschaft als Gastfahrer fahren?",
+      "visit.a2": "Ja, während der öffentlichen Öffnungszeiten kannst du unsere Strecken als Gastfahrer ausprobieren. Melde dich bei der Ankunft bei einem Vorstandsmitglied oder Schlüsselinhaber an. Bei geschlossenen Veranstaltungen und Mitgliederaktivitäten ist Gastfahren nicht möglich. Die aktuellen Preise findest du im Bereich Mitgliedschaft und Gastfahren.",
+      "visit.q3": "Welche RC-Autos sind auf den Strecken erlaubt?",
+      "visit.a3": "Nur elektrisch angetriebene RC-Autos sind erlaubt; Nitro- und Benzinfahrzeuge nicht. Auf dem Crawler-Parcours sind ausschließlich Crawler zugelassen. Die Bedingungen und Sicherheitsregeln findest du in der Streckenordnung.",
+      "visit.q4": "Ist RC045 auch für Anfänger und Kinder geeignet?",
+      "visit.a4": "Ja, Anfänger und erfahrene Modellbauer sind willkommen. Kinder ab vier Jahren können das Hobby kennenlernen; Fahrer unter 16 Jahren müssen von einem Elternteil oder Erziehungsberechtigten begleitet werden. Beachte stets die Sicherheitsregeln auf dem Gelände.",
+      "visit.q5": "Wann ist die RC-Strecke geöffnet?",
+      "visit.a5": "Prüfe vor der Anreise stets die aktuellen Öffnungszeiten auf dieser Website. Wetter, Wartungsarbeiten und geschlossene Veranstaltungen können die Öffnungszeiten und den Zugang für Gastfahrer beeinflussen."
     }
   },
   "aanmelden": {

@@ -51,6 +51,22 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
      }
     }
     if(slug==='index'){
+      // Native FAQ details: keyboard-operable, translated, no layout overflow.
+      const visitorQuestions=page.locator('.visit-faq-item');
+      assert.equal(await visitorQuestions.count(),5,'Vijf bezoekersvragen');
+      for(const lang of ['nl','en','de']){
+        await page.evaluate(lang=>setLang(lang),lang);
+        const first=visitorQuestions.first();
+        const summary=first.locator('summary');
+        await summary.focus();
+        await summary.press('Enter');
+        assert.equal(await first.getAttribute('open'),'','FAQ opent met toetsenbord');
+        assert.ok(await first.locator('.visit-faq-answer p').isVisible(),'Antwoord zichtbaar');
+        const fit=await first.evaluate(el=>el.scrollWidth<=el.clientWidth+2);
+        assert.ok(fit,lang+' FAQ geen horizontale overflow');
+        await summary.press('Enter');
+        assert.equal(await first.getAttribute('open'),null,'FAQ sluit met toetsenbord');
+      }
       // Content stays visible even before scrolling; decorative motion is not required.
       for(const motion of ['no-preference','reduce']){
         await page.emulateMedia({reducedMotion:motion});

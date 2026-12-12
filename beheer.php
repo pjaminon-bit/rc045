@@ -246,6 +246,19 @@ function changelogSamenvoegen($eigen, $vast) {
 // gebruikt bij zowel opslaan als het formulier zelf, zodat die twee nooit
 // uit elkaar kunnen lopen.
 $homepageVelden = [
+  'track_region' => ['De baan: regionale bereikbaarheid', 'blok'],
+  'visit_title' => ['Bezoekersvragen: titel', 'tekst'],
+  'visit_intro' => ['Bezoekersvragen: introductie', 'blok'],
+  'visit_q1' => ['Bezoekersvragen: vraag 1', 'tekst'],
+  'visit_a1' => ['Bezoekersvragen: antwoord 1', 'blok'],
+  'visit_q2' => ['Bezoekersvragen: vraag 2', 'tekst'],
+  'visit_a2' => ['Bezoekersvragen: antwoord 2', 'blok'],
+  'visit_q3' => ['Bezoekersvragen: vraag 3', 'tekst'],
+  'visit_a3' => ['Bezoekersvragen: antwoord 3', 'blok'],
+  'visit_q4' => ['Bezoekersvragen: vraag 4', 'tekst'],
+  'visit_a4' => ['Bezoekersvragen: antwoord 4', 'blok'],
+  'visit_q5' => ['Bezoekersvragen: vraag 5', 'tekst'],
+  'visit_a5' => ['Bezoekersvragen: antwoord 5', 'blok'],
   'hero_intro'   => ['Intro boven aan de pagina (onder het logo)', 'blok'],
   'hero_btn_member' => ['Hero: knop "Lid worden!"', 'tekst'],
   'hero_btn_more' => ['Hero: knop "Meer over ons"', 'tekst'],
@@ -387,11 +400,12 @@ $homepageGroepen = [
   'Nieuws' => ['nieuws_sub'],
   '"Wie zijn wij"' => ['about_label', 'about_title', 'about_p1', 'about_p2', 'about_medialink', 'about_storylink', 'about_photos_title', 'feat1_title', 'feat1_text', 'feat2_title', 'feat2_text', 'feat3_title', 'feat3_text', 'feat4_title', 'feat4_text'],
   '"Lidmaatschap"' => ['pricing_title', 'pricing_sub', 'guest_title', 'guest_text', 'guest_adult', 'guest_youth', 'guest_group', 'guest_btn', 'guest_note', 'member_title', 'member_text', 'member_youth', 'member_senior', 'member_fee', 'member_btn', 'member_note'],
-  '"De baan"' => ['track_label', 'track_title', 'track_p1', 'track_p2', 'track_f1', 'track_f2', 'track_f3', 'track_f4', 'track_f5'],
+  '"De baan"' => ['track_label', 'track_title', 'track_p1', 'track_p2', 'track_region', 'track_f1', 'track_f2', 'track_f3', 'track_f4', 'track_f5'],
   'Agenda' => ['agenda_sub'],
   'Reglement (preview)' => ['rules_sub', 'rule1_title', 'rule1_text', 'rule2_title', 'rule2_text', 'rule3_title', 'rule3_text', 'rule4_title', 'rule4_text', 'rule5_title', 'rule5_text', 'rule6_title', 'rule6_text', 'rule7_title', 'rule7_text', 'rules_link'],
   '"Hoe vind je ons?"' => ['loc_title', 'addr_title', 'addr_text', 'addr_route', 'instagram_soon'],
   'Openingstijden (teksten rond de tijden)' => ['hours_title', 'hours_sat', 'hours_sun', 'hours_wed', 'hours_weather', 'hours_note_attention', 'hours_note_text'],
+  'Bezoekersvragen (homepage)' => ['visit_title', 'visit_intro', 'visit_q1', 'visit_a1', 'visit_q2', 'visit_a2', 'visit_q3', 'visit_a3', 'visit_q4', 'visit_a4', 'visit_q5', 'visit_a5'],
   'Contact' => ['contact_label', 'contact_title', 'contact_text'],
   'Contactformulier' => ['form_name', 'form_email', 'form_phone', 'form_subject', 'form_select', 'form_opt1', 'form_opt4', 'form_opt5', 'form_message', 'form_send'],
   'Footer' => ['footer_brand', 'footer_nav', 'footer_origin', 'footer_media', 'footer_photobook', 'footer_calendar', 'footer_join', 'footer_become', 'footer_rules', 'footer_sponsor', 'footer_sponsors_title', 'footer_credit'],
@@ -405,7 +419,7 @@ $homepageGroepen = [
 $homepageClusters = [
   'Bovenkant' => ['Navigatiemenu', 'Hero', 'Infobalk (onder de hero)'],
   'Content op de homepage' => ['Nieuws', '"Wie zijn wij"', '"Lidmaatschap"', '"De baan"', 'Agenda', 'Reglement (preview)'],
-  'Locatie & openingstijden' => ['"Hoe vind je ons?"', 'Openingstijden (teksten rond de tijden)'],
+  'Locatie & openingstijden' => ['"Hoe vind je ons?"', 'Openingstijden (teksten rond de tijden)', 'Bezoekersvragen (homepage)'],
   'Contact' => ['Contact', 'Contactformulier'],
   'Footer' => ['Footer'],
 ];

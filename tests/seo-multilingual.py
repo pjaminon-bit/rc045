@@ -162,6 +162,34 @@ class MultilingualSEO(unittest.TestCase):
         self.assertIn("Zweiter Absatz", doc.value("br-a1-text"))
         self.assertEqual(doc.value("br-a2-body"), "Fictieve regel")
 
+    def test_local_visit_content_and_cms(self):
+        for lang in LANGS:
+            doc, source = self.render("index", lang)
+            keys = ["track.region", "visit.title", "visit.intro"] + [
+                f"visit.{part}{n}" for n in range(1, 6) for part in ("q", "a")
+            ]
+            for key in keys:
+                ident = "hp-" + key.replace(".", "-")
+                self.assertEqual(doc.value(ident), self.dictionaries["index"][lang][key])
+            self.assertIn("Eygelshoven", doc.value("hp-track-region"))
+            self.assertIn("Kerkrade", doc.value("hp-track-region"))
+            self.assertEqual(source.count('class="visit-faq-item"'), 5)
+            self.assertGreaterEqual(source.count('href="#hp-hours-title"'), 2)
+        (self.root / "data" / "homepage.json").write_text(json.dumps({
+            "track_region": {"nl": "Fictieve regio", "en": "Fixture region", "de": ""},
+            "visit_q1": {"nl": "Fictieve vraag", "en": "Fixture question", "de": ""},
+            "visit_a1": {"nl": "Fictief antwoord", "en": "Fixture <script>test</script>", "de": ""}
+        }))
+        doc, source = self.render("index", "en")
+        self.assertEqual(doc.value("hp-track-region"), "Fixture region")
+        self.assertEqual(doc.value("hp-visit-q1"), "Fixture question")
+        self.assertEqual(doc.value("hp-visit-a1"), "Fixture <script>test</script>")
+        self.assertNotIn("<script>test</script>", source)
+        doc, _ = self.render("index", "de")
+        self.assertEqual(doc.value("hp-track-region"), "Fictieve regio")
+        self.assertEqual(doc.value("hp-visit-q1"), "Fictieve vraag")
+        self.assertEqual(doc.value("hp-visit-a1"), "Fictief antwoord")
+
     def test_pricing_notes_and_annual_tokens(self):
         for lang in LANGS:
             doc, source = self.render("index", lang)
