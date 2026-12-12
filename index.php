@@ -267,6 +267,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
         <h2 class="section-title" id="hp-track-title" data-i18n="track.title"><?= rc045I18nText('track.title', 'De baan in Eygelshoven', 'hp-track-title') ?></h2>
         <p id="hp-track-p1" data-i18n="track.p1"><?= rc045I18nText('track.p1', 'Ons terrein bevindt zich op het perceel van Kok Lexmond in Eygelshoven (Kerkrade). We beschikken over meerdere banen: een race-circuit, een crawler-parcours, en een jump-track voor de echte thrill-seekers.', 'hp-track-p1') ?></p>
         <p id="hp-track-p2" data-i18n="track.p2"><?= rc045I18nText('track.p2', 'Volg bij aankomst de pijlen met het RC045-logo en je ziet ons vanzelf. Er is voldoende gratis parkeergelegenheid.', 'hp-track-p2') ?></p>
+        <p id="hp-track-region" data-i18n="track.region"><?= rc045I18nText('track.region', rc045I18nDictionaries()['index']['nl']['track.region'], 'hp-track-region') ?></p>
         <ul class="track-feature-list">
           <li ><span >✓</span><span id="hp-track-f1" data-i18n="track.f1"><?= rc045I18nText('track.f1', 'Race-circuit voor buggy\'s, truggies en meer', 'hp-track-f1') ?></span></li>
           <li ><span >✓</span><span id="hp-track-f2" data-i18n="track.f2"><?= rc045I18nText('track.f2', 'Off-road crawler-parcours', 'hp-track-f2') ?></span></li>
@@ -488,6 +489,55 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== VRAGEN VOOR BEZOEKERS ===== -->
+<section class="section visit-faq" id="veelgestelde-vragen" aria-labelledby="hp-visit-title">
+  <div class="container">
+    <div class="visit-faq-inner">
+      <div class="section-header">
+        <h2 class="section-title" id="hp-visit-title" data-i18n="visit.title"><?= rc045I18nText('visit.title', rc045I18nDictionaries()['index']['nl']['visit.title'], 'hp-visit-title') ?></h2>
+        <p class="section-sub" id="hp-visit-intro" data-i18n="visit.intro"><?= rc045I18nText('visit.intro', rc045I18nDictionaries()['index']['nl']['visit.intro'], 'hp-visit-intro') ?></p>
+      </div>
+      <div class="visit-faq-panel">
+        <details class="visit-faq-item">
+          <summary id="hp-visit-q1" data-i18n="visit.q1"><?= rc045I18nText('visit.q1', rc045I18nDictionaries()['index']['nl']['visit.q1'], 'hp-visit-q1') ?></summary>
+          <div class="visit-faq-answer">
+            <p id="hp-visit-a1" data-i18n="visit.a1"><?= rc045I18nText('visit.a1', rc045I18nDictionaries()['index']['nl']['visit.a1'], 'hp-visit-a1') ?></p>
+            <a href="#hp-hours-title" data-i18n="info.hours"><?= rc045I18nText('info.hours', 'Openingstijden') ?></a>
+          </div>
+        </details>
+        <details class="visit-faq-item">
+          <summary id="hp-visit-q2" data-i18n="visit.q2"><?= rc045I18nText('visit.q2', rc045I18nDictionaries()['index']['nl']['visit.q2'], 'hp-visit-q2') ?></summary>
+          <div class="visit-faq-answer">
+            <p id="hp-visit-a2" data-i18n="visit.a2"><?= rc045I18nText('visit.a2', rc045I18nDictionaries()['index']['nl']['visit.a2'], 'hp-visit-a2') ?></p>
+            <a href="#lidmaatschap" data-i18n="nav.membership"><?= rc045I18nText('nav.membership', 'Lidmaatschap') ?></a>
+          </div>
+        </details>
+        <details class="visit-faq-item">
+          <summary id="hp-visit-q3" data-i18n="visit.q3"><?= rc045I18nText('visit.q3', rc045I18nDictionaries()['index']['nl']['visit.q3'], 'hp-visit-q3') ?></summary>
+          <div class="visit-faq-answer">
+            <p id="hp-visit-a3" data-i18n="visit.a3"><?= rc045I18nText('visit.a3', rc045I18nDictionaries()['index']['nl']['visit.a3'], 'hp-visit-a3') ?></p>
+            <a href="<?= rc045I18nHref('baanreglement.html') ?>" data-i18n="footer.rules"><?= rc045I18nText('footer.rules', 'Baanreglement') ?></a>
+          </div>
+        </details>
+        <details class="visit-faq-item">
+          <summary id="hp-visit-q4" data-i18n="visit.q4"><?= rc045I18nText('visit.q4', rc045I18nDictionaries()['index']['nl']['visit.q4'], 'hp-visit-q4') ?></summary>
+          <div class="visit-faq-answer">
+            <p id="hp-visit-a4" data-i18n="visit.a4"><?= rc045I18nText('visit.a4', rc045I18nDictionaries()['index']['nl']['visit.a4'], 'hp-visit-a4') ?></p>
+            <a href="<?= rc045I18nHref('baanreglement.html') ?>" data-i18n="footer.rules"><?= rc045I18nText('footer.rules', 'Baanreglement') ?></a>
+          </div>
+        </details>
+        <details class="visit-faq-item">
+          <summary id="hp-visit-q5" data-i18n="visit.q5"><?= rc045I18nText('visit.q5', rc045I18nDictionaries()['index']['nl']['visit.q5'], 'hp-visit-q5') ?></summary>
+          <div class="visit-faq-answer">
+            <p id="hp-visit-a5" data-i18n="visit.a5"><?= rc045I18nText('visit.a5', rc045I18nDictionaries()['index']['nl']['visit.a5'], 'hp-visit-a5') ?></p>
+            <a href="#hp-hours-title" data-i18n="info.hours"><?= rc045I18nText('info.hours', 'Openingstijden') ?></a>
+          </div>
+        </details>
       </div>
     </div>
   </div>
