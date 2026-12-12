@@ -303,8 +303,9 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    assert.equal(await daily.getAttribute('aria-expanded'),'true','Menustand onthouden tijdens sessie');
    // Werkelijke referentietabel, fictieve vastgestelde en voorlopige bedragen.
    const rekenMarkup=execFileSync('php',['-r','require "paneel-hulp.php"; define("RC045_BEHEER_MODULES",true); $toegestaneTabs=["rekentabel"]; require "beheer-rekentabel.php"; $rt=rekentabelNormaliseer([],new DateTimeImmutable("2026-12-01")); rc045RekentabelToon($rt,$maandNamen,12);'],{encoding:'utf8'});
-   await page.route(base+'/__cms-reken-fixture',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="nl"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap"><div class="beheer-layout"><div class="beheer-inhoud">'+rekenMarkup+'</div></div></main></body></html>'}));
+   await page.route(base+'/__cms-reken-fixture',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="nl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap"><div class="beheer-layout"><div class="beheer-inhoud">'+rekenMarkup+'</div></div></main></body></html>'}));
    await page.goto(base+'/__cms-reken-fixture');
+   assert.equal(await page.evaluate(()=>document.characterSet),'UTF-8','Referentietabel fixture gebruikt UTF-8');
    assert.equal(await page.locator('[data-reken-jaar="2026"] [data-reken-totaal="jeugd"]').textContent(),'€68');
    assert.equal(await page.locator('[data-reken-jaar="2026"] [data-reken-totaal="volwassenen"]').textContent(),'€125');
    assert.equal(await page.locator('[data-reken-jaar="2027"] .cms-reken-totaal .cms-reken-voorlopig').count(),2,'December 2028-tarief voorlopig');
