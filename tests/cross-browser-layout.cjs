@@ -265,6 +265,19 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
      assert.ok(state.add>=4.5&&state.remove>=4.5,'Paneel actiecontrast '+theme+JSON.stringify(state));
      assert.equal(state.row,state.width<=760?'flex':'table-row','Mobiele tabelkaarten behouden');
    }
+   // Werkelijke CMS-navigatie en overzicht met beperkte rechten en fictieve inhoud.
+   const cmsMarkup=execFileSync('php',['-r','define("RC045_BEHEER_MODULES",true); require "beheer-overzicht.php"; $tabs=["agenda","nieuws"]; rc045BeheerMenu($tabs,["agenda"=>"Agenda","nieuws"=>"Nieuws","seo"=>"SEO","log"=>"Log"]); rc045BeheerOverzicht($tabs,[],"PRIVE-MEDEDELING",[["title"=>["nl"=>"Testbericht"]]],[["title"=>["nl"=>"Testactiviteit"],"date"=>"2099-01-01"]],[["actie"=>"PRIVE-LOG"]]);'],{encoding:'utf8'});
+   assert.ok(!cmsMarkup.includes('PRIVE-LOG')&&!cmsMarkup.includes('PRIVE-MEDEDELING')&&!cmsMarkup.includes('data-tab="seo"'),'Overzicht toont geen onbevoegde gegevens of links');
+   await page.route(base+'/__cms-overzicht-fixture',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="nl"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap"><div class="beheer-layout"><button id="beheer-menu-knop" class="beheer-menu-knop"><span id="beheer-menu-huidig">Menu</span></button>'+cmsMarkup.replace('</nav>','</nav><div class="beheer-inhoud">')+'<div class="tab-paneel" id="tab-agenda"><h1>Agenda</h1></div><div class="tab-paneel" id="tab-nieuws"><h1>Nieuws</h1></div></div></div></main><script src="/paneel.js"></script></body></html>'}));
+   await page.goto(base+'/__cms-overzicht-fixture',{waitUntil:'domcontentloaded'});
+   assert.ok(await page.locator('#tab-overzicht').isVisible(),'Overzicht is startpagina');
+   assert.equal(await page.locator('[data-tab="overzicht"]').getAttribute('aria-current'),'page');
+   await page.locator('.cms-taak[data-cms-tab="agenda"]').click();
+   assert.ok(await page.locator('#tab-agenda').isVisible(),'Taaklink opent juiste tab');
+   assert.equal(await page.locator('.menu-groep-label[data-groep="dagelijks"]').getAttribute('aria-expanded'),'true','Actieve groep opent');
+   assert.equal(await page.locator('[data-tab="agenda"]').getAttribute('aria-current'),'page');
+   await page.reload({waitUntil:'domcontentloaded'});
+   assert.ok(await page.locator('#tab-agenda').isVisible(),'Hash blijft werken bij herladen');
    // Render the actual SEO CMS component with synthetic CI data, no login or live data.
    const seoMarkup=execFileSync('php',['-r','require "seo-head.php"; require "site-content.php"; define("RC045_BEHEER_MODULES",true); $toegestaneTabs=["seo"]; $homepageBestand=__DIR__."/data/homepage.json"; $csrfToken="fixture"; require "beheer-seo.php";'],{encoding:'utf8'});
    await page.route(base+'/__seo-design-fixture',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="nl"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap">'+seoMarkup+'</main><script src="/paneel.js"></script><script>document.getElementById("tab-seo").style.display="flex";</script></body></html>'}));
