@@ -25,7 +25,7 @@ jobs:
           php -l site-styles.php
           php -l site-css-version.php
           php -l page-styles.php
-          for file in index.php aanmelden.php baanreglement.php fotoboek.php media.php ontstaan.php bedankt.php site-landing.php crawlerbaan.php basherbaan.php jump-track.php gastrijden.php; do
+          for file in index.php aanmelden.php baanreglement.php fotoboek.php media.php ontstaan.php bedankt.php site-landing.php crawlerbaan.php basherbaan.php jump-track.php gastrijden.php site-content.php site-content-detail.php bericht.php activiteit.php sitemap.php; do
             php -l "$file"
           done
 

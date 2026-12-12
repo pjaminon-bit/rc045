@@ -53,7 +53,7 @@ function rc045ContentSaveId($id, &$used) {
 }
 function rc045ContentSegment($value) {
     return is_string($value) && $value !== '' && $value !== '.' && $value !== '..'
-        && !preg_match('/[\/\\\\\x00-\x1f\x7f]/', $value);
+        && !str_contains($value, '/') && !str_contains($value, chr(92)) && !preg_match('/[\x00-\x1f\x7f]/', $value);
 }
 function rc045ContentDate($date) {
     if (!is_string($date) || !preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $date, $m)) return '';
