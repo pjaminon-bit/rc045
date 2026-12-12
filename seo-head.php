@@ -217,11 +217,12 @@ function rc045Url($pagina, $taal) {
 // uit elkaar zodra de leden op noindex staan. Die tags suggereren dan iets wat
 // er niet is. De og-tags blijven wel staan: die gebruiken de social scrapers,
 // en die trekken zich niets van noindex aan.
-function rc045SeoHead($pagina, $indexeerbaar = true) {
+function rc045SeoHead($pagina, $indexeerbaar = true, $i18nPagina = null) {
   global $RC045_PAGINAS, $RC045_TALEN, $RC045_SITE;
 
   if (!isset($RC045_PAGINAS[$pagina])) return; // onbekende pagina: liever niets dan een waarschuwing in de head
-  rc045I18nInit($pagina);
+  $GLOBALS['RC045_SEO_PAGE'] = $pagina;
+  rc045I18nInit($i18nPagina ?? $pagina);
   $taal = rc045Taal();
   $metadata = [];
   foreach (array_keys($RC045_TALEN) as $t) {
@@ -238,7 +239,7 @@ function rc045SeoHead($pagina, $indexeerbaar = true) {
   $titel = htmlspecialchars($p['titel'], ENT_QUOTES, 'UTF-8');
   $omschrijving = htmlspecialchars($p['omschrijving'], ENT_QUOTES, 'UTF-8');
   $url = htmlspecialchars(rc045Url($pagina, $taal), ENT_QUOTES, 'UTF-8');
-  $afbeelding = $RC045_SITE . ($RC045_PAGINAS[$pagina]['afbeelding'] ?? '/rc045-logo.png');
+  $afbeelding = rc045I18nEscape($RC045_SITE . ($RC045_PAGINAS[$pagina]['afbeelding'] ?? '/rc045-logo.png'));
 
   echo "  <title>$titel</title>\n";
   // De browser kan zonder reload van taal wisselen. Geef het gedeelde

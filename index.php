@@ -2,6 +2,11 @@
 require_once __DIR__ . '/seo-head.php';
 require_once __DIR__ . '/site-css-version.php';
 require_once __DIR__ . '/site-contact.php';
+require_once __DIR__ . '/site-content.php';
+$nieuwsItems = rc045ContentRead('nieuws');
+$agendaItems = rc045ContentRead('agenda');
+$homeContent = [];
+foreach (['nl','en','de'] as $l) $homeContent[$l] = ['nieuws'=>rc045ContentCards('nieuws',$nieuwsItems,$l),'agenda'=>rc045ContentCards('agenda',$agendaItems,$l)];
 $contact = rc045ContactLees();
 $uren = $contact['openingstijden'];
 $urenBijgewerkt = $contact['openingstijden_bijgewerkt'] ?? '';
@@ -139,14 +144,14 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 </div>
 
 <!-- ===== NIEUWS ===== -->
-<section class="section nieuws" id="nieuws" style="display:none;">
+<section class="section nieuws" id="nieuws"<?= $nieuwsItems ? '' : ' style="display:none;"' ?>>
   <div class="container">
     <div class="section-header">
       <h2 class="section-title" id="hp-nieuws-title" data-i18n="nieuws.title"><?= rc045I18nText('nieuws.title', 'Nieuws', 'hp-nieuws-title') ?></h2>
       <p class="section-sub" id="hp-nieuws-sub" data-i18n="nieuws.sub"><?= rc045I18nText('nieuws.sub', 'Het laatste nieuws van RC045.', 'hp-nieuws-sub') ?></p>
     </div>
     <div class="nieuws-grid" id="nieuws-grid">
-      <!-- Kaarten worden hier ingevuld vanuit data/nieuws.json, bij te werken via beheer.php -->
+      <?= $homeContent[rc045Taal()]['nieuws'] ?>
     </div>
   </div>
 </section>
@@ -405,7 +410,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
       <p class="section-sub" id="hp-agenda-sub" data-i18n="agenda.sub"><?= rc045I18nText('agenda.sub', 'Kijk hier wat er op de planning staat bij RC045. Check onze Facebook-pagina voor de meest actuele informatie.', 'hp-agenda-sub') ?></p>
     </div>
     <div class="agenda-grid" id="agenda-grid">
-      <!-- Kaarten worden hier ingevuld vanuit data/agenda.json, bij te werken via beheer.php -->
+      <?= $homeContent[rc045Taal()]['agenda'] ?>
     </div>
   </div>
 </section>
@@ -641,7 +646,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 <?php require __DIR__ . '/site-footer.php'; ?>
 
 <script src="site-i18n.js?v=<?= rc045CssVersion('site-i18n.js') ?>"></script>
-<script>window.rc045HomepageI18n = <?= rc045I18nJson() ?>;</script>
+<script>window.rc045HomepageI18n = <?= rc045I18nJson() ?>; window.rc045HomeContent = <?= rc045ContentJson($homeContent) ?>;</script>
 <script src="homepage.js?v=<?= rc045CssVersion('homepage.js') ?>"></script>
 
 

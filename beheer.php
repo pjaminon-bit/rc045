@@ -38,6 +38,7 @@ require_once __DIR__ . '/taken-opslag.php';
 require_once __DIR__ . '/operationele-taken-opslag.php';
 require_once __DIR__ . '/evenementen-opslag.php';
 require_once __DIR__ . '/paneel-hulp.php';
+require_once __DIR__ . '/site-content.php';
 
 // De instellingen voor de lockout bij mislukte inlogpogingen en voor de
 // automatische back-up van databestanden ($dataBackupMap en de twee
@@ -640,6 +641,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ingelogd) {
 
   } elseif ($formulier === 'agenda') {
     $ruw = [];
+    $contentIds = [];
     foreach (($_POST['agenda'] ?? []) as $idx => $rij) {
       $titelNl = kort($rij['title_nl'] ?? '', 80);
       if ($titelNl === '') continue; // NL titel is verplicht, anders wordt de kaart niet getoond
@@ -653,6 +655,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ingelogd) {
         'volgorde' => $volgorde,
         'orig' => (int) $idx,
         'event' => [
+          'id' => rc045ContentSaveId($rij['id'] ?? null, $contentIds),
           'date' => $datum,
           'tag'  => $tag,
           'time' => kort($rij['time'] ?? '', 40),
@@ -906,6 +909,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ingelogd) {
 
   } elseif ($formulier === 'nieuws') {
     $items = [];
+    $contentIds = [];
     $nieuwsFout = null;
     foreach (($_POST['nieuws'] ?? []) as $rij) {
       $titelNl = kort($rij['title_nl'] ?? '', 100);
@@ -917,6 +921,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ingelogd) {
       }
       $datum = datumNaarIso($rij['date'] ?? '');
       $items[] = [
+        'id' => rc045ContentSaveId($rij['id'] ?? null, $contentIds),
         'date' => $datum,
         'title' => [
           'nl' => $titelNl,
@@ -1868,6 +1873,7 @@ if (file_exists($agendaBestand)) {
     $agendaData = array_map(function($item) {
       if (isset($item['title']) && is_string($item['title'])) {
         return [
+          'id' => $item['id'] ?? '',
           'date' => $item['date'] ?? '',
           'tag'  => $item['tag'] ?? 'leden',
           'time' => $item['time'] ?? '',
@@ -1877,6 +1883,7 @@ if (file_exists($agendaBestand)) {
         ];
       }
       return [
+        'id' => $item['id'] ?? '',
         'date' => $item['date'] ?? '',
         'tag'  => $item['tag'] ?? 'leden',
         'time' => $item['time'] ?? '',
@@ -1891,6 +1898,7 @@ if (file_exists($agendaBestand)) {
 // blok aan het einde om een nieuw evenement te beginnen. Meerdere in één keer
 // toevoegen kan met de knop "+ Agenda-item toevoegen" (JS kloont dan
 // clientside een extra leeg blok, zie itemBlokToevoegen()).
+$agendaData = rc045ContentWithIds($agendaData);
 $agendaData[] = ['date' => '', 'tag' => 'leden', 'time' => '', 'title' => ['nl' => '', 'en' => '', 'de' => ''], 'desc' => ['nl' => '', 'en' => '', 'de' => ''], 'past' => false];
 
 $faqData = $faqStandaard;
@@ -1959,6 +1967,7 @@ if (file_exists($nieuwsBestand)) {
 }
 // Geen vast maximum meer: altijd de bestaande nieuwsitems plus telkens 1
 // leeg blok aan het einde. Zie faqData hierboven voor de toelichting.
+$nieuwsData = rc045ContentWithIds($nieuwsData);
 $nieuwsData[] = ['date' => '', 'title' => ['nl' => '', 'en' => '', 'de' => ''], 'desc' => ['nl' => '', 'en' => '', 'de' => ''], 'link' => '', 'linktekst' => ['nl' => '', 'en' => '', 'de' => '']];
 
 // Rekentabel contributie: bedragen inlezen en meteen omzetten naar de
@@ -2527,6 +2536,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
         <div class="item-lijst" id="nieuws-lijst">
         <?php foreach ($nieuwsData as $i => $ni): ?>
           <div class="item-blok" data-taal-scope="nieuws-<?php echo $i; ?>">
+            <input type="hidden" name="nieuws[<?php echo $i; ?>][id]" value="<?= htmlspecialchars($ni['id'] ?? '') ?>">
             <div class="item-blok-kop"><div class="item-blok-nr">Item <?php echo $i + 1; ?></div><span class="taal-toggle-mini"><button type="button" class="auto-vertaal-btn" title="Automatisch vertalen met DeepL">🌐 Vertaal</button><button type="button" class="taal-toggle-btn" data-taal="en" aria-pressed="false">🇬🇧 EN</button><button type="button" class="taal-toggle-btn" data-taal="de" aria-pressed="false">🇩🇪 DE</button></span></div>
             <div class="rij-2">
               <div class="veld">
@@ -2624,6 +2634,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
         <div class="item-lijst" id="agenda-lijst">
         <?php foreach ($agendaData as $i => $ev): ?>
           <div class="item-blok <?php echo !empty($ev['past']) ? 'is-afgelopen' : ''; ?>" data-taal-scope="agenda-<?php echo $i; ?>">
+            <input type="hidden" name="agenda[<?php echo $i; ?>][id]" value="<?= htmlspecialchars($ev['id'] ?? '') ?>">
             <div class="item-blok-kop">
             <div class="item-blok-nr">
               Kaart <?php echo $i + 1; ?>

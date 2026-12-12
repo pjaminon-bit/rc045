@@ -58,8 +58,8 @@ RewriteRule ^index\.(?:html|php)$ https://rc045.nl/ [R=301,L]
 
 RewriteCond %{HTTP_HOST} ^(?:www\.)?rc045\.nl(?::[0-9]+)?$ [NC]
 RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
-RewriteCond %{THE_REQUEST} \s/+(?:aanmelden|ontstaan|baanreglement|media|fotoboek|bedankt|crawlerbaan|basherbaan|jump-track|gastrijden)\.php[\s?]
-RewriteRule ^(aanmelden|ontstaan|baanreglement|media|fotoboek|bedankt|crawlerbaan|basherbaan|jump-track|gastrijden)\.php$ https://rc045.nl/$1.html [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+(?:aanmelden|ontstaan|baanreglement|media|fotoboek|bedankt|crawlerbaan|basherbaan|jump-track|gastrijden|bericht|activiteit)\.php[\s?]
+RewriteRule ^(aanmelden|ontstaan|baanreglement|media|fotoboek|bedankt|crawlerbaan|basherbaan|jump-track|gastrijden|bericht|activiteit)\.php$ https://rc045.nl/$1.html [R=301,L]
 
 # Oude publieke sectie-URL's ook direct naar de HTTPS-hoofdpagina.
 RewriteCond %{HTTP_HOST} ^(?:www\.)?rc045\.nl(?::[0-9]+)?$ [NC]
@@ -116,6 +116,10 @@ RewriteRule ^ https://rc045.nl%{REQUEST_URI} [R=301,L,NE]
 # ===== Standaard homepage =====
 DirectoryIndex index.php index.html
 
+
+# Dynamische sitemap behoudt de bestaande publieke URL; statische basis blijft in Git.
+RewriteCond %{DOCUMENT_ROOT}/sitemap.php -f
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
 
 # ===== Publieke pagina's draaien op PHP, URL's blijven .html =====
 # De publieke pagina's zijn PHP geworden voor server-side SEO.
@@ -181,7 +185,7 @@ RewriteRule ^data-backups(?:/|$) - [F,L,NC]
 #
 # paneel.css, paneel.js en paneel-thema.js staan hier bewust NIET tussen,
 # omdat de browser die rechtstreeks moet kunnen downloaden.
-<FilesMatch "^(auth\.php|paneel-hulp\.php|data-slot\.php|seo-head\.php|site-translations\.php|site-landing\.php)$">
+<FilesMatch "^(auth\.php|paneel-hulp\.php|data-slot\.php|seo-head\.php|site-translations\.php|site-landing\.php|site-content\.php|site-content-detail\.php)$">
   Require all denied
 </FilesMatch>
 

@@ -143,14 +143,15 @@ function rc045I18nHref($href, $taal = null) {
     $taal = $taal ?? rc045Taal();
     $delen = explode('#', $href, 2);
     $pad = $delen[0] === 'index.html' ? './' : $delen[0];
-    $url = $pad . ($taal === 'nl' ? '' : '?lang=' . $taal);
+    $url = $pad . ($taal === 'nl' ? '' : (strpos($pad, '?') === false ? '?' : '&') . 'lang=' . $taal);
     if (isset($delen[1])) $url .= '#' . $delen[1];
     return rc045I18nEscape($url);
 }
 
 function rc045I18nLanguageHref($taal) {
-    $pagina = rc045I18nPage();
-    return rc045I18nHref($pagina === 'index' ? './' : $pagina . '.html', $taal);
+    $pagina = $GLOBALS['RC045_SEO_PAGE'] ?? rc045I18nPage();
+    $pad = $GLOBALS['RC045_PAGINAS'][$pagina]['pad'] ?? null;
+    return rc045I18nHref($pad === '/' ? './' : ($pad !== null ? ltrim($pad, '/') : $pagina . '.html'), $taal);
 }
 
 // Zelfde vlaggen als het bestaande taalmenu, ook zichtbaar zonder JS.
