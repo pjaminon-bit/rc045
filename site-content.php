@@ -2,7 +2,7 @@
 // Publieke content: lees uitsluitend de drie bekende CMS-bestanden.
 // Geen schrijfoperaties bij publieke verzoeken.
 function rc045ContentRead($type) {
-    if (!in_array($type, ['nieuws', 'agenda', 'fotoboek'], true)) return [];
+    if (!in_array($type, ['nieuws', 'agenda', 'fotoboek', 'media'], true)) return [];
     $path = __DIR__ . '/data/' . $type . '.json';
     $raw = is_readable($path) ? @file_get_contents($path) : false;
     $data = $raw === false ? null : json_decode($raw, true);
@@ -11,6 +11,7 @@ function rc045ContentRead($type) {
         return array_values(array_filter(is_array($data['albums'] ?? null) ? $data['albums'] : [], static fn($a) =>
             is_array($a) && empty($a['verborgen']) && rc045ContentSegment($a['slug'] ?? null)));
     }
+    if ($type === 'media') return array_values(array_filter($data, static fn($item) => is_array($item) && trim(rc045ContentText($item['title'] ?? null)) !== ''));
     return rc045ContentWithIds($data);
 }
 function rc045ContentText($value, $lang = 'nl') {
@@ -184,4 +185,30 @@ function rc045ContentMeta($type,$item) {
         $meta[$lang] = ['titel'=>$title.' | RC045','omschrijving'=>$desc !== '' ? $desc : $title.' | RC045'];
     }
     return $meta;
+}
+
+function rc045MediaCards($items,$lang) {
+    $e = 'rc045I18nEscape';
+    $months = [
+        'nl'=>['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'],
+        'en'=>['January','February','March','April','May','June','July','August','September','October','November','December'],
+        'de'=>['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']
+    ];
+    ob_start();
+    foreach ($items as $item):
+        $date = rc045ContentDate($item['date'] ?? '');
+        $label = '';
+        if ($date !== '') {
+            [$y,$m,$d] = explode('-',$date);
+            $label = (int)$d.($lang === 'de' ? '. ' : ' ').$months[$lang][(int)$m-1].' '.$y;
+        }
+        $link = rc045ContentExternal($item['link'] ?? '');
+        ?><div class="media-card"><div class="media-logo"><?= $e($item['icoon'] ?? '📺') ?></div><div class="media-body">
+          <div class="media-date"><?= $e($label) ?></div><div class="media-source"><?= $e($item['bron'] ?? '') ?></div>
+          <h2 class="media-title"><?= $e(rc045ContentText($item['title'],$lang)) ?></h2>
+          <div class="media-desc"><?= $e(rc045ContentText($item['desc'] ?? '',$lang)) ?></div>
+          <?php if ($link !== ''): ?><a class="media-link" href="<?= $e($link) ?>" target="_blank" rel="noopener noreferrer"><?= $e(rc045ContentText($item['linktekst'] ?? '',$lang) ?: rc045I18nDictionaries()['index'][$lang]['content.more']) ?></a><?php endif; ?>
+        </div></div><?php
+    endforeach;
+    return ob_get_clean();
 }

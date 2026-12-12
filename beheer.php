@@ -1865,7 +1865,7 @@ if (file_exists($actueelBestand)) {
 $agendaData = $agendaStandaard;
 if (file_exists($agendaBestand)) {
   $json = json_decode(file_get_contents($agendaBestand), true);
-  if (is_array($json) && count($json) > 0) {
+  if (is_array($json)) {
     // Herkent en converteert automatisch het oude platte formaat
     // (title/desc als tekst, van vóór de talenvelden) naar het huidige
     // genestte formaat. Zo gaat er nooit tekst verloren, ongeacht welke

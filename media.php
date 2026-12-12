@@ -1,4 +1,11 @@
-<?php require_once __DIR__ . '/seo-head.php'; require_once __DIR__ . '/site-css-version.php'; ?><!DOCTYPE html>
+<?php
+require_once __DIR__ . '/seo-head.php';
+require_once __DIR__ . '/site-css-version.php';
+require_once __DIR__ . '/site-content.php';
+$mediaItems = rc045ContentRead('media');
+$mediaViews = [];
+foreach (['nl','en','de'] as $l) $mediaViews[$l] = rc045MediaCards($mediaItems,$l);
+?><!DOCTYPE html>
 <html lang="<?php echo rc045Taal(); ?>">
 <head>
 <meta charset="UTF-8">
@@ -32,13 +39,14 @@
 </div>
 <main class="main" id="main-content">
   <div class="media-grid" id="media-grid">
-    <!-- Kaarten worden hier ingevuld vanuit data/media.json, bij te werken via beheer.php -->
+    <?= $mediaViews[rc045Taal()] ?>
   </div>
 </main>
 <?php require __DIR__ . '/site-footer.php'; ?>
 <script src="site-i18n.js?v=<?= rc045CssVersion('site-i18n.js') ?>"></script>
   <script>
 const i18n = <?= rc045I18nJson() ?>;
+const mediaViews = <?= rc045ContentJson($mediaViews) ?>;
 
 let currentLang = getInitialLang();
 function setLang(lang) {
@@ -84,96 +92,11 @@ document.getElementById('footer-year').textContent = new Date().getFullYear();
 if (currentLang !== 'nl') setLang(currentLang);
 else updateInternalLinks('nl');
 
-// ===== MEDIA / PERSBERICHTEN (data/media.json, bijwerken via beheer.php) =====
-  // Nederlands is verplicht per kaart; Engels/Duits vallen terug op Nederlands
-  // als het bestuur die niet heeft ingevuld. renderMedia() tekent opnieuw bij
-  // elke taalwissel (aangeroepen vanuit setLang), zodat de datumnotatie klopt.
-  var mediaMaanden = {
-    nl: ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'],
-    en: ['January','February','March','April','May','June','July','August','September','October','November','December'],
-    de: ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']
-  };
-  function mediaFormatDatum(datumStr) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(datumStr || '');
-    if (!m) return '';
-    var maanden = mediaMaanden[currentLang] || mediaMaanden.nl;
-    var dag = parseInt(m[3], 10);
-    var maand = maanden[parseInt(m[2], 10) - 1];
-    return currentLang === 'de' ? (dag + '. ' + maand + ' ' + m[1]) : (dag + ' ' + maand + ' ' + m[1]);
-  }
-
-  var mediaData = null;
-  function renderMedia() {
-    if (!mediaData) return;
-    var grid = document.getElementById('media-grid');
-    if (!grid) return;
-    grid.innerHTML = '';
-
-    mediaData.forEach(function(mi) {
-      if (!mi) return;
-      var titelNl = (mi.title && mi.title.nl) || '';
-      if (!titelNl.trim()) return;
-
-      var titelTekst = (mi.title[currentLang] && mi.title[currentLang].trim()) ? mi.title[currentLang] : titelNl;
-      var descBron = mi.desc || { nl: '' };
-      var descTekst = (descBron[currentLang] && descBron[currentLang].trim()) ? descBron[currentLang] : (descBron.nl || '');
-      var linktekstBron = mi.linktekst || { nl: '' };
-      var linktekstTekst = (linktekstBron[currentLang] && linktekstBron[currentLang].trim()) ? linktekstBron[currentLang] : (linktekstBron.nl || '');
-
-      var kaart = document.createElement('div');
-      kaart.className = 'media-card';
-
-      var logo = document.createElement('div');
-      logo.className = 'media-logo';
-      logo.textContent = mi.icoon || '📺';
-
-      var body = document.createElement('div');
-      body.className = 'media-body';
-
-      var datumEl = document.createElement('div');
-      datumEl.className = 'media-date';
-      datumEl.textContent = mediaFormatDatum(mi.date);
-
-      var bronEl = document.createElement('div');
-      bronEl.className = 'media-source';
-      bronEl.textContent = mi.bron || '';
-
-      var titelEl = document.createElement('h2');
-      titelEl.className = 'media-title';
-      titelEl.textContent = titelTekst;
-
-      var descEl = document.createElement('div');
-      descEl.className = 'media-desc';
-      descEl.textContent = descTekst;
-
-      body.appendChild(datumEl);
-      body.appendChild(bronEl);
-      body.appendChild(titelEl);
-      body.appendChild(descEl);
-
-      if (mi.link) {
-        var linkEl = document.createElement('a');
-        linkEl.href = mi.link;
-        linkEl.target = '_blank';
-        linkEl.rel = 'noopener noreferrer';
-        linkEl.className = 'media-link';
-        linkEl.textContent = linktekstTekst;
-        body.appendChild(linkEl);
-      }
-
-      kaart.appendChild(logo);
-      kaart.appendChild(body);
-      grid.appendChild(kaart);
-    });
-  }
-
-  fetch('data/media.json', { cache: 'no-store' })
-    .then(function(r) { return r.ok ? r.json() : []; })
-    .then(function(items) {
-      mediaData = Array.isArray(items) ? items : [];
-      renderMedia();
-    })
-    .catch(function() { mediaData = []; });
+// Ook de bestaande externe persverwijzingen komen direct uit de CMS-bron.
+function renderMedia() {
+  const view = mediaViews[currentLang];
+  if (typeof view === 'string') document.getElementById('media-grid').innerHTML = view;
+}
 </script>
 </body>
 </html>

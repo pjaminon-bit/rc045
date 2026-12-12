@@ -1,0 +1,38 @@
+{
+  "albums": [
+    {
+      "slug": "seo-fixture",
+      "title": {
+        "nl": "Fictief album",
+        "en": "Fixture album",
+        "de": "Testalbum"
+      },
+      "beschrijving": {
+        "nl": "Albumtekst",
+        "en": "Album body",
+        "de": "Albumtext"
+      },
+      "cover": "photo.jpg",
+      "photos": [
+        {
+          "file": "photo.jpg",
+          "width": 1920,
+          "height": 1080,
+          "caption": {
+            "nl": "Fictieve foto",
+            "en": "Fixture photo",
+            "de": "Testfoto"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "hidden-fixture",
+      "title": {
+        "nl": "Verborgen test"
+      },
+      "verborgen": true,
+      "photos": []
+    }
+  ]
+}

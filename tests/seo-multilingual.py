@@ -284,7 +284,7 @@ class MultilingualSEO(unittest.TestCase):
                  "photos":[{"file":"image.jpg","width":800,"height":600,"caption":{"nl":"Foto test","en":"Photo test"}},
                            {"file":"clip.mp4","type":"video","poster":"poster.jpg"}]}
         hidden = dict(album,slug="hidden-test",verborgen=True)
-        for file, value in (("nieuws",[news]),("agenda",[agenda]),("fotoboek",{"albums":[album,hidden]})):
+        for file, value in (("nieuws",[news]),("agenda",[agenda]),("fotoboek",{"albums":[album,hidden]}),("media",[dict(news,bron="Fixture bron")])):
             (self.root / "data" / (file+".json")).write_text(json.dumps(value))
         for lang in LANGS:
             home, source = self.render("index",lang)
@@ -300,12 +300,16 @@ class MultilingualSEO(unittest.TestCase):
                 self.assertTrue(detail.value("content-title"))
                 flags = [x for x in detail.links if "lang-flag" in x.get("class","").split()]
                 self.assertTrue(all(parse_qs(urlparse(x["href"]).query).get("id")==parse_qs(query).get("id") for x in flags))
+            _, media_raw = self.render("media",lang)
+            self.assertIn("Fixture bron",media_raw)
+            self.assertNotIn('href="javascript:',media_raw)
             overview, raw = self.render("fotoboek",lang)
             self.assertNotIn("hidden-test",raw)
             href = next(a["href"] for a in overview.links if a.get("href","").startswith("fotoboek.html?album="))
             detail, raw = self.render("fotoboek",lang,urlparse(href).query)
             self.assertEqual(detail.tags["canonical-link"]["href"],BASE+href)
             self.assertIn('data-pswp-caption=',raw)
+            self.assertEqual(detail.value("album-hero-title"), "Test album" if lang == "en" else "Testalbum")
             self.assertIn('<video controls',raw)
             self.assertIn("Photo test" if lang == "en" else "Foto test",raw)
         _, hidden_raw = self.render("fotoboek","nl","album=hidden-test")
@@ -321,6 +325,23 @@ class MultilingualSEO(unittest.TestCase):
         self.assertEqual(sum("bericht.html?id=" in loc for loc in locs),3)
         self.assertEqual(sum("activiteit.html?id=" in loc for loc in locs),3)
         self.assertEqual(sum("fotoboek.html?album=" in loc for loc in locs),3)
+
+    def test_public_ids_survive_edit_and_reorder(self):
+        cmd = r'''require "site-content.php";
+        $legacy = [["date"=>"2026-01-02","title"=>"Test"],["date"=>"2026-01-02","title"=>"Test"]];
+        $ids = rc045ContentWithIds($legacy);
+        if ($ids !== rc045ContentWithIds($legacy) || $ids[0]["id"] === $ids[1]["id"]) exit(1);
+        $used = []; $saved = [];
+        foreach ($ids as $i) { $i["id"] = rc045ContentSaveId($i["id"],$used); $saved[] = $i; }
+        $saved[0]["title"] = "Gewijzigd"; $saved[0]["date"] = "2026-02-02";
+        $saved = rc045ContentWithIds(array_reverse($saved));
+        if ($saved[1]["id"] !== $ids[0]["id"] || $saved[0]["id"] !== $ids[1]["id"]) exit(2);
+        $new = rc045ContentSaveId("",$used);
+        if (!rc045ContentValidId($new) || in_array($new,array_column($saved,"id"),true)) exit(3);
+        '''
+        result = subprocess.run(["php","-r",cmd],cwd=self.root,capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertEqual(result.stderr,"")
 
     def test_pricing_notes_and_annual_tokens(self):
         for lang in LANGS:

@@ -46,7 +46,8 @@ $albumView = $albumViews[rc045Taal()];
   <div class="page-hero-bg" id="hero-bg"></div>
   <div class="page-hero-gradient"></div>
   <div class="page-hero-content">
-    <h1 data-i18n="hero.title"><?= rc045I18nText('hero.title', 'Fotoboek', '') ?></h1>
+    <?php if ($album): ?><h1 id="album-hero-title"><?= rc045I18nEscape($albumView['title']) ?></h1>
+    <?php else: ?><h1 data-i18n="hero.title"><?= rc045I18nText('hero.title','Fotoboek','') ?></h1><?php endif; ?>
     <p id="ft-hero-sub" data-i18n="hero.sub"><?= rc045I18nText('hero.sub', 'Foto\'s van onze evenementen en banen, gerangschikt per album. Klik op een album om de foto\'s te bekijken.', 'ft-hero-sub') ?></p>
   </div>
 </div>
@@ -57,7 +58,7 @@ $albumView = $albumViews[rc045Taal()];
   </div>
   <div id="album-detail" class="album-detail"<?= $album ? '' : ' hidden' ?>>
     <a href="<?= rc045I18nHref('fotoboek.html') ?>" id="back-to-albums" class="back-link" data-i18n="fotoboek.back"><?= rc045I18nText('fotoboek.back', '← Terug naar albums', 'back-to-albums') ?></a>
-    <h2 id="album-detail-title" class="album-detail-title"><?= $album ? rc045I18nEscape($albumView['title']) : '' ?></h2>
+    <h2 id="album-detail-title" class="album-detail-title" data-i18n="content.photos"><?= rc045I18nText('content.photos','Foto’s en video’s') ?></h2>
     <p id="album-detail-beschrijving" class="album-detail-beschrijving"<?= empty($albumView['desc']) ? ' hidden' : '' ?>><?= rc045I18nEscape($albumView['desc'] ?? '') ?></p>
     <div id="photo-grid" class="photo-grid"><?= $albumView['photos'] ?? '' ?></div>
   </div>
@@ -128,7 +129,7 @@ function renderFotoboekView() {
   const view = albumViews[currentLang];
   if (!view) return;
   if (Object.hasOwn(view, 'photos')) {
-    document.getElementById('album-detail-title').textContent = view.title;
+    document.getElementById('album-hero-title').textContent = view.title;
     const desc = document.getElementById('album-detail-beschrijving');
     desc.textContent = view.desc;
     desc.hidden = !view.desc;

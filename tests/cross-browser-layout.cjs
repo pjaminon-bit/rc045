@@ -172,6 +172,37 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
       assert.equal(await page.locator('#hamburger').getAttribute('aria-expanded'),'false','Mobiel menu sluit');
     }
    }
+   // Werkelijke CMS-detailroutes, uitsluitend met fictieve CI-data.
+   await page.goto(base+'/index.php?lang=en',{waitUntil:'domcontentloaded'});
+   const newsLink=page.locator('.nieuws-card a.content-card-title').first();
+   assert.equal(await newsLink.textContent(),'Fixture news');
+   const newsHref=await newsLink.getAttribute('href');
+   assert.ok(newsHref.includes('id=111111111111111111111111')&&newsHref.includes('lang=en'));
+   await newsLink.click();
+   assert.equal(await page.locator('#content-title').textContent(),'Fixture news');
+   await page.evaluate(()=>setLang('de'));
+   assert.equal(await page.locator('#content-title').textContent(),'Testnachricht');
+   assert.ok((await page.locator('#canonical-link').getAttribute('href')).endsWith('&lang=de'));
+   await page.goto(base+'/activiteit.html?id=222222222222222222222222&lang=en',{waitUntil:'domcontentloaded'});
+   assert.equal(await page.locator('#content-title').textContent(),'Fixture open day');
+   await page.goto(base+'/fotoboek.php?lang=en',{waitUntil:'domcontentloaded'});
+   assert.equal(await page.locator('.album-card').count(),1);
+   await page.locator('.album-card').click();
+   assert.equal(await page.locator('#album-hero-title').textContent(),'Fixture album');
+   assert.equal(await page.locator('#photo-grid a').count(),1);
+   await page.evaluate(()=>setLang('de'));
+   assert.equal(await page.locator('#photo-grid img').getAttribute('alt'),'Testfoto');
+   assert.ok((await page.locator('#canonical-link').getAttribute('href')).endsWith('album=seo-fixture&lang=de'));
+   for(const theme of ['licht','donker']){
+     await page.evaluate(theme=>document.documentElement.dataset.thema=theme,theme);
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),'Albumdetail geen overflow');
+   }
+   await page.locator('#back-to-albums').click();
+   assert.equal(await page.locator('.album-card').count(),1);
+   await page.goto(base+'/fotoboek.html#album=seo-fixture');
+   await page.waitForURL(/album=seo-fixture/);
+   await page.waitForSelector('#album-hero-title');
+   assert.equal(await page.locator('#album-hero-title').textContent(),'Fictief album');
    // Alleen synthetische paneelcomponenten; geen login of echte ledengegevens.
    await page.route(base+'/__paneel-design-fixture',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="nl"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap"><div class="kaart"><h1>Testpaneel</h1><div class="melding ok">Fictieve bevestiging</div><div class="melding fout">Fictieve fout</div><div class="leden-filters"><input type="search" placeholder="Zoeken"><select><option>Alle statussen</option></select></div><button class="knop-toevoegen">Toevoegen</button><button class="knop-klein">Verwijderen</button><div class="leden-tabel-wrap"><table class="leden-tabel"><thead><tr><th>Naam</th><th>Status</th></tr></thead><tbody><tr><td class="lc-kop"><span class="lc">Testlid</span></td><td data-label="Status"><span class="lc"><span class="leden-badge lb-actief">Actief</span></span></td></tr></tbody></table></div></div></main></body></html>`}));
    await page.goto(base+'/__paneel-design-fixture');

@@ -1235,7 +1235,8 @@
       "footer.credit": "Website door",
       "guest.tag": "Gastrijden",
       "skip.main": "Naar hoofdinhoud",
-      "content.missing": "Dit album is niet (meer) beschikbaar."
+      "content.missing": "Dit album is niet (meer) beschikbaar.",
+      "content.photos": "Foto’s en video’s"
     },
     "en": {
       "nav.about": "About us",
@@ -1265,7 +1266,8 @@
       "footer.credit": "Website by",
       "guest.tag": "Guest riding",
       "skip.main": "Skip to main content",
-      "content.missing": "This album is no longer available."
+      "content.missing": "This album is no longer available.",
+      "content.photos": "Photos and videos"
     },
     "de": {
       "nav.about": "Über uns",
@@ -1295,7 +1297,8 @@
       "footer.credit": "Website von",
       "guest.tag": "Gastfahren",
       "skip.main": "Zum Hauptinhalt",
-      "content.missing": "Dieses Album ist nicht mehr verfügbar."
+      "content.missing": "Dieses Album ist nicht mehr verfügbar.",
+      "content.photos": "Fotos und Videos"
     }
   },
   "bedankt": {

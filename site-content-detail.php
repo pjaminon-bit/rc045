@@ -61,7 +61,7 @@ if ($item && $isNews && $date !== '') {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <?php rc045SeoHead($rc045NavPage, (bool)$item, 'index'); ?>
-  <?php if ($structured): ?><script type="application/ld+json"><?= rc045ContentJson($structured) ?></script><?php endif; ?>
+  <?php if ($structured): ?><script id="content-structured" type="application/ld+json"><?= rc045ContentJson($structured) ?></script><?php endif; ?>
   <link rel="icon" href="favicon.ico">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
@@ -107,6 +107,14 @@ function setLang(lang) {
   }
   document.documentElement.lang = lang;
   rc045UpdateLanguageMenu(lang);
+  const schema = document.getElementById('content-structured');
+  if (schema) {
+    const data = JSON.parse(schema.textContent);
+    if (data['@type'] === 'Article') { data.headline = view.title; data.mainEntityOfPage = document.getElementById('canonical-link').href; }
+    else { data.name = view.title; data.url = document.getElementById('canonical-link').href; }
+    data.description = view.desc;
+    schema.textContent = JSON.stringify(data);
+  }
   const url = new URL(window.location.href);
   if (lang === 'nl') url.searchParams.delete('lang'); else url.searchParams.set('lang',lang);
   history.replaceState(null,'',url.pathname+url.search+url.hash);
