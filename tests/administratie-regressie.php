@@ -46,6 +46,18 @@ verwacht($q['jeugd'] === false && $q['contributie'] === 92.0, 'Senior in januari
 $gratis = array_merge($rt, ['jeugd_jaarbedrag' => 0, 'inschrijfkosten' => 0]);
 $q = rekentabelAanmelding($gratis, '2015-01-01', new DateTimeImmutable('2026-11-28'));
 verwacht($q['totaal'] === 0.0, 'Gratis tarief blijft nul');
+// De daadwerkelijke CMS-weergave gebruikt dezelfde bedragen en toont ook onbekende tarieven.
+define('RC045_BEHEER_MODULES',true);
+$toegestaneTabs = ['rekentabel'];
+require __DIR__.'/../beheer-rekentabel.php';
+ob_start(); rc045RekentabelToon($dec,$maandNamen,12); $weergave = ob_get_clean();
+verwacht(strpos($weergave,'Contributie 2026</th><td>€0</td><td>€0</td>')!==false, 'December lopend jaar nul apart zichtbaar');
+verwacht(strpos($weergave,'data-reken-totaal="jeugd">€68</td>')!==false && strpos($weergave,'data-reken-totaal="volwassenen">€125</td>')!==false,'December CMS-totalen gelijk aan aanmelding');
+verwacht(strpos($weergave,'Contributie 2028')!==false && strpos($weergave,'Voorlopig: de betreffende contributie voor 2028')!==false,'Onbekend 2028-tarief zichtbaar voorlopig');
+$met2028 = $dec; $met2028['jaarbedragen'][2028] = ['jeugd_jaarbedrag'=>61.5,'senior_jaarbedrag'=>0];
+ob_start(); rc045RekentabelToon($met2028,$maandNamen,12); $weergave2028 = ob_get_clean();
+verwacht(strpos($weergave2028,'data-reken-totaal="jeugd">€71,50</td>')!==false && strpos($weergave2028,'data-reken-totaal="volwassenen">€10</td>')!==false,'Vastgesteld 2028-tarief inclusief nul en centen');
+verwacht(strpos($weergave2028,'Voorlopig: de betreffende contributie voor 2028')===false,'Vastgestelde tarieven niet voorlopig');
 $contact = rc045ContactStandaard();
 verwacht(count(rc045OpeningstijdenSchema($contact)) === 2, 'Normale weekenduren');
 $contact['openingstijden']['zaterdag']['status'] = 'onderhoud';

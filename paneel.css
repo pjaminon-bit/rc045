@@ -769,3 +769,16 @@
 .seo-origin { color:var(--teal-dark); font-size:12px; }
 .seo-image-preview { max-width:100%; }
 @media(max-width:640px) { .seo-filters { grid-template-columns: minmax(0,1fr); } .seo-list { padding:var(--panel-padding-mobile); } .seo-page > summary { grid-template-columns:minmax(0,1fr) 16px; gap:4px 8px; } .seo-row-status { grid-column:1; text-align:left; } .seo-page > summary::after { grid-column:2; grid-row:1 / span 2; } .cms-dag { padding:12px; } }
+
+/* CMS-referentietabellen: bedragen en decemberuitsplitsing. */
+.cms-rekentabel h2 { font-size:20px; color:var(--dark); margin-bottom:4px; }
+.cms-reken-kop { font-size:16px; color:var(--dark); margin:20px 0 6px; }
+.cms-reken-bedragen { table-layout:fixed; }
+.cms-reken-bedragen th:first-child { width:46%; }
+.cms-reken-bedragen th:not(:first-child), .cms-reken-bedragen td { text-align:right; overflow-wrap:anywhere; }
+.cms-reken-bedragen tbody th, .cms-reken-bedragen tfoot th { color:var(--text); font-weight:400; border-bottom:1px solid var(--border); font-size:inherit; }
+.cms-reken-bedragen .nu th, .cms-reken-bedragen .nu td { background:var(--gold-light); font-weight:700; }
+.cms-reken-bedragen .cms-reken-totaal th, .cms-reken-bedragen .cms-reken-totaal td { background:var(--teal-light); color:var(--teal-dark); font-weight:700; border-top:2px solid var(--border); border-bottom:0; }
+.cms-reken-voorlopig { display:block; font-size:12px; font-weight:400; color:var(--muted); line-height:1.4; }
+.cms-reken-bedragen th { overflow-wrap:anywhere; }
+@media (max-width:480px) { .cms-reken-bedragen th:first-child { width:43%; } .cms-reken-bedragen thead th { font-size:12px; } .cms-reken-voorlopig { font-size:11px; } }

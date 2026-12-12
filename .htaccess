@@ -211,7 +211,7 @@ RewriteRule ^data-backups(?:/|$) - [F,L,NC]
 #
 # paneel.css, paneel.js en paneel-thema.js staan hier bewust NIET tussen,
 # omdat de browser die rechtstreeks moet kunnen downloaden.
-<FilesMatch "^(auth\.php|paneel-hulp\.php|data-slot\.php|seo-head\.php|site-translations\.php|site-landing\.php|site-content\.php|site-content-detail\.php|site-seo\.php|beheer-seo\.php|beheer-overzicht\.php|site-image\.php)$">
+<FilesMatch "^(auth\.php|paneel-hulp\.php|data-slot\.php|seo-head\.php|site-translations\.php|site-landing\.php|site-content\.php|site-content-detail\.php|site-seo\.php|beheer-seo\.php|beheer-overzicht\.php|beheer-rekentabel\.php|site-image\.php)$">
   Require all denied
 </FilesMatch>
 
