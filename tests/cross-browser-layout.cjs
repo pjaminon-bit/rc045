@@ -271,6 +271,11 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    await page.route(base+'/__cms-overzicht-fixture',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="nl"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap"><div class="beheer-layout"><button id="beheer-menu-knop" class="beheer-menu-knop"><span id="beheer-menu-huidig">Menu</span></button>'+cmsMarkup.replace('</nav>','</nav><div class="beheer-inhoud">')+'<div class="tab-paneel" id="tab-agenda"><h1>Agenda</h1></div><div class="tab-paneel" id="tab-nieuws"><h1>Nieuws</h1></div></div></div></main><script src="/paneel.js"></script></body></html>'}));
    await page.goto(base+'/__cms-overzicht-fixture',{waitUntil:'domcontentloaded'});
    assert.ok(await page.locator('#tab-overzicht').isVisible(),'Overzicht is startpagina');
+   assert.ok(await page.locator('#tab-overzicht').innerText().then(s=>s.includes('Testactiviteit')),'Komende activiteit zichtbaar');
+   for(const theme of ['licht','donker']){
+     await page.evaluate(theme=>document.documentElement.dataset.thema=theme,theme);
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),'CMS overzicht overflow '+theme);
+   }
    assert.equal(await page.locator('[data-tab="overzicht"]').getAttribute('aria-current'),'page');
    await page.locator('.cms-taak[data-cms-tab="agenda"]').click();
    assert.ok(await page.locator('#tab-agenda').isVisible(),'Taaklink opent juiste tab');
@@ -278,6 +283,15 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    assert.equal(await page.locator('[data-tab="agenda"]').getAttribute('aria-current'),'page');
    await page.reload({waitUntil:'domcontentloaded'});
    assert.ok(await page.locator('#tab-agenda').isVisible(),'Hash blijft werken bij herladen');
+   if(await page.locator('#beheer-menu-knop').isVisible()) await page.locator('#beheer-menu-knop').click();
+   await page.locator('[data-tab="overzicht"]').click();
+   assert.ok(await page.locator('#tab-overzicht').isVisible(),'Terug naar overzicht via menu');
+   if(await page.locator('#beheer-menu-knop').isVisible()) await page.locator('#beheer-menu-knop').click();
+   const daily=page.locator('.menu-groep-label[data-groep="dagelijks"]');
+   if(await daily.getAttribute('aria-expanded')!=='true')await daily.click();
+   await daily.click(); await daily.click();
+   await page.reload({waitUntil:'domcontentloaded'});
+   assert.equal(await daily.getAttribute('aria-expanded'),'true','Menustand onthouden tijdens sessie');
    // Render the actual SEO CMS component with synthetic CI data, no login or live data.
    const seoMarkup=execFileSync('php',['-r','require "seo-head.php"; require "site-content.php"; define("RC045_BEHEER_MODULES",true); $toegestaneTabs=["seo"]; $homepageBestand=__DIR__."/data/homepage.json"; $csrfToken="fixture"; require "beheer-seo.php";'],{encoding:'utf8'});
    await page.route(base+'/__seo-design-fixture',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="nl"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap">'+seoMarkup+'</main><script src="/paneel.js"></script><script>document.getElementById("tab-seo").style.display="flex";</script></body></html>'}));

@@ -117,10 +117,8 @@
       }
 
       // ===== Menu-groepen in/uitklappen =====
-      // Standaard staan alle groepen dicht (aria-expanded="false" + hidden
-      // in de HTML) en dat blijft ook zo bij het laden van de pagina, ook al
-      // is een tab uit die groep de actieve. Een groep gaat alleen open
-      // doordat je er zelf op klikt.
+      // CMS: open de actieve groep en herstel handmatig gekozen groepen
+      // binnen deze browsersessie. De ledenadministratie houdt het bestaande gedrag.
       var menuGroepLabels = document.querySelectorAll('.menu-groep-label');
       function zetGroepOpen(label, open) {
         if (!label) return;
@@ -176,7 +174,11 @@
           history.replaceState(null, '', '#' + naam);
           toonTab(naam);
           sluitMobielMenu();
-          btn.scrollIntoView({ block: 'nearest', inline: 'center' });
+          if (cmsMenu) {
+            var paneel = document.getElementById('tab-' + naam);
+            var kop = paneel && paneel.querySelector('h1,h2');
+            if (kop) { kop.setAttribute('tabindex','-1'); kop.focus(); kop.scrollIntoView({block:'start'}); }
+          } else btn.scrollIntoView({ block: 'nearest', inline: 'center' });
         });
       });
 

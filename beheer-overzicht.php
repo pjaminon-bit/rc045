@@ -37,7 +37,7 @@ function rc045BeheerMenu(array $tabs, array $labels): void {
     <?php
 }
 
-function rc045BeheerOverzicht(array $tabs, array $contact, string $mededeling, array $nieuws, array $agenda, array $log): void {
+function rc045BeheerOverzicht(array $tabs, array $contact, $mededeling, array $nieuws, array $agenda, array $log): void {
     $mag = static fn($tab)=>in_array($tab,$tabs,true);
     $e = static fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');
     $titel = static function($item): string {
@@ -54,9 +54,12 @@ function rc045BeheerOverzicht(array $tabs, array $contact, string $mededeling, a
         usort($komend,static fn($a,$b)=>strcmp($a['date'],$b['date']));
     }
     $nieuwsAantal = $mag('nieuws') ? count(array_filter($nieuws,static fn($item)=>$titel($item)!=='')) : 0;
+    $urenBijgewerkt = $contact['openingstijden_bijgewerkt'] ?? null;
+    $urenDatum = is_string($urenBijgewerkt) ? strtotime($urenBijgewerkt) : false;
+    $urenTekst = $urenDatum !== false ? 'Bijgewerkt: '.date('d-m-Y H:i',$urenDatum).'.' : 'Vaste en eenmalige tijdsblokken beheren.';
     $taken = [
-        'contact'=>['Openingstijden','Vaste en eenmalige tijdsblokken beheren.'],
-        'mededeling'=>['Mededelingen',trim($mededeling)!==''?'Er is een mededeling ingesteld.':'Geen mededeling ingesteld.'],
+        'contact'=>['Openingstijden',$urenTekst],
+        'mededeling'=>['Mededelingen',is_string($mededeling) && trim($mededeling)!==''?'Er is een mededeling ingesteld.':'Geen mededeling ingesteld.'],
         'nieuws'=>['Nieuws',$nieuwsAantal.' ingestelde berichten.'],
         'agenda'=>['Agenda',count($komend).' komende activiteiten met datum.'],
         'seo'=>['SEO','Metadata en aandachtspunten bekijken.'],
