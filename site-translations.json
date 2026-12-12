@@ -178,7 +178,10 @@
       "landing.link.crawlerbaan": "Crawlerbaan",
       "landing.link.basherbaan": "Basherbaan",
       "landing.link.jump-track": "Jump-track",
-      "landing.link.gastrijden": "Gastrijden"
+      "landing.link.gastrijden": "Gastrijden",
+      "track.detail.1": "Hou je van offroad rijden met elektrische RC-auto’s? Op de basherbaan van RC045 in Eygelshoven kun je met bochten en wisselend terrein aan de slag, samen met andere liefhebbers.",
+      "track.detail.2": "Bij RC045 draait crawlen om controle, grip en het kiezen van een goede lijn. Op ons offroadparcours in Zuid-Limburg kun je met je elektrische RC-crawler oefenen en nieuwe uitdagingen ontdekken.",
+      "track.detail.3": "Op de jump-track van RC045 in Eygelshoven staat springen met elektrische RC-auto’s centraal. Met de schans kun je oefenen met aanrijden, controle in de lucht en gecontroleerd landen."
     },
     "en": {
       "nav.about": "About us",
@@ -358,7 +361,10 @@
       "landing.link.crawlerbaan": "Crawler course",
       "landing.link.basherbaan": "Bashing track",
       "landing.link.jump-track": "Jump track",
-      "landing.link.gastrijden": "Guest driving"
+      "landing.link.gastrijden": "Guest driving",
+      "track.detail.1": "Enjoy off-road driving with electric RC cars? At RC045’s bashing track in Eygelshoven you can tackle corners and varied terrain alongside other enthusiasts.",
+      "track.detail.2": "Crawling at RC045 is about control, grip and choosing a good line. Practise with your electric RC crawler and discover new challenges on our off-road course in South Limburg.",
+      "track.detail.3": "Jumping with electric RC cars is the focus of RC045’s jump track in Eygelshoven. Practise your approach, control in the air and controlled landings on the ramp."
     },
     "de": {
       "nav.about": "Über uns",
@@ -538,7 +544,10 @@
       "landing.link.crawlerbaan": "Crawler-Parcours",
       "landing.link.basherbaan": "Basher-Strecke",
       "landing.link.jump-track": "Jump-Track",
-      "landing.link.gastrijden": "Gastfahren"
+      "landing.link.gastrijden": "Gastfahren",
+      "track.detail.1": "Du fährst gerne mit elektrischen RC-Autos im Gelände? Auf der Basher-Strecke von RC045 in Eygelshoven kannst du mit anderen Hobbyfahrern Kurven und wechselndes Gelände meistern.",
+      "track.detail.2": "Beim Crawlen bei RC045 geht es um Kontrolle, Grip und die richtige Linie. Übe mit deinem Elektro-Crawler auf unserem Offroad-Parcours in Südlimburg.",
+      "track.detail.3": "Auf dem Jump-Track von RC045 in Eygelshoven dreht sich alles um Sprünge mit Elektro-RC-Autos. Übe Anfahrt, Kontrolle in der Luft und kontrollierte Landungen an der Schanze."
     }
   },
   "aanmelden": {
@@ -1441,12 +1450,11 @@
       "landing.link.basherbaan": "Basherbaan",
       "landing.link.jump-track": "Jump-track",
       "landing.link.gastrijden": "Gastrijden",
-      "landing.title": "RC-crawlerbaan in Eygelshoven",
-      "landing.intro": "Bij RC045 draait crawlen om controle, grip en het kiezen van een goede lijn. Op ons offroadparcours in Zuid-Limburg kun je met je elektrische RC-crawler oefenen en nieuwe uitdagingen ontdekken.",
       "landing.heading": "Technisch rijden over obstakels",
       "landing.body": "Het crawlerparcours is speciaal bedoeld voor crawlerauto’s. Probeer verschillende lijnen, rijd beheerst en geef andere rijders voldoende ruimte. Beginners kunnen ervaring opdoen met de obstakels; ervaren rijders kunnen hun techniek verder ontwikkelen.",
       "landing.alt": "RC045 crawler in actie op het parcours",
-      "landing.preparation": "Neem je eigen elektrische crawler, accu’s en geschikte laadapparatuur mee. Andere voertuigtypen horen niet op de crawlerbaan. Volg het baanreglement en houd als toeschouwer gepaste afstand."
+      "landing.preparation": "Neem je eigen elektrische crawler, accu’s en geschikte laadapparatuur mee. Andere voertuigtypen horen niet op de crawlerbaan. Volg het baanreglement en houd als toeschouwer gepaste afstand.",
+      "landing.location": "Locatie"
     },
     "en": {
       "nav.about": "About us",
@@ -1480,12 +1488,11 @@
       "landing.link.basherbaan": "Bashing track",
       "landing.link.jump-track": "Jump track",
       "landing.link.gastrijden": "Guest driving",
-      "landing.title": "RC crawler course in Eygelshoven",
-      "landing.intro": "Crawling at RC045 is about control, grip and choosing a good line. Practise with your electric RC crawler and discover new challenges on our off-road course in South Limburg.",
       "landing.heading": "Technical driving over obstacles",
       "landing.body": "The course is specifically for crawler vehicles. Try different lines, drive with control and leave space for other drivers. Beginners can learn to tackle obstacles, while experienced drivers can refine their technique.",
       "landing.alt": "RC045 crawler on the course",
-      "landing.preparation": "Bring your own electric crawler, batteries and suitable charging equipment. Other vehicle types are not permitted on the crawler course. Follow the track regulations and keep a suitable distance as a spectator."
+      "landing.preparation": "Bring your own electric crawler, batteries and suitable charging equipment. Other vehicle types are not permitted on the crawler course. Follow the track regulations and keep a suitable distance as a spectator.",
+      "landing.location": "Location"
     },
     "de": {
       "nav.about": "Über uns",
@@ -1519,12 +1526,11 @@
       "landing.link.basherbaan": "Basher-Strecke",
       "landing.link.jump-track": "Jump-Track",
       "landing.link.gastrijden": "Gastfahren",
-      "landing.title": "RC-Crawler-Parcours in Eygelshoven",
-      "landing.intro": "Beim Crawlen bei RC045 geht es um Kontrolle, Grip und die richtige Linie. Übe mit deinem Elektro-Crawler auf unserem Offroad-Parcours in Südlimburg.",
       "landing.heading": "Technisches Fahren über Hindernisse",
       "landing.body": "Der Parcours ist speziell für Crawler vorgesehen. Probiere verschiedene Linien aus, fahre kontrolliert und lass anderen Fahrern ausreichend Platz. Anfänger können Erfahrungen sammeln, Fortgeschrittene ihre Technik verbessern.",
       "landing.alt": "RC045-Crawler auf dem Parcours",
-      "landing.preparation": "Bringe deinen eigenen Elektro-Crawler, Akkus und geeignete Ladegeräte mit. Andere Fahrzeugtypen gehören nicht auf den Crawler-Parcours. Beachte die Streckenordnung und halte als Zuschauer ausreichend Abstand."
+      "landing.preparation": "Bringe deinen eigenen Elektro-Crawler, Akkus und geeignete Ladegeräte mit. Andere Fahrzeugtypen gehören nicht auf den Crawler-Parcours. Beachte die Streckenordnung und halte als Zuschauer ausreichend Abstand.",
+      "landing.location": "Standort"
     }
   },
   "basherbaan": {
@@ -1560,12 +1566,11 @@
       "landing.link.basherbaan": "Basherbaan",
       "landing.link.jump-track": "Jump-track",
       "landing.link.gastrijden": "Gastrijden",
-      "landing.title": "RC-basherbaan in Kerkrade",
-      "landing.intro": "Hou je van offroad rijden met elektrische RC-auto’s? Op de basherbaan van RC045 in Eygelshoven kun je met bochten en wisselend terrein aan de slag, samen met andere liefhebbers.",
       "landing.heading": "Bochten, controle en rijplezier",
       "landing.body": "De baan is bedoeld voor elektrisch aangedreven RC-auto’s, zoals buggy’s en truggies. Leer de baan kennen voordat je sneller gaat rijden, houd rekening met andere rijders en volg de aanwijzingen van de baanmeester. Er gelden aparte regels voor de crawlerbaan en jump-track.",
       "landing.alt": "RC-auto van RC045 in de bocht",
-      "landing.preparation": "Controleer vooraf of je auto technisch in orde is. Nitro- en benzineauto’s zijn niet toegestaan. Laad accu’s buiten op de daarvoor bestemde plek en lees het baanreglement voordat je gaat rijden."
+      "landing.preparation": "Controleer vooraf of je auto technisch in orde is. Nitro- en benzineauto’s zijn niet toegestaan. Laad accu’s buiten op de daarvoor bestemde plek en lees het baanreglement voordat je gaat rijden.",
+      "landing.location": "Locatie"
     },
     "en": {
       "nav.about": "About us",
@@ -1599,12 +1604,11 @@
       "landing.link.basherbaan": "Bashing track",
       "landing.link.jump-track": "Jump track",
       "landing.link.gastrijden": "Guest driving",
-      "landing.title": "RC bashing track in Kerkrade",
-      "landing.intro": "Enjoy off-road driving with electric RC cars? At RC045’s bashing track in Eygelshoven you can tackle corners and varied terrain alongside other enthusiasts.",
       "landing.heading": "Corners, control and driving fun",
       "landing.body": "The track is for electric RC cars such as buggies and truggies. Learn the layout before increasing speed, consider other drivers and follow the track marshal’s instructions. Separate rules apply to the crawler course and jump track.",
       "landing.alt": "RC045 RC car in a corner",
-      "landing.preparation": "Check that your car is in good working order. Nitro and petrol cars are not allowed. Charge batteries outdoors in the designated area and read the track regulations before driving."
+      "landing.preparation": "Check that your car is in good working order. Nitro and petrol cars are not allowed. Charge batteries outdoors in the designated area and read the track regulations before driving.",
+      "landing.location": "Location"
     },
     "de": {
       "nav.about": "Über uns",
@@ -1638,12 +1642,11 @@
       "landing.link.basherbaan": "Basher-Strecke",
       "landing.link.jump-track": "Jump-Track",
       "landing.link.gastrijden": "Gastfahren",
-      "landing.title": "RC-Basher-Strecke in Kerkrade",
-      "landing.intro": "Du fährst gerne mit elektrischen RC-Autos im Gelände? Auf der Basher-Strecke von RC045 in Eygelshoven kannst du mit anderen Hobbyfahrern Kurven und wechselndes Gelände meistern.",
       "landing.heading": "Kurven, Kontrolle und Fahrspaß",
       "landing.body": "Die Strecke ist für Elektro-RC-Autos wie Buggys und Truggys vorgesehen. Lerne den Streckenverlauf kennen, bevor du schneller fährst, nimm Rücksicht und befolge die Anweisungen des Streckenpostens. Für Crawler-Parcours und Jump-Track gelten eigene Regeln.",
       "landing.alt": "RC-Auto von RC045 in einer Kurve",
-      "landing.preparation": "Prüfe vorab den technischen Zustand deines Autos. Nitro- und Benzinfahrzeuge sind nicht erlaubt. Lade Akkus draußen am vorgesehenen Ladeplatz und lies vor dem Fahren die Streckenordnung."
+      "landing.preparation": "Prüfe vorab den technischen Zustand deines Autos. Nitro- und Benzinfahrzeuge sind nicht erlaubt. Lade Akkus draußen am vorgesehenen Ladeplatz und lies vor dem Fahren die Streckenordnung.",
+      "landing.location": "Standort"
     }
   },
   "jump-track": {
@@ -1679,12 +1682,11 @@
       "landing.link.basherbaan": "Basherbaan",
       "landing.link.jump-track": "Jump-track",
       "landing.link.gastrijden": "Gastrijden",
-      "landing.title": "RC-jump-track in Zuid-Limburg",
-      "landing.intro": "Op de jump-track van RC045 in Eygelshoven staat springen met elektrische RC-auto’s centraal. Met de schans kun je oefenen met aanrijden, controle in de lucht en gecontroleerd landen.",
       "landing.heading": "Springen met aandacht voor veiligheid",
       "landing.body": "Bouw je sprongen rustig op en stem snelheid af op je auto en ervaring. Alleen aangewezen personen mogen rondom de schans staan. Rijders staan aan de voorzijde en volgen de aanwijzingen van de baanmeester. Stop direct met rijden als de baanmeester een signaal geeft of gaat bewegen.",
       "landing.alt": "RC045 auto boven de schans",
-      "landing.preparation": "Zorg dat onderdelen en accu’s goed vastzitten. Is een auto beschadigd of stilgevallen bij de schans? Laat de baanmeester deze ophalen. Lees de volledige veiligheidsregels in het baanreglement."
+      "landing.preparation": "Zorg dat onderdelen en accu’s goed vastzitten. Is een auto beschadigd of stilgevallen bij de schans? Laat de baanmeester deze ophalen. Lees de volledige veiligheidsregels in het baanreglement.",
+      "landing.location": "Locatie"
     },
     "en": {
       "nav.about": "About us",
@@ -1718,12 +1720,11 @@
       "landing.link.basherbaan": "Bashing track",
       "landing.link.jump-track": "Jump track",
       "landing.link.gastrijden": "Guest driving",
-      "landing.title": "RC jump track in South Limburg",
-      "landing.intro": "Jumping with electric RC cars is the focus of RC045’s jump track in Eygelshoven. Practise your approach, control in the air and controlled landings on the ramp.",
       "landing.heading": "Jumping with safety in mind",
       "landing.body": "Build up your jumps gradually and adapt speed to your car and experience. Only designated people may stand around the ramp. Drivers stand at the front and follow the track marshal’s instructions. Stop immediately when the marshal signals or starts moving.",
       "landing.alt": "RC045 car jumping over the ramp",
-      "landing.preparation": "Make sure components and batteries are secure. If a car is damaged or stops near the ramp, let the track marshal retrieve it. Read the full safety rules in the track regulations."
+      "landing.preparation": "Make sure components and batteries are secure. If a car is damaged or stops near the ramp, let the track marshal retrieve it. Read the full safety rules in the track regulations.",
+      "landing.location": "Location"
     },
     "de": {
       "nav.about": "Über uns",
@@ -1757,12 +1758,11 @@
       "landing.link.basherbaan": "Basher-Strecke",
       "landing.link.jump-track": "Jump-Track",
       "landing.link.gastrijden": "Gastfahren",
-      "landing.title": "RC-Jump-Track in Südlimburg",
-      "landing.intro": "Auf dem Jump-Track von RC045 in Eygelshoven dreht sich alles um Sprünge mit Elektro-RC-Autos. Übe Anfahrt, Kontrolle in der Luft und kontrollierte Landungen an der Schanze.",
       "landing.heading": "Springen mit Blick auf die Sicherheit",
       "landing.body": "Steigere die Sprünge langsam und passe die Geschwindigkeit deinem Auto und deiner Erfahrung an. Nur eingewiesene Personen dürfen sich um die Schanze aufhalten. Fahrer stehen vorne und befolgen die Anweisungen des Streckenpostens. Halte sofort an, wenn dieser ein Signal gibt oder sich in Bewegung setzt.",
       "landing.alt": "RC045-Auto beim Sprung über die Schanze",
-      "landing.preparation": "Achte darauf, dass Bauteile und Akkus fest sitzen. Bleibt ein Auto beschädigt an der Schanze stehen, lass es vom Streckenposten bergen. Lies die vollständigen Sicherheitsregeln in der Streckenordnung."
+      "landing.preparation": "Achte darauf, dass Bauteile und Akkus fest sitzen. Bleibt ein Auto beschädigt an der Schanze stehen, lass es vom Streckenposten bergen. Lies die vollständigen Sicherheitsregeln in der Streckenordnung.",
+      "landing.location": "Standort"
     }
   },
   "gastrijden": {
@@ -1798,12 +1798,11 @@
       "landing.link.basherbaan": "Basherbaan",
       "landing.link.jump-track": "Jump-track",
       "landing.link.gastrijden": "Gastrijden",
-      "landing.title": "Een dag RC rijden als gastrijder",
-      "landing.intro": "Wil je kennismaken met onze RC-club zonder meteen lid te worden? Tijdens openbare openingstijden kun je bij RC045 in Eygelshoven een dag met je eigen elektrische RC-auto komen rijden.",
       "landing.heading": "Zo werkt je eerste bezoek",
-      "landing.body": "Bekijk eerst de actuele openingstijden en tarieven op de homepage. Meld je bij aankomst bij een bestuurslid of sleuteldrager. Het baanreglement wordt met je besproken. Tijdens besloten evenementen en ledenactiviteiten is gastrijden niet mogelijk. Kom je met vier of meer personen, neem dan vooraf contact op.",
+      "landing.body": "Meld je bij aankomst bij een bestuurslid of sleuteldrager. Het baanreglement wordt met je besproken. Bekijk vooraf de route en neem bij vragen over je auto of het terrein contact met ons op.",
       "landing.alt": "RC045 samen rijden met crawlers",
-      "landing.preparation": "Neem je eigen elektrisch aangedreven RC-auto, accu’s en laadapparatuur mee. Kinderen vanaf vier jaar zijn welkom; rijders jonger dan zestien jaar moeten begeleid worden door een ouder of verzorger. Bevalt het rijden? Dan kun je je online aanmelden als lid."
+      "landing.preparation": "Neem je eigen elektrische RC-auto, accu’s en geschikte laadapparatuur mee. Bevalt het rijden? Dan kun je je online aanmelden als lid.",
+      "landing.location": "Locatie"
     },
     "en": {
       "nav.about": "About us",
@@ -1837,12 +1836,11 @@
       "landing.link.basherbaan": "Bashing track",
       "landing.link.jump-track": "Jump track",
       "landing.link.gastrijden": "Guest driving",
-      "landing.title": "A day of RC driving as a guest",
-      "landing.intro": "Want to get to know our RC club before becoming a member? During public opening hours, bring your own electric RC car for a day of guest driving at RC045 in Eygelshoven.",
       "landing.heading": "How your first visit works",
-      "landing.body": "Check current opening hours and rates on the homepage first. On arrival, check in with a board member or keyholder, who will discuss the track rules with you. Guest driving is unavailable at private or members-only events. Contact us in advance if you are coming with four or more people.",
+      "landing.body": "On arrival, check in with a board member or keyholder, who will discuss the track rules with you. Check the directions beforehand and contact us if you have questions about your car or the site.",
       "landing.alt": "RC045 group driving crawlers",
-      "landing.preparation": "Bring your own electric RC car, batteries and charging equipment. Children aged four and above are welcome; drivers under sixteen must be accompanied by a parent or guardian. Enjoyed your visit? You can sign up online to become a member."
+      "landing.preparation": "Bring your own electric RC car, batteries and suitable charging equipment. Enjoyed your visit? You can sign up online to become a member.",
+      "landing.location": "Location"
     },
     "de": {
       "nav.about": "Über uns",
@@ -1876,12 +1874,11 @@
       "landing.link.basherbaan": "Basher-Strecke",
       "landing.link.jump-track": "Jump-Track",
       "landing.link.gastrijden": "Gastfahren",
-      "landing.title": "Ein Tag RC-Fahren als Gast",
-      "landing.intro": "Du möchtest unseren RC-Verein kennenlernen, bevor du Mitglied wirst? Während der öffentlichen Öffnungszeiten kannst du mit deinem eigenen Elektro-RC-Auto einen Tag als Gast bei RC045 in Eygelshoven fahren.",
       "landing.heading": "So läuft dein erster Besuch ab",
-      "landing.body": "Prüfe zuerst die aktuellen Öffnungszeiten und Preise auf der Startseite. Melde dich bei der Ankunft bei einem Vorstandsmitglied oder Schlüsselinhaber; die Streckenordnung wird mit dir besprochen. Bei geschlossenen Veranstaltungen und Mitgliederaktivitäten ist Gastfahren nicht möglich. Bei Gruppen ab vier Personen nimm bitte vorher Kontakt auf.",
+      "landing.body": "Melde dich bei der Ankunft bei einem Vorstandsmitglied oder Schlüsselinhaber; die Streckenordnung wird mit dir besprochen. Prüfe vorab die Anfahrt und kontaktiere uns bei Fragen zu deinem Auto oder dem Gelände.",
       "landing.alt": "Gemeinsames Crawler-Fahren bei RC045",
-      "landing.preparation": "Bringe dein eigenes Elektro-RC-Auto, Akkus und Ladegeräte mit. Kinder ab vier Jahren sind willkommen; Fahrer unter sechzehn Jahren müssen von einem Elternteil oder Erziehungsberechtigten begleitet werden. Gefällt dir das Fahren? Dann kannst du dich online als Mitglied anmelden."
+      "landing.preparation": "Bringe dein eigenes Elektro-RC-Auto, Akkus und geeignete Ladegeräte mit. Gefällt dir das Fahren? Dann kannst du dich online als Mitglied anmelden.",
+      "landing.location": "Standort"
     }
   }
 }

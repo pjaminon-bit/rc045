@@ -69,7 +69,7 @@ function rc045I18nCmsText($id, $standaard) {
             'hero_intro','hero_btn_member','hero_btn_more','update_label','info_hours','info_location','info_membership','info_weather',
             'about_label','about_title','about_p1','about_p2','about_medialink','about_storylink','about_photos_title',
             'feat1_title','feat1_text','feat2_title','feat2_text','feat3_title','feat3_text','feat4_title','feat4_text',
-            'track_label','track_title','track_p1','track_p2','track_region', 'visit_title', 'visit_intro', 'visit_q1', 'visit_a1', 'visit_q2', 'visit_a2', 'visit_q3', 'visit_a3', 'visit_q4', 'visit_a4', 'visit_q5', 'visit_a5','track_f1','track_f2','track_f3','track_f4','track_f5',
+            'track_label','track_title','track_p1','track_p2','track_region', 'visit_title', 'visit_intro', 'visit_q1', 'visit_a1', 'visit_q2', 'visit_a2', 'visit_q3', 'visit_a3', 'visit_q4', 'visit_a4', 'visit_q5', 'visit_a5','track_f1','track_f2','track_f3','track_f4','track_f5','track_detail_1','track_detail_2','track_detail_3',
             'hours_title','hours_sat','hours_sun','hours_wed','hours_weather','hours_note_attention','hours_note_text',
             'rules_sub','rules_link','rule1_title','rule1_text','rule2_title','rule2_text','rule3_title','rule3_text',
             'rule4_title','rule4_text','rule5_title','rule5_text','rule6_title','rule6_text','rule7_title','rule7_text',
@@ -174,9 +174,9 @@ function rc045I18nParagraphs($bestand, $veld) {
 }
 
 /** Zelfde tekst, volgorde en linkvorming als renderNotities() in homepage.js. */
-function rc045I18nNotes($veld, $sleutel) {
-    $taal = rc045Taal();
-    $tekst = rc045I18nCms('homepage', $veld);
+function rc045I18nNotes($veld, $sleutel, $taal = null, $contactOpHomepage = false) {
+    $taal = $taal ?? rc045Taal();
+    $tekst = rc045I18nCms('homepage', $veld, $taal);
     if (trim($tekst) === '') $tekst = rc045I18nDictionaries()['index'][$taal][$sleutel];
     $regels = array_values(array_filter(array_map('trim', preg_split('/\r?\n/u', $tekst)), static fn($s) => $s !== ''));
     if (count($regels) > 1) $regels[] = array_shift($regels);
@@ -203,9 +203,18 @@ function rc045I18nNotes($veld, $sleutel) {
             if (trim($punt) === '') continue;
             $veilig = rc045I18nEscape(trim($punt));
             $veilig = preg_replace('/([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/', '<a href="mailto:$1">$1</a>', $veilig);
-            $veilig = preg_replace('/(' . preg_quote($contact, '/') . ')/iu', '<a href="#contact">$1</a>', $veilig, 1);
+            $contactHref = $contactOpHomepage ? rc045I18nHref('./#contact', $taal) : '#contact';
+            $veilig = preg_replace('/(' . preg_quote($contact, '/') . ')/iu', '<a href="' . $contactHref . '">$1</a>', $veilig, 1);
             $html .= '<li>' . $veilig . '</li>';
         }
     }
     return $html;
+}
+
+
+/** Gedeelde homepage-inhoud in de gevraagde taal; één bron voor beide weergaven. */
+function rc045HomepageSharedText($veld, $sleutel, $taal) {
+    $tekst = rc045I18nCms('homepage', $veld, $taal);
+    if (trim($tekst) !== '') return $tekst;
+    return rc045I18nDictionaries()['index'][$taal][$sleutel];
 }

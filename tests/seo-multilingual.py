@@ -111,7 +111,13 @@ class MultilingualSEO(unittest.TestCase):
                     doc, source = self.render(page, lang)
                     self.assertEqual(doc.lang, lang)
                     ident, key = CHECKS[page]
-                    self.assertEqual(doc.value(ident), " ".join(d[lang][key].split()))
+                    if page in ("basherbaan", "crawlerbaan", "jump-track", "gastrijden"):
+                        homepage_key = {"basherbaan": "track.f1", "crawlerbaan": "track.f2",
+                                        "jump-track": "track.f3", "gastrijden": "guest.title"}[page]
+                        expected = self.dictionaries["index"][lang][homepage_key]
+                    else:
+                        expected = d[lang][key]
+                    self.assertEqual(doc.value(ident), " ".join(expected.split()))
                     self.assertEqual(doc.value("nav-about"), d[lang]["nav.about"])
                     self.assertEqual(doc.value("nav-join"), d[lang]["nav.join"])
                     self.assertEqual(doc.value("footer-brand-text"), d[lang]["footer.brand"])
@@ -214,7 +220,8 @@ class MultilingualSEO(unittest.TestCase):
                 self.assertIn(BASE + "baanreglement.html" + suffix, links)
                 self.assertIn('data-i18n="landing.preparation"', source)
         (self.root / "data" / "homepage.json").write_text(json.dumps({
-            "landing_crawlerbaan_title": {"nl": "Fictieve titel", "en": "Fixture heading", "de": ""},
+            "track_f2": {"nl": "Fictieve titel", "en": "Fixture heading", "de": ""},
+            "track_detail_2": {"nl": "Fictieve beschrijving", "en": "Fixture shared intro", "de": ""},
             "landing_crawlerbaan_meta_title": {"nl": "Fictieve SEO-titel", "en": "Fixture SEO title", "de": ""},
             "landing_crawlerbaan_meta_description": {"nl": "Fictieve omschrijving", "en": "Fixture SEO description", "de": ""},
             "landing_crawlerbaan_body": {"nl": "Fictieve tekst", "en": "Fixture <script>test</script>", "de": ""},
@@ -229,7 +236,41 @@ class MultilingualSEO(unittest.TestCase):
         self.assertEqual(doc.value("landing-title"), "Fictieve titel")
         self.assertIn("<title>Fictieve SEO-titel</title>", source)
         doc, _ = self.render("basherbaan", "de")
-        self.assertEqual(doc.value("landing-title"), self.dictionaries["basherbaan"]["de"]["landing.title"])
+        self.assertEqual(doc.value("landing-title"), self.dictionaries["index"]["de"]["track.f1"])
+
+    def test_shared_homepage_edits_propagate(self):
+        # Eén bewerking van de homepage moet op de bijbehorende pagina
+        # verschijnen, inclusief taalwissel en NL-fallback.
+        (self.root / "data" / "homepage.json").write_text(json.dumps({
+            "track_f1": {"nl": "Fictieve basherbaan", "en": "Fixture basher", "de": ""},
+            "track_f2": {"nl": "Fictieve crawlerbaan", "en": "Fixture crawler", "de": ""},
+            "track_f3": {"nl": "Fictieve jump-track", "en": "Fixture jump", "de": ""},
+            "track_detail_1": {"nl": "Basher tekst", "en": "Basher intro", "de": ""},
+            "track_detail_2": {"nl": "Crawler tekst", "en": "Crawler intro", "de": ""},
+            "track_detail_3": {"nl": "Jump tekst", "en": "Jump intro", "de": ""},
+            "guest_title": {"nl": "Gastrijden test", "en": "Guest title", "de": ""},
+            "guest_text": {"nl": "Gastrijden tekst", "en": "Guest intro", "de": ""},
+            "guest_note": {"nl": "Testnotitie.", "en": "Guest note.", "de": ""},
+            "track_p1": {"nl": "Baaninfo test", "en": "Track information", "de": ""},
+            "track_p2": {"nl": "Route test", "en": "Route information", "de": ""},
+            "track_region": {"nl": "Regio test", "en": "Region information", "de": ""}
+        }))
+        for lang in LANGS:
+            home, _ = self.render("index", lang)
+            for slug, number in (("basherbaan", 1), ("crawlerbaan", 2), ("jump-track", 3)):
+                landing, _ = self.render(slug, lang)
+                self.assertEqual(landing.value("landing-title"), home.value(f"hp-track-f{number}"))
+                self.assertEqual(landing.value("landing-intro"), home.value(f"hp-track-detail-{number}"))
+                self.assertEqual(landing.value("landing-trackinfo"), home.value("hp-track-p1"))
+                self.assertEqual(landing.value("landing-region"), home.value("hp-track-region"))
+                self.assertEqual(landing.value("landing-route"), home.value("hp-track-p2"))
+            guest, _ = self.render("gastrijden", lang)
+            self.assertEqual(guest.value("landing-title"), home.value("hp-guest-title"))
+            self.assertEqual(guest.value("landing-intro"), home.value("hp-guest-text"))
+            self.assertEqual(guest.value("landing-guest-notes"), home.value("hp-guest-notes"))
+            self.assertEqual(guest.value("landing-region"), home.value("hp-track-region"))
+            self.assertEqual(guest.value("landing-route"), home.value("hp-track-p2"))
+            self.assertEqual(guest.value("landing-intro"), "Guest intro" if lang == "en" else "Gastrijden tekst")
 
     def test_pricing_notes_and_annual_tokens(self):
         for lang in LANGS:

@@ -586,3 +586,8 @@
 .landing-inline-link { color: var(--teal-dark); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
 .landing-inline-link:focus-visible { outline: 2px solid var(--teal-dark); outline-offset: 3px; }
 .pricing-details-item > .landing-inline-link { align-self: flex-start; margin: 0 0 12px; min-height: 44px; display: inline-flex; align-items: center; }
+
+/* Een korte gedeelde baanomschrijving blijft direct leesbaar op de homepage. */
+.track-feature-list .track-detail-row { align-items: flex-start; }
+.track-detail-row > div { min-width: 0; }
+.track-detail-row .track-detail-copy { font-size: 14px; line-height: 1.6; color: var(--text-body); margin: 4px 0 0; overflow-wrap: anywhere; }
