@@ -9,10 +9,17 @@ root = Path(sys.argv[1])
 source = root / "fonts/InterVariable.woff2"
 output = root / "fonts/InterPublicLatin.woff2"
 # European names, combining accents, punctuation, currency, common arrows.
-ranges = [(0x0,0x24f),(0x2b0,0x36f),(0x1e00,0x1eff),(0x2000,0x206f),
-          (0x20a0,0x20cf),(0x2100,0x214f),(0x2190,0x21ff),(0x2200,0x22ff),
-          (0x25a0,0x25ff),(0xfeff,0xfeff),(0xfffd,0xfffd)]
+ranges = [(0x0,0x17f),(0x2b0,0x36f),(0x2000,0x206f),
+          (0x20a0,0x20cf),(0x2190,0x2199),(0x2212,0x2212),
+          (0xfeff,0xfeff),(0xfffd,0xfffd)]
 wanted = {cp for lo,hi in ranges for cp in range(lo,hi+1)}
+# Include actual site UI symbols in addition to the basic European alphabet.
+# Only version-controlled public sources, never CMS/production files.
+for name in ["site-translations.json","site-i18n.js","homepage.js","index.php",
+             "site-nav.php","site-footer.php","site-content.php","site-content-detail.php",
+             "site-landing.php","aanmelden.php","bedankt.php","ontstaan.php",
+             "baanreglement.php","media.php","fotoboek.php","payment-confirmation.js"]:
+    wanted.update(map(ord,(root/name).read_text(encoding="utf-8")))
 font = TTFont(source)
 original = set(font.getBestCmap())
 axes = [(axis.axisTag,axis.minValue,axis.defaultValue,axis.maxValue) for axis in font["fvar"].axes]
