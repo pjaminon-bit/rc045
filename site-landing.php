@@ -4,14 +4,14 @@ $landings = [
     'crawlerbaan' => ['image' => 'images/crawlergroen.jpg', 'width' => 1920, 'height' => 1080],
     'basherbaan' => ['image' => 'images/basherbocht2.jpg', 'width' => 2048, 'height' => 2048],
     'jump-track' => ['image' => 'images/basherjump.jpg', 'width' => 2048, 'height' => 2048],
-    'gastrijden' => ['image' => 'images/crawlergroep.jpg'],
+    'gastrijden' => ['image' => 'images/crawlergroep.jpg', 'width' => 2048, 'height' => 1152],
 ];
 if (!isset($rc045LandingPage) || !isset($landings[$rc045LandingPage])) {
     http_response_code(404);
     exit;
 }
 require_once __DIR__ . '/seo-head.php';
-require_once __DIR__ . '/site-css-version.php';
+require_once __DIR__ . '/site-css-version.php'; require_once __DIR__ . '/site-image.php';
 $rc045NavPage = $rc045LandingPage;
 $taal = rc045Taal();
 $woorden = rc045I18nDictionaries()[$rc045LandingPage];
@@ -57,7 +57,9 @@ $beeld = $landings[$rc045LandingPage];
   <link rel="manifest" href="site.webmanifest">
   <meta name="theme-color" content="#1E2C13">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site-styles.php?v=<?= rc045CssVersion('styles.css') ?>">
   <link rel="stylesheet" href="page-styles.php?page=landing&amp;v=<?= rc045CssVersion('page-styles/landing.css') ?>">
   <script data-goatcounter="https://rc045.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -85,7 +87,7 @@ $beeld = $landings[$rc045LandingPage];
         <p id="landing-preparation" data-i18n="landing.preparation"><?= $tekst('landing.preparation') ?></p>
       </div>
       <figure class="landing-photo">
-        <img src="<?= rc045I18nEscape($beeld['image']) ?>"<?php if (isset($beeld['width'])): ?> width="<?= $beeld['width'] ?>" height="<?= $beeld['height'] ?>"<?php endif; ?> alt="<?= $tekst('landing.alt') ?>" id="landing-photo" decoding="async">
+        <img src="<?= rc045I18nEscape($beeld['image']) ?>"<?= rc045ResponsiveImageAttrs($beeld['image'], '(max-width: 760px) 100vw, 45vw') ?><?php if (isset($beeld['width'])): ?> width="<?= $beeld['width'] ?>" height="<?= $beeld['height'] ?>"<?php endif; ?> alt="<?= $tekst('landing.alt') ?>" id="landing-photo" decoding="async" fetchpriority="high">
       </figure>
     </div>
     <section class="landing-location" aria-labelledby="landing-location-title">

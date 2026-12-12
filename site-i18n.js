@@ -1,5 +1,18 @@
 // RC045 gedeelde taal helpers (gebruikt door elke pagina)
 
+// Deel lopende/afgeronde publieke CMS-verzoeken binnen één document.
+// Geen browser- of servercache voor actuele CMS-gegevens; elke paginalaad leest opnieuw.
+const rc045PublicJsonRequests = new Map();
+function rc045PublicJson(path) {
+  if (!rc045PublicJsonRequests.has(path)) {
+    const request = fetch(path, { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
+    rc045PublicJsonRequests.set(path, request);
+    request.catch(() => rc045PublicJsonRequests.delete(path));
+  }
+  return rc045PublicJsonRequests.get(path);
+}
+
+
 function getInitialLang(translations) {
     // De server bepaalt de initiële taal uit de URL (geen browseropslag).
     var bron = translations || (typeof i18n !== 'undefined' ? i18n : null) || {};
@@ -334,8 +347,7 @@ function renderSponsorCta() {
 (function () {
   if (!document.getElementById('footer-sponsors-cta') && !document.getElementById('sponsors-grid')) return;
 
-  fetch('data/sponsors.json', { cache: 'no-store' })
-    .then(function (r) { return r.ok ? r.json() : null; })
+  rc045PublicJson('data/sponsors.json')
     .then(function (d) {
       if (d && d.cta) sponsorCtaData = d.cta;
       renderSponsorCta();
@@ -425,8 +437,7 @@ function renderNavFooterTeksten() {
   });
 }
 (function () {
-  fetch('data/homepage.json', { cache: 'no-store' })
-    .then(function (r) { return r.ok ? r.json() : null; })
+  rc045PublicJson('data/homepage.json')
     .then(function (d) {
       if (!d) return;
       navFooterData = d;
@@ -443,8 +454,7 @@ function renderNavFooterTeksten() {
     if (window.rc045EigenContact) return;
     var el = document.getElementById('footer-facebook-link');
     if (!el) return;
-    fetch('data/contact.json', { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
+    rc045PublicJson('data/contact.json')
       .then(function (d) { if (d && d.facebook) el.href = d.facebook; })
       .catch(function () {});
   }

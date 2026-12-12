@@ -4,13 +4,14 @@ RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends curl rsync util-linux libfreetype6-dev libjpeg62-turbo-dev libpng-dev libwebp-dev; \
     docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp; \
-    docker-php-ext-install -j"$(nproc)" gd; \
+    docker-php-ext-install -j"$(nproc)" gd exif; \
     php -r 'foreach (["gd", "curl", "mbstring"] as $ext) { if (!extension_loaded($ext)) { fwrite(STDERR, "Missing extension: $ext\n"); exit(1); } }'; \
-    a2enmod rewrite headers; \
+    a2enmod rewrite headers deflate filter; \
     rm -rf /var/lib/apt/lists/*
 
 COPY . /opt/rc045/source/
 RUN set -eux; \
+    php /opt/rc045/source/scripts/coolify/optimize-images.php /opt/rc045/source; \
     install -m 0755 /opt/rc045/source/scripts/coolify/start.sh /usr/local/bin/rc045-start; \
     install -D -m 0644 /opt/rc045/source/scripts/coolify/runtime-excludes.txt /usr/local/share/rc045/runtime-excludes.txt; \
     install -m 0644 /opt/rc045/source/scripts/coolify/apache.conf /etc/apache2/conf-available/rc045.conf; \

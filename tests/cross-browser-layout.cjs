@@ -19,11 +19,22 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    const context=await browser.newContext({...options,reducedMotion:'reduce'});
    await context.route('**/*',route=>route.request().url().startsWith(base+'/')?route.continue():route.abort());
    const page=await context.newPage();
+   const cmsRequests=[];
+   page.on('request',req=>{const url=new URL(req.url()); if(url.origin===base && url.pathname.startsWith('/data/'))cmsRequests.push(url.pathname);});
    for(const slug of pages){
+    cmsRequests.length=0;
     const res=await page.goto(base+'/'+slug+'.php',{waitUntil:'domcontentloaded'});
     assert.ok(res.ok(),slug+' HTTP '+res.status());
     await page.waitForFunction(()=>!!document.querySelector("link[href^='site-styles.php?v=']")?.sheet&&!!document.querySelector("link[href^='page-styles.php?page=']")?.sheet);
     await page.waitForFunction(()=>typeof window.setLang==='function');
+    if(slug==='index') {
+      await page.waitForFunction(()=>typeof rc045PublicJson==='function');
+      await page.evaluate(()=>Promise.all([rc045PublicJson('data/homepage.json'),rc045PublicJson('data/contact.json')]));
+      assert.equal(cmsRequests.filter(p=>p==='/data/homepage.json').length,1,'Homepage JSON één keer');
+      assert.equal(cmsRequests.filter(p=>p==='/data/contact.json').length,1,'Contact JSON één keer');
+    }
+    await page.evaluate(()=>document.fonts.load('400 16px Inter'));
+    assert.ok(await page.evaluate(()=>Array.from(document.fonts).some(f=>f.family.replace(/['"]/g,'')==='Inter'&&f.status==='loaded')),'Lokaal Inter-lettertype geladen');
     assert.equal(await page.locator('footer.footer').count(),1,slug+' gedeelde footer');
     const footerHref=await page.locator('#footer-link-about').evaluate(el=>({raw:el.getAttribute('href'),path:new URL(el.href).pathname,hash:new URL(el.href).hash}));
     assert.equal(footerHref.hash,'#over-ons',slug+' footerlink sectie');

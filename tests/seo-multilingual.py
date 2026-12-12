@@ -79,7 +79,7 @@ class MultilingualSEO(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         dependencies = ("seo-head.php", "site-seo.php", "site-translations.php", "site-translations.json",
-                        "site-css-version.php", "site-contact.php", "paneel-hulp.php",
+                        "site-css-version.php", "site-image.php", "site-contact.php", "paneel-hulp.php",
                         "data-slot.php", "standby.php", "site-nav.php", "site-footer.php", "site-landing.php", "site-content.php", "site-content-detail.php", "beheer-seo.php", "bericht.php", "activiteit.php", "sitemap.php", "sitemap.xml")
         for file in (*dependencies, *(p + ".php" for p in PAGES)):
             shutil.copyfile(ROOT / file, self.root / file)
@@ -411,6 +411,38 @@ class MultilingualSEO(unittest.TestCase):
         blocked = subprocess.run(["php","-r",command.replace('$toegestaneTabs=["seo"]','$toegestaneTabs=[]')],cwd=self.root,capture_output=True,text=True,check=True)
         self.assertNotIn('id="tab-seo"',blocked.stdout)
         self.assertEqual(blocked.stderr,"")
+
+    def test_responsive_image_fallback(self):
+        _, raw = self.render("crawlerbaan","nl")
+        self.assertIn('src="images/crawlergroen.jpg"',raw)
+        self.assertNotIn('srcset="images/optimized/',raw)
+        generated = self.root / "images" / "optimized"
+        generated.mkdir()
+        (generated / "crawlergroen-fixture-480.webp").touch()
+        (generated / "manifest.json").write_text(json.dumps({
+            "images/crawlergroen.jpg":{"width":1920,"variants":[
+                {"path":"images/optimized/crawlergroen-fixture-480.webp","width":480},
+                {"path":"images/optimized/missing.webp","width":960},
+                {"path":"../private.webp","width":1600}
+            ]}
+        }))
+        _, raw = self.render("crawlerbaan","nl")
+        self.assertIn('src="images/crawlergroen.jpg"',raw)
+        self.assertIn('srcset="images/optimized/crawlergroen-fixture-480.webp 480w, images/crawlergroen.jpg 1920w"',raw)
+        self.assertNotIn("missing.webp",raw)
+        self.assertNotIn("../private.webp",raw)
+
+    def test_announcement_server_rendered(self):
+        (self.root / "data" / "actueel.json").write_text(json.dumps({"text":"Fictieve mededeling <test>"}))
+        for lang in LANGS:
+            doc, raw = self.render("index",lang)
+            self.assertEqual(doc.value("announce-text"),"Fictieve mededeling <test>")
+            self.assertEqual(doc.value("actueel-hours-text"),"Fictieve mededeling <test>")
+            self.assertNotIn('display:none',doc.tags["announce-bar"].get("style",""))
+            self.assertIn("Fictieve mededeling &lt;test&gt;",raw)
+        (self.root / "data" / "actueel.json").write_text(json.dumps({"text":"   "}))
+        doc, _ = self.render("index","nl")
+        self.assertIn("display:none",doc.tags["announce-bar"].get("style",""))
 
     def test_pricing_notes_and_annual_tokens(self):
         for lang in LANGS:

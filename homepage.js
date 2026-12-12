@@ -141,6 +141,7 @@
     };
     let weatherData = null;
     async function fetchWeather() {
+      if (document.hidden) return;
       try {
         const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=50.889&longitude=6.072&current=temperature_2m,weathercode,windspeed_10m,relativehumidity_2m&wind_speed_unit=kmh&timezone=Europe/Amsterdam');
         const data = await res.json();
@@ -169,6 +170,7 @@
     }
     fetchWeather();
     setInterval(fetchWeather, 600000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) fetchWeather(); });
 
     // ===== STATUS =====
     // Alle drie de dagen komen uit data/contact.json (van/tot en stand, bijgewerkt
@@ -517,8 +519,7 @@
         if (el) el.textContent = tekst;
       });
     }
-    fetch('data/homepage.json', { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
+    rc045PublicJson('data/homepage.json')
       .then(function (d) {
         if (!d) return;
         homepageData = d;
@@ -528,18 +529,7 @@
 
     // Lidmaatschapsprijzen worden server-side uit de gedeelde rekentabel opgebouwd.
 
-    // ===== ACTUELE UPDATE STROOK (data/actueel.json, bijwerken via beheer.php) =====
-    fetch('data/actueel.json', { cache: 'no-store' })
-      .then(function(r) { return r.ok ? r.json() : null; })
-      .then(function(d) {
-        if (!d || !d.text || !d.text.trim()) return;
-        var tekst = d.text.trim();
-        document.getElementById('announce-text').textContent = tekst;
-        document.getElementById('announce-bar').style.display = 'flex';
-        document.getElementById('actueel-hours-text').textContent = tekst;
-        document.getElementById('actueel-hours').style.display = 'block';
-      })
-      .catch(function() {});
+    // De actuele mededeling wordt al bij het renderen van de homepage geleverd.
 
     // Dezelfde server-rendered CMS-kaarten bij taalwisseling, zonder extra fetch.
     function renderAgenda() {
@@ -811,8 +801,7 @@
       }
     }
 
-    fetch('data/contact.json', { cache: 'no-store' })
-      .then(function(r) { return r.ok ? r.json() : null; })
+    rc045PublicJson('data/contact.json')
       .then(function(d) {
         if (!d) return;
         contactData = d;
