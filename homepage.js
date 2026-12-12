@@ -422,6 +422,7 @@
       'feat1_title', 'feat1_text', 'feat2_title', 'feat2_text',
       'feat3_title', 'feat3_text', 'feat4_title', 'feat4_text',
       'track_label', 'track_title', 'track_p1', 'track_p2',
+      'track_region', 'visit_title', 'visit_intro', 'visit_q1', 'visit_a1', 'visit_q2', 'visit_a2', 'visit_q3', 'visit_a3', 'visit_q4', 'visit_a4', 'visit_q5', 'visit_a5',
       'track_f1', 'track_f2', 'track_f3', 'track_f4', 'track_f5',
       'hours_title', 'hours_sat', 'hours_sun', 'hours_wed', 'hours_weather', 'hours_note_attention', 'hours_note_text',
       'rules_sub', 'rules_link',
