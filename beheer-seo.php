@@ -57,7 +57,7 @@ if ($seoSelected !== '' && ($meldingType['seo'] ?? '') === 'fout' && is_array($_
       <div class="sectie-kop seo-group"><?= $seoE($lastGroup) ?></div>
     <?php endif; ?>
     <details class="seo-page" id="seo-page-<?= $seoE($id) ?>" data-seo-search="<?= $seoE($row['label'].' '.$definition['pad'].' '.$row['group']) ?>" data-seo-category="<?= $seoE($row['group']) ?>" data-seo-status="<?= !$row['indexeerbaar']?'noindex':($issues?'issues':'ok') ?>"<?= $id===$seoSelected?' open data-seo-return':'' ?>>
-      <summary><span class="seo-row-name"><strong><?= $seoE($row['label']) ?></strong><small><?= $seoE($definition['pad']) ?></small></span><span class="seo-row-status"><?= !$row['indexeerbaar']?'Noindex':($issues?count($issues).' aandachtspunt(en)':'In sitemap · geen aandachtspunten') ?></span></summary>
+      <summary><span class="seo-row-name"><strong><?= $seoE($row['label']) ?></strong><small><?= $seoE($definition['pad']) ?></small></span><span class="seo-row-status"><?= !$row['indexeerbaar']?'Noindex – niet in sitemap':($issues?count($issues).' aandachtspunt(en)':'In sitemap · geen aandachtspunten') ?></span></summary>
       <div class="kaart-uitklap-inhoud">
         <p class="hint"><a href="<?= $seoE(ltrim($definition['pad'],'/') ?: './') ?>" target="_blank" rel="noopener"><?= $seoE($definition['pad']) ?></a></p>
         <?php if ($id===$seoSelected && isset($melding['seo'])): ?><div class="melding <?= $seoE($meldingType['seo']) ?>" role="<?= $meldingType['seo']==='fout'?'alert':'status' ?>"><?= $seoE($melding['seo']) ?></div><?php endif; ?>

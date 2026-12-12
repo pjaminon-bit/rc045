@@ -310,13 +310,14 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    await page.route(base+'/__seo-design-fixture',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="nl"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap">'+seoMarkup+'</main><script src="/paneel.js"></script><script>document.getElementById("tab-seo").style.display="flex";</script></body></html>'}));
    await page.goto(base+'/__seo-design-fixture',{waitUntil:'domcontentloaded'});
    await page.locator('#seo-search').fill('homepage');
-   assert.equal(await page.locator('.seo-page:visible').count(),1,'SEO zoeken');
-   await page.locator('.seo-page:visible > summary').click();
+   assert.ok(await page.locator('#seo-page-index').isVisible(),'SEO zoeken op paginanaam');
+   await page.locator('#seo-category').selectOption({label:'Vaste pagina’s'});
+   await page.locator('#seo-page-index > summary').click();
    await page.locator('#seo-index-nl-title').fill('Fixture SEO title');
-   assert.equal(await page.locator('.seo-page:visible [data-seo-preview="titel"][data-seo-lang="nl"]').textContent(),'Fixture SEO title');
-   await page.locator('.seo-page:visible [data-seo-language="en"]').click();
-   assert.equal(await page.locator('.seo-page:visible [data-seo-preview="titel"][data-seo-lang="en"]').textContent(),'Fixture SEO title','SEO preview NL fallback');
-   assert.equal(await page.locator('.seo-page:visible [data-seo-origin="titel"][data-seo-lang="en"]').textContent(),'Automatisch uit Nederlands');
+   assert.equal(await page.locator('#seo-page-index [data-seo-preview="titel"][data-seo-lang="nl"]').textContent(),'Fixture SEO title');
+   await page.locator('#seo-page-index [data-seo-language="en"]').click();
+   assert.equal(await page.locator('#seo-page-index [data-seo-preview="titel"][data-seo-lang="en"]').textContent(),'Fixture SEO title','SEO preview NL fallback');
+   assert.equal(await page.locator('#seo-page-index [data-seo-origin="titel"][data-seo-lang="en"]').textContent(),'Automatisch uit Nederlands');
    await page.locator('#seo-search').fill('Fixture SEO title');
    assert.equal(await page.locator('.seo-page:visible').count(),1,'SEO zoeken in effectieve titels');
    const otherCategory=await page.locator('#seo-category option').evaluateAll(options=>options.map(o=>o.value).find(v=>v&&v!=='Vaste pagina’s'));
@@ -330,11 +331,11 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    assert.equal(await page.locator('.seo-page:visible').count(),1,'SEO noindex-filter');
    await page.locator('#seo-status').selectOption('');
    await page.locator('#seo-search').fill('homepage');
-   await page.locator('.seo-page:visible [data-seo-language="nl"]').click();
+   await page.locator('#seo-page-index [data-seo-language="nl"]').click();
    await page.locator('#seo-index-nl-title').fill('x'.repeat(70));
-   assert.ok(await page.locator('.seo-page:visible [data-seo-count="titel"][data-seo-lang="nl"]').evaluate(el=>el.classList.contains('seo-count-long')),'SEO lengtesignaal');
+   assert.ok(await page.locator('#seo-page-index [data-seo-count="titel"][data-seo-lang="nl"]').evaluate(el=>el.classList.contains('seo-count-long')),'SEO lengtesignaal');
    await page.locator('#seo-index-image').selectOption('/images/crawlergroen.jpg');
-   assert.equal(await page.locator('.seo-page:visible [data-seo-image-preview]').getAttribute('src'),'images/crawlergroen.jpg');
+   assert.equal(await page.locator('#seo-page-index [data-seo-image-preview]').getAttribute('src'),'images/crawlergroen.jpg');
    for(const theme of ['licht','donker']){
      await page.evaluate(theme=>document.documentElement.dataset.thema=theme,theme);
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),'SEO beheer overflow '+theme);

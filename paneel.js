@@ -1417,7 +1417,7 @@
     };
     forms.forEach(form=>{
       baseline.set(form,snapshot(form));
-      const submit=form.querySelector('button[type="submit"]:last-child');
+      const submit=Array.from(form.querySelectorAll('button[type="submit"]')).pop();
       const hint=document.createElement('p');
       hint.className='cms-dirty-note';hint.setAttribute('role','status');hint.textContent='Niet-opgeslagen wijzigingen';hint.hidden=true;
       if(submit)submit.before(hint);else form.append(hint);
