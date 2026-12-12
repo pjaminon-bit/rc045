@@ -1296,3 +1296,46 @@
         if (zoekVeld) zoekVeld.addEventListener('input', toepassen);
       })();
     })();
+
+/* Centrale SEO-preview; de server blijft leidend voor opslaan en validatie. */
+(function(){
+  function initSeo(){
+    const tab=document.getElementById('tab-seo');
+    if(!tab)return;
+    const search=tab.querySelector('#seo-search');
+    const pages=Array.from(tab.querySelectorAll('.seo-page'));
+    search.addEventListener('input',()=>{
+      const q=search.value.trim().toLocaleLowerCase();
+      pages.forEach(card=>{card.hidden=!card.dataset.seoSearch.toLocaleLowerCase().includes(q);});
+      tab.querySelectorAll('.seo-group').forEach(group=>{
+        let next=group.nextElementSibling, visible=false;
+        while(next&&next.classList.contains('seo-page')){if(!next.hidden)visible=true;next=next.nextElementSibling;}
+        group.hidden=!visible;
+      });
+    });
+    tab.querySelectorAll('.seo-form').forEach(form=>{
+      function refresh(){
+        for(const field of ['titel','omschrijving']){
+          const nl=form.querySelector('[data-seo-field="'+field+'"][data-seo-lang="nl"]');
+          for(const lang of ['nl','en','de']){
+            const input=form.querySelector('[data-seo-field="'+field+'"][data-seo-lang="'+lang+'"]');
+            const preview=form.querySelector('[data-seo-preview="'+field+'"][data-seo-lang="'+lang+'"]');
+            const count=form.querySelector('[data-seo-count="'+field+'"][data-seo-lang="'+lang+'"]');
+            const value=input.value.trim()||nl.value.trim()||input.dataset.seoDefault;
+            const size=Array.from(value).length, limit=field==='titel'?60:160;
+            preview.textContent=value;
+            count.textContent=size+' / '+limit+' tekens (richtlijn)';
+            count.classList.toggle('seo-count-long',size>limit);
+          }
+        }
+        const image=form.querySelector('[data-seo-image]');
+        form.querySelector('[data-seo-image-preview]').src=(image.value||image.dataset.seoDefault).replace(/^\//,'');
+      }
+      form.addEventListener('input',refresh);
+      form.addEventListener('change',refresh);
+      refresh();
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initSeo);
+  else initSeo();
+})();
