@@ -56,3 +56,18 @@ test('alleen CSS met de huidige inhoudshash wordt lang gecachet', () => {
   assert.ok(stylesheet.includes('.nav-links .nav-lid.nav-active a'));
   assert.ok(stylesheet.includes('@keyframes navJoinGlow'));
 });
+
+test('landingspagina’s delen exact één template, navigatie en footer', () => {
+  for (const page of ['crawlerbaan','basherbaan','jump-track','gastrijden']) {
+    const file = read(page + '.php');
+    assert.ok(file.includes("$rc045LandingPage = '" + page + "';"));
+    assert.ok(file.includes("require __DIR__ . '/site-landing.php';"));
+    assert.doesNotMatch(file, /<nav|<footer|<html/);
+  }
+  const template = read('site-landing.php');
+  assert.ok(template.includes("require __DIR__ . '/site-nav.php';"));
+  assert.ok(template.includes("require __DIR__ . '/site-footer.php';"));
+  assert.ok(template.includes('href="site-styles.php?v='));
+  assert.ok(template.includes("rc045CssVersion('styles.css')"));
+  assert.equal((template.match(/require __DIR__ \. '\/site-nav\.php';/g) || []).length, 1);
+});

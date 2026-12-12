@@ -6,7 +6,8 @@ const base='http://127.0.0.1:8123';
 const engine=process.argv[2];
 const browserType={chromium,firefox,webkit}[engine];
 assert.ok(browserType,'Onbekende browserengine');
-const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','bedankt'];
+const landingPages=['crawlerbaan','basherbaan','jump-track','gastrijden'];
+const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','bedankt',...landingPages];
 (async()=>{
  const browser=await browserType.launch({headless:true});
  try {
@@ -43,6 +44,16 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
       if(slug==='index'){assert.ok(m.phone>=45,label+' telefoonveld');assert.ok(m.location<=m.locationClient+2,label+' locatiepaneel');}
       const touch=await page.evaluate(()=>['.lang-trigger','.thema-switch','#hamburger','.iban-copy-btn'].flatMap(s=>[...document.querySelectorAll(s)].filter(el=>el.getClientRects().length).map(el=>({selector:s,height:el.getBoundingClientRect().height,width:el.getBoundingClientRect().width}))));
       for(const target of touch) assert.ok(target.height>=43.5 && target.width>=43.5,label+' aanraakdoel '+JSON.stringify(target));
+      if(landingPages.includes(slug)){
+        assert.equal(await page.locator('h1').count(),1,label+' unieke H1');
+        assert.equal(await page.locator('html').getAttribute('lang'),lang,label+' taal');
+        assert.equal(await page.locator('.landing-related-links a').count(),4,label+' verwante links');
+        assert.ok(await page.locator('#landing-photo').getAttribute('alt'),label+' alt');
+        const fit=await page.locator('.landing-layout').evaluate(el=>el.scrollWidth<=el.clientWidth+2);
+        assert.ok(fit,label+' landingspagina overflow');
+        const canonical=await page.locator('link[rel=canonical]').getAttribute('href');
+        assert.equal(canonical,'https://rc045.nl/'+slug+'.html'+(lang==='nl'?'':'?lang='+lang),label+' canonical');
+      }
       if(slug==='bedankt'){
         const colors=await page.locator('.iban-copy-btn').evaluate(el=>{const previous=el.style.transition;el.style.transition='none';getComputedStyle(el).backgroundColor;el.classList.add('copied');const cs=getComputedStyle(el);const colors=[cs.color,cs.backgroundColor];el.classList.remove('copied');el.style.transition=previous;return colors});
         const luminance=rgb=>rgb.match(/\d+(?:\.\d+)?/g).slice(0,3).map(Number).map(v=>v/255).map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);

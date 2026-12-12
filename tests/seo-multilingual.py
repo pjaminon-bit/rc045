@@ -10,7 +10,7 @@ import unittest
 from urllib.parse import urljoin
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ("index", "aanmelden", "ontstaan", "baanreglement", "media", "fotoboek", "bedankt")
+PAGES = ("index", "aanmelden", "ontstaan", "baanreglement", "media", "fotoboek", "bedankt", "crawlerbaan", "basherbaan", "jump-track", "gastrijden")
 LANGS = ("nl", "en", "de")
 BASE = "https://rc045.nl/"
 CHECKS = {
@@ -20,6 +20,10 @@ CHECKS = {
     "baanreglement": ("br-hero-sub", "hero.sub"),
     "media": ("mt-hero-sub", "hero.sub"),
     "fotoboek": ("ft-hero-sub", "hero.sub"),
+    "crawlerbaan": ("landing-title", "landing.title"),
+    "basherbaan": ("landing-title", "landing.title"),
+    "jump-track": ("landing-title", "landing.title"),
+    "gastrijden": ("landing-title", "landing.title"),
     "bedankt": ("bd-title", "general.title"),
 }
 
@@ -76,7 +80,7 @@ class MultilingualSEO(unittest.TestCase):
         self.root = Path(temp.name)
         dependencies = ("seo-head.php", "site-translations.php", "site-translations.json",
                         "site-css-version.php", "site-contact.php", "paneel-hulp.php",
-                        "data-slot.php", "standby.php", "site-nav.php", "site-footer.php")
+                        "data-slot.php", "standby.php", "site-nav.php", "site-footer.php", "site-landing.php")
         for file in (*dependencies, *(p + ".php" for p in PAGES)):
             shutil.copyfile(ROOT / file, self.root / file)
         (self.root / "data").mkdir()
@@ -189,6 +193,38 @@ class MultilingualSEO(unittest.TestCase):
         self.assertEqual(doc.value("hp-track-region"), "Fictieve regio")
         self.assertEqual(doc.value("hp-visit-q1"), "Fictieve vraag")
         self.assertEqual(doc.value("hp-visit-a1"), "Fictief antwoord")
+
+    def test_landing_pages_discoverability_and_cms(self):
+        landings = ("crawlerbaan", "basherbaan", "jump-track", "gastrijden")
+        for lang in LANGS:
+            doc, _ = self.render("index", lang)
+            suffix = "" if lang == "nl" else "?lang=" + lang
+            targets = {urljoin(BASE, a.get("href", "")) for a in doc.links}
+            for slug in landings:
+                self.assertIn(BASE + slug + ".html" + suffix, targets)
+                page, source = self.render(slug, lang)
+                links = {urljoin(BASE + slug + ".html", a.get("href", "")) for a in page.links}
+                for other in landings:
+                    if other != slug:
+                        self.assertIn(BASE + other + ".html" + suffix, links)
+                self.assertEqual(source.count("<h1 "), 1)
+                self.assertTrue(page.tags["landing-photo"]["alt"])
+                self.assertIn(BASE + suffix + "#hp-hours-title", links)
+                self.assertIn(BASE + suffix + "#lidmaatschap", links)
+                self.assertIn(BASE + "baanreglement.html" + suffix, links)
+                self.assertIn('data-i18n="landing.preparation"', source)
+        (self.root / "data" / "homepage.json").write_text(json.dumps({
+            "landing_crawlerbaan_title": {"nl": "Fictieve titel", "en": "Fixture heading", "de": ""},
+            "landing_crawlerbaan_body": {"nl": "Fictieve tekst", "en": "Fixture <script>test</script>", "de": ""},
+        }))
+        doc, source = self.render("crawlerbaan", "en")
+        self.assertEqual(doc.value("landing-title"), "Fixture heading")
+        self.assertIn("Fixture &lt;script&gt;test&lt;/script&gt;", source)
+        self.assertNotIn("<script>test</script>", source)
+        doc, _ = self.render("crawlerbaan", "de")
+        self.assertEqual(doc.value("landing-title"), "Fictieve titel")
+        doc, _ = self.render("basherbaan", "de")
+        self.assertEqual(doc.value("landing-title"), self.dictionaries["basherbaan"]["de"]["landing.title"])
 
     def test_pricing_notes_and_annual_tokens(self):
         for lang in LANGS:

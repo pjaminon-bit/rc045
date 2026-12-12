@@ -58,7 +58,7 @@ $beeld = $landings[$rc045LandingPage];
         <h2 data-i18n="landing.heading"><?= $tekst('landing.heading') ?></h2>
         <p data-i18n="landing.body"><?= $tekst('landing.body') ?></p>
         <h2 data-i18n="landing.prepare"><?= $tekst('landing.prepare') ?></h2>
-        <p data-i18n="landing.preparation"><?= $tekst('landing.preparation') ?></p>
+        <p id="landing-preparation" data-i18n="landing.preparation"><?= $tekst('landing.preparation') ?></p>
       </div>
       <figure class="landing-photo">
         <img src="<?= rc045I18nEscape($beeld['image']) ?>"<?php if (isset($beeld['width'])): ?> width="<?= $beeld['width'] ?>" height="<?= $beeld['height'] ?>"<?php endif; ?> alt="<?= $tekst('landing.alt') ?>" id="landing-photo" decoding="async">

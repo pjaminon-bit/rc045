@@ -581,3 +581,8 @@
 .visit-faq-answer p { max-width: 78ch; margin: 0 0 8px; }
 .visit-faq-answer a { display: inline-block; padding: 8px 0; min-height: 44px; color: var(--teal-dark); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
 @media (max-width: 700px) { .visit-faq { padding-top: 0; } .visit-faq-panel { border-radius: var(--panel-radius-mobile); } }
+
+/* Directe, herkenbare links naar de verdiepende baanpagina's. */
+.landing-inline-link { color: var(--teal-dark); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+.landing-inline-link:focus-visible { outline: 2px solid var(--teal-dark); outline-offset: 3px; }
+.pricing-details-item > .landing-inline-link { align-self: flex-start; margin: 0 0 12px; min-height: 44px; display: inline-flex; align-items: center; }
