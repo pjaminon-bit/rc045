@@ -25,7 +25,7 @@ foreach ($files as $file) {
     $original = imagecreatefromjpeg($source);
     if (!$original) throw new RuntimeException('Kan JPEG niet openen: '.$file);
     $width = imagesx($original); $height = imagesy($original);
-    $hash = substr(hash_file('sha256',$source),0,16);
+    $hash = substr(hash('sha256','rc045-webp-v1:'.hash_file('sha256',$source)),0,16);
     $variants = [];
     foreach ([480,960,1600] as $target) {
         if ($target >= $width) continue;
@@ -43,5 +43,5 @@ foreach ($files as $file) {
     if ($variants) $manifest['images/'.$file] = ['width'=>$width,'variants'=>$variants];
 }
 if (!$manifest) throw new RuntimeException('Geen bruikbare WebP-varianten gemaakt.');
-file_put_contents($dest.'/manifest.json',json_encode($manifest,JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR)."\n");
+if (file_put_contents($dest.'/manifest.json',json_encode($manifest,JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR)."\n") === false) throw new RuntimeException('Manifest kon niet worden opgeslagen.');
 echo 'WebP-varianten voor '.count($manifest)." bronfoto’s.\n";
