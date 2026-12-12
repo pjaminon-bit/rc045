@@ -1399,18 +1399,20 @@
     const forms=Array.from(document.querySelectorAll('.beheer-inhoud form[method="post"]')).filter(f=>!f.matches('.fotoboek-album-form') && !f.querySelector('input[name="formulier"][value$="_verwijderen"]') && !f.querySelector('input[name="formulier"][value="backup_herstellen"]'));
     const baseline=new Map();
     const indicators=new Map();
+    const changedForms=new Set();
     let leaving=false;
-    const snapshot=form=>JSON.stringify(Array.from(new FormData(form),([key,value])=>[key,typeof value==='string'?value:[value.name,value.size,value.lastModified]]));
-    const dirty=form=>baseline.has(form)&&snapshot(form)!==baseline.get(form);
+    const snapshot=form=>JSON.stringify(Array.from(new FormData(form),([key,value])=>[key,typeof value==='string'?value:[value.name,value.size,value.name?value.lastModified:0]]));
+    const dirty=form=>baseline.has(form)&&(form.hasAttribute('data-cms-unsaved')||snapshot(form)!==baseline.get(form));
     const refresh=form=>{
       if(!baseline.has(form))return;
       const changed=dirty(form);
+      if(changed)changedForms.add(form);else changedForms.delete(form);
       form.classList.toggle('cms-form-dirty',changed);
       indicators.get(form).hidden=!changed;
       const paneel=form.closest('.tab-paneel');
       if(paneel){
         const btn=nav.querySelector('[data-tab="'+paneel.id.replace(/^tab-/,'')+'"]');
-        if(btn)btn.classList.toggle('cms-tab-dirty',forms.some(f=>f.closest('.tab-paneel')===paneel&&dirty(f)));
+        if(btn)btn.classList.toggle('cms-tab-dirty',Array.from(changedForms).some(f=>f.closest('.tab-paneel')===paneel));
       }
     };
     forms.forEach(form=>{
@@ -1421,9 +1423,11 @@
       if(submit)submit.before(hint);else form.append(hint);
       indicators.set(form,hint);
     });
+    forms.forEach(refresh);
     function updateFromEvent(e){const form=e.target.closest('form');if(form&&baseline.has(form))refresh(form);}
     document.addEventListener('input',updateFromEvent);
     document.addEventListener('change',updateFromEvent);
+    document.addEventListener('reset',e=>{if(baseline.has(e.target))requestAnimationFrame(()=>refresh(e.target));});
     document.addEventListener('click',e=>{
       const paneel=e.target.closest('.tab-paneel');
       if(paneel)requestAnimationFrame(()=>forms.filter(f=>f.closest('.tab-paneel')===paneel).forEach(refresh));
@@ -1435,7 +1439,7 @@
       }
     },true);
     document.addEventListener('submit',e=>{
-      if(!e.defaultPrevented)leaving=true;
+      if(!e.defaultPrevented){leaving=true;setTimeout(()=>{leaving=false;},1000);}
     });
     window.addEventListener('pageshow',()=>{leaving=false;forms.forEach(refresh);});
     window.addEventListener('beforeunload',e=>{

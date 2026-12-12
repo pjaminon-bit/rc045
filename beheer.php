@@ -2866,7 +2866,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
         <div class="melding <?php echo $meldingType['contact']; ?>" role="<?= ($meldingType['contact'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['contact']); ?></div>
       <?php endif; ?>
 
-      <form method="post" action="beheer.php#contact">
+      <form method="post" action="beheer.php#contact"<?= ($meldingType['contact'] ?? '')==='fout' && ($_POST['formulier'] ?? '')==='contact'?' data-cms-unsaved':'' ?>>
         <input type="hidden" name="formulier" value="contact">
         <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($csrfToken); ?>">
 

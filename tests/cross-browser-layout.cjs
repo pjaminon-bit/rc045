@@ -268,7 +268,7 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    // Werkelijke CMS-navigatie en overzicht met beperkte rechten en fictieve inhoud.
    const cmsMarkup=execFileSync('php',['-r','define("RC045_BEHEER_MODULES",true); require "beheer-overzicht.php"; $tabs=["agenda","nieuws"]; rc045BeheerMenu($tabs,["agenda"=>"Agenda","nieuws"=>"Nieuws","seo"=>"SEO","log"=>"Log"]); rc045BeheerOverzicht($tabs,[],"PRIVE-MEDEDELING",[["title"=>["nl"=>"Testbericht"]]],[["title"=>["nl"=>"Testactiviteit"],"date"=>"2099-01-01"]],[["actie"=>"PRIVE-LOG"]]);'],{encoding:'utf8'});
    assert.ok(!cmsMarkup.includes('PRIVE-LOG')&&!cmsMarkup.includes('PRIVE-MEDEDELING')&&!cmsMarkup.includes('data-tab="seo"'),'Overzicht toont geen onbevoegde gegevens of links');
-   await page.route(base+'/__cms-overzicht-fixture',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="nl"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap"><div class="beheer-layout"><button id="beheer-menu-knop" class="beheer-menu-knop"><span id="beheer-menu-huidig">Menu</span></button>'+cmsMarkup.replace('</nav>','</nav><div class="beheer-inhoud">')+'<div class="tab-paneel" id="tab-agenda"><h1>Agenda</h1></div><div class="tab-paneel" id="tab-nieuws"><h1>Nieuws</h1></div></div></div></main><script src="/paneel.js"></script></body></html>'}));
+   await page.route(base+'/__cms-overzicht-fixture',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="nl"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap"><div class="beheer-layout"><button id="beheer-menu-knop" class="beheer-menu-knop"><span id="beheer-menu-huidig">Menu</span></button>'+cmsMarkup.replace('</nav>','</nav><div class="beheer-inhoud">')+'<div class="tab-paneel" id="tab-agenda"><h1>Agenda</h1><form method="post"><label for="cms-test-agenda">Activiteit</label><input id="cms-test-agenda" name="title" value="Oorspronkelijk"><button type="submit">Agenda opslaan</button></form></div><div class="tab-paneel" id="tab-nieuws"><h1>Nieuws</h1><form method="post"><input name="title" value="Nieuws"><button type="submit">Nieuws opslaan</button></form></div></div></div></main><script src="/paneel.js"></script></body></html>'}));
    await page.goto(base+'/__cms-overzicht-fixture',{waitUntil:'domcontentloaded'});
    assert.ok(await page.locator('#tab-overzicht').isVisible(),'Overzicht is startpagina');
    assert.ok(await page.locator('#tab-overzicht').innerText().then(s=>s.includes('Testactiviteit')),'Komende activiteit zichtbaar');
@@ -281,6 +281,15 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    assert.ok(await page.locator('#tab-agenda').isVisible(),'Taaklink opent juiste tab');
    assert.equal(await page.locator('.menu-groep-label[data-groep="dagelijks"]').getAttribute('aria-expanded'),'true','Actieve groep opent');
    assert.equal(await page.locator('[data-tab="agenda"]').getAttribute('aria-current'),'page');
+   await page.locator('#cms-test-agenda').fill('Gewijzigd');
+   assert.ok(await page.locator('#tab-agenda .cms-dirty-note').isVisible(),'Niet-opgeslagen wijzigingen zichtbaar');
+   assert.ok(await page.locator('[data-tab="agenda"]').evaluate(el=>el.classList.contains('cms-tab-dirty')),'Menu toont conceptstatus');
+   let confirmed=false;
+   page.once('dialog',async dialog=>{confirmed=true;await dialog.dismiss();});
+   assert.equal(await page.locator('#tab-nieuws form').evaluate(form=>form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))),false,'Andere opslag kan worden geannuleerd');
+   assert.ok(confirmed,'Waarschuwing voor ander formulier');
+   await page.locator('#cms-test-agenda').fill('Oorspronkelijk');
+   assert.ok(await page.locator('#tab-agenda .cms-dirty-note').isHidden(),'Terugzetten oorspronkelijke waarde wist waarschuwing');
    await page.reload({waitUntil:'domcontentloaded'});
    assert.ok(await page.locator('#tab-agenda').isVisible(),'Hash blijft werken bij herladen');
    if(await page.locator('#beheer-menu-knop').isVisible()) await page.locator('#beheer-menu-knop').click();
@@ -293,7 +302,11 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    await page.reload({waitUntil:'domcontentloaded'});
    assert.equal(await daily.getAttribute('aria-expanded'),'true','Menustand onthouden tijdens sessie');
    // Render the actual SEO CMS component with synthetic CI data, no login or live data.
-   const seoMarkup=execFileSync('php',['-r','require "seo-head.php"; require "site-content.php"; define("RC045_BEHEER_MODULES",true); $toegestaneTabs=["seo"]; $homepageBestand=__DIR__."/data/homepage.json"; $csrfToken="fixture"; require "beheer-seo.php";'],{encoding:'utf8'});
+   const seoFixturePhp='require "seo-head.php"; require "site-content.php"; define("RC045_BEHEER_MODULES",true); $toegestaneTabs=["seo"]; $homepageBestand=__DIR__."/data/homepage.json"; $csrfToken="fixture"; ';
+   const seoMarkup=execFileSync('php',['-r',seoFixturePhp+'require "beheer-seo.php";'],{encoding:'utf8'});
+   const returnedMarkup=execFileSync('php',['-r',seoFixturePhp+'$melding=["seo"=>"Testfout"]; $meldingType=["seo"=>"fout"]; $_POST=["seo_page"=>"index","seo"=>["titel"=>["nl"=>"Testconcept"],"omschrijving"=>["nl"=>"Conceptomschrijving"]]]; require "beheer-seo.php";'],{encoding:'utf8'});
+   assert.ok(/id="seo-page-index"[^>]*open data-seo-return/.test(returnedMarkup),'Bewerkte SEO-pagina heropent na opslagfout');
+   assert.ok(/id="seo-index-nl-title"[^>]*value="Testconcept"/.test(returnedMarkup),'SEO-concept blijft na opslagfout behouden');
    await page.route(base+'/__seo-design-fixture',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="nl"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap">'+seoMarkup+'</main><script src="/paneel.js"></script><script>document.getElementById("tab-seo").style.display="flex";</script></body></html>'}));
    await page.goto(base+'/__seo-design-fixture',{waitUntil:'domcontentloaded'});
    await page.locator('#seo-search').fill('homepage');
@@ -306,7 +319,9 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    assert.equal(await page.locator('.seo-page:visible [data-seo-origin="titel"][data-seo-lang="en"]').textContent(),'Automatisch uit Nederlands');
    await page.locator('#seo-search').fill('Fixture SEO title');
    assert.equal(await page.locator('.seo-page:visible').count(),1,'SEO zoeken in effectieve titels');
-   await page.locator('#seo-category').selectOption({label:'Nieuws'});
+   const otherCategory=await page.locator('#seo-category option').evaluateAll(options=>options.map(o=>o.value).find(v=>v&&v!=='Vaste pagina’s'));
+   if(otherCategory)await page.locator('#seo-category').selectOption(otherCategory);
+   else await page.locator('#seo-search').fill('onbestaande-zoekterm-fixture');
    assert.equal(await page.locator('.seo-page:visible').count(),0,'SEO categoriefilter');
    assert.ok(await page.locator('#seo-empty').isVisible(),'SEO lege resultaatmelding');
    await page.locator('#seo-category').selectOption('');

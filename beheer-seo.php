@@ -17,7 +17,7 @@ if ($seoSelected !== '' && ($meldingType['seo'] ?? '') === 'fout' && is_array($_
   <div class="kaart">
     <h1>SEO</h1>
     <p class="sub">Zoekresultaten en deelinformatie voor alle publieke pagina’s. De website-inhoud blijft in de bestaande CMS-onderdelen.</p>
-    <?php if (isset($melding['seo'])): ?><div class="melding <?= $seoE($meldingType['seo']) ?>" role="status"><?= $seoE($melding['seo']) ?></div><?php endif; ?>
+    <?php if (isset($melding['seo']) && $seoSelected===''): ?><div class="melding <?= $seoE($meldingType['seo']) ?>" role="<?= ($meldingType['seo'] ?? '')==='fout'?'alert':'status' ?>"><?= $seoE($melding['seo']) ?></div><?php endif; ?>
     <div class="seo-metrics">
       <div><strong><?= $seoIndexable ?></strong><span>Indexeerbare pagina’s</span></div>
       <div><strong><?= $seoIndexable*3 ?></strong><span>Taal-URL’s in sitemap</span></div>
@@ -37,7 +37,6 @@ if ($seoSelected !== '' && ($meldingType['seo'] ?? '') === 'fout' && is_array($_
   <p id="seo-empty" class="hint" hidden>Geen pagina’s gevonden. Pas de filters aan.</p>
   <?php $lastGroup = null; foreach ($seoCatalog as $id=>$row):
     $definition = $row['definition']; $keys = rc045SeoKeys($row['page'],$definition);
-    $meta = rc045SeoEffective($row['page'],$definition,$seoRaw);
     $issues = $seoWarnings[$id];
     $formRaw = $seoRaw;
     if ($id === $seoSelected && $seoDraft) {
@@ -63,7 +62,7 @@ if ($seoSelected !== '' && ($meldingType['seo'] ?? '') === 'fout' && is_array($_
         <p class="hint"><a href="<?= $seoE(ltrim($definition['pad'],'/') ?: './') ?>" target="_blank" rel="noopener"><?= $seoE($definition['pad']) ?></a></p>
         <?php if ($id===$seoSelected && isset($melding['seo'])): ?><div class="melding <?= $seoE($meldingType['seo']) ?>" role="<?= $meldingType['seo']==='fout'?'alert':'status' ?>"><?= $seoE($melding['seo']) ?></div><?php endif; ?>
         <?php if ($issues): ?><ul class="seo-issues"><?php foreach ($issues as $issue): ?><li><?= $seoE($issue) ?></li><?php endforeach; ?></ul><?php endif; ?>
-        <form method="post" action="beheer.php#seo" class="seo-form">
+        <form method="post" action="beheer.php#seo" class="seo-form"<?= $id===$seoSelected && $seoDraft?' data-cms-unsaved':'' ?>>
           <input type="hidden" name="formulier" value="seo">
           <input type="hidden" name="csrf" value="<?= $seoE($csrfToken) ?>">
           <input type="hidden" name="seo_page" value="<?= $seoE($id) ?>">
