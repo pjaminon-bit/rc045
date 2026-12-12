@@ -1,6 +1,7 @@
 // Echte browserengines met desktop- en telefoonemulatie, zonder externe requests.
 const assert=require('node:assert/strict');
 const path=require('node:path');
+const {execFileSync}=require('node:child_process');
 const {chromium,firefox,webkit,devices}=require(path.join(process.env.RC045_BROWSER_TOOLS,'node_modules','playwright'));
 const base='http://127.0.0.1:8123';
 const engine=process.argv[2];
@@ -204,13 +205,22 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    const legacyPage=await context.newPage();
    try {
      const canonicalUrl=base+'/fotoboek.html?album=seo-fixture';
-     const arrival=legacyPage.waitForURL(canonicalUrl,{waitUntil:'domcontentloaded'});
-     await legacyPage.goto(base+'/fotoboek.html#album=seo-fixture',{waitUntil:'commit'});
-     await arrival;
+     await Promise.all([
+       legacyPage.waitForURL(canonicalUrl,{waitUntil:'domcontentloaded'}),
+       legacyPage.goto(base+'/fotoboek.html#album=seo-fixture',{waitUntil:'commit'})
+     ]);
      assert.equal(legacyPage.url(),canonicalUrl,'Oude hash leidt naar de echte album-URL');
      await legacyPage.locator('#album-hero-title').waitFor({state:'visible'});
      assert.equal(await legacyPage.locator('#album-hero-title').textContent(),'Fictief album');
      assert.equal(await legacyPage.locator('#photo-grid a').count(),1,'Oude link toont het album');
+     // Ook de taalparameter moet behouden blijven bij een oude link.
+     const enUrl=canonicalUrl+'&lang=en';
+     await Promise.all([
+       legacyPage.waitForURL(enUrl,{waitUntil:'domcontentloaded'}),
+       legacyPage.goto(base+'/fotoboek.html?lang=en#album=seo-fixture',{waitUntil:'commit'})
+     ]);
+     assert.equal(await legacyPage.locator('#album-hero-title').textContent(),'Fixture album');
+     assert.equal(await legacyPage.locator('#photo-grid img').getAttribute('alt'),'Fixture photo');
    } finally { await legacyPage.close(); }
    // Alleen synthetische paneelcomponenten; geen login of echte ledengegevens.
    await page.route(base+'/__paneel-design-fixture',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="nl"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap"><div class="kaart"><h1>Testpaneel</h1><div class="melding ok">Fictieve bevestiging</div><div class="melding fout">Fictieve fout</div><div class="leden-filters"><input type="search" placeholder="Zoeken"><select><option>Alle statussen</option></select></div><button class="knop-toevoegen">Toevoegen</button><button class="knop-klein">Verwijderen</button><div class="leden-tabel-wrap"><table class="leden-tabel"><thead><tr><th>Naam</th><th>Status</th></tr></thead><tbody><tr><td class="lc-kop"><span class="lc">Testlid</span></td><td data-label="Status"><span class="lc"><span class="leden-badge lb-actief">Actief</span></span></td></tr></tbody></table></div></div></main></body></html>`}));
@@ -232,6 +242,25 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
      assert.equal(state.radius,'10px','Zoekveld gedeelde radius');
      assert.ok(state.add>=4.5&&state.remove>=4.5,'Paneel actiecontrast '+theme+JSON.stringify(state));
      assert.equal(state.row,state.width<=760?'flex':'table-row','Mobiele tabelkaarten behouden');
+   }
+   // Render the actual SEO CMS component with synthetic CI data, no login or live data.
+   const seoMarkup=execFileSync('php',['-r','require "seo-head.php"; require "site-content.php"; define("RC045_BEHEER_MODULES",true); $toegestaneTabs=["seo"]; $homepageBestand=__DIR__."/data/homepage.json"; $csrfToken="fixture"; require "beheer-seo.php";'],{encoding:'utf8'});
+   await page.route(base+'/__seo-design-fixture',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="nl"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap">'+seoMarkup+'</main><script src="/paneel.js"></script><script>document.getElementById("tab-seo").style.display="flex";</script></body></html>'}));
+   await page.goto(base+'/__seo-design-fixture',{waitUntil:'domcontentloaded'});
+   await page.locator('#seo-search').fill('homepage');
+   assert.equal(await page.locator('.seo-page:visible').count(),1,'SEO zoeken');
+   await page.locator('.seo-page:visible > summary').click();
+   await page.locator('#seo-index-nl-title').fill('Fixture SEO title');
+   assert.equal(await page.locator('.seo-page:visible [data-seo-preview="titel"][data-seo-lang="nl"]').textContent(),'Fixture SEO title');
+   await page.locator('.seo-page:visible .seo-language').nth(1).locator('summary').click();
+   assert.equal(await page.locator('.seo-page:visible [data-seo-preview="titel"][data-seo-lang="en"]').textContent(),'Fixture SEO title','SEO preview NL fallback');
+   await page.locator('#seo-index-nl-title').fill('x'.repeat(70));
+   assert.ok(await page.locator('.seo-page:visible [data-seo-count="titel"][data-seo-lang="nl"]').evaluate(el=>el.classList.contains('seo-count-long')),'SEO lengtesignaal');
+   await page.locator('#seo-index-image').selectOption('/images/crawlergroen.jpg');
+   assert.equal(await page.locator('.seo-page:visible [data-seo-image-preview]').getAttribute('src'),'images/crawlergroen.jpg');
+   for(const theme of ['licht','donker']){
+     await page.evaluate(theme=>document.documentElement.dataset.thema=theme,theme);
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),'SEO beheer overflow '+theme);
    }
    await context.close();
    console.log(engine+' '+name+': zeven pagina’s, NL/EN/DE, licht/donker geslaagd');

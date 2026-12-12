@@ -78,12 +78,15 @@ class MultilingualSEO(unittest.TestCase):
         temp = tempfile.TemporaryDirectory(prefix="rc045-multilingual-")
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        dependencies = ("seo-head.php", "site-translations.php", "site-translations.json",
+        dependencies = ("seo-head.php", "site-seo.php", "site-translations.php", "site-translations.json",
                         "site-css-version.php", "site-contact.php", "paneel-hulp.php",
-                        "data-slot.php", "standby.php", "site-nav.php", "site-footer.php", "site-landing.php", "site-content.php", "site-content-detail.php", "bericht.php", "activiteit.php", "sitemap.php", "sitemap.xml")
+                        "data-slot.php", "standby.php", "site-nav.php", "site-footer.php", "site-landing.php", "site-content.php", "site-content-detail.php", "beheer-seo.php", "bericht.php", "activiteit.php", "sitemap.php", "sitemap.xml")
         for file in (*dependencies, *(p + ".php" for p in PAGES)):
             shutil.copyfile(ROOT / file, self.root / file)
         (self.root / "data").mkdir()
+        (self.root / "images").mkdir()
+        (self.root / "images" / "crawlergroen.jpg").touch()
+        (self.root / "rc045-logo.png").touch()
         self.dictionaries = json.loads((self.root / "site-translations.json").read_text())
 
     def render(self, page, lang, query=None):
@@ -342,6 +345,72 @@ class MultilingualSEO(unittest.TestCase):
         result = subprocess.run(["php","-r",cmd],cwd=self.root,capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stderr)
         self.assertEqual(result.stderr,"")
+
+    def test_central_seo_overrides_and_storage(self):
+        raw = {
+            "track_f2":{"nl":"Bestaande baantekst","en":"","de":""},
+            "landing_crawlerbaan_meta_title":{"nl":"Bestaande SEO","en":"","de":""},
+            "seo_index_meta_title":{"nl":"Fictieve homepage <test>","en":"Fixture homepage","de":""},
+            "seo_index_meta_description":{"nl":"Fictieve omschrijving","en":"Fixture description","de":""},
+            "seo_index_image":"/images/crawlergroen.jpg"
+        }
+        (self.root / "data" / "homepage.json").write_text(json.dumps(raw))
+        for lang in LANGS:
+            _, html = self.render("index",lang)
+            self.assertIn("<title>Fixture homepage</title>" if lang=="en" else "<title>Fictieve homepage &lt;test&gt;</title>",html)
+            self.assertIn('content="https://rc045.nl/images/crawlergroen.jpg"',html)
+            _, html = self.render("crawlerbaan",lang)
+            self.assertIn("<title>Bestaande SEO</title>",html)
+        news = {"id":"111111111111111111111111","title":{"nl":"Nieuwsfixture"},"desc":{"nl":"Tekst"},"date":"2026-01-02"}
+        (self.root / "data" / "nieuws.json").write_text(json.dumps([news]))
+        php = r'''require "seo-head.php"; require "site-content.php";
+        $raw=rc045SeoReadOverrides(); $catalog=rc045SeoCatalog();
+        $row=$catalog["index"];
+        $input=["titel"=>["nl"=>"Gedeelde test","en"=>"","de"=>""],
+            "omschrijving"=>["nl"=>"","en"=>"","de"=>""],"afbeelding"=>"/rc045-logo.png"];
+        $next=rc045SeoApply($raw,$row,$input);
+        if ($next["track_f2"] !== $raw["track_f2"] || $next["landing_crawlerbaan_meta_title"] !== $raw["landing_crawlerbaan_meta_title"]) exit(1);
+        $meta=rc045SeoEffective("index",$row["definition"],$next);
+        if ($meta["en"]["titel"] !== "Gedeelde test" || $meta["en"]["omschrijving"] !== $row["definition"]["en"]["omschrijving"]) exit(2);
+        $keep=array_filter($next,"rc045SeoStorageKey",ARRAY_FILTER_USE_KEY);
+        if (isset($keep["track_f2"]) || !isset($keep["seo_index_image"],$keep["landing_crawlerbaan_meta_title"])) exit(3);
+        $input["afbeelding"]="/data/leden.json";
+        try { rc045SeoApply($raw,$row,$input); exit(4); } catch (InvalidArgumentException $e) {}
+        $input["afbeelding"]=""; $input["titel"]["nl"]=str_repeat("x",101);
+        try { rc045SeoApply($raw,$row,$input); exit(5); } catch (InvalidArgumentException $e) {}
+        $input["titel"]["nl"]="Bestaande SEO";
+        $next=rc045SeoApply($raw,$row,$input);
+        $warnings=rc045SeoWarnings($catalog,$next);
+        if (!in_array("NL titel komt ook op een andere pagina voor",$warnings["index"],true)) exit(6);
+        $item=null; foreach($catalog as $id=>$row) if($row["page"]==="bericht") $item=$row;
+        if (!$item) exit(7);
+        $input["titel"]["nl"]="Nieuws SEO <test>";
+        $next=rc045SeoApply($next,$item,$input);
+        echo json_encode($next);
+        '''
+        result = subprocess.run(["php","-r",php],cwd=self.root,capture_output=True,text=True,check=True)
+        self.assertEqual(result.stderr,"")
+        (self.root / "data" / "homepage.json").write_text(result.stdout)
+        _, html = self.render("bericht","de","id=111111111111111111111111")
+        self.assertIn("<title>Nieuws SEO &lt;test&gt;</title>",html)
+        _, html = self.render("bedankt","nl")
+        self.assertIn("noindex, follow",html)
+        self.assertNotIn('id="canonical-link"',html)
+
+    def test_seo_admin_module_renders_only_with_permission(self):
+        command = r'''require "seo-head.php"; require "site-content.php";
+        define("RC045_BEHEER_MODULES",true); $toegestaneTabs=["seo"];
+        $homepageBestand=__DIR__."/data/homepage.json"; $csrfToken="fixture";
+        require "beheer-seo.php";
+        '''
+        result = subprocess.run(["php","-r",command],cwd=self.root,capture_output=True,text=True,check=True)
+        self.assertEqual(result.stderr,"")
+        self.assertIn('id="tab-seo"',result.stdout)
+        self.assertIn('Noindex – niet in sitemap',result.stdout)
+        self.assertEqual(result.stdout.count('name="seo_page"'),11)
+        blocked = subprocess.run(["php","-r",command.replace('$toegestaneTabs=["seo"]','$toegestaneTabs=[]')],cwd=self.root,capture_output=True,text=True,check=True)
+        self.assertNotIn('id="tab-seo"',blocked.stdout)
+        self.assertEqual(blocked.stderr,"")
 
     def test_pricing_notes_and_annual_tokens(self):
         for lang in LANGS:

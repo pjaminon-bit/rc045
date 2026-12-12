@@ -78,7 +78,7 @@ $changelogVastPad = __DIR__ . '/changelog-historie.php';
 // weer wordt weggeschreven: gebruikers.json gaat via schrijfGebruikers, de
 // rest via het generieke schrijfJson.
 $dataBackupBestanden = [
-  'homepage'   => ['label' => 'Homepage teksten', 'pad' => $homepageBestand, 'schrijffunctie' => 'schrijfJson'],
+  'homepage'   => ['label' => 'Homepage teksten en SEO', 'pad' => $homepageBestand, 'schrijffunctie' => 'schrijfJson'],
   'ontstaan'   => ['label' => 'Ontstaan (geschiedenis)', 'pad' => $ontstaanBestand, 'schrijffunctie' => 'schrijfJson'],
   'baanreglement' => ['label' => 'Baanreglement', 'pad' => $baanreglementBestand, 'schrijffunctie' => 'schrijfJson'],
   'bedankt'    => ['label' => 'Bedankt-pagina (betaalgegevens)', 'pad' => $bedanktBestand, 'schrijffunctie' => 'schrijfJson'],
@@ -140,6 +140,7 @@ $huidigeMaand = (int) date('n');
 // Standaardteksten en configuratie van CMS-formulieren.
 define('RC045_BEHEER_MODULES', true);
 require_once __DIR__ . '/site-contact.php';
+require_once __DIR__ . '/seo-head.php';
 require_once __DIR__ . '/beheer-standaarden.php';
 
 require_once __DIR__ . '/beheer-hulp.php';
@@ -162,6 +163,7 @@ require_once __DIR__ . '/beheer-hulp.php';
 // niet in deze lijst.
 $beheerTabsAlle = [
   'homepage'   => 'Homepage',
+  'seo'        => 'SEO',
   'ontstaan'   => 'Ontstaan',
   'baanreglement' => 'Baanreglement',
   'bedankt'    => 'Bedankt-pagina',
@@ -250,14 +252,14 @@ $homepageVelden = [
   'track_detail_1' => ['De baan: Basherbaan omschrijving', 'blok', 'Deze tekst staat op de homepage én op de bijbehorende landingspagina.'],
   'track_detail_2' => ['De baan: Crawlerbaan omschrijving', 'blok', 'Deze tekst staat op de homepage én op de bijbehorende landingspagina.'],
   'track_detail_3' => ['De baan: Jump-track omschrijving', 'blok', 'Deze tekst staat op de homepage én op de bijbehorende landingspagina.'],
-  'landing_crawlerbaan_meta_title' => ['Crawlerbaan: SEO-titel', 'tekst', 'Gebruikt in zoekresultaten en bij delen op sociale media.'],
-  'landing_crawlerbaan_meta_description' => ['Crawlerbaan: metaomschrijving', 'blok', 'Gebruikt in zoekresultaten en bij delen op sociale media.'],
-  'landing_basherbaan_meta_title' => ['Basherbaan: SEO-titel', 'tekst', 'Gebruikt in zoekresultaten en bij delen op sociale media.'],
-  'landing_basherbaan_meta_description' => ['Basherbaan: metaomschrijving', 'blok', 'Gebruikt in zoekresultaten en bij delen op sociale media.'],
-  'landing_jump_track_meta_title' => ['Jump-track: SEO-titel', 'tekst', 'Gebruikt in zoekresultaten en bij delen op sociale media.'],
-  'landing_jump_track_meta_description' => ['Jump-track: metaomschrijving', 'blok', 'Gebruikt in zoekresultaten en bij delen op sociale media.'],
-  'landing_gastrijden_meta_title' => ['Gastrijden: SEO-titel', 'tekst', 'Gebruikt in zoekresultaten en bij delen op sociale media.'],
-  'landing_gastrijden_meta_description' => ['Gastrijden: metaomschrijving', 'blok', 'Gebruikt in zoekresultaten en bij delen op sociale media.'],
+
+
+
+
+
+
+
+
   'landing_crawlerbaan_heading' => ['Crawlerbaan: tussenkop', 'tekst'],
   'landing_crawlerbaan_body' => ['Crawlerbaan: baaninformatie', 'blok'],
   'landing_crawlerbaan_prepare' => ['Crawlerbaan: bezoek voorbereiden', 'blok'],
@@ -418,10 +420,10 @@ $homepageVelden = [
 // Locatie-sectie staat, en Contactformulier na Footer terwijl het formulier
 // juist bij de Contact-sectie hoort, boven de footer.
 $homepageGroepen = [
-  'Landingspagina: Crawlerbaan' => ['landing_crawlerbaan_heading', 'landing_crawlerbaan_body', 'landing_crawlerbaan_prepare', 'landing_crawlerbaan_meta_title', 'landing_crawlerbaan_meta_description'],
-  'Landingspagina: Basherbaan' => ['landing_basherbaan_heading', 'landing_basherbaan_body', 'landing_basherbaan_prepare', 'landing_basherbaan_meta_title', 'landing_basherbaan_meta_description'],
-  'Landingspagina: Jump-track' => ['landing_jump_track_heading', 'landing_jump_track_body', 'landing_jump_track_prepare', 'landing_jump_track_meta_title', 'landing_jump_track_meta_description'],
-  'Landingspagina: Gastrijden' => ['landing_gastrijden_heading', 'landing_gastrijden_body', 'landing_gastrijden_prepare', 'landing_gastrijden_meta_title', 'landing_gastrijden_meta_description'],
+  'Landingspagina: Crawlerbaan' => ['landing_crawlerbaan_heading', 'landing_crawlerbaan_body', 'landing_crawlerbaan_prepare'],
+  'Landingspagina: Basherbaan' => ['landing_basherbaan_heading', 'landing_basherbaan_body', 'landing_basherbaan_prepare'],
+  'Landingspagina: Jump-track' => ['landing_jump_track_heading', 'landing_jump_track_body', 'landing_jump_track_prepare'],
+  'Landingspagina: Gastrijden' => ['landing_gastrijden_heading', 'landing_gastrijden_body', 'landing_gastrijden_prepare'],
   'Navigatiemenu' => ['nav_about', 'nav_membership', 'nav_track', 'nav_location', 'nav_photobook', 'nav_contact', 'nav_join'],
   'Hero' => ['hero_intro', 'hero_btn_member', 'hero_btn_more'],
   'Infobalk (onder de hero)' => ['update_label', 'info_hours', 'info_location', 'info_membership', 'info_weather'],
@@ -579,6 +581,7 @@ $formulierTab = [
   'actueel' => 'mededeling', 'agenda' => 'agenda', 'faq' => 'faq', 'sponsors' => 'sponsors',
   'contact' => 'contact', 'media' => 'media', 'nieuws' => 'nieuws', 'rekentabel' => 'rekentabel',
   'homepage' => 'homepage',
+  'seo' => 'seo',
   'ontstaan' => 'ontstaan',
   'baanreglement' => 'baanreglement',
   'bedankt' => 'bedankt',
@@ -1040,8 +1043,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ingelogd) {
       $meldingType['changelog'] = 'fout';
     }
 
+  } elseif ($formulier === 'seo') {
+    $catalog = rc045SeoCatalog();
+    $id = is_string($_POST['seo_page'] ?? null) ? $_POST['seo_page'] : '';
+    try {
+      if (!isset($catalog[$id])) throw new InvalidArgumentException('Deze pagina bestaat niet meer.');
+      $raw = rc045SeoReadOverrides($homepageBestand);
+      if ($raw === null) throw new InvalidArgumentException('Het bestaande bestand kan niet worden gelezen. Er is niets opgeslagen.');
+      $next = rc045SeoApply($raw,$catalog[$id],$_POST['seo'] ?? null);
+      if (!schrijfJson($homepageBestand,$next)) throw new RuntimeException('Opslaan mislukt. Controleer de schrijfrechten.');
+      $melding['seo'] = 'SEO-instellingen opgeslagen.';
+      $meldingType['seo'] = 'ok';
+      schrijfLog($logBestand,$huidigeGebruiker,'seo',$catalog[$id]['label'].' bijgewerkt');
+    } catch (InvalidArgumentException | RuntimeException $e) {
+      $melding['seo'] = $e->getMessage();
+      $meldingType['seo'] = 'fout';
+    }
+
   } elseif ($formulier === 'homepage') {
-    $nieuweHomepageData = [];
+    // SEO en homepage delen één bestand; behoud alle opgeslagen SEO-velden.
+    $bestaandeHomepageData = rc045SeoReadOverrides($homepageBestand);
+    $nieuweHomepageData = array_filter($bestaandeHomepageData ?? [], 'rc045SeoStorageKey', ARRAY_FILTER_USE_KEY);
     foreach ($homepageVelden as $veld => $info) {
       // Vaste vertaalde sectietitels en verwijderde labels niet terugplaatsen uit oude CMS-teksten.
       if (in_array($veld, ['nieuws_label', 'nieuws_title', 'agenda_label', 'agenda_title', 'rules_label', 'rules_title', 'loc_label'], true)) continue;
@@ -1052,7 +1074,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ingelogd) {
         'de' => kort($_POST['hp'][$veld]['de'] ?? '', $maxLengte),
       ];
     }
-    if (schrijfJson($homepageBestand, $nieuweHomepageData)) {
+    if ($bestaandeHomepageData !== null && schrijfJson($homepageBestand, $nieuweHomepageData)) {
       $homepageData = $nieuweHomepageData;
       $melding['homepage'] = 'Opgeslagen. De homepage gebruikt meteen deze tekst.';
       $meldingType['homepage'] = 'ok';
@@ -2150,7 +2172,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
         // boven de hero, dan nieuws/agenda/contact/sponsors zoals ze onder
         // elkaar staan), met Vragen/Media/Fotoboek als losse pagina's erna.
         $menuGroepen = [
-          ['label' => "Pagina's", 'tabs' => ['homepage', 'ontstaan', 'baanreglement', 'aanmelden', 'bedankt']],
+          ['label' => "Pagina's", 'tabs' => ['homepage', 'ontstaan', 'baanreglement', 'aanmelden', 'bedankt', 'seo']],
           ['label' => 'Content', 'tabs' => ['mededeling', 'nieuws', 'agenda', 'contact', 'sponsors', 'faq', 'media', 'fotoboek']],
           ['label' => 'Contributie', 'tabs' => ['rekentabel']],
           ['label' => 'Beheer', 'tabs' => ['changelog', 'gebruikers', 'log', 'backups']],
@@ -2180,6 +2202,8 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
     </nav>
 
     <div class="beheer-inhoud">
+
+    <?php if (in_array('seo', $toegestaneTabs, true)) require __DIR__ . '/beheer-seo.php'; ?>
 
     <?php if (in_array('homepage', $toegestaneTabs, true)): ?>
     <div class="tab-paneel" id="tab-homepage">

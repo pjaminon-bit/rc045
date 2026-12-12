@@ -29,6 +29,7 @@
 // ============================================================
 
 require_once __DIR__ . '/site-translations.php';
+require_once __DIR__ . '/site-seo.php';
 
 $RC045_SITE = 'https://rc045.nl';
 
@@ -224,22 +225,12 @@ function rc045SeoHead($pagina, $indexeerbaar = true, $i18nPagina = null) {
   $GLOBALS['RC045_SEO_PAGE'] = $pagina;
   rc045I18nInit($i18nPagina ?? $pagina);
   $taal = rc045Taal();
-  $metadata = [];
-  foreach (array_keys($RC045_TALEN) as $t) {
-    $metadata[$t] = $RC045_PAGINAS[$pagina][$t];
-    if (in_array($pagina, ['crawlerbaan','basherbaan','jump-track','gastrijden'], true)) {
-      $prefix = 'landing_' . str_replace('-', '_', $pagina);
-      foreach (['titel' => 'meta_title', 'omschrijving' => 'meta_description'] as $veld => $cmsVeld) {
-        $waarde = rc045I18nCms('homepage', $prefix . '_' . $cmsVeld, $t);
-        if (trim($waarde) !== '') $metadata[$t][$veld] = $waarde;
-      }
-    }
-  }
+  $metadata = rc045SeoEffective($pagina,$RC045_PAGINAS[$pagina]);
   $p = $metadata[$taal];
   $titel = htmlspecialchars($p['titel'], ENT_QUOTES, 'UTF-8');
   $omschrijving = htmlspecialchars($p['omschrijving'], ENT_QUOTES, 'UTF-8');
   $url = htmlspecialchars(rc045Url($pagina, $taal), ENT_QUOTES, 'UTF-8');
-  $afbeelding = rc045I18nEscape($RC045_SITE . ($RC045_PAGINAS[$pagina]['afbeelding'] ?? '/rc045-logo.png'));
+  $afbeelding = rc045I18nEscape($RC045_SITE . $metadata['afbeelding']);
 
   echo "  <title>$titel</title>\n";
   // De browser kan zonder reload van taal wisselen. Geef het gedeelde

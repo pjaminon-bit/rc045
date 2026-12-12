@@ -22,6 +22,26 @@ $albumView = $albumViews[rc045Taal()];
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+// Oude albumlinks onafhankelijk van CSS, externe scripts en PhotoSwipe omzetten.
+// De server bepaalt de taal; bij een latere taalwissel staat die op <html>.
+(function () {
+  function legacyAlbumLink() {
+    const match = /^#album=(.+)$/.exec(window.location.hash);
+    if (!match) return;
+    let slug;
+    try { slug = decodeURIComponent(match[1]); }
+    catch (_) { return; }
+    const target = new URL('fotoboek.html', window.location.href);
+    target.searchParams.set('album', slug);
+    const lang = document.documentElement.lang;
+    if (lang === 'en' || lang === 'de') target.searchParams.set('lang', lang);
+    window.location.replace(target.href);
+  }
+  window.addEventListener('hashchange', legacyAlbumLink);
+  legacyAlbumLink();
+})();
+</script>
 <?php rc045SeoHead('fotoboek', !$albumMissing); ?>
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
@@ -115,17 +135,6 @@ document.getElementById('footer-year').textContent = new Date().getFullYear();
 if (currentLang !== 'nl') setLang(currentLang);
 else updateInternalLinks('nl');
 
-// Oude hash-links blijven bruikbaar; nieuwe links zijn echte crawlbare URLs.
-function legacyAlbumLink() {
-  const match = /^#album=(.+)$/.exec(window.location.hash);
-  if (!match) return;
-  try {
-    const url = new URL('fotoboek.html', window.location.href);
-    url.searchParams.set('album', decodeURIComponent(match[1]));
-    if (currentLang !== 'nl') url.searchParams.set('lang', currentLang);
-    window.location.replace(url.href);
-  } catch (_) { /* ongeldige oude hash */ }
-}
 function renderFotoboekView() {
   const view = albumViews[currentLang];
   if (!view) return;
@@ -146,8 +155,6 @@ function renderFotoboekView() {
     }
   }
 }
-window.addEventListener('hashchange', legacyAlbumLink);
-legacyAlbumLink();
 </script>
 <script type="module">
   import PhotoSwipeLightbox from './vendor/photoswipe/photoswipe-lightbox.esm.min.js';
