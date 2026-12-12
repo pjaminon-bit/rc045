@@ -48,7 +48,8 @@ $albumView = $albumViews[rc045Taal()];
   <div class="page-hero-content">
     <?php if ($album): ?><h1 id="album-hero-title"><?= rc045I18nEscape($albumView['title']) ?></h1>
     <?php else: ?><h1 data-i18n="hero.title"><?= rc045I18nText('hero.title','Fotoboek','') ?></h1><?php endif; ?>
-    <p id="ft-hero-sub" data-i18n="hero.sub"><?= rc045I18nText('hero.sub', 'Foto\'s van onze evenementen en banen, gerangschikt per album. Klik op een album om de foto\'s te bekijken.', 'ft-hero-sub') ?></p>
+    <?php if ($album): ?><p data-i18n="hero.title"><?= rc045I18nText('hero.title','Fotoboek') ?></p>
+    <?php else: ?>    <p id="ft-hero-sub" data-i18n="hero.sub"><?= rc045I18nText('hero.sub', 'Foto\'s van onze evenementen en banen, gerangschikt per album. Klik op een album om de foto\'s te bekijken.', 'ft-hero-sub') ?></p><?php endif; ?>
   </div>
 </div>
 <main class="main" id="main-content">
