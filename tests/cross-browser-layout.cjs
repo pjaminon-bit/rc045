@@ -199,10 +199,19 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    }
    await page.locator('#back-to-albums').click();
    assert.equal(await page.locator('.album-card').count(),1);
-   await page.goto(base+'/fotoboek.html#album=seo-fixture');
-   await page.waitForURL(/album=seo-fixture/);
-   await page.waitForSelector('#album-hero-title');
-   assert.equal(await page.locator('#album-hero-title').textContent(),'Fictief album');
+   // De oude hash-URL veroorzaakt een tweede navigatie via location.replace.
+   // Wacht niet op het load-event van de pagina die juist wordt verlaten.
+   const legacyPage=await context.newPage();
+   try {
+     const canonicalUrl=base+'/fotoboek.html?album=seo-fixture';
+     const arrival=legacyPage.waitForURL(canonicalUrl,{waitUntil:'domcontentloaded'});
+     await legacyPage.goto(base+'/fotoboek.html#album=seo-fixture',{waitUntil:'commit'});
+     await arrival;
+     assert.equal(legacyPage.url(),canonicalUrl,'Oude hash leidt naar de echte album-URL');
+     await legacyPage.locator('#album-hero-title').waitFor({state:'visible'});
+     assert.equal(await legacyPage.locator('#album-hero-title').textContent(),'Fictief album');
+     assert.equal(await legacyPage.locator('#photo-grid a').count(),1,'Oude link toont het album');
+   } finally { await legacyPage.close(); }
    // Alleen synthetische paneelcomponenten; geen login of echte ledengegevens.
    await page.route(base+'/__paneel-design-fixture',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="nl"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap"><div class="kaart"><h1>Testpaneel</h1><div class="melding ok">Fictieve bevestiging</div><div class="melding fout">Fictieve fout</div><div class="leden-filters"><input type="search" placeholder="Zoeken"><select><option>Alle statussen</option></select></div><button class="knop-toevoegen">Toevoegen</button><button class="knop-klein">Verwijderen</button><div class="leden-tabel-wrap"><table class="leden-tabel"><thead><tr><th>Naam</th><th>Status</th></tr></thead><tbody><tr><td class="lc-kop"><span class="lc">Testlid</span></td><td data-label="Status"><span class="lc"><span class="leden-badge lb-actief">Actief</span></span></td></tr></tbody></table></div></div></main></body></html>`}));
    await page.goto(base+'/__paneel-design-fixture');
