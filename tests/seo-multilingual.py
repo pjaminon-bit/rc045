@@ -412,6 +412,26 @@ class MultilingualSEO(unittest.TestCase):
         self.assertNotIn('id="tab-seo"',blocked.stdout)
         self.assertEqual(blocked.stderr,"")
 
+    def test_responsive_image_fallback(self):
+        _, raw = self.render("crawlerbaan","nl")
+        self.assertIn('src="images/crawlergroen.jpg"',raw)
+        self.assertNotIn('srcset="images/optimized/',raw)
+        generated = self.root / "images" / "optimized"
+        generated.mkdir()
+        (generated / "crawlergroen-fixture-480.webp").touch()
+        (generated / "manifest.json").write_text(json.dumps({
+            "images/crawlergroen.jpg":{"width":1920,"variants":[
+                {"path":"images/optimized/crawlergroen-fixture-480.webp","width":480},
+                {"path":"images/optimized/missing.webp","width":960},
+                {"path":"../private.webp","width":1600}
+            ]}
+        }))
+        _, raw = self.render("crawlerbaan","nl")
+        self.assertIn('src="images/crawlergroen.jpg"',raw)
+        self.assertIn('srcset="images/optimized/crawlergroen-fixture-480.webp 480w, images/crawlergroen.jpg 1920w"',raw)
+        self.assertNotIn("missing.webp",raw)
+        self.assertNotIn("../private.webp",raw)
+
     def test_announcement_server_rendered(self):
         (self.root / "data" / "actueel.json").write_text(json.dumps({"text":"Fictieve mededeling <test>"}))
         for lang in LANGS:

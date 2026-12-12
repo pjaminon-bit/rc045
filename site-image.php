@@ -13,7 +13,9 @@ function rc045ResponsiveImageAttrs(string $source,string $sizes): string {
     $entry = $manifest[$source] ?? null;
     if (!is_array($entry) || !is_int($entry['width'] ?? null)) return '';
     $parts = [];
-    foreach ($entry['variants'] ?? [] as $variant) {
+    if (!is_array($entry['variants'] ?? null)) return '';
+    foreach ($entry['variants'] as $variant) {
+        if (!is_array($variant)) continue;
         $path = $variant['path'] ?? '';
         $width = $variant['width'] ?? 0;
         if (is_string($path) && preg_match('#^images/optimized/[a-z0-9_-]+\.webp$#D',$path)

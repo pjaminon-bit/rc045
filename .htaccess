@@ -121,8 +121,8 @@ RewriteRule ^ https://rc045.nl%{REQUEST_URI} [R=301,L,NE]
     # authenticated pages or registration/payment forms that contain secrets.
     <IfModule mod_setenvif.c>
       SetEnvIfNoCase Request_URI "^/(?!$|(?:index|ontstaan|baanreglement|media|fotoboek|crawlerbaan|basherbaan|jump-track|gastrijden|bericht|activiteit)\.(?:html|php)$|(?:site-styles|page-styles|sitemap)\.php$|sitemap\.xml$|(?:site-i18n|homepage|payment-confirmation)\.js$|data/(?:homepage|contact|sponsors|actueel|nieuws|agenda|fotoboek|media|faq|aanmelden|bedankt|ontstaan|baanreglement|fotoboek-pagina|media-pagina)\.json$)" no-gzip
+      AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json application/xml text/xml image/svg+xml
     </IfModule>
-    AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json application/xml text/xml image/svg+xml
   </IfModule>
 </IfModule>
 <IfModule mod_headers.c>
@@ -134,9 +134,9 @@ RewriteRule ^ https://rc045.nl%{REQUEST_URI} [R=301,L,NE]
   <FilesMatch "^(rc045-logo\.png|favicon(?:-[0-9]+x[0-9]+)?\.(?:ico|png)|apple-touch-icon\.png)$">
     Header set Cache-Control "public, max-age=86400, must-revalidate" "expr=%{REQUEST_STATUS} == 200"
   </FilesMatch>
-  # Alleen statische foto's direct onder images/ en lokale fonts.
+  # Alleen statische foto's direct onder images/, buildvarianten en lokale fonts.
   # CMS-albums en sponsoruploads zitten in submappen en zijn uitgesloten.
-  Header set Cache-Control "public, max-age=604800, must-revalidate" "expr=%{REQUEST_STATUS} == 200 && %{REQUEST_URI} =~ m#/(?:images/(?:optimized/)?[^/]+\.(?:jpg|jpeg|png|webp)|fonts/[^/]+\.(?:woff2|ttf))$#"
+  Header set Cache-Control "public, max-age=604800, must-revalidate" "expr=%{REQUEST_STATUS} == 200 && %{REQUEST_URI} =~ m#^/(?:images/(?:optimized/)?[^/]+\.(?:jpg|jpeg|png|webp)|fonts/[^/]+\.(?:woff2|ttf))$#"
 </IfModule>
 
 # ===== Standaard homepage =====

@@ -225,8 +225,12 @@ class ApacheTest(unittest.TestCase):
             _, headers, _ = self.request(path)
             self.assertNotIn("max-age=604800",headers.get("cache-control",""))
             self.assertNotIn("immutable",headers.get("cache-control",""))
-        _, headers, _ = self.request("/radio-sw.js")
+        _, headers, _ = self.request("/radio-sw.js", extra={"Accept-Encoding":"gzip"})
         self.assertIn("no-cache",headers.get("cache-control",""))
+        self.assertNotIn("content-encoding",headers)
+        status, headers, _ = self.request("/images/missing.jpg")
+        self.assertEqual(status,404)
+        self.assertNotIn("max-age=604800",headers.get("cache-control",""))
 
     def test_aliases_and_query_strings(self):
         for host in ("rc045.nl", "www.rc045.nl"):
