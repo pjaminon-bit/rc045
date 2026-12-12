@@ -15,7 +15,7 @@ from html.parser import HTMLParser
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://rc045.nl"
 PAGES = {"index": "/", **{p: f"/{p}.html" for p in
-         ("aanmelden", "ontstaan", "baanreglement", "media", "fotoboek")}}
+         ("aanmelden", "ontstaan", "baanreglement", "media", "fotoboek", "crawlerbaan", "basherbaan", "jump-track", "gastrijden")}}
 LANGS = ("nl", "en", "de")
 
 

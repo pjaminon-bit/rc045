@@ -88,3 +88,17 @@ test('alle zeven publieke pagina’s gebruiken één footer met dezelfde compone
   assert.match(own,/\.iban-card\s*\{[^}]+var\(--gold-light\)/);
   assert.match(own,/\.iban-number-row\s*\{[^}]*flex-wrap:\s*wrap/);
 });
+
+test('landingspagina’s delen één geversioneerde pagina-CSS',()=>{
+  const html=read('site-landing.php');
+  const shared='href="site-styles.php?v=';
+  const own='href="page-styles.php?page=landing&amp;v=';
+  assert.equal(html.split(shared).length-1,1);
+  assert.equal(html.split(own).length-1,1);
+  assert.ok(html.indexOf(shared)<html.indexOf(own));
+  assert.doesNotMatch(html,/<style\b/i);
+  assert.ok(read('page-styles.php').includes("'landing'"));
+  const css=read('page-styles/landing.css');
+  assert.ok(css.length>500);
+  assert.doesNotMatch(css,/<\?php|<\/style>/i);
+});

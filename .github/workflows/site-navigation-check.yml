@@ -25,7 +25,7 @@ jobs:
           php -l site-styles.php
           php -l site-css-version.php
           php -l page-styles.php
-          for file in index.php aanmelden.php baanreglement.php fotoboek.php media.php ontstaan.php bedankt.php; do
+          for file in index.php aanmelden.php baanreglement.php fotoboek.php media.php ontstaan.php bedankt.php site-landing.php crawlerbaan.php basherbaan.php jump-track.php gastrijden.php; do
             php -l "$file"
           done
 
@@ -67,7 +67,7 @@ jobs:
           cmp /tmp/rc045-css-body /tmp/rc045-versioned-css-body
           curl --fail --silent --show-error -D /tmp/rc045-css-stale-headers -o /dev/null "http://127.0.0.1:8123/site-styles.php?v=0000000000000000"
           grep -qi '^Cache-Control: .*no-store' /tmp/rc045-css-stale-headers
-          for page in index aanmelden baanreglement fotoboek media ontstaan bedankt; do
+          for page in index aanmelden baanreglement fotoboek media ontstaan bedankt landing; do
             curl --fail --silent --show-error -D /tmp/rc045-page-css-headers \
               -o /tmp/rc045-page-css-body "http://127.0.0.1:8123/page-styles.php?page=$page"
             grep -qi '^Content-Type: text/css' /tmp/rc045-page-css-headers

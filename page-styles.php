@@ -2,12 +2,12 @@
 declare(strict_types=1);
 
 /**
- * Pagina-specifieke styling voor de zeven publieke websitepagina's.
+ * Pagina-specifieke styling voor de publieke websitepagina's.
  * De basisstijlen blijven in site-styles.php / styles.css.
  * Elke pagina laadt exact één bestand uit page-styles/.
  */
 $pagina = $_GET['page'] ?? '';
-$toegestaan = ['index', 'aanmelden', 'baanreglement', 'fotoboek', 'media', 'ontstaan', 'bedankt'];
+$toegestaan = ['index', 'aanmelden', 'baanreglement', 'fotoboek', 'media', 'ontstaan', 'bedankt', 'landing'];
 
 if (!is_string($pagina) || !in_array($pagina, $toegestaan, true)) {
     http_response_code(404);

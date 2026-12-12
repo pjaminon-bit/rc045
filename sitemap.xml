@@ -167,4 +167,112 @@
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
+  <url>
+    <loc>https://rc045.nl/crawlerbaan.html</loc>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://rc045.nl/crawlerbaan.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rc045.nl/crawlerbaan.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://rc045.nl/crawlerbaan.html?lang=de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rc045.nl/crawlerbaan.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rc045.nl/crawlerbaan.html?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://rc045.nl/crawlerbaan.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rc045.nl/crawlerbaan.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://rc045.nl/crawlerbaan.html?lang=de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rc045.nl/crawlerbaan.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rc045.nl/crawlerbaan.html?lang=de</loc>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://rc045.nl/crawlerbaan.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rc045.nl/crawlerbaan.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://rc045.nl/crawlerbaan.html?lang=de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rc045.nl/crawlerbaan.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rc045.nl/basherbaan.html</loc>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://rc045.nl/basherbaan.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rc045.nl/basherbaan.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://rc045.nl/basherbaan.html?lang=de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rc045.nl/basherbaan.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rc045.nl/basherbaan.html?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://rc045.nl/basherbaan.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rc045.nl/basherbaan.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://rc045.nl/basherbaan.html?lang=de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rc045.nl/basherbaan.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rc045.nl/basherbaan.html?lang=de</loc>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://rc045.nl/basherbaan.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rc045.nl/basherbaan.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://rc045.nl/basherbaan.html?lang=de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rc045.nl/basherbaan.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rc045.nl/jump-track.html</loc>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://rc045.nl/jump-track.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rc045.nl/jump-track.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://rc045.nl/jump-track.html?lang=de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rc045.nl/jump-track.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rc045.nl/jump-track.html?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://rc045.nl/jump-track.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rc045.nl/jump-track.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://rc045.nl/jump-track.html?lang=de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rc045.nl/jump-track.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rc045.nl/jump-track.html?lang=de</loc>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://rc045.nl/jump-track.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rc045.nl/jump-track.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://rc045.nl/jump-track.html?lang=de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rc045.nl/jump-track.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rc045.nl/gastrijden.html</loc>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://rc045.nl/gastrijden.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rc045.nl/gastrijden.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://rc045.nl/gastrijden.html?lang=de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rc045.nl/gastrijden.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rc045.nl/gastrijden.html?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://rc045.nl/gastrijden.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rc045.nl/gastrijden.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://rc045.nl/gastrijden.html?lang=de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rc045.nl/gastrijden.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rc045.nl/gastrijden.html?lang=de</loc>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://rc045.nl/gastrijden.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rc045.nl/gastrijden.html?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://rc045.nl/gastrijden.html?lang=de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rc045.nl/gastrijden.html"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>
