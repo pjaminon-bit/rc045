@@ -61,7 +61,7 @@ jobs:
           test "$(request 'fotoboek.html?album=seo-fixture&lang=de')" = 200
           test "$(request 'fotoboek.html?album=hidden-fixture')" = 404
           test "$(request 'bericht.html?id=unknown')" = 404
-          test "$(request 'activiteit.html?id[]=bad')" = 404
+          test "$(request 'activiteit.html?id%5B%5D=bad')" = 404
           test "$(request site-content.php)" = 403
           test "$(request site-content-detail.php)" = 403
           curl -fsS -H 'X-Forwarded-Proto: https' http://127.0.0.1:8123/sitemap.xml > /tmp/rc045-dynamic-sitemap.xml
