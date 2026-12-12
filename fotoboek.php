@@ -20,23 +20,23 @@
         async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
-<a href="#main-content" class="skip-link">Naar hoofdinhoud</a>
+<a href="#main-content" class="skip-link" data-i18n="skip.main"><?= rc045I18nText("skip.main", "Naar hoofdinhoud") ?></a>
 <button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'auto'})" aria-label="Terug naar boven">↑</button>
 <?php $rc045NavPage = 'fotoboek'; require __DIR__ . '/site-nav.php'; ?>
 <div class="page-hero">
   <div class="page-hero-bg" id="hero-bg"></div>
   <div class="page-hero-gradient"></div>
   <div class="page-hero-content">
-    <h1 data-i18n="hero.title">Fotoboek</h1>
-    <p id="ft-hero-sub" data-i18n="hero.sub">Foto's van onze evenementen en banen, gerangschikt per album. Klik op een album om de foto's te bekijken.</p>
+    <h1 data-i18n="hero.title"><?= rc045I18nText('hero.title', 'Fotoboek', '') ?></h1>
+    <p id="ft-hero-sub" data-i18n="hero.sub"><?= rc045I18nText('hero.sub', 'Foto\'s van onze evenementen en banen, gerangschikt per album. Klik op een album om de foto\'s te bekijken.', 'ft-hero-sub') ?></p>
   </div>
 </div>
 <main class="main" id="main-content">
   <div id="album-grid" class="album-grid">
-    <p class="album-empty" data-i18n="fotoboek.loading">Albums worden geladen...</p>
+    <p class="album-empty" data-i18n="fotoboek.loading"><?= rc045I18nText('fotoboek.loading', 'Albums worden geladen...', '') ?></p>
   </div>
   <div id="album-detail" class="album-detail" hidden>
-    <a href="#" id="back-to-albums" class="back-link" data-i18n="fotoboek.back">← Terug naar albums</a>
+    <a href="#" id="back-to-albums" class="back-link" data-i18n="fotoboek.back"><?= rc045I18nText('fotoboek.back', '← Terug naar albums', 'back-to-albums') ?></a>
     <h2 id="album-detail-title" class="album-detail-title"></h2>
     <p id="album-detail-beschrijving" class="album-detail-beschrijving" hidden></p>
     <div id="photo-grid" class="photo-grid"></div>
@@ -45,59 +45,7 @@
 <?php require __DIR__ . '/site-footer.php'; ?>
 <script src="site-i18n.js?v=<?= rc045CssVersion('site-i18n.js') ?>"></script>
   <script>
-const i18n = {
-  nl: {
-    'nav.about': 'Over ons', 'nav.membership': 'Lidmaatschap', 'nav.track': 'De baan',
-    'nav.location': 'Locatie', 'nav.photobook': 'Fotoboek', 'nav.contact': 'Contact', 'nav.join': 'Lid worden',
-    'hero.title': 'Fotoboek',
-    'hero.sub': 'Foto\'s van onze evenementen en banen, gerangschikt per album. Klik op een album om de foto\'s te bekijken.',
-    'fotoboek.loading': 'Albums worden geladen...',
-    'fotoboek.empty': 'Er zijn nog geen albums geplaatst.',
-    'fotoboek.back': '← Terug naar albums',
-    'footer.brand': 'Een gezellige vereniging voor liefhebbers van elektrisch aangedreven RC-auto\'s in de regio Zuid-Limburg. Voor beginners én ervaren rijders.',
-    'footer.nav': 'Navigatie', 'footer.origin': 'Het ontstaan', 'footer.media': 'Media', 'footer.photobook': 'Fotoboek',
-    'footer.photos': 'foto\'s',
-    'footer.calendar': 'Activiteitenkalender', 'footer.join': 'Meedoen',
-    'footer.become': 'Lid worden', 'footer.rules': 'Baanreglement',
-    'footer.sponsor': 'Sponsoring',    'footer.sponsors.title': 'Met dank aan onze sponsoren',
-    'footer.credit': 'Website door',
-    'guest.tag': 'Gastrijden'
-  },
-  en: {
-    'nav.about': 'About us', 'nav.membership': 'Membership', 'nav.track': 'The track',
-    'nav.location': 'Location', 'nav.photobook': 'Photo book', 'nav.contact': 'Contact', 'nav.join': 'Become a member',
-    'hero.title': 'Photo book',
-    'hero.sub': 'Photos from our events and tracks, sorted by album. Click an album to view the photos.',
-    'fotoboek.loading': 'Loading albums...',
-    'fotoboek.empty': 'No albums have been added yet.',
-    'fotoboek.back': '← Back to albums',
-    'footer.brand': 'A friendly club for enthusiasts of electrically powered RC cars in the South Limburg region. For beginners and experienced riders alike.',
-    'footer.nav': 'Navigation', 'footer.origin': 'Our history', 'footer.media': 'Media', 'footer.photobook': 'Photo book',
-    'footer.photos': 'photos',
-    'footer.calendar': 'Events calendar', 'footer.join': 'Get involved',
-    'footer.become': 'Become a member', 'footer.rules': 'Track regulations',
-    'footer.sponsor': 'Sponsorship',    'footer.sponsors.title': 'With thanks to our sponsors',
-    'footer.credit': 'Website by',
-    'guest.tag': 'Guest riding'
-  },
-  de: {
-    'nav.about': 'Über uns', 'nav.membership': 'Mitgliedschaft', 'nav.track': 'Die Strecke',
-    'nav.location': 'Standort', 'nav.photobook': 'Fotobuch', 'nav.contact': 'Kontakt', 'nav.join': 'Mitglied werden',
-    'hero.title': 'Fotobuch',
-    'hero.sub': 'Fotos von unseren Veranstaltungen und Strecken, sortiert nach Album. Klicke auf ein Album, um die Fotos anzusehen.',
-    'fotoboek.loading': 'Alben werden geladen...',
-    'fotoboek.empty': 'Es wurden noch keine Alben angelegt.',
-    'fotoboek.back': '← Zurück zu den Alben',
-    'footer.brand': 'Ein freundlicher Verein für Liebhaber von elektrisch angetriebenen RC-Autos in der Region Südlimburg. Für Anfänger und erfahrene Fahrer.',
-    'footer.nav': 'Navigation', 'footer.origin': 'Unsere Geschichte', 'footer.media': 'Medien', 'footer.photobook': 'Fotobuch',
-    'footer.photos': 'Fotos',
-    'footer.calendar': 'Veranstaltungskalender', 'footer.join': 'Mitmachen',
-    'footer.become': 'Mitglied werden', 'footer.rules': 'Streckenreglement',
-    'footer.sponsor': 'Sponsoring',    'footer.sponsors.title': 'Mit Dank an unsere Sponsoren',
-    'footer.credit': 'Website von',
-    'guest.tag': 'Gastfahren'
-  }
-};
+const i18n = <?= rc045I18nJson() ?>;
 
 let currentLang = getInitialLang();
 function setLang(lang) {
@@ -107,12 +55,9 @@ function setLang(lang) {
     const key = el.getAttribute('data-i18n');
     if (t[key]) el.textContent = t[key];
   });
-  document.querySelectorAll('.lang-flag').forEach(btn => { btn.classList.remove('active'); btn.setAttribute('aria-pressed', 'false'); });
-  const activeBtn = document.querySelector(`.lang-flag[onclick="setLang('${lang}')"]`);
-  activeBtn.classList.add('active');
-  activeBtn.setAttribute('aria-pressed', 'true');
+  rc045UpdateLanguageMenu(lang);
   document.documentElement.lang = lang;
-  localStorage.setItem('rc045_lang', lang);
+  try { localStorage.setItem('rc045_lang', lang); } catch (_) { /* opslag geblokkeerd */ }
   const currentUrl = new URL(window.location.href);
   if (lang === 'nl') currentUrl.searchParams.delete('lang');
   else currentUrl.searchParams.set('lang', lang);

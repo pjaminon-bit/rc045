@@ -33,7 +33,7 @@ $tarieven = [
         async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
-<a href="#main-content" class="skip-link">Naar hoofdinhoud</a>
+<a href="#main-content" class="skip-link" data-i18n="skip.main"><?= rc045I18nText("skip.main", "Naar hoofdinhoud") ?></a>
 
 <button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'auto'})" aria-label="Terug naar boven">↑</button>
 
@@ -45,8 +45,8 @@ $tarieven = [
   <div class="page-hero-bg" id="hero-bg"></div>
   <div class="page-hero-gradient"></div>
   <div class="page-hero-content">
-    <h1 id="am-hero-title" data-i18n="hero.title">Aanmelden als lid</h1>
-    <p id="am-hero-sub" data-i18n="hero.sub">Vul het formulier in om je aan te melden bij RC045. Na ontvangst nemen we zo snel mogelijk contact met je op.</p>
+    <h1 id="am-hero-title" data-i18n="hero.title"><?= rc045I18nText('hero.title', 'Aanmelden als lid', 'am-hero-title') ?></h1>
+    <p id="am-hero-sub" data-i18n="hero.sub"><?= rc045I18nText('hero.sub', 'Vul het formulier in om je aan te melden bij RC045. Na ontvangst nemen we zo snel mogelijk contact met je op.', 'am-hero-sub') ?></p>
   </div>
 </div>
 
@@ -55,7 +55,7 @@ $tarieven = [
 
   <!-- Contributie berekening -->
   <div class="contributie-card" id="contributie-card">
-    <p class="contributie-placeholder" id="am-contrib-placeholder" data-i18n="contrib.placeholder">Vul je geboortedatum in om de contributie te berekenen.</p>
+    <p class="contributie-placeholder" id="am-contrib-placeholder" data-i18n="contrib.placeholder"><?= rc045I18nText('contrib.placeholder', 'Vul je geboortedatum in om de contributie te berekenen.', 'am-contrib-placeholder') ?></p>
     <div id="contributie-content"></div>
   </div>
 
@@ -68,57 +68,57 @@ $tarieven = [
       </div>
 
       <!-- Persoonsgegevens -->
-      <h2 class="form-section-title" id="am-form-personal" data-i18n="form.personal">Persoonsgegevens</h2>
+      <h2 class="form-section-title" id="am-form-personal" data-i18n="form.personal"><?= rc045I18nText('form.personal', 'Persoonsgegevens', 'am-form-personal') ?></h2>
       <div class="form-grid">
         <div class="form-group">
-          <label for="voornaam"><span data-i18n="form.firstname">Voornaam</span> <span class="req">*</span></label>
+          <label for="voornaam"><span data-i18n="form.firstname"><?= rc045I18nText('form.firstname', 'Voornaam', '') ?></span> <span class="req">*</span></label>
           <input type="text" id="voornaam" name="voornaam">
-          <div class="field-error" id="voornaam-error" data-i18n="err.required">Dit veld is verplicht</div>
+          <div class="field-error" id="voornaam-error" data-i18n="err.required"><?= rc045I18nText('err.required', 'Dit veld is verplicht', 'voornaam-error') ?></div>
         </div>
         <div class="form-group">
-          <label for="achternaam"><span data-i18n="form.lastname">Achternaam</span> <span class="req">*</span></label>
+          <label for="achternaam"><span data-i18n="form.lastname"><?= rc045I18nText('form.lastname', 'Achternaam', '') ?></span> <span class="req">*</span></label>
           <input type="text" id="achternaam" name="achternaam">
-          <div class="field-error" id="achternaam-error" data-i18n="err.required">Dit veld is verplicht</div>
+          <div class="field-error" id="achternaam-error" data-i18n="err.required"><?= rc045I18nText('err.required', 'Dit veld is verplicht', 'achternaam-error') ?></div>
         </div>
         <div class="form-group full">
-          <label for="geboortedatum"><span data-i18n="form.dob">Geboortedatum</span> <span class="req">*</span></label>
+          <label for="geboortedatum"><span data-i18n="form.dob"><?= rc045I18nText('form.dob', 'Geboortedatum', '') ?></span> <span class="req">*</span></label>
           <div class="geboortedatum-rij">
             <input type="text" id="geboortedatum" inputmode="numeric" autocomplete="bday" maxlength="14" placeholder="dd / mm / jjjj" aria-describedby="geboortedatum-hint geboortedatum-error" aria-required="true">
             <button type="button" class="geboortedatum-kalender" id="geboortedatum-kalenderknop" aria-label="Datum kiezen uit kalender" title="Datum kiezen uit kalender">📅</button>
             <input type="date" id="geboortedatum-kalender" class="geboortedatum-native" tabindex="-1" aria-hidden="true" lang="nl" max="<?php echo htmlspecialchars($tarieven['vandaag']); ?>">
           </div>
           <input type="hidden" name="geboortedatum" id="geboortedatum-iso">
-          <div class="datum-hint" id="geboortedatum-hint" data-i18n="form.dob.hint">Bijvoorbeeld 31 / 12 / 2000</div>
-          <div class="field-error" id="geboortedatum-error" data-i18n="err.dob">Vul een geldige geboortedatum in (geen toekomstige datum).</div>
+          <div class="datum-hint" id="geboortedatum-hint" data-i18n="form.dob.hint"><?= rc045I18nText('form.dob.hint', 'Bijvoorbeeld 31 / 12 / 2000', 'geboortedatum-hint') ?></div>
+          <div class="field-error" id="geboortedatum-error" data-i18n="err.dob"><?= rc045I18nText('err.dob', 'Vul een geldige geboortedatum in (geen toekomstige datum).', 'geboortedatum-error') ?></div>
           <div class="jeugdlid-badge" id="jeugdlid-badge"></div>
         </div>
       </div>
 
       <!-- Adres -->
-      <h2 class="form-section-title" id="am-form-address" data-i18n="form.address">Adresgegevens</h2>
+      <h2 class="form-section-title" id="am-form-address" data-i18n="form.address"><?= rc045I18nText('form.address', 'Adresgegevens', 'am-form-address') ?></h2>
       <div class="form-grid">
         <div class="form-group">
-          <label for="straat"><span data-i18n="form.street">Straat</span> <span class="req">*</span></label>
+          <label for="straat"><span data-i18n="form.street"><?= rc045I18nText('form.street', 'Straat', '') ?></span> <span class="req">*</span></label>
           <input type="text" id="straat" name="straat">
-          <div class="field-error" id="straat-error" data-i18n="err.required">Dit veld is verplicht</div>
+          <div class="field-error" id="straat-error" data-i18n="err.required"><?= rc045I18nText('err.required', 'Dit veld is verplicht', 'straat-error') ?></div>
         </div>
         <div class="form-group">
-          <label for="huisnummer"><span data-i18n="form.number">Huisnummer</span> <span class="req">*</span></label>
+          <label for="huisnummer"><span data-i18n="form.number"><?= rc045I18nText('form.number', 'Huisnummer', '') ?></span> <span class="req">*</span></label>
           <input type="text" id="huisnummer" name="huisnummer">
-          <div class="field-error" id="huisnummer-error" data-i18n="err.required">Dit veld is verplicht</div>
+          <div class="field-error" id="huisnummer-error" data-i18n="err.required"><?= rc045I18nText('err.required', 'Dit veld is verplicht', 'huisnummer-error') ?></div>
         </div>
         <div class="form-group">
-          <label for="postcode"><span data-i18n="form.postcode">Postcode</span> <span class="req">*</span></label>
+          <label for="postcode"><span data-i18n="form.postcode"><?= rc045I18nText('form.postcode', 'Postcode', '') ?></span> <span class="req">*</span></label>
           <input type="text" id="postcode" name="postcode">
-          <div class="field-error" id="postcode-error" data-i18n="err.required">Dit veld is verplicht</div>
+          <div class="field-error" id="postcode-error" data-i18n="err.required"><?= rc045I18nText('err.required', 'Dit veld is verplicht', 'postcode-error') ?></div>
         </div>
         <div class="form-group">
-          <label for="stad"><span data-i18n="form.city">Woonplaats</span> <span class="req">*</span></label>
+          <label for="stad"><span data-i18n="form.city"><?= rc045I18nText('form.city', 'Woonplaats', '') ?></span> <span class="req">*</span></label>
           <input type="text" id="stad" name="stad">
-          <div class="field-error" id="stad-error" data-i18n="err.required">Dit veld is verplicht</div>
+          <div class="field-error" id="stad-error" data-i18n="err.required"><?= rc045I18nText('err.required', 'Dit veld is verplicht', 'stad-error') ?></div>
         </div>
         <div class="form-group full">
-          <label for="land"><span data-i18n="form.country">Land</span> <span class="req">*</span></label>
+          <label for="land"><span data-i18n="form.country"><?= rc045I18nText('form.country', 'Land', '') ?></span> <span class="req">*</span></label>
           <select id="land" name="land">
             <option value="Nederland" selected>Nederland</option>
             <option value="België">België</option>
@@ -129,15 +129,15 @@ $tarieven = [
       </div>
 
       <!-- Contactgegevens -->
-      <h2 class="form-section-title" id="am-form-contact" data-i18n="form.contact">Contactgegevens</h2>
+      <h2 class="form-section-title" id="am-form-contact" data-i18n="form.contact"><?= rc045I18nText('form.contact', 'Contactgegevens', 'am-form-contact') ?></h2>
       <div class="form-grid">
         <div class="form-group full">
-          <label for="email"><span data-i18n="form.email">E-mailadres</span></label>
+          <label for="email"><span data-i18n="form.email"><?= rc045I18nText('form.email', 'E-mailadres', '') ?></span></label>
           <input type="email" id="email" name="email">
-          <div class="melding warning" id="email-warning"><span data-i18n="warn.email">⚠️ Vul een geldig e-mailadres in (bijv. naam@voorbeeld.nl)</span></div>
+          <div class="melding warning" id="email-warning"><span data-i18n="warn.email"><?= rc045I18nText('warn.email', '⚠️ Vul een geldig e-mailadres in (bijv. naam@voorbeeld.nl)', '') ?></span></div>
         </div>
         <div class="form-group full">
-          <label for="mobiel"><span data-i18n="form.mobile">Mobiel nummer</span></label>
+          <label for="mobiel"><span data-i18n="form.mobile"><?= rc045I18nText('form.mobile', 'Mobiel nummer', '') ?></span></label>
           <div class="phone-row">
             <select id="landcode" name="landcode">
               <option value="+31">🇳🇱 +31</option>
@@ -147,10 +147,10 @@ $tarieven = [
             <input type="tel" id="mobiel" name="_mobiel_input">
             <input type="hidden" id="mobiel-combined" name="mobiel">
           </div>
-          <div class="melding warning" id="mobiel-warning"><span data-i18n="warn.mobile">⚠️ Vul een geldig mobiel nummer in (minimaal 9 cijfers)</span></div>
+          <div class="melding warning" id="mobiel-warning"><span data-i18n="warn.mobile"><?= rc045I18nText('warn.mobile', '⚠️ Vul een geldig mobiel nummer in (minimaal 9 cijfers)', '') ?></span></div>
         </div>
         <div class="form-group full">
-          <div class="melding warning" id="contact-warning"><span data-i18n="warn.contact">⚠️ We hebben een e-mailadres of mobiel nummer van je nodig om contact op te nemen</span></div>
+          <div class="melding warning" id="contact-warning"><span data-i18n="warn.contact"><?= rc045I18nText('warn.contact', '⚠️ We hebben een e-mailadres of mobiel nummer van je nodig om contact op te nemen', '') ?></span></div>
         </div>
       </div>
 
@@ -168,36 +168,36 @@ $tarieven = [
       <input type="hidden" name="volgend_nu_te_betalen">
 
       <!-- Akkoord -->
-      <h2 class="form-section-title" id="am-form-agreement" data-i18n="form.agreement">Akkoordverklaring</h2>
+      <h2 class="form-section-title" id="am-form-agreement" data-i18n="form.agreement"><?= rc045I18nText('form.agreement', 'Akkoordverklaring', 'am-form-agreement') ?></h2>
       <div class="akkoord-group">
         <input type="checkbox" id="akkoord-reglement" name="akkoord_reglement" value="ja">
         <label for="akkoord-reglement">
-          <span data-i18n="form.agree1a">Ik ga akkoord met het</span> <a href="baanreglement.html" data-i18n="form.agree1link">baanreglement</a> <span data-i18n="form.agree1b">van RC045 en verklaar dit gelezen en begrepen te hebben.</span> <span class="agreement-required-mark">*</span>
+          <span data-i18n="form.agree1a"><?= rc045I18nText('form.agree1a', 'Ik ga akkoord met het', '') ?></span> <a href="<?= rc045I18nHref('baanreglement.html') ?>" data-i18n="form.agree1link"><?= rc045I18nText('form.agree1link', 'baanreglement', '') ?></a> <span data-i18n="form.agree1b"><?= rc045I18nText('form.agree1b', 'van RC045 en verklaar dit gelezen en begrepen te hebben.', '') ?></span> <span class="agreement-required-mark">*</span>
         </label>
       </div>
       <div class="akkoord-group" style="margin-top: 10px;">
         <input type="checkbox" id="akkoord-betaling" name="akkoord_betaling" value="ja">
         <label for="akkoord-betaling">
-          <span data-i18n="form.agree2">Ik ga akkoord met de contributieverplichting en zal het verschuldigde bedrag z.s.m. overmaken naar</span> <span class="iban-copy-wrap"><strong id="am-iban-number-inline">NL51 RABO 0367 6153 63</strong><button class="iban-copy-btn" type="button" data-i18n="iban.copy">📋 Kopieer</button></span> <span data-i18n="form.agree2b">t.n.v. RC045, onder vermelding van mijn voor- en achternaam + "contributie RC045 {betaaljaren}".</span> <span class="agreement-required-mark">*</span>
+          <span data-i18n="form.agree2"><?= rc045I18nText('form.agree2', 'Ik ga akkoord met de contributieverplichting en zal het verschuldigde bedrag z.s.m. overmaken naar', '') ?></span> <span class="iban-copy-wrap"><strong id="am-iban-number-inline">NL51 RABO 0367 6153 63</strong><button class="iban-copy-btn" type="button" data-i18n="iban.copy"><?= rc045I18nText('iban.copy', '📋 Kopieer', '') ?></button></span> <span data-i18n="form.agree2b"><?= rc045I18nText('form.agree2b', 't.n.v. RC045, onder vermelding van mijn voor- en achternaam + "contributie RC045 {betaaljaren}".', '') ?></span> <span class="agreement-required-mark">*</span>
         </label>
       </div>
 
       <!-- Meldingen -->
-      <div class="melding warning" id="akkoord-warning" style="margin-top:12px;"><span data-i18n="warn.agree">⚠️ Je dient akkoord te gaan met beide verklaringen om je te kunnen aanmelden.</span></div>
-      <div class="melding error" id="form-error" style="margin-top:12px;"><span data-i18n="warn.error">❌ Er ging iets mis. Probeer het opnieuw of mail naar bestuur@rc045.nl</span></div>
+      <div class="melding warning" id="akkoord-warning" style="margin-top:12px;"><span data-i18n="warn.agree"><?= rc045I18nText('warn.agree', '⚠️ Je dient akkoord te gaan met beide verklaringen om je te kunnen aanmelden.', '') ?></span></div>
+      <div class="melding error" id="form-error" style="margin-top:12px;"><span data-i18n="warn.error"><?= rc045I18nText('warn.error', '❌ Er ging iets mis. Probeer het opnieuw of mail naar bestuur@rc045.nl', '') ?></span></div>
       <div class="melding success" id="form-success" style="margin-top:12px;">
-        <span id="am-success-title" data-i18n="success.title">✅ Aanmelding ontvangen! We nemen zo snel mogelijk contact met je op.</span><br><br>
-        <span style="font-size:14px; font-weight:400;"><span id="am-success-sub" data-i18n="success.sub">Vergeet niet de contributie over te maken via de betalingsinstructies hierboven.</span></span><br>
-        <a href="bedankt.html" data-i18n="bedankt.full">Bekijk de volledige betalingsgegevens</a>
+        <span id="am-success-title" data-i18n="success.title"><?= rc045I18nText('success.title', '✅ Aanmelding ontvangen! We nemen zo snel mogelijk contact met je op.', 'am-success-title') ?></span><br><br>
+        <span style="font-size:14px; font-weight:400;"><span id="am-success-sub" data-i18n="success.sub"><?= rc045I18nText('success.sub', 'Vergeet niet de contributie over te maken via de betalingsinstructies hierboven.', 'am-success-sub') ?></span></span><br>
+        <a href="<?= rc045I18nHref('bedankt.html') ?>" data-i18n="bedankt.full"><?= rc045I18nText('bedankt.full', 'Bekijk de volledige betalingsgegevens', '') ?></a>
       </div>
 
-      <button type="submit" class="btn btn-primary" id="submit-btn" data-i18n="form.submit">Aanmelden bij RC045 →</button>
+      <button type="submit" class="btn btn-primary" id="submit-btn" data-i18n="form.submit"><?= rc045I18nText('form.submit', 'Aanmelden bij RC045 →', 'submit-btn') ?></button>
 
     </form>
   </div>
 
   <div class="faq-card" id="faq-card">
-    <h2 class="faq-title" id="am-faq-title" data-i18n="faq.title">Veelgestelde vragen</h2>
+    <h2 class="faq-title" id="am-faq-title" data-i18n="faq.title"><?= rc045I18nText('faq.title', 'Veelgestelde vragen', 'am-faq-title') ?></h2>
     <div id="faq-items">
       <!-- Vragen worden hier ingevuld vanuit data/faq.json, bij te werken via beheer.php -->
     </div>
@@ -212,143 +212,7 @@ $tarieven = [
 <script src="payment-confirmation.js?v=<?= rc045CssVersion('payment-confirmation.js') ?>"></script>
   <script>
   // ===== VERTALINGEN =====
-  const i18n = {
-    nl: {
-      'nav.about': 'Over ons', 'nav.membership': 'Lidmaatschap', 'nav.track': 'De baan',
-      'nav.location': 'Locatie', 'nav.photobook': 'Fotoboek', 'nav.contact': 'Contact', 'nav.join': 'Lid worden', 'footer.credit': 'Website door', 'footer.brand': 'Een gezellige vereniging voor liefhebbers van elektrisch aangedreven RC-auto\'s in de regio Zuid-Limburg. Voor beginners én ervaren rijders.',
-      'footer.nav': 'Navigatie', 'footer.origin': 'Het ontstaan', 'footer.media': 'Media', 'footer.photobook': 'Fotoboek', 'footer.calendar': 'Activiteitenkalender', 'footer.join': 'Meedoen',
-      'footer.become': 'Lid worden', 'footer.rules': 'Baanreglement', 'footer.sponsor': 'Sponsoring', 'footer.sponsors.title': 'Met dank aan onze sponsoren', 'guest.tag': 'Gastrijden',
-      'hero.title': 'Aanmelden als lid',
-      'hero.sub': 'Vul het formulier in om je aan te melden bij RC045. Na ontvangst nemen we zo snel mogelijk contact met je op.',
-      'contrib.placeholder': 'Vul je geboortedatum in om de contributie te berekenen.',
-      'form.dob.hint': "Bijvoorbeeld 31 / 12 / 2000", 'err.dob': "Vul een geldige geboortedatum in (geen toekomstige datum).", 'form.dob.calendar': "Datum kiezen uit kalender",
-      'form.personal': 'Persoonsgegevens', 'form.address': 'Adresgegevens',
-      'form.contact': 'Contactgegevens', 'form.agreement': 'Akkoordverklaring',
-      'form.firstname': 'Voornaam', 'form.lastname': 'Achternaam',
-      'form.dob': 'Geboortedatum', 'form.street': 'Straat',
-      'form.number': 'Huisnummer', 'form.postcode': 'Postcode',
-      'form.city': 'Woonplaats', 'form.country': 'Land',
-      'form.email': 'E-mailadres', 'form.mobile': 'Mobiel nummer',
-      'form.agree1a': 'Ik ga akkoord met het', 'form.agree1link': 'baanreglement',
-      'form.agree1b': 'van RC045 en verklaar dit gelezen en begrepen te hebben.',
-      'form.agree2': 'Ik ga akkoord met de contributieverplichting en zal het verschuldigde bedrag z.s.m. overmaken naar',
-      'form.agree2b': 't.n.v. RC045, onder vermelding van mijn voor- en achternaam + "contributie RC045 {betaaljaren}".',
-      'iban.copy': '📋 Kopieer', 'iban.copied': 'Gekopieerd!',
-      'bedankt.title': 'Welkom bij RC045!',
-      'bedankt.sub': 'Je aanmelding is ontvangen. Het bestuur neemt zo snel mogelijk contact met je op om je aanmelding te bevestigen.',
-      'bedankt.stap1': 'Maak het volledige verschuldigde bedrag (contributie en eenmalige inschrijfkosten) zo spoedig mogelijk over via onderstaande betaalgegevens.',
-      'bedankt.stap2': 'Wacht op bevestiging van het bestuur per e-mail of WhatsApp.',
-      'bedankt.stap3': 'Je bent van harte welkom op onze baan zodra je lidmaatschap is bevestigd!',
-      'bedankt.home': '🏠 Naar de hoofdpagina', 'bedankt.location': '📍 Hoe kom ik er?',
-      'bedankt.full': 'Bekijk de volledige betalingsgegevens',
-      'form.sent': '✓ Aanmelding verzonden', 'form.sending': '⏳ Aanmelding verzenden...',
-      'faq.title': 'Veelgestelde vragen',
-      'form.submit': 'Aanmelden bij RC045 →',
-      'err.required': 'Dit veld is verplicht.',
-      'warn.contact': '⚠️ We hebben een e-mailadres of mobiel nummer van je nodig om contact op te nemen.',
-      'warn.email': '⚠️ Vul een geldig e-mailadres in (bijv. naam@voorbeeld.nl).',
-      'warn.mobile': '⚠️ Vul een geldig mobiel nummer in (minimaal 9 cijfers).',
-      'warn.agree': '⚠️ Je dient akkoord te gaan met beide verklaringen om je te kunnen aanmelden.',
-      'warn.error': '❌ Er ging iets mis. Probeer het opnieuw of mail naar bestuur@rc045.nl',
-      'success.title': '✅ Aanmelding ontvangen! We nemen zo snel mogelijk contact met je op.',
-      'success.sub': 'Vergeet niet de contributie over te maken via de betalingsinstructies hierboven.',
-      'jeugd.badge': '🎯 Jeugdlid (t/m {leeftijd} jaar)', 'senior.badge': '✓ Lid ({leeftijdplus}+)',
-      'contrib.jeugd': 'Jeugdlid', 'contrib.senior': 'Lid',
-      'contrib.inschrijving': 'inschrijving in', 'contrib.prorata': 'je betaalt vanaf', 'contrib.label': 'Contributie',
-      'contrib.inschrijfkosten': 'Eenmalige inschrijfkosten', 'contrib.totaal': 'Totaal over te maken',
-      'contrib.volledig': 'Contributie {jaarnext}', 'contrib.niet_overmaken': 'nog niet over te maken', 'contrib.nu_overmaken': 'nu over te maken',
-    },
-    en: {
-      'nav.about': 'About us', 'nav.membership': 'Membership', 'nav.track': 'The track',
-      'nav.location': 'Location', 'nav.photobook': 'Photo book', 'nav.contact': 'Contact', 'nav.join': 'Become a member', 'footer.credit': 'Website by', 'footer.brand': 'A friendly club for enthusiasts of electrically powered RC cars in the South Limburg region. For beginners and experienced riders alike.',
-      'footer.nav': 'Navigation', 'footer.origin': 'Our history', 'footer.media': 'Media', 'footer.photobook': 'Photo book', 'footer.calendar': 'Events calendar', 'footer.join': 'Get involved',
-      'footer.become': 'Become a member', 'footer.rules': 'Track regulations', 'footer.sponsor': 'Sponsorship', 'footer.sponsors.title': 'With thanks to our sponsors', 'guest.tag': 'Guest riding',
-      'hero.title': 'Register as a member',
-      'hero.sub': 'Fill in the form to register with RC045. We will contact you as soon as possible after receiving your registration.',
-      'contrib.placeholder': 'Enter your date of birth to calculate the membership fee.',
-      'form.dob.hint': "For example 31 / 12 / 2000", 'err.dob': "Enter a valid date of birth (not a future date).", 'form.dob.calendar': "Choose a date from the calendar",
-      'form.personal': 'Personal details', 'form.address': 'Address details',
-      'form.contact': 'Contact details', 'form.agreement': 'Declaration of agreement',
-      'form.firstname': 'First name', 'form.lastname': 'Last name',
-      'form.dob': 'Date of birth', 'form.street': 'Street',
-      'form.number': 'House number', 'form.postcode': 'Postcode',
-      'form.city': 'City', 'form.country': 'Country',
-      'form.email': 'Email address', 'form.mobile': 'Mobile number',
-      'form.agree1a': 'I agree to the', 'form.agree1link': 'track regulations',
-      'form.agree1b': 'of RC045 and declare that I have read and understood them.',
-      'form.agree2': 'I agree to the membership fee obligation and will transfer the amount due as soon as possible to',
-      'form.agree2b': 'in the name of RC045, quoting my first and last name plus "contributie RC045 {betaaljaren}".',
-      'iban.copy': '📋 Copy', 'iban.copied': 'Copied!',
-      'bedankt.title': 'Welcome to RC045!',
-      'bedankt.sub': 'Your registration has been received. The board will contact you as soon as possible to confirm your membership.',
-      'bedankt.stap1': 'Transfer the full amount due (membership fee and one-time registration fee) as soon as possible using the payment details below.',
-      'bedankt.stap2': 'Wait for confirmation from the board by email or WhatsApp.',
-      'bedankt.stap3': 'You are very welcome at our track once your membership is confirmed!',
-      'bedankt.home': '🏠 Go to the homepage', 'bedankt.location': '📍 How to find us?',
-      'bedankt.full': 'View the full payment details',
-      'form.sent': '✓ Registration sent', 'form.sending': '⏳ Sending registration...',
-      'faq.title': 'Frequently asked questions',
-      'form.submit': 'Register with RC045 →',
-      'err.required': 'This field is required.',
-      'warn.contact': '⚠️ We need an email address or mobile number to contact you.',
-      'warn.email': '⚠️ Please enter a valid email address (e.g. name@example.com).',
-      'warn.mobile': '⚠️ Please enter a valid mobile number (at least 9 digits).',
-      'warn.agree': '⚠️ You must agree to both declarations in order to register.',
-      'warn.error': '❌ Something went wrong. Please try again or email bestuur@rc045.nl',
-      'success.title': '✅ Registration received! We will contact you as soon as possible.',
-      'success.sub': 'Don\'t forget to transfer the membership fee using the payment instructions above.',
-      'jeugd.badge': '🎯 Youth member (up to {leeftijd})', 'senior.badge': '✓ Member ({leeftijdplus}+)',
-      'contrib.jeugd': 'Youth member', 'contrib.senior': 'Member',
-      'contrib.inschrijving': 'registration in', 'contrib.prorata': 'you pay from', 'contrib.label': 'Membership fee',
-      'contrib.inschrijfkosten': 'One-time registration fee', 'contrib.totaal': 'Total to transfer',
-      'contrib.volledig': 'Membership fee {jaarnext}', 'contrib.niet_overmaken': 'not due yet', 'contrib.nu_overmaken': 'due now',
-    },
-    de: {
-      'nav.about': 'Über uns', 'nav.membership': 'Mitgliedschaft', 'nav.track': 'Die Strecke',
-      'nav.location': 'Standort', 'nav.photobook': 'Fotobuch', 'nav.contact': 'Kontakt', 'nav.join': 'Mitglied werden', 'footer.credit': 'Website von', 'footer.brand': 'Ein freundlicher Verein für Liebhaber von elektrisch angetriebenen RC-Autos in der Region Südlimburg. Für Anfänger und erfahrene Fahrer.',
-      'footer.nav': 'Navigation', 'footer.origin': 'Unsere Geschichte', 'footer.media': 'Medien', 'footer.photobook': 'Fotobuch', 'footer.calendar': 'Veranstaltungskalender', 'footer.join': 'Mitmachen',
-      'footer.become': 'Mitglied werden', 'footer.rules': 'Streckenreglement', 'footer.sponsor': 'Sponsoring', 'footer.sponsors.title': 'Mit Dank an unsere Sponsoren', 'guest.tag': 'Gastfahren',
-      'hero.title': 'Als Mitglied anmelden',
-      'hero.sub': 'Fülle das Formular aus, um dich bei RC045 anzumelden. Nach Eingang melden wir uns so schnell wie möglich bei dir.',
-      'contrib.placeholder': 'Gib dein Geburtsdatum ein, um den Mitgliedsbeitrag zu berechnen.',
-      'form.dob.hint': "Zum Beispiel 31 / 12 / 2000", 'err.dob': "Gib ein gültiges Geburtsdatum ein (kein zukünftiges Datum).", 'form.dob.calendar': "Datum aus dem Kalender wählen",
-      'form.personal': 'Persönliche Daten', 'form.address': 'Adressdaten',
-      'form.contact': 'Kontaktdaten', 'form.agreement': 'Einverständniserklärung',
-      'form.firstname': 'Vorname', 'form.lastname': 'Nachname',
-      'form.dob': 'Geburtsdatum', 'form.street': 'Straße',
-      'form.number': 'Hausnummer', 'form.postcode': 'Postleitzahl',
-      'form.city': 'Wohnort', 'form.country': 'Land',
-      'form.email': 'E-Mail-Adresse', 'form.mobile': 'Handynummer',
-      'form.agree1a': 'Ich stimme dem', 'form.agree1link': 'Streckenreglement',
-      'form.agree1b': 'von RC045 zu und erkläre, es gelesen und verstanden zu haben.',
-      'form.agree2': 'Ich stimme der Beitragspflicht zu und überweise den fälligen Betrag schnellstmöglich an',
-      'form.agree2b': 'lautend auf RC045, unter Angabe meines Vor- und Nachnamens sowie "contributie RC045 {betaaljaren}".',
-      'iban.copy': '📋 Kopieren', 'iban.copied': 'Kopiert!',
-      'bedankt.title': 'Willkommen bei RC045!',
-      'bedankt.sub': 'Deine Anmeldung ist eingegangen. Der Vorstand wird sich so schnell wie möglich bei dir melden, um deine Mitgliedschaft zu bestätigen.',
-      'bedankt.stap1': 'Überweise den gesamten fälligen Betrag (Mitgliedsbeitrag und einmalige Anmeldegebühr) so bald wie möglich mit den untenstehenden Zahlungsdaten.',
-      'bedankt.stap2': 'Warte auf die Bestätigung des Vorstands per E-Mail oder WhatsApp.',
-      'bedankt.stap3': 'Du bist herzlich willkommen auf unserer Strecke, sobald deine Mitgliedschaft bestätigt ist!',
-      'bedankt.home': '🏠 Zur Hauptseite', 'bedankt.location': '📍 Wie komme ich hin?',
-      'bedankt.full': 'Alle Zahlungsdaten anzeigen',
-      'form.sent': '✓ Anmeldung gesendet', 'form.sending': '⏳ Anmeldung wird gesendet...',
-      'faq.title': 'Häufig gestellte Fragen',
-      'form.submit': 'Bei RC045 anmelden →',
-      'err.required': 'Dieses Feld ist erforderlich.',
-      'warn.contact': '⚠️ Wir benötigen eine E-Mail-Adresse oder Handynummer, um dich zu kontaktieren.',
-      'warn.email': '⚠️ Bitte gib eine gültige E-Mail-Adresse ein (z.B. name@beispiel.de).',
-      'warn.mobile': '⚠️ Bitte gib eine gültige Handynummer ein (mindestens 9 Ziffern).',
-      'warn.agree': '⚠️ Du musst beiden Erklärungen zustimmen, um dich anmelden zu können.',
-      'warn.error': '❌ Etwas ist schiefgelaufen. Bitte versuche es erneut oder schreibe an bestuur@rc045.nl',
-      'success.title': '✅ Anmeldung erhalten! Wir werden uns so schnell wie möglich bei dir melden.',
-      'success.sub': 'Vergiss nicht, den Mitgliedsbeitrag gemäß den obigen Zahlungsanweisungen zu überweisen.',
-      'jeugd.badge': '🎯 Jugendmitglied (bis {leeftijd} Jahre)', 'senior.badge': '✓ Mitglied ({leeftijdplus}+)',
-      'contrib.jeugd': 'Jugendmitglied', 'contrib.senior': 'Mitglied',
-      'contrib.inschrijving': 'Anmeldung im', 'contrib.prorata': 'du zahlst ab', 'contrib.label': 'Mitgliedsbeitrag',
-      'contrib.inschrijfkosten': 'Einmalige Anmeldegebühr', 'contrib.totaal': 'Gesamt zu überweisen',
-      'contrib.volledig': 'Mitgliedsbeitrag {jaarnext}', 'contrib.niet_overmaken': 'noch nicht fällig', 'contrib.nu_overmaken': 'jetzt fällig',
-    }
-  };
+  const i18n = <?= rc045I18nJson() ?>;
 
   
 
@@ -415,10 +279,7 @@ $tarieven = [
       const key = el.getAttribute('data-i18n');
       if (t[key]) el.textContent = vulRekentabelTokens(t[key]);
     });
-    document.querySelectorAll('.lang-flag').forEach(btn => { btn.classList.remove('active'); btn.setAttribute('aria-pressed', 'false'); });
-    const activeBtn = document.querySelector(`.lang-flag[onclick="setLang('${lang}')"]`);
-    activeBtn.classList.add('active');
-    activeBtn.setAttribute('aria-pressed', 'true');
+    rc045UpdateLanguageMenu(lang);
     document.documentElement.lang = lang;
     try { localStorage.setItem('rc045_lang', lang); } catch (_) { /* opslag geblokkeerd */ }
     const currentUrl = new URL(window.location.href);

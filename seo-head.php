@@ -14,10 +14,9 @@
 //     garantie, en raadt af om rel=canonical via JavaScript te zetten. De
 //     <title> werd bovendien helemaal nooit aangepast, ook niet in de browser.
 //
-// Daarom staan deze tags nu in PHP: ze komen meteen goed uit de server, in de
-// taal die in de URL staat. De rest van de pagina blijft gewoon door
-// JavaScript vertaald worden. Dat mag, want Google rendert dat wel en de
-// social scrapers kijken alleen naar de head.
+// Metadata en publieke teksten komen server-side in de juiste taal.
+// De gedeelde woordenboeken worden ook door JavaScript gebruikt voor
+// taalwissels zonder herladen. Dynamische gegevens behouden hun eigen flow.
 //
 // Gebruik, als allereerste regel van een pagina (vóór <!DOCTYPE>):
 //   require_once __DIR__ . '/seo-head.php';
@@ -28,6 +27,8 @@
 // interne rewrite in .htaccess. De paden hieronder houden dus bewust .html
 // aan; dat is wat er in Google staat en wat mensen delen.
 // ============================================================
+
+require_once __DIR__ . '/site-translations.php';
 
 $RC045_SITE = 'https://rc045.nl';
 
@@ -188,6 +189,7 @@ function rc045SeoHead($pagina, $indexeerbaar = true) {
   global $RC045_PAGINAS, $RC045_TALEN, $RC045_SITE;
 
   if (!isset($RC045_PAGINAS[$pagina])) return; // onbekende pagina: liever niets dan een waarschuwing in de head
+  rc045I18nInit($pagina);
   $taal = rc045Taal();
   $p = $RC045_PAGINAS[$pagina][$taal];
   $titel = htmlspecialchars($p['titel'], ENT_QUOTES, 'UTF-8');
@@ -202,6 +204,10 @@ function rc045SeoHead($pagina, $indexeerbaar = true) {
   foreach (array_keys($RC045_TALEN) as $t) {
     $liveTitel = htmlspecialchars($RC045_PAGINAS[$pagina][$t]['titel'], ENT_QUOTES, 'UTF-8');
     echo "  <meta name=\"rc045-title-$t\" content=\"$liveTitel\">\n";
+    $liveDesc = htmlspecialchars($RC045_PAGINAS[$pagina][$t]['omschrijving'], ENT_QUOTES, 'UTF-8');
+    $liveUrl = htmlspecialchars(rc045Url($pagina, $t), ENT_QUOTES, 'UTF-8');
+    echo "  <meta name=\"rc045-description-$t\" content=\"$liveDesc\">\n";
+    echo "  <meta name=\"rc045-url-$t\" content=\"$liveUrl\">\n";
   }
   echo "  <meta name=\"description\" id=\"meta-description\" content=\"$omschrijving\">\n";
   echo "  <meta property=\"og:title\" content=\"$titel\">\n";

@@ -20,7 +20,7 @@
         async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
-<a href="#main-content" class="skip-link">Naar hoofdinhoud</a>
+<a href="#main-content" class="skip-link" data-i18n="skip.main"><?= rc045I18nText("skip.main", "Naar hoofdinhoud") ?></a>
 
 <button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Terug naar boven">↑</button>
 
@@ -29,56 +29,56 @@
 <main class="main" id="main-content">
   <div class="bedankt-card">
     <div class="bedankt-icon" id="bd-confirmation-icon" aria-hidden="true" hidden>✅</div>
-    <h1 id="bd-title" data-i18n="general.title">Betalingsinformatie RC045</h1>
-    <p id="bd-sub" data-i18n="general.sub">Er zijn geen persoonlijke aanmeldgegevens beschikbaar. Gebruik het bedrag dat bij je aanmelding is berekend. Neem bij twijfel contact op met het bestuur.</p>
+    <h1 id="bd-title" data-i18n="general.title"><?= rc045I18nText('general.title', 'Betalingsinformatie RC045', 'bd-title') ?></h1>
+    <p id="bd-sub" data-i18n="general.sub"><?= rc045I18nText('general.sub', 'Er zijn geen persoonlijke aanmeldgegevens beschikbaar. Gebruik het bedrag dat bij je aanmelding is berekend. Neem bij twijfel contact op met het bestuur.', 'bd-sub') ?></p>
 
     <div class="stappen" id="bd-confirmation-steps" hidden>
       <div class="stap">
         <div class="stap-num">1</div>
-        <div class="stap-text" id="bd-stap1" data-i18n="stap1">Maak het volledige verschuldigde bedrag (contributie en eenmalige inschrijfkosten) zo spoedig mogelijk over via onderstaande betaalgegevens.</div>
+        <div class="stap-text" id="bd-stap1" data-i18n="stap1"><?= rc045I18nText('stap1', 'Maak het volledige verschuldigde bedrag (contributie en eenmalige inschrijfkosten) zo spoedig mogelijk over via onderstaande betaalgegevens.', 'bd-stap1') ?></div>
       </div>
       <div class="stap">
         <div class="stap-num">2</div>
-        <div class="stap-text" id="bd-stap2" data-i18n="stap2">Wacht op bevestiging van het bestuur per e-mail of WhatsApp.</div>
+        <div class="stap-text" id="bd-stap2" data-i18n="stap2"><?= rc045I18nText('stap2', 'Wacht op bevestiging van het bestuur per e-mail of WhatsApp.', 'bd-stap2') ?></div>
       </div>
       <div class="stap">
         <div class="stap-num">3</div>
-        <div class="stap-text" id="bd-stap3" data-i18n="stap3">Je bent van harte welkom op onze baan zodra je lidmaatschap is bevestigd!</div>
+        <div class="stap-text" id="bd-stap3" data-i18n="stap3"><?= rc045I18nText('stap3', 'Je bent van harte welkom op onze baan zodra je lidmaatschap is bevestigd!', 'bd-stap3') ?></div>
       </div>
     </div>
 
     <div class="iban-card">
       <div class="payment-summary" id="bd-contributie-samenvatting" hidden></div>
-      <h4 id="bd-iban-title" data-i18n="iban.title">Betalingsgegevens</h4>
+      <h4 id="bd-iban-title" data-i18n="iban.title"><?= rc045I18nText('iban.title', 'Betalingsgegevens', 'bd-iban-title') ?></h4>
       <div id="bd-general-payment">
       <?php if ($nu->format('n') === '12'): ?>
       <div class="dec-payment" id="bd-dec-payment">
-        <p data-i18n="dec.now">Bij aanmelden in december betaal je direct de inschrijfkosten en de volledige contributie voor het volgende jaar.</p>
+        <p data-i18n="dec.now"><?= rc045I18nText('dec.now', 'Bij aanmelden in december betaal je direct de inschrijfkosten en de volledige contributie voor het volgende jaar.', '') ?></p>
         <dl class="dec-payment-rows">
-          <div><dt><span data-i18n="dec.current">Contributie</span> <?= $nu->format('Y') ?></dt><dd><?= euro(0) ?></dd></div>
-          <div><dt data-i18n="dec.fee">Eenmalige inschrijfkosten</dt><dd><?= euro($rt['inschrijfkosten']) ?></dd></div>
-          <div><dt><span data-i18n="dec.next">Contributie</span> <?= (int) $nu->format('Y') + 1 ?> · <span data-i18n="dec.youth">Jeugdlid</span></dt><dd><?= euro(rekentabelJaarbedrag($rt, true, (int) $nu->format('Y') + 1)) ?></dd></div>
-          <div><dt><span data-i18n="dec.next">Contributie</span> <?= (int) $nu->format('Y') + 1 ?> · <span data-i18n="dec.senior">Lid</span></dt><dd><?= euro(rekentabelJaarbedrag($rt, false, (int) $nu->format('Y') + 1)) ?></dd></div>
+          <div><dt><span data-i18n="dec.current"><?= rc045I18nText('dec.current', 'Contributie', '') ?></span> <?= $nu->format('Y') ?></dt><dd><?= euro(0) ?></dd></div>
+          <div><dt data-i18n="dec.fee"><?= rc045I18nText('dec.fee', 'Eenmalige inschrijfkosten', '') ?></dt><dd><?= euro($rt['inschrijfkosten']) ?></dd></div>
+          <div><dt><span data-i18n="dec.next"><?= rc045I18nText('dec.next', 'Contributie', '') ?></span> <?= (int) $nu->format('Y') + 1 ?> · <span data-i18n="dec.youth"><?= rc045I18nText('dec.youth', 'Jeugdlid', '') ?></span></dt><dd><?= euro(rekentabelJaarbedrag($rt, true, (int) $nu->format('Y') + 1)) ?></dd></div>
+          <div><dt><span data-i18n="dec.next"><?= rc045I18nText('dec.next', 'Contributie', '') ?></span> <?= (int) $nu->format('Y') + 1 ?> · <span data-i18n="dec.senior"><?= rc045I18nText('dec.senior', 'Lid', '') ?></span></dt><dd><?= euro(rekentabelJaarbedrag($rt, false, (int) $nu->format('Y') + 1)) ?></dd></div>
         </dl>
-        <p class="dec-total-note" data-i18n="dec.total">Maak het totaalbedrag over dat bij je aanmelding is berekend.</p>
+        <p class="dec-total-note" data-i18n="dec.total"><?= rc045I18nText('dec.total', 'Maak het totaalbedrag over dat bij je aanmelding is berekend.', '') ?></p>
       </div>
       <?php else: ?>
-      <p class="general-payment-note" data-i18n="dec.total">Maak het totaalbedrag over dat bij je aanmelding is berekend.</p>
+      <p class="general-payment-note" data-i18n="dec.total"><?= rc045I18nText('dec.total', 'Maak het totaalbedrag over dat bij je aanmelding is berekend.', '') ?></p>
       <?php endif; ?>
       </div>
       <div class="iban-number-row">
         <div class="iban-number" id="iban-number">NL51 RABO 0367 6153 63</div>
-        <button class="iban-copy-btn" type="button" data-i18n="iban.copy">📋 Kopieer</button>
+        <button class="iban-copy-btn" type="button" data-i18n="iban.copy"><?= rc045I18nText('iban.copy', '📋 Kopieer', '') ?></button>
       </div>
       <div class="iban-detail">
-        <span id="bd-iban-name" data-i18n="iban.name">T.n.v. RC045</span><br>
-        <span id="bd-iban-ref" data-i18n="iban.ref">Vermeld bij overboeking: voornaam + achternaam + "contributie RC045 {betaaljaren}"</span>
+        <span id="bd-iban-name" data-i18n="iban.name"><?= rc045I18nText('iban.name', 'T.n.v. RC045', 'bd-iban-name') ?></span><br>
+        <span id="bd-iban-ref" data-i18n="iban.ref"><?= rc045I18nText('iban.ref', 'Vermeld bij overboeking: voornaam + achternaam + "contributie RC045 {betaaljaren}"', 'bd-iban-ref') ?></span>
       </div>
     </div>
 
     <div class="btn-group">
-      <a href="index.html" class="btn btn-primary" id="bd-btn-home" data-i18n="btn.home">🏠 Naar de hoofdpagina</a>
-      <a href="index.html#locatie" class="btn btn-outline" id="bd-btn-location" data-i18n="btn.location">📍 Hoe kom ik er?</a>
+      <a href="<?= rc045I18nHref('index.html') ?>" class="btn btn-primary" id="bd-btn-home" data-i18n="btn.home"><?= rc045I18nText('btn.home', '🏠 Naar de hoofdpagina', 'bd-btn-home') ?></a>
+      <a href="<?= rc045I18nHref('index.html#locatie') ?>" class="btn btn-outline" id="bd-btn-location" data-i18n="btn.location"><?= rc045I18nText('btn.location', '📍 Hoe kom ik er?', 'bd-btn-location') ?></a>
     </div>
   </div>
 </main>
@@ -88,53 +88,7 @@
 <script src="site-i18n.js?v=<?= rc045CssVersion('site-i18n.js') ?>"></script>
 <script src="payment-confirmation.js?v=<?= rc045CssVersion('payment-confirmation.js') ?>"></script>
   <script>
-  const i18n = {
-    nl: {
-      'dec.now': "Bij aanmelden in december betaal je direct de inschrijfkosten en de volledige contributie voor het volgende jaar.", 'dec.current': "Contributie", 'dec.fee': "Eenmalige inschrijfkosten", 'dec.next': "Contributie", 'dec.youth': "Jeugdlid", 'dec.senior': "Lid", 'dec.total': "Maak het totaalbedrag over dat bij je aanmelding is berekend.",
-      'nav.back': '← Terug naar de site',
-      'general.title': 'Betalingsinformatie RC045', 'general.sub': 'Er zijn geen persoonlijke aanmeldgegevens beschikbaar. Gebruik het bedrag dat bij je aanmelding is berekend. Neem bij twijfel contact op met het bestuur.',
-      'title': 'Welkom bij RC045!',
-      'sub': 'Je aanmelding is ontvangen. Het bestuur neemt zo snel mogelijk contact met je op om je aanmelding te bevestigen.',
-      'stap1': 'Maak het volledige verschuldigde bedrag (contributie en eenmalige inschrijfkosten) zo spoedig mogelijk over via onderstaande betaalgegevens.',
-      'stap2': 'Wacht op bevestiging van het bestuur per e-mail of WhatsApp.',
-      'stap3': 'Je bent van harte welkom op onze baan zodra je lidmaatschap is bevestigd!',
-      'iban.title': 'Betalingsgegevens', 'iban.name': 'T.n.v. RC045',
-      'iban.ref': 'Vermeld bij overboeking: voornaam + achternaam + "contributie RC045 {betaaljaren}"',
-      'iban.copy': '📋 Kopieer',
-      'iban.copied': 'Gekopieerd!',
-      'btn.home': '🏠 Naar de hoofdpagina', 'btn.location': '📍 Hoe kom ik er?'
-    },
-    en: {
-      'dec.now': "When joining in December, the registration fee and the full membership fee for the following year are due immediately.", 'dec.current': "Membership fee", 'dec.fee': "One-time registration fee", 'dec.next': "Membership fee", 'dec.youth': "Youth member", 'dec.senior': "Member", 'dec.total': "Transfer the total amount calculated during registration.",
-      'nav.back': '← Back to the site',
-      'general.title': 'RC045 payment information', 'general.sub': 'No personal registration details are available. Use the amount calculated during registration. If in doubt, contact the board.',
-      'title': 'Welcome to RC045!',
-      'sub': 'Your registration has been received. The board will contact you as soon as possible to confirm your membership.',
-      'stap1': 'Transfer the full amount due (membership fee and one-time registration fee) as soon as possible using the payment details below.',
-      'stap2': 'Wait for confirmation from the board by email or WhatsApp.',
-      'stap3': 'You are very welcome at our track once your membership is confirmed!',
-      'iban.title': 'Payment details', 'iban.name': 'In the name of RC045',
-      'iban.ref': 'Reference: first name + last name + "contributie RC045 {betaaljaren}"',
-      'iban.copy': '📋 Copy',
-      'iban.copied': 'Copied!',
-      'btn.home': '🏠 Go to the homepage', 'btn.location': '📍 How to find us?'
-    },
-    de: {
-      'dec.now': "Bei einer Anmeldung im Dezember sind die Anmeldegebühr und der volle Mitgliedsbeitrag für das Folgejahr sofort fällig.", 'dec.current': "Mitgliedsbeitrag", 'dec.fee': "Einmalige Anmeldegebühr", 'dec.next': "Mitgliedsbeitrag", 'dec.youth': "Jugendmitglied", 'dec.senior': "Mitglied", 'dec.total': "Überweise den bei der Anmeldung berechneten Gesamtbetrag.",
-      'nav.back': '← Zurück zur Website',
-      'general.title': 'Zahlungsinformationen RC045', 'general.sub': 'Es sind keine persönlichen Anmeldedaten verfügbar. Verwende den bei der Anmeldung berechneten Betrag. Wende dich im Zweifelsfall an den Vorstand.',
-      'title': 'Willkommen bei RC045!',
-      'sub': 'Deine Anmeldung ist eingegangen. Der Vorstand wird sich so schnell wie möglich bei dir melden, um deine Mitgliedschaft zu bestätigen.',
-      'stap1': 'Überweise den gesamten fälligen Betrag (Mitgliedsbeitrag und einmalige Anmeldegebühr) so bald wie möglich mit den untenstehenden Zahlungsdaten.',
-      'stap2': 'Warte auf die Bestätigung des Vorstands per E-Mail oder WhatsApp.',
-      'stap3': 'Du bist herzlich willkommen auf unserer Strecke, sobald deine Mitgliedschaft bestätigt ist!',
-      'iban.title': 'Zahlungsdaten', 'iban.name': 'Auf den Namen RC045',
-      'iban.ref': 'Verwendungszweck: Vorname + Nachname + "contributie RC045 {betaaljaren}"',
-      'iban.copy': '📋 Kopieren',
-      'iban.copied': 'Kopiert!',
-      'btn.home': '🏠 Zur Hauptseite', 'btn.location': '📍 Wie komme ich hin?'
-    }
-  };
+  const i18n = <?= rc045I18nJson() ?>;
 
   // ===== IBAN KOPIEER KNOP =====
   // Zelfde patroon als op aanmelden.html: knoptekst wisselt tijdelijk naar
@@ -203,12 +157,13 @@
       const key = el.getAttribute('data-i18n');
       if (t[key]) el.textContent = vulRekentabelTokens(t[key]);
     });
-    document.querySelectorAll('.lang-flag').forEach(btn => { btn.classList.remove('active'); btn.setAttribute('aria-pressed', 'false'); });
-    const activeBtn = document.querySelector(`.lang-flag[onclick="setLang('${lang}')"]`);
-    activeBtn.classList.add('active');
-    activeBtn.setAttribute('aria-pressed', 'true');
+    rc045UpdateLanguageMenu(lang);
     document.documentElement.lang = lang;
     try { localStorage.setItem('rc045_lang', lang); } catch (_) { /* opslag geblokkeerd */ }
+    const currentUrl = new URL(window.location.href);
+    if (lang === 'nl') currentUrl.searchParams.delete('lang');
+    else currentUrl.searchParams.set('lang', lang);
+    history.replaceState(null, '', currentUrl.pathname + currentUrl.search + currentUrl.hash);
     updateInternalLinks(lang);
     renderNavFooterTeksten();
     renderPersoonlijkeBetaling();

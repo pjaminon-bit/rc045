@@ -87,13 +87,15 @@ img { max-width: 100%; height: auto; display: block; }
       display: none;
     }
 
-.lang-switch.open .lang-menu { display: block; }
+.lang-switch.open .lang-menu,
+.lang-switch:not(.lang-js):focus-within .lang-menu,
+.lang-switch:not(.lang-js):hover .lang-menu { display: block; }
 
 .lang-flag {
       display: flex; align-items: center; gap: 10px; width: 100%;
       padding: 9px 10px; min-height: 44px; border: none; background: none; border-radius: 7px;
       font-family: inherit; font-size: 15px; font-weight: 500; text-align: left;
-      color: var(--text); cursor: pointer; line-height: 1.2;
+      color: var(--text); cursor: pointer; line-height: 1.2; text-decoration: none;
       transition: background 0.15s, color 0.15s;
     }
 
