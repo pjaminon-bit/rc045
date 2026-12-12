@@ -94,6 +94,9 @@
       var menuNav = document.getElementById('beheer-menu');
       var menuKnop = document.getElementById('beheer-menu-knop');
       var menuHuidigLabel = document.getElementById('beheer-menu-huidig');
+      var cmsMenu = menuNav && menuNav.hasAttribute('data-cms-menu');
+      var groepVoorkeur = {};
+      if (cmsMenu) { try { groepVoorkeur = JSON.parse(sessionStorage.getItem('rc045_cms_menu_groepen') || '{}') || {}; } catch(e) {} }
 
       function sluitMobielMenu() {
         if (menuNav) menuNav.classList.remove('open');
@@ -114,10 +117,8 @@
       }
 
       // ===== Menu-groepen in/uitklappen =====
-      // Standaard staan alle groepen dicht (aria-expanded="false" + hidden
-      // in de HTML) en dat blijft ook zo bij het laden van de pagina, ook al
-      // is een tab uit die groep de actieve. Een groep gaat alleen open
-      // doordat je er zelf op klikt.
+      // CMS: open de actieve groep en herstel handmatig gekozen groepen
+      // binnen deze browsersessie. De ledenadministratie houdt het bestaande gedrag.
       var menuGroepLabels = document.querySelectorAll('.menu-groep-label');
       function zetGroepOpen(label, open) {
         if (!label) return;
@@ -126,9 +127,11 @@
         if (items) items.hidden = !open;
       }
       menuGroepLabels.forEach(function(label) {
+        if (cmsMenu && groepVoorkeur[label.getAttribute('data-groep')] === true) zetGroepOpen(label, true);
         label.addEventListener('click', function() {
           var open = label.getAttribute('aria-expanded') === 'true';
           zetGroepOpen(label, !open);
+          if (cmsMenu) { groepVoorkeur[label.getAttribute('data-groep')] = !open; try { sessionStorage.setItem('rc045_cms_menu_groepen', JSON.stringify(groepVoorkeur)); } catch(e) {} }
         });
       });
 
@@ -141,17 +144,41 @@
         menuItems.forEach(function(btn) {
           var actief = btn.getAttribute('data-tab') === naam;
           btn.classList.toggle('actief', actief);
+          if (cmsMenu) {
+            if (actief) btn.setAttribute('aria-current','page'); else btn.removeAttribute('aria-current');
+            if (actief) { var groep = btn.closest('.menu-groep'); if (groep) zetGroepOpen(groep.querySelector('.menu-groep-label'), true); }
+          }
           if (actief && menuHuidigLabel) menuHuidigLabel.textContent = btn.textContent.trim();
         });
       }
 
+      if (cmsMenu) document.querySelectorAll('[data-cms-tab]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var naam = btn.getAttribute('data-cms-tab');
+          if (tabs.indexOf(naam) === -1) return;
+          history.replaceState(null, '', '#' + naam);
+          toonTab(naam); sluitMobielMenu();
+          var paneel = document.getElementById('tab-' + naam);
+          if (!paneel) return;
+          if (btn.hasAttribute('data-cms-add')) {
+            var toevoegen = paneel.querySelector('.knop-toevoegen');
+            if (toevoegen) { toevoegen.click(); return; }
+          }
+          var kop = paneel.querySelector('h1,h2');
+          if (kop) { kop.setAttribute('tabindex','-1'); kop.focus(); kop.scrollIntoView({block:'start'}); }
+        });
+      });
       menuItems.forEach(function(btn) {
         btn.addEventListener('click', function() {
           var naam = btn.getAttribute('data-tab');
           history.replaceState(null, '', '#' + naam);
           toonTab(naam);
           sluitMobielMenu();
-          btn.scrollIntoView({ block: 'nearest', inline: 'center' });
+          if (cmsMenu) {
+            var paneel = document.getElementById('tab-' + naam);
+            var kop = paneel && paneel.querySelector('h1,h2');
+            if (kop) { kop.setAttribute('tabindex','-1'); kop.focus(); kop.scrollIntoView({block:'start'}); }
+          } else btn.scrollIntoView({ block: 'nearest', inline: 'center' });
         });
       });
 

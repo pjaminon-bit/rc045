@@ -709,3 +709,26 @@
 .seo-count-long { color:var(--danger-text); font-weight:600; }
 .seo-image-preview { display:block; width:180px; aspect-ratio: 1.91; object-fit:contain; background:var(--bg); border:1px solid var(--border); border-radius:var(--control-radius); margin-top:10px; }
 @media(max-width:640px) { .seo-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+/* CMS-overzicht: taakgerichte navigatie, geen nieuw designstelsel. */
+[data-cms-menu] { flex-basis: 210px; width: 210px; }
+[data-cms-menu] .menu-groep-label { background: transparent; padding: 9px 10px; margin: 8px 0 2px; min-height: 36px; font-size: 13px; border-bottom: 1px solid var(--border); border-radius: var(--control-radius); }
+[data-cms-menu] .menu-groep-label:hover { background: var(--teal-light); }
+[data-cms-menu] .menu-item { overflow-wrap: anywhere; min-height: 36px; }
+.cms-overzicht-kop { font-size: 16px; color: var(--dark); margin: 18px 0 10px; }
+.kaart > .cms-overzicht-kop:first-child { margin-top: 0; }
+.cms-taken { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.cms-taak { min-width: 0; min-height: 76px; padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--control-radius); color: var(--text); text-align: left; display: flex; flex-direction: column; gap: 4px; }
+.cms-taak:hover, .cms-snel-item:hover { color: var(--teal-dark); background: var(--teal-light); border-color: var(--teal); }
+.cms-taak-titel { font-size: 15px; font-weight: 700; color: var(--teal-dark); }
+.cms-taak-tekst { font-size: 13px; font-weight: 400; color: var(--text); }
+.cms-snel { display: grid; gap: 4px; }
+.cms-snel-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 9px 10px; background: transparent; color: var(--teal-dark); border: 1px solid transparent; text-align: left; font-size: 14px; }
+.cms-overzicht-lijst { list-style: none; }
+.cms-overzicht-lijst li { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 14px; }
+.cms-overzicht-lijst li > span { min-width: 0; overflow-wrap: anywhere; }
+.cms-overzicht-lijst time, .cms-overzicht-lijst small { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.cms-overzicht-lijst time { flex-shrink: 0; }
+.cms-overzicht-lijst small { display: block; }
+@media (max-width:860px) { [data-cms-menu] { width: 100%; flex-basis: auto; } [data-cms-menu] .menu-item, [data-cms-menu] .menu-groep-label { min-height: 44px; } }
+@media (max-width:480px) { .cms-taken { grid-template-columns: minmax(0,1fr); } .cms-overzicht-lijst li { flex-direction: column; align-items: flex-start; gap: 2px; } }

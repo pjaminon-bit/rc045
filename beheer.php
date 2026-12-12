@@ -2160,48 +2160,10 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
       <span id="beheer-menu-huidig">Menu</span>
       <span class="streepjes" aria-hidden="true">☰</span>
     </button>
-    <nav class="menu" id="beheer-menu">
-      <?php
-        // Menu-indeling: alleen groepering van de knoppen hierboven, geen
-        // wijziging aan welke tabs een gebruiker mag zien. Groepslabel
-        // verschijnt alleen als er in die groep ook echt iets zichtbaar is.
-        $menuLabels = $beheerTabsAlle;
-        // Volgorde binnen elke groep volgt nu ook de site: bij Pagina's
-        // eerst de doorloop van de aanmeldflow (Aanmelden -> Bedankt, niet
-        // andersom), bij Content de homepage top-naar-onder (mededeling
-        // boven de hero, dan nieuws/agenda/contact/sponsors zoals ze onder
-        // elkaar staan), met Vragen/Media/Fotoboek als losse pagina's erna.
-        $menuGroepen = [
-          ['label' => "Pagina's", 'tabs' => ['homepage', 'ontstaan', 'baanreglement', 'aanmelden', 'bedankt', 'seo']],
-          ['label' => 'Content', 'tabs' => ['mededeling', 'nieuws', 'agenda', 'contact', 'sponsors', 'faq', 'media', 'fotoboek']],
-          ['label' => 'Contributie', 'tabs' => ['rekentabel']],
-          ['label' => 'Beheer', 'tabs' => ['changelog', 'gebruikers', 'log', 'backups']],
-        ];
-      ?>
-      <?php foreach ($menuGroepen as $groepIndex => $groep): ?>
-        <?php
-          $zichtbaar = [];
-          foreach ($groep['tabs'] as $tabSleutel) {
-            if (in_array($tabSleutel, $toegestaneTabs, true)) $zichtbaar[] = $tabSleutel;
-          }
-        ?>
-        <?php if (!empty($zichtbaar)): ?>
-      <div class="menu-groep">
-        <button type="button" class="menu-groep-label" data-groep="<?php echo $groepIndex; ?>" aria-expanded="false" aria-controls="menu-groep-items-<?php echo $groepIndex; ?>">
-          <span><?php echo htmlspecialchars($groep['label']); ?></span>
-          <span class="menu-groep-pijl" aria-hidden="true">&#9656;</span>
-        </button>
-        <div class="menu-groep-items" id="menu-groep-items-<?php echo $groepIndex; ?>" data-groep="<?php echo $groepIndex; ?>" hidden>
-          <?php foreach ($zichtbaar as $tabSleutel): ?>
-      <button type="button" class="menu-item" data-tab="<?php echo $tabSleutel; ?>"><?php echo htmlspecialchars($menuLabels[$tabSleutel]); ?></button>
-          <?php endforeach; ?>
-        </div>
-      </div>
-        <?php endif; ?>
-      <?php endforeach; ?>
-    </nav>
+    <?php require __DIR__ . '/beheer-overzicht.php'; rc045BeheerMenu($toegestaneTabs, $beheerTabsAlle); ?>
 
     <div class="beheer-inhoud">
+    <?php rc045BeheerOverzicht($toegestaneTabs, $contactData, $huidigeTekst, $nieuwsData, $agendaData, $logRegels); ?>
 
     <?php if (in_array('seo', $toegestaneTabs, true)) require __DIR__ . '/beheer-seo.php'; ?>
 
