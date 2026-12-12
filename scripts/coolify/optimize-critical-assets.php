@@ -16,12 +16,22 @@ function criticalVariant($root,$src,$name,$maxWidth,$quality,$maxBytes,$alpha=fa
         imagefill($scaled,0,0,imagecolorallocatealpha($scaled,0,0,0,127));
     }
     if (!imagecopyresampled($scaled,$image,0,0,0,0,$w,$h,imagesx($image),imagesy($image))) throw new RuntimeException('Resize failed');
-    if (!imagewebp($scaled,$output,$quality)) throw new RuntimeException('WebP failed');
+    // Keep the intended dimensions; reduce encoding quality in bounded steps
+    // for the dimmed photographic background only. Never raise the byte budget.
+    $minimumQuality = $alpha ? $quality : 30;
+    $bytes = 0;
+    $limit = min($maxBytes, filesize($source) - 1);
+    for ($q = $quality; ; $q = max($minimumQuality, $q - 6)) {
+        if (!imagewebp($scaled,$output,$q)) throw new RuntimeException('WebP failed');
+        clearstatcache(true,$output);
+        $bytes = filesize($output);
+        if ($bytes && $bytes <= $limit) break;
+        if ($q === $minimumQuality) {
+            throw new RuntimeException($name.' exceeds size budget: '.$bytes);
+        }
+    }
     imagedestroy($scaled); imagedestroy($image);
-    clearstatcache(true,$output);
-    $bytes=filesize($output);
-    if (!$bytes || $bytes >= filesize($source) || $bytes > $maxBytes) throw new RuntimeException($name.' exceeds size budget: '.$bytes);
-    echo "$name: $bytes bytes\n";
+    echo "$name: $bytes bytes (quality $q, width $w)\n";
     return 'images/optimized/'.$name.'.webp?v='.substr(hash_file('sha256',$output),0,16);
 }
 criticalVariant($root,'rc045-logo.png','logo-144',144,90,60000,true);
