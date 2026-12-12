@@ -1,6 +1,7 @@
 // Echte browserengines met desktop- en telefoonemulatie, zonder externe requests.
 const assert=require('node:assert/strict');
 const path=require('node:path');
+const {execFileSync}=require('node:child_process');
 const {chromium,firefox,webkit,devices}=require(path.join(process.env.RC045_BROWSER_TOOLS,'node_modules','playwright'));
 const base='http://127.0.0.1:8123';
 const engine=process.argv[2];
@@ -232,6 +233,25 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
      assert.equal(state.radius,'10px','Zoekveld gedeelde radius');
      assert.ok(state.add>=4.5&&state.remove>=4.5,'Paneel actiecontrast '+theme+JSON.stringify(state));
      assert.equal(state.row,state.width<=760?'flex':'table-row','Mobiele tabelkaarten behouden');
+   }
+   // Render the actual SEO CMS component with synthetic CI data, no login or live data.
+   const seoMarkup=execFileSync('php',['-r','require "seo-head.php"; require "site-content.php"; define("RC045_BEHEER_MODULES",true); $toegestaneTabs=["seo"]; $homepageBestand=__DIR__."/data/homepage.json"; $csrfToken="fixture"; require "beheer-seo.php";'],{encoding:'utf8'});
+   await page.route(base+'/__seo-design-fixture',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="nl"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap">'+seoMarkup+'</main><script src="/paneel.js"></script><script>document.getElementById("tab-seo").style.display="flex";</script></body></html>'}));
+   await page.goto(base+'/__seo-design-fixture',{waitUntil:'domcontentloaded'});
+   await page.locator('#seo-search').fill('homepage');
+   assert.equal(await page.locator('.seo-page:visible').count(),1,'SEO zoeken');
+   await page.locator('.seo-page:visible > summary').click();
+   await page.locator('#seo-index-nl-title').fill('Fixture SEO title');
+   assert.equal(await page.locator('.seo-page:visible [data-seo-preview="titel"][data-seo-lang="nl"]').textContent(),'Fixture SEO title');
+   await page.locator('.seo-page:visible .seo-language').nth(1).locator('summary').click();
+   assert.equal(await page.locator('.seo-page:visible [data-seo-preview="titel"][data-seo-lang="en"]').textContent(),'Fixture SEO title','SEO preview NL fallback');
+   await page.locator('#seo-index-nl-title').fill('x'.repeat(70));
+   assert.ok(await page.locator('.seo-page:visible [data-seo-count="titel"][data-seo-lang="nl"]').evaluate(el=>el.classList.contains('seo-count-long')),'SEO lengtesignaal');
+   await page.locator('#seo-index-image').selectOption('/images/crawlergroen.jpg');
+   assert.equal(await page.locator('.seo-page:visible [data-seo-image-preview]').getAttribute('src'),'images/crawlergroen.jpg');
+   for(const theme of ['licht','donker']){
+     await page.evaluate(theme=>document.documentElement.dataset.thema=theme,theme);
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),'SEO beheer overflow '+theme);
    }
    await context.close();
    console.log(engine+' '+name+': zeven pagina’s, NL/EN/DE, licht/donker geslaagd');

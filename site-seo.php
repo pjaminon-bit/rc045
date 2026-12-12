@@ -32,7 +32,8 @@ function rc045SeoImageChoices($definition) {
     ];
     $default = rc045SeoDefaultImage($definition);
     $choices[$default] = $choices[$default] ?? 'Standaardafbeelding van deze pagina';
-    return $choices;
+    // Only list existing static images; the page default remains selectable.
+    return array_filter($choices, static fn($label,$path) => $path === $default || is_file(__DIR__.rawurldecode($path)), ARRAY_FILTER_USE_BOTH);
 }
 function rc045SeoRawText($raw,$key,$lang) {
     $value = $raw[$key] ?? [];

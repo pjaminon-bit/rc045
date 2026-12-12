@@ -63,6 +63,8 @@ jobs:
           test "$(request 'bericht.html?id=unknown')" = 404
           test "$(request 'activiteit.html?id%5B%5D=bad')" = 404
           test "$(request site-content.php)" = 403
+          test "$(request site-seo.php)" = 403
+          test "$(request beheer-seo.php)" = 403
           test "$(request site-content-detail.php)" = 403
           curl -fsS -H 'X-Forwarded-Proto: https' http://127.0.0.1:8123/sitemap.xml > /tmp/rc045-dynamic-sitemap.xml
           grep -F 'bericht.html?id=111111111111111111111111&amp;lang=en' /tmp/rc045-dynamic-sitemap.xml

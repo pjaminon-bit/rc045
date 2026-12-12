@@ -78,7 +78,7 @@ $changelogVastPad = __DIR__ . '/changelog-historie.php';
 // weer wordt weggeschreven: gebruikers.json gaat via schrijfGebruikers, de
 // rest via het generieke schrijfJson.
 $dataBackupBestanden = [
-  'homepage'   => ['label' => 'Homepage teksten', 'pad' => $homepageBestand, 'schrijffunctie' => 'schrijfJson'],
+  'homepage'   => ['label' => 'Homepage teksten en SEO', 'pad' => $homepageBestand, 'schrijffunctie' => 'schrijfJson'],
   'ontstaan'   => ['label' => 'Ontstaan (geschiedenis)', 'pad' => $ontstaanBestand, 'schrijffunctie' => 'schrijfJson'],
   'baanreglement' => ['label' => 'Baanreglement', 'pad' => $baanreglementBestand, 'schrijffunctie' => 'schrijfJson'],
   'bedankt'    => ['label' => 'Bedankt-pagina (betaalgegevens)', 'pad' => $bedanktBestand, 'schrijffunctie' => 'schrijfJson'],
@@ -1062,7 +1062,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ingelogd) {
 
   } elseif ($formulier === 'homepage') {
     // SEO en homepage delen één bestand; behoud alle opgeslagen SEO-velden.
-    $nieuweHomepageData = array_filter(rc045SeoReadOverrides($homepageBestand) ?? [], 'rc045SeoStorageKey', ARRAY_FILTER_USE_KEY);
+    $bestaandeHomepageData = rc045SeoReadOverrides($homepageBestand);
+    $nieuweHomepageData = array_filter($bestaandeHomepageData ?? [], 'rc045SeoStorageKey', ARRAY_FILTER_USE_KEY);
     foreach ($homepageVelden as $veld => $info) {
       // Vaste vertaalde sectietitels en verwijderde labels niet terugplaatsen uit oude CMS-teksten.
       if (in_array($veld, ['nieuws_label', 'nieuws_title', 'agenda_label', 'agenda_title', 'rules_label', 'rules_title', 'loc_label'], true)) continue;
@@ -1073,7 +1074,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ingelogd) {
         'de' => kort($_POST['hp'][$veld]['de'] ?? '', $maxLengte),
       ];
     }
-    if (schrijfJson($homepageBestand, $nieuweHomepageData)) {
+    if ($bestaandeHomepageData !== null && schrijfJson($homepageBestand, $nieuweHomepageData)) {
       $homepageData = $nieuweHomepageData;
       $melding['homepage'] = 'Opgeslagen. De homepage gebruikt meteen deze tekst.';
       $meldingType['homepage'] = 'ok';
