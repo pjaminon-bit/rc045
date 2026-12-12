@@ -311,7 +311,10 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    await page.goto(base+'/__seo-design-fixture',{waitUntil:'domcontentloaded'});
    await page.locator('#seo-search').fill('homepage');
    assert.ok(await page.locator('#seo-page-index').isVisible(),'SEO zoeken op paginanaam');
-   await page.locator('#seo-category').selectOption({label:'Vaste pagina’s'});
+   const homeCategory=await page.locator('#seo-page-index').getAttribute('data-seo-category');
+   assert.ok(homeCategory,'Homepage heeft een categorie');
+   assert.ok(await page.locator('#seo-category option').evaluateAll((options,value)=>options.some(o=>o.value===value),homeCategory),'Categorie van homepage staat in filter');
+   await page.locator('#seo-category').selectOption({value:homeCategory});
    await page.locator('#seo-page-index > summary').click();
    await page.locator('#seo-index-nl-title').fill('Fixture SEO title');
    assert.equal(await page.locator('#seo-page-index [data-seo-preview="titel"][data-seo-lang="nl"]').textContent(),'Fixture SEO title');
@@ -320,9 +323,9 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    assert.equal(await page.locator('#seo-page-index [data-seo-origin="titel"][data-seo-lang="en"]').textContent(),'Automatisch uit Nederlands');
    await page.locator('#seo-search').fill('Fixture SEO title');
    assert.equal(await page.locator('.seo-page:visible').count(),1,'SEO zoeken in effectieve titels');
-   const otherCategory=await page.locator('#seo-category option').evaluateAll(options=>options.map(o=>o.value).find(v=>v&&v!=='Vaste pagina’s'));
-   if(otherCategory)await page.locator('#seo-category').selectOption(otherCategory);
-   else await page.locator('#seo-search').fill('onbestaande-zoekterm-fixture');
+   const otherCategory=await page.locator('#seo-category option').evaluateAll((options,current)=>options.map(o=>o.value).find(v=>v&&v!==current),homeCategory);
+   assert.ok(otherCategory,'Testgegevens bevatten een tweede categorie');
+   await page.locator('#seo-category').selectOption({value:otherCategory});
    assert.equal(await page.locator('.seo-page:visible').count(),0,'SEO categoriefilter');
    assert.ok(await page.locator('#seo-empty').isVisible(),'SEO lege resultaatmelding');
    await page.locator('#seo-category').selectOption('');

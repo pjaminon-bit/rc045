@@ -6,6 +6,9 @@ $seoWarnings = rc045SeoWarnings($seoCatalog,$seoRaw);
 $seoIndexable = count(array_filter($seoCatalog,static fn($r)=>$r['indexeerbaar']));
 $seoWarningCount = count(array_filter($seoWarnings));
 $seoE = 'rc045I18nEscape';
+// Gebruik vaste machinewaarden voor filters, los van de getoonde categorienaam.
+$seoCategories = [];
+foreach (array_values(array_unique(array_column($seoCatalog,'group'))) as $i=>$groep) $seoCategories[$groep] = 'category-'.$i;
 // Reopen only an authorized, existing catalog entry after a genuine POST.
 $seoSelected = isset($melding['seo']) && is_string($_POST['seo_page'] ?? null) && isset($seoCatalog[$_POST['seo_page']]) ? $_POST['seo_page'] : '';
 $seoDraft = [];
@@ -28,7 +31,7 @@ if ($seoSelected !== '' && ($meldingType['seo'] ?? '') === 'fout' && is_array($_
     <p class="hint"><a href="sitemap.xml" target="_blank" rel="noopener">Open actuele XML-sitemap</a></p>
     <div class="seo-filters">
       <div class="veld seo-search"><label for="seo-search">Pagina zoeken</label><input id="seo-search" type="search" placeholder="Zoek op pagina, titel of URL"></div>
-      <div class="veld"><label for="seo-category">Categorie</label><select id="seo-category"><option value="">Alle categorieën</option><?php foreach (array_unique(array_column($seoCatalog,'group')) as $groep): ?><option><?= $seoE($groep) ?></option><?php endforeach; ?></select></div>
+      <div class="veld"><label for="seo-category">Categorie</label><select id="seo-category"><option value="">Alle categorieën</option><?php foreach ($seoCategories as $groep=>$category): ?><option value="<?= $seoE($category) ?>"><?= $seoE($groep) ?></option><?php endforeach; ?></select></div>
       <div class="veld"><label for="seo-status">Status</label><select id="seo-status"><option value="">Alle statussen</option><option value="issues">Met aandachtspunten</option><option value="ok">Zonder aandachtspunten</option><option value="noindex">Noindex</option></select></div>
     </div>
     <p class="hint" id="seo-result-count" role="status"><?= count($seoCatalog) ?> pagina’s</p>
@@ -56,7 +59,7 @@ if ($seoSelected !== '' && ($meldingType['seo'] ?? '') === 'fout' && is_array($_
     if ($lastGroup !== $row['group']): $lastGroup = $row['group']; ?>
       <div class="sectie-kop seo-group"><?= $seoE($lastGroup) ?></div>
     <?php endif; ?>
-    <details class="seo-page" id="seo-page-<?= $seoE($id) ?>" data-seo-search="<?= $seoE($row['label'].' '.$definition['pad'].' '.$row['group']) ?>" data-seo-category="<?= $seoE($row['group']) ?>" data-seo-status="<?= !$row['indexeerbaar']?'noindex':($issues?'issues':'ok') ?>"<?= $id===$seoSelected?' open data-seo-return':'' ?>>
+    <details class="seo-page" id="seo-page-<?= $seoE($id) ?>" data-seo-search="<?= $seoE($row['label'].' '.$definition['pad'].' '.$row['group']) ?>" data-seo-category="<?= $seoE($seoCategories[$row['group']]) ?>" data-seo-status="<?= !$row['indexeerbaar']?'noindex':($issues?'issues':'ok') ?>"<?= $id===$seoSelected?' open data-seo-return':'' ?>>
       <summary><span class="seo-row-name"><strong><?= $seoE($row['label']) ?></strong><small><?= $seoE($definition['pad']) ?></small></span><span class="seo-row-status"><?= !$row['indexeerbaar']?'Noindex – niet in sitemap':($issues?count($issues).' aandachtspunt(en)':'In sitemap · geen aandachtspunten') ?></span></summary>
       <div class="kaart-uitklap-inhoud">
         <p class="hint"><a href="<?= $seoE(ltrim($definition['pad'],'/') ?: './') ?>" target="_blank" rel="noopener"><?= $seoE($definition['pad']) ?></a></p>
