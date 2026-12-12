@@ -246,6 +246,26 @@ function changelogSamenvoegen($eigen, $vast) {
 // gebruikt bij zowel opslaan als het formulier zelf, zodat die twee nooit
 // uit elkaar kunnen lopen.
 $homepageVelden = [
+  'landing_crawlerbaan_title' => ['Crawlerbaan: paginatitel', 'tekst'],
+  'landing_crawlerbaan_intro' => ['Crawlerbaan: introductie', 'blok'],
+  'landing_crawlerbaan_heading' => ['Crawlerbaan: tussenkop', 'tekst'],
+  'landing_crawlerbaan_body' => ['Crawlerbaan: baaninformatie', 'blok'],
+  'landing_crawlerbaan_prepare' => ['Crawlerbaan: bezoek voorbereiden', 'blok'],
+  'landing_basherbaan_title' => ['Basherbaan: paginatitel', 'tekst'],
+  'landing_basherbaan_intro' => ['Basherbaan: introductie', 'blok'],
+  'landing_basherbaan_heading' => ['Basherbaan: tussenkop', 'tekst'],
+  'landing_basherbaan_body' => ['Basherbaan: baaninformatie', 'blok'],
+  'landing_basherbaan_prepare' => ['Basherbaan: bezoek voorbereiden', 'blok'],
+  'landing_jump_track_title' => ['Jump-track: paginatitel', 'tekst'],
+  'landing_jump_track_intro' => ['Jump-track: introductie', 'blok'],
+  'landing_jump_track_heading' => ['Jump-track: tussenkop', 'tekst'],
+  'landing_jump_track_body' => ['Jump-track: baaninformatie', 'blok'],
+  'landing_jump_track_prepare' => ['Jump-track: bezoek voorbereiden', 'blok'],
+  'landing_gastrijden_title' => ['Gastrijden: paginatitel', 'tekst'],
+  'landing_gastrijden_intro' => ['Gastrijden: introductie', 'blok'],
+  'landing_gastrijden_heading' => ['Gastrijden: tussenkop', 'tekst'],
+  'landing_gastrijden_body' => ['Gastrijden: baaninformatie', 'blok'],
+  'landing_gastrijden_prepare' => ['Gastrijden: bezoek voorbereiden', 'blok'],
   'track_region' => ['De baan: regionale bereikbaarheid', 'blok'],
   'visit_title' => ['Bezoekersvragen: titel', 'tekst'],
   'visit_intro' => ['Bezoekersvragen: introductie', 'blok'],
@@ -394,6 +414,10 @@ $homepageVelden = [
 // Locatie-sectie staat, en Contactformulier na Footer terwijl het formulier
 // juist bij de Contact-sectie hoort, boven de footer.
 $homepageGroepen = [
+  'Landingspagina: Crawlerbaan' => ['landing_crawlerbaan_title', 'landing_crawlerbaan_intro', 'landing_crawlerbaan_heading', 'landing_crawlerbaan_body', 'landing_crawlerbaan_prepare'],
+  'Landingspagina: Basherbaan' => ['landing_basherbaan_title', 'landing_basherbaan_intro', 'landing_basherbaan_heading', 'landing_basherbaan_body', 'landing_basherbaan_prepare'],
+  'Landingspagina: Jump-track' => ['landing_jump_track_title', 'landing_jump_track_intro', 'landing_jump_track_heading', 'landing_jump_track_body', 'landing_jump_track_prepare'],
+  'Landingspagina: Gastrijden' => ['landing_gastrijden_title', 'landing_gastrijden_intro', 'landing_gastrijden_heading', 'landing_gastrijden_body', 'landing_gastrijden_prepare'],
   'Navigatiemenu' => ['nav_about', 'nav_membership', 'nav_track', 'nav_location', 'nav_photobook', 'nav_contact', 'nav_join'],
   'Hero' => ['hero_intro', 'hero_btn_member', 'hero_btn_more'],
   'Infobalk (onder de hero)' => ['update_label', 'info_hours', 'info_location', 'info_membership', 'info_weather'],
@@ -417,6 +441,7 @@ $homepageGroepen = [
 // de hoofdstukken zelf volgt nu ook de pagina: boven, midden, locatie/
 // contact, footer.
 $homepageClusters = [
+  'Landingspagina’s' => ['Landingspagina: Crawlerbaan', 'Landingspagina: Basherbaan', 'Landingspagina: Jump-track', 'Landingspagina: Gastrijden'],
   'Bovenkant' => ['Navigatiemenu', 'Hero', 'Infobalk (onder de hero)'],
   'Content op de homepage' => ['Nieuws', '"Wie zijn wij"', '"Lidmaatschap"', '"De baan"', 'Agenda', 'Reglement (preview)'],
   'Locatie & openingstijden' => ['"Hoe vind je ons?"', 'Openingstijden (teksten rond de tijden)', 'Bezoekersvragen (homepage)'],

@@ -58,8 +58,8 @@ RewriteRule ^index\.(?:html|php)$ https://rc045.nl/ [R=301,L]
 
 RewriteCond %{HTTP_HOST} ^(?:www\.)?rc045\.nl(?::[0-9]+)?$ [NC]
 RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
-RewriteCond %{THE_REQUEST} \s/+(?:aanmelden|ontstaan|baanreglement|media|fotoboek|bedankt)\.php[\s?]
-RewriteRule ^(aanmelden|ontstaan|baanreglement|media|fotoboek|bedankt)\.php$ https://rc045.nl/$1.html [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+(?:aanmelden|ontstaan|baanreglement|media|fotoboek|bedankt|crawlerbaan|basherbaan|jump-track|gastrijden)\.php[\s?]
+RewriteRule ^(aanmelden|ontstaan|baanreglement|media|fotoboek|bedankt|crawlerbaan|basherbaan|jump-track|gastrijden)\.php$ https://rc045.nl/$1.html [R=301,L]
 
 # Oude publieke sectie-URL's ook direct naar de HTTPS-hoofdpagina.
 RewriteCond %{HTTP_HOST} ^(?:www\.)?rc045\.nl(?::[0-9]+)?$ [NC]
@@ -181,7 +181,7 @@ RewriteRule ^data-backups(?:/|$) - [F,L,NC]
 #
 # paneel.css, paneel.js en paneel-thema.js staan hier bewust NIET tussen,
 # omdat de browser die rechtstreeks moet kunnen downloaden.
-<FilesMatch "^(auth\.php|paneel-hulp\.php|data-slot\.php|seo-head\.php|site-translations\.php)$">
+<FilesMatch "^(auth\.php|paneel-hulp\.php|data-slot\.php|seo-head\.php|site-translations\.php|site-landing\.php)$">
   Require all denied
 </FilesMatch>
 

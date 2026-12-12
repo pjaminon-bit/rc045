@@ -146,6 +146,38 @@ $RC045_PAGINAS = [
     ],
   ],
 
+  'crawlerbaan' => [
+    'pad' => '/crawlerbaan.html',
+    'afbeelding' => '/images/crawlergroen.jpg',
+    'nl' => ['titel' => 'RC-crawlerbaan in Kerkrade | RC045', 'omschrijving' => 'Ontdek het offroad crawlerparcours van RC045 in Eygelshoven (Kerkrade). Rijd met je elektrische crawler over obstakels en bekijk hoe je als gast kunt komen rijden.'],
+    'en' => ['titel' => 'RC crawler course in South Limburg | RC045', 'omschrijving' => 'Explore RC045’s off-road crawler course in Eygelshoven, Kerkrade. Drive your electric crawler over obstacles and find out how to visit as a guest.'],
+    'de' => ['titel' => 'RC-Crawler-Parcours bei Aachen | RC045', 'omschrijving' => 'Entdecke den Offroad-Crawler-Parcours von RC045 in Eygelshoven bei Kerkrade. Fahre mit deinem Elektro-Crawler über Hindernisse und informiere dich zum Gastfahren.'],
+  ],
+
+  'basherbaan' => [
+    'pad' => '/basherbaan.html',
+    'afbeelding' => '/images/basherbocht2.jpg',
+    'nl' => ['titel' => 'RC-basherbaan en offroad rijden | RC045', 'omschrijving' => 'Rijd met je elektrische buggy of truggy op de offroad basherbaan van RC045 in Eygelshoven, Zuid-Limburg. Bekijk de baanregels en plan je bezoek.'],
+    'en' => ['titel' => 'RC bashing and off-road track | RC045', 'omschrijving' => 'Drive your electric buggy or truggy on RC045’s off-road bashing track in Eygelshoven, South Limburg. Check the rules and plan your visit.'],
+    'de' => ['titel' => 'RC-Basher- und Offroad-Strecke | RC045', 'omschrijving' => 'Fahre mit deinem Elektro-Buggy oder Truggy auf der Offroad-Basher-Strecke von RC045 in Eygelshoven. Beachte die Regeln und plane deinen Besuch.'],
+  ],
+
+  'jump-track' => [
+    'pad' => '/jump-track.html',
+    'afbeelding' => '/images/basherjump.jpg',
+    'nl' => ['titel' => 'RC-jump-track met schans in Kerkrade | RC045', 'omschrijving' => 'Ontdek de RC-jump-track met schans bij RC045 in Eygelshoven. Oefen sprongen met elektrische RC-auto’s en lees de veiligheidsregels voor je bezoek.'],
+    'en' => ['titel' => 'RC jump track in Kerkrade | RC045', 'omschrijving' => 'Discover the RC jump track at RC045 in Eygelshoven. Practise jumps with electric RC cars and read the safety rules before visiting.'],
+    'de' => ['titel' => 'RC-Jump-Track bei Aachen | RC045', 'omschrijving' => 'Entdecke den RC-Jump-Track mit Schanze bei RC045 in Eygelshoven. Übe Sprünge mit Elektro-RC-Autos und lies vorab die Sicherheitsregeln.'],
+  ],
+
+  'gastrijden' => [
+    'pad' => '/gastrijden.html',
+    'afbeelding' => '/images/crawlergroep.jpg',
+    'nl' => ['titel' => 'RC gastrijden in Zuid-Limburg | RC045', 'omschrijving' => 'Kom een dag gastrijden bij RC045 in Eygelshoven zonder lidmaatschap. Bekijk de actuele tarieven, openbare openingstijden en voorwaarden voor je eerste bezoek.'],
+    'en' => ['titel' => 'Guest RC driving in South Limburg | RC045', 'omschrijving' => 'Visit RC045 in Eygelshoven for a day of guest driving without membership. Check current rates, public opening hours and conditions for your first visit.'],
+    'de' => ['titel' => 'RC-Gastfahren bei Kerkrade und Aachen | RC045', 'omschrijving' => 'Komm zum Gastfahren zu RC045 in Eygelshoven, auch ohne Mitgliedschaft. Informiere dich über aktuelle Preise, öffentliche Öffnungszeiten und Bedingungen.'],
+  ],
+
   // Staat op noindex (zie de robots-tag in bedankt.php) en hoort dus niet in
   // Google. De titel en de omschrijving staan hier toch, zodat een Duitse of
   // Engelse bezoeker na het aanmelden geen Nederlandse tabtitel krijgt.
@@ -195,7 +227,7 @@ function rc045SeoHead($pagina, $indexeerbaar = true) {
   $titel = htmlspecialchars($p['titel'], ENT_QUOTES, 'UTF-8');
   $omschrijving = htmlspecialchars($p['omschrijving'], ENT_QUOTES, 'UTF-8');
   $url = htmlspecialchars(rc045Url($pagina, $taal), ENT_QUOTES, 'UTF-8');
-  $afbeelding = $RC045_SITE . '/rc045-logo.png';
+  $afbeelding = $RC045_SITE . ($RC045_PAGINAS[$pagina]['afbeelding'] ?? '/rc045-logo.png');
 
   echo "  <title>$titel</title>\n";
   // De browser kan zonder reload van taal wisselen. Geef het gedeelde

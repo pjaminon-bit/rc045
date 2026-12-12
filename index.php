@@ -245,6 +245,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
           <h4 data-i18n="pricing.visit"><?= rc045I18nText('pricing.visit', 'Een dag kennismaken', '') ?></h4>
           <p id="hp-guest-text" data-i18n="guest.text"><?= rc045I18nText('guest.text', 'Rij een hele dag mee op onze baan zonder lidmaatschap. Check onze openingstijden en kom gewoon langs, meld je wel even bij een (bestuurs)lid als je er bent!', 'hp-guest-text') ?></p>
           <ul class="price-notes" id="hp-guest-notes"><?= rc045I18nNotes('guest_note', 'guest.notes') ?></ul>
+          <a class="landing-inline-link" href="<?= rc045I18nHref('gastrijden.html') ?>" data-i18n="landing.link.gastrijden"><?= rc045I18nText('landing.link.gastrijden', 'Gastrijden') ?></a>
           <a href="#contact" class="btn pricing-guest-action" id="hp-guest-btn" data-i18n="guest.btn"><?= rc045I18nText('guest.btn', 'Stuur ons een berichtje', 'hp-guest-btn') ?></a>
         </div>
         <div class="pricing-details-item pricing-member">
@@ -269,9 +270,9 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
         <p id="hp-track-p2" data-i18n="track.p2"><?= rc045I18nText('track.p2', 'Volg bij aankomst de pijlen met het RC045-logo en je ziet ons vanzelf. Er is voldoende gratis parkeergelegenheid.', 'hp-track-p2') ?></p>
         <p id="hp-track-region" data-i18n="track.region"><?= rc045I18nText('track.region', rc045I18nDictionaries()['index']['nl']['track.region'], 'hp-track-region') ?></p>
         <ul class="track-feature-list">
-          <li ><span >✓</span><span id="hp-track-f1" data-i18n="track.f1"><?= rc045I18nText('track.f1', 'Race-circuit voor buggy\'s, truggies en meer', 'hp-track-f1') ?></span></li>
-          <li ><span >✓</span><span id="hp-track-f2" data-i18n="track.f2"><?= rc045I18nText('track.f2', 'Off-road crawler-parcours', 'hp-track-f2') ?></span></li>
-          <li ><span >✓</span><span id="hp-track-f3" data-i18n="track.f3"><?= rc045I18nText('track.f3', 'Jump-track met schans', 'hp-track-f3') ?></span></li>
+          <li ><span >✓</span><a href="<?= rc045I18nHref('basherbaan.html') ?>" class="landing-inline-link"><span id="hp-track-f1" data-i18n="track.f1"><?= rc045I18nText('track.f1', 'Race-circuit voor buggy\'s, truggies en meer', 'hp-track-f1') ?></span></a></li>
+          <li ><span >✓</span><a href="<?= rc045I18nHref('crawlerbaan.html') ?>" class="landing-inline-link"><span id="hp-track-f2" data-i18n="track.f2"><?= rc045I18nText('track.f2', 'Off-road crawler-parcours', 'hp-track-f2') ?></span></a></li>
+          <li ><span >✓</span><a href="<?= rc045I18nHref('jump-track.html') ?>" class="landing-inline-link"><span id="hp-track-f3" data-i18n="track.f3"><?= rc045I18nText('track.f3', 'Jump-track met schans', 'hp-track-f3') ?></span></a></li>
           <li ><span >✓</span><span id="hp-track-f4" data-i18n="track.f4"><?= rc045I18nText('track.f4', 'Kantine & werkruimte aanwezig', 'hp-track-f4') ?></span></li>
           <li ><span >✓</span><span id="hp-track-f5" data-i18n="track.f5"><?= rc045I18nText('track.f5', 'Voldoende parkeerruimte', 'hp-track-f5') ?></span></li>
         </ul>
