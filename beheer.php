@@ -246,6 +246,14 @@ function changelogSamenvoegen($eigen, $vast) {
 // gebruikt bij zowel opslaan als het formulier zelf, zodat die twee nooit
 // uit elkaar kunnen lopen.
 $homepageVelden = [
+  'landing_crawlerbaan_meta_title' => ['Crawlerbaan: SEO-titel', 'tekst', 'Gebruikt in zoekresultaten en bij delen op sociale media.'],
+  'landing_crawlerbaan_meta_description' => ['Crawlerbaan: metaomschrijving', 'blok', 'Gebruikt in zoekresultaten en bij delen op sociale media.'],
+  'landing_basherbaan_meta_title' => ['Basherbaan: SEO-titel', 'tekst', 'Gebruikt in zoekresultaten en bij delen op sociale media.'],
+  'landing_basherbaan_meta_description' => ['Basherbaan: metaomschrijving', 'blok', 'Gebruikt in zoekresultaten en bij delen op sociale media.'],
+  'landing_jump_track_meta_title' => ['Jump-track: SEO-titel', 'tekst', 'Gebruikt in zoekresultaten en bij delen op sociale media.'],
+  'landing_jump_track_meta_description' => ['Jump-track: metaomschrijving', 'blok', 'Gebruikt in zoekresultaten en bij delen op sociale media.'],
+  'landing_gastrijden_meta_title' => ['Gastrijden: SEO-titel', 'tekst', 'Gebruikt in zoekresultaten en bij delen op sociale media.'],
+  'landing_gastrijden_meta_description' => ['Gastrijden: metaomschrijving', 'blok', 'Gebruikt in zoekresultaten en bij delen op sociale media.'],
   'landing_crawlerbaan_title' => ['Crawlerbaan: paginatitel', 'tekst'],
   'landing_crawlerbaan_intro' => ['Crawlerbaan: introductie', 'blok'],
   'landing_crawlerbaan_heading' => ['Crawlerbaan: tussenkop', 'tekst'],
@@ -414,10 +422,10 @@ $homepageVelden = [
 // Locatie-sectie staat, en Contactformulier na Footer terwijl het formulier
 // juist bij de Contact-sectie hoort, boven de footer.
 $homepageGroepen = [
-  'Landingspagina: Crawlerbaan' => ['landing_crawlerbaan_title', 'landing_crawlerbaan_intro', 'landing_crawlerbaan_heading', 'landing_crawlerbaan_body', 'landing_crawlerbaan_prepare'],
-  'Landingspagina: Basherbaan' => ['landing_basherbaan_title', 'landing_basherbaan_intro', 'landing_basherbaan_heading', 'landing_basherbaan_body', 'landing_basherbaan_prepare'],
-  'Landingspagina: Jump-track' => ['landing_jump_track_title', 'landing_jump_track_intro', 'landing_jump_track_heading', 'landing_jump_track_body', 'landing_jump_track_prepare'],
-  'Landingspagina: Gastrijden' => ['landing_gastrijden_title', 'landing_gastrijden_intro', 'landing_gastrijden_heading', 'landing_gastrijden_body', 'landing_gastrijden_prepare'],
+  'Landingspagina: Crawlerbaan' => ['landing_crawlerbaan_title', 'landing_crawlerbaan_intro', 'landing_crawlerbaan_heading', 'landing_crawlerbaan_body', 'landing_crawlerbaan_prepare', 'landing_crawlerbaan_meta_title', 'landing_crawlerbaan_meta_description'],
+  'Landingspagina: Basherbaan' => ['landing_basherbaan_title', 'landing_basherbaan_intro', 'landing_basherbaan_heading', 'landing_basherbaan_body', 'landing_basherbaan_prepare', 'landing_basherbaan_meta_title', 'landing_basherbaan_meta_description'],
+  'Landingspagina: Jump-track' => ['landing_jump_track_title', 'landing_jump_track_intro', 'landing_jump_track_heading', 'landing_jump_track_body', 'landing_jump_track_prepare', 'landing_jump_track_meta_title', 'landing_jump_track_meta_description'],
+  'Landingspagina: Gastrijden' => ['landing_gastrijden_title', 'landing_gastrijden_intro', 'landing_gastrijden_heading', 'landing_gastrijden_body', 'landing_gastrijden_prepare', 'landing_gastrijden_meta_title', 'landing_gastrijden_meta_description'],
   'Navigatiemenu' => ['nav_about', 'nav_membership', 'nav_track', 'nav_location', 'nav_photobook', 'nav_contact', 'nav_join'],
   'Hero' => ['hero_intro', 'hero_btn_member', 'hero_btn_more'],
   'Infobalk (onder de hero)' => ['update_label', 'info_hours', 'info_location', 'info_membership', 'info_weather'],

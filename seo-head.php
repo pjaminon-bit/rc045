@@ -223,7 +223,18 @@ function rc045SeoHead($pagina, $indexeerbaar = true) {
   if (!isset($RC045_PAGINAS[$pagina])) return; // onbekende pagina: liever niets dan een waarschuwing in de head
   rc045I18nInit($pagina);
   $taal = rc045Taal();
-  $p = $RC045_PAGINAS[$pagina][$taal];
+  $metadata = [];
+  foreach (array_keys($RC045_TALEN) as $t) {
+    $metadata[$t] = $RC045_PAGINAS[$pagina][$t];
+    if (in_array($pagina, ['crawlerbaan','basherbaan','jump-track','gastrijden'], true)) {
+      $prefix = 'landing_' . str_replace('-', '_', $pagina);
+      foreach (['titel' => 'meta_title', 'omschrijving' => 'meta_description'] as $veld => $cmsVeld) {
+        $waarde = rc045I18nCms('homepage', $prefix . '_' . $cmsVeld, $t);
+        if (trim($waarde) !== '') $metadata[$t][$veld] = $waarde;
+      }
+    }
+  }
+  $p = $metadata[$taal];
   $titel = htmlspecialchars($p['titel'], ENT_QUOTES, 'UTF-8');
   $omschrijving = htmlspecialchars($p['omschrijving'], ENT_QUOTES, 'UTF-8');
   $url = htmlspecialchars(rc045Url($pagina, $taal), ENT_QUOTES, 'UTF-8');
@@ -234,9 +245,9 @@ function rc045SeoHead($pagina, $indexeerbaar = true) {
   // taalscript daarom de drie server-side titels mee; dit verandert niets
   // aan SEO, maar houdt de tabtitel wel synchroon met de gekozen taal.
   foreach (array_keys($RC045_TALEN) as $t) {
-    $liveTitel = htmlspecialchars($RC045_PAGINAS[$pagina][$t]['titel'], ENT_QUOTES, 'UTF-8');
+    $liveTitel = htmlspecialchars($metadata[$t]['titel'], ENT_QUOTES, 'UTF-8');
     echo "  <meta name=\"rc045-title-$t\" content=\"$liveTitel\">\n";
-    $liveDesc = htmlspecialchars($RC045_PAGINAS[$pagina][$t]['omschrijving'], ENT_QUOTES, 'UTF-8');
+    $liveDesc = htmlspecialchars($metadata[$t]['omschrijving'], ENT_QUOTES, 'UTF-8');
     $liveUrl = htmlspecialchars(rc045Url($pagina, $t), ENT_QUOTES, 'UTF-8');
     echo "  <meta name=\"rc045-description-$t\" content=\"$liveDesc\">\n";
     echo "  <meta name=\"rc045-url-$t\" content=\"$liveUrl\">\n";

@@ -46,6 +46,13 @@ jobs:
           }
           start
           test "$(request aanmelden.html)" = 200
+          for page in crawlerbaan basherbaan jump-track gastrijden; do
+            for lang in nl en de; do
+              curl -fsS -H 'Host: rc045.nl' -H 'X-Forwarded-Proto: https' "http://127.0.0.1:8123/$page.html?lang=$lang" | grep -F 'id="landing-title"'
+            done
+            curl -fsSI -H 'Host: rc045.nl' -H 'X-Forwarded-Proto: https' "http://127.0.0.1:8123/$page.php?lang=de" | tr -d '\r' | grep -Fx "Location: https://rc045.nl/$page.html?lang=de"
+          done
+          test "$(request site-landing.php)" = 403
           curl -fsSI -H 'X-Forwarded-Proto: https' http://127.0.0.1:8123/ | tr -d '\r' | grep -i '^X-RC045-Origin: coolify$'
           # Cloudflare TLS terminates before Traefik, which may forward HTTP.
           for host in rc045.holox.nl rc045.nl; do

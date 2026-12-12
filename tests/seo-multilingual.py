@@ -215,14 +215,19 @@ class MultilingualSEO(unittest.TestCase):
                 self.assertIn('data-i18n="landing.preparation"', source)
         (self.root / "data" / "homepage.json").write_text(json.dumps({
             "landing_crawlerbaan_title": {"nl": "Fictieve titel", "en": "Fixture heading", "de": ""},
+            "landing_crawlerbaan_meta_title": {"nl": "Fictieve SEO-titel", "en": "Fixture SEO title", "de": ""},
+            "landing_crawlerbaan_meta_description": {"nl": "Fictieve omschrijving", "en": "Fixture SEO description", "de": ""},
             "landing_crawlerbaan_body": {"nl": "Fictieve tekst", "en": "Fixture <script>test</script>", "de": ""},
         }))
         doc, source = self.render("crawlerbaan", "en")
         self.assertEqual(doc.value("landing-title"), "Fixture heading")
+        self.assertIn("<title>Fixture SEO title</title>", source)
+        self.assertIn('content="Fixture SEO description"', source)
         self.assertIn("Fixture &lt;script&gt;test&lt;/script&gt;", source)
         self.assertNotIn("<script>test</script>", source)
-        doc, _ = self.render("crawlerbaan", "de")
+        doc, source = self.render("crawlerbaan", "de")
         self.assertEqual(doc.value("landing-title"), "Fictieve titel")
+        self.assertIn("<title>Fictieve SEO-titel</title>", source)
         doc, _ = self.render("basherbaan", "de")
         self.assertEqual(doc.value("landing-title"), self.dictionaries["basherbaan"]["de"]["landing.title"])
 
