@@ -11,7 +11,7 @@ if (!isset($rc045LandingPage) || !isset($landings[$rc045LandingPage])) {
     exit;
 }
 require_once __DIR__ . '/seo-head.php';
-require_once __DIR__ . '/site-css-version.php';
+require_once __DIR__ . '/site-css-version.php'; require_once __DIR__ . '/site-image.php';
 $rc045NavPage = $rc045LandingPage;
 $taal = rc045Taal();
 $woorden = rc045I18nDictionaries()[$rc045LandingPage];
@@ -87,7 +87,7 @@ $beeld = $landings[$rc045LandingPage];
         <p id="landing-preparation" data-i18n="landing.preparation"><?= $tekst('landing.preparation') ?></p>
       </div>
       <figure class="landing-photo">
-        <img src="<?= rc045I18nEscape($beeld['image']) ?>"<?php if (isset($beeld['width'])): ?> width="<?= $beeld['width'] ?>" height="<?= $beeld['height'] ?>"<?php endif; ?> alt="<?= $tekst('landing.alt') ?>" id="landing-photo" decoding="async" fetchpriority="high">
+        <img src="<?= rc045I18nEscape($beeld['image']) ?>"<?= rc045ResponsiveImageAttrs($beeld['image'], '(max-width: 760px) 100vw, 45vw') ?><?php if (isset($beeld['width'])): ?> width="<?= $beeld['width'] ?>" height="<?= $beeld['height'] ?>"<?php endif; ?> alt="<?= $tekst('landing.alt') ?>" id="landing-photo" decoding="async" fetchpriority="high">
       </figure>
     </div>
     <section class="landing-location" aria-labelledby="landing-location-title">

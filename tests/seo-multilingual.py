@@ -79,7 +79,7 @@ class MultilingualSEO(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         dependencies = ("seo-head.php", "site-seo.php", "site-translations.php", "site-translations.json",
-                        "site-css-version.php", "site-contact.php", "paneel-hulp.php",
+                        "site-css-version.php", "site-image.php", "site-contact.php", "paneel-hulp.php",
                         "data-slot.php", "standby.php", "site-nav.php", "site-footer.php", "site-landing.php", "site-content.php", "site-content-detail.php", "beheer-seo.php", "bericht.php", "activiteit.php", "sitemap.php", "sitemap.xml")
         for file in (*dependencies, *(p + ".php" for p in PAGES)):
             shutil.copyfile(ROOT / file, self.root / file)

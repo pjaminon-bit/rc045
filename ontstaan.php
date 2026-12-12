@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/seo-head.php'; require_once __DIR__ . '/site-css-version.php'; ?><!DOCTYPE html>
+<?php require_once __DIR__ . '/seo-head.php'; require_once __DIR__ . '/site-css-version.php'; require_once __DIR__ . '/site-image.php'; ?><!DOCTYPE html>
 <html lang="<?php echo rc045Taal(); ?>">
 <head>
 <meta charset="UTF-8">
@@ -50,24 +50,24 @@
 <h2 class="photos-title" data-i18n="photos.title"><?= rc045I18nText('photos.title', 'Foto\'s door de jaren heen', '') ?></h2>
 <div class="ontstaan-grid">
 <button type="button" class="ontstaan-photo-wrap tall lightbox-trigger" aria-haspopup="dialog">
-<img width="1024" height="768" src="images/basherbaaneersteaanleg.jpg" alt="Eerste aanleg van de RC045 baan" class="ontstaan-photo" loading="lazy" decoding="async">
+<img width="1024" height="768" src="images/basherbaaneersteaanleg.jpg"<?= rc045ResponsiveImageAttrs('images/basherbaaneersteaanleg.jpg', '(max-width: 700px) 100vw, 33vw') ?> alt="Eerste aanleg van de RC045 baan" class="ontstaan-photo" loading="lazy" decoding="async">
 </button>
 <button type="button" class="ontstaan-photo-wrap lightbox-trigger" aria-haspopup="dialog">
-<img width="960" height="640" src="images/basherbaaneersteaanleghek.jpg" alt="Plaatsen van het hek tijdens de eerste aanleg" class="ontstaan-photo" loading="lazy" decoding="async">
+<img width="960" height="640" src="images/basherbaaneersteaanleghek.jpg"<?= rc045ResponsiveImageAttrs('images/basherbaaneersteaanleghek.jpg', '(max-width: 700px) 100vw, 33vw') ?> alt="Plaatsen van het hek tijdens de eerste aanleg" class="ontstaan-photo" loading="lazy" decoding="async">
 </button>
 <button type="button" class="ontstaan-photo-wrap lightbox-trigger" aria-haspopup="dialog">
-<img width="1024" height="768" src="images/basherbaaneersteaanleglucht.jpg" alt="Luchtfoto van de eerste aanleg van de baan" class="ontstaan-photo" loading="lazy" decoding="async">
+<img width="1024" height="768" src="images/basherbaaneersteaanleglucht.jpg"<?= rc045ResponsiveImageAttrs('images/basherbaaneersteaanleglucht.jpg', '(max-width: 700px) 100vw, 33vw') ?> alt="Luchtfoto van de eerste aanleg van de baan" class="ontstaan-photo" loading="lazy" decoding="async">
 </button>
 </div>
 <div class="ontstaan-grid">
 <button type="button" class="ontstaan-photo-wrap tall lightbox-trigger" aria-haspopup="dialog">
-<img width="2000" height="934" src="images/basherbaaneersteaanlegmaaien.jpg" alt="Maaien tijdens de eerste aanleg van de baan" class="ontstaan-photo" loading="lazy" decoding="async">
+<img width="2000" height="934" src="images/basherbaaneersteaanlegmaaien.jpg"<?= rc045ResponsiveImageAttrs('images/basherbaaneersteaanlegmaaien.jpg', '(max-width: 700px) 100vw, 33vw') ?> alt="Maaien tijdens de eerste aanleg van de baan" class="ontstaan-photo" loading="lazy" decoding="async">
 </button>
 <button type="button" class="ontstaan-photo-wrap lightbox-trigger" aria-haspopup="dialog">
-<img width="899" height="1599" src="images/basherbaaneersteaanlegtrack.jpg" alt="Aanleg van het parcours" class="ontstaan-photo" loading="lazy" decoding="async">
+<img width="899" height="1599" src="images/basherbaaneersteaanlegtrack.jpg"<?= rc045ResponsiveImageAttrs('images/basherbaaneersteaanlegtrack.jpg', '(max-width: 700px) 100vw, 33vw') ?> alt="Aanleg van het parcours" class="ontstaan-photo" loading="lazy" decoding="async">
 </button>
 <button type="button" class="ontstaan-photo-wrap lightbox-trigger" aria-haspopup="dialog">
-<img width="1600" height="1066" src="images/crawlerbaaneersteaanleg.jpg" alt="Eerste aanleg van de crawlerbaan" class="ontstaan-photo" loading="lazy" decoding="async">
+<img width="1600" height="1066" src="images/crawlerbaaneersteaanleg.jpg"<?= rc045ResponsiveImageAttrs('images/crawlerbaaneersteaanleg.jpg', '(max-width: 700px) 100vw, 33vw') ?> alt="Eerste aanleg van de crawlerbaan" class="ontstaan-photo" loading="lazy" decoding="async">
 </button>
 </div>
 </main>

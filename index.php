@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/seo-head.php';
-require_once __DIR__ . '/site-css-version.php';
+require_once __DIR__ . '/site-css-version.php'; require_once __DIR__ . '/site-image.php';
 require_once __DIR__ . '/site-contact.php';
 require_once __DIR__ . '/site-content.php';
 $nieuwsItems = rc045ContentRead('nieuws');
@@ -165,8 +165,8 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
   <div class="container">
     <div class="about-grid">
       <div class="about-images">
-        <button type="button" class="about-img-main lightbox-trigger" aria-haspopup="dialog"><img width="2048" height="1152" src="images/crawlergroep.jpg" alt="RC045 leden hun crawlers op een rij"  loading="lazy" decoding="async"></button>
-        <button type="button" class="about-img-secondary lightbox-trigger" aria-haspopup="dialog"><img width="1024" height="768" src="images/basherbaaneersteaanleglucht.jpg" alt="Luchtfoto van de RC045 baan"  loading="lazy" decoding="async"></button>
+        <button type="button" class="about-img-main lightbox-trigger" aria-haspopup="dialog"><img width="2048" height="1152" src="images/crawlergroep.jpg"<?= rc045ResponsiveImageAttrs('images/crawlergroep.jpg', '(max-width: 760px) 100vw, 50vw') ?> alt="RC045 leden hun crawlers op een rij"  loading="lazy" decoding="async"></button>
+        <button type="button" class="about-img-secondary lightbox-trigger" aria-haspopup="dialog"><img width="1024" height="768" src="images/basherbaaneersteaanleglucht.jpg"<?= rc045ResponsiveImageAttrs('images/basherbaaneersteaanleglucht.jpg', '(max-width: 760px) 100vw, 50vw') ?> alt="Luchtfoto van de RC045 baan"  loading="lazy" decoding="async"></button>
       </div>
       <div>
         <div class="section-label" id="hp-about-label" data-i18n="about.label"><?= rc045I18nText('about.label', 'Wie zijn wij', 'hp-about-label') ?></div>
@@ -202,16 +202,16 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
     <div class="about-photos-title" id="hp-about-photos-title" data-i18n="about.photos.title"><?= rc045I18nText('about.photos.title', 'Crawlerparcours', 'hp-about-photos-title') ?></div>
     <div class="about-photos-grid">
       <button type="button" class="about-photo-wrap lightbox-trigger" aria-haspopup="dialog">
-        <img width="1160" height="2048" src="images/crawlercollage.jpg" alt="RC045 crawler collage" class="about-photo" loading="lazy" decoding="async">
+        <img width="1160" height="2048" src="images/crawlercollage.jpg"<?= rc045ResponsiveImageAttrs('images/crawlercollage.jpg', '(max-width: 700px) 100vw, 33vw') ?> alt="RC045 crawler collage" class="about-photo" loading="lazy" decoding="async">
       </button>
       <button type="button" class="about-photo-wrap lightbox-trigger" aria-haspopup="dialog">
-        <img width="1206" height="1171" src="images/crawlercollage2.jpg" alt="RC045 crawler collage" class="about-photo" loading="lazy" decoding="async">
+        <img width="1206" height="1171" src="images/crawlercollage2.jpg"<?= rc045ResponsiveImageAttrs('images/crawlercollage2.jpg', '(max-width: 700px) 100vw, 33vw') ?> alt="RC045 crawler collage" class="about-photo" loading="lazy" decoding="async">
       </button>
       <button type="button" class="about-photo-wrap lightbox-trigger" aria-haspopup="dialog">
-        <img width="1206" height="1191" src="images/crawlercollage3.jpg" alt="RC045 crawler collage" class="about-photo" loading="lazy" decoding="async">
+        <img width="1206" height="1191" src="images/crawlercollage3.jpg"<?= rc045ResponsiveImageAttrs('images/crawlercollage3.jpg', '(max-width: 700px) 100vw, 33vw') ?> alt="RC045 crawler collage" class="about-photo" loading="lazy" decoding="async">
       </button>
       <button type="button" class="about-photo-wrap lightbox-trigger" aria-haspopup="dialog">
-        <img width="1206" height="1204" src="images/crawlercollage4.jpg" alt="RC045 crawler collage" class="about-photo" loading="lazy" decoding="async">
+        <img width="1206" height="1204" src="images/crawlercollage4.jpg"<?= rc045ResponsiveImageAttrs('images/crawlercollage4.jpg', '(max-width: 700px) 100vw, 33vw') ?> alt="RC045 crawler collage" class="about-photo" loading="lazy" decoding="async">
       </button>
     </div>
   </div>
@@ -289,24 +289,24 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
       <div>
         <div class="track-grid">
           <button type="button" class="track-photo-wrap tall lightbox-trigger" aria-haspopup="dialog">
-            <img width="1920" height="1080" src="images/crawlergroen.jpg" alt="RC045 crawler in actie op het parcours" class="track-photo" loading="lazy" decoding="async">
+            <img width="1920" height="1080" src="images/crawlergroen.jpg"<?= rc045ResponsiveImageAttrs('images/crawlergroen.jpg', '(max-width: 700px) 100vw, 33vw') ?> alt="RC045 crawler in actie op het parcours" class="track-photo" loading="lazy" decoding="async">
           </button>
           <button type="button" class="track-photo-wrap lightbox-trigger" aria-haspopup="dialog">
-            <img width="1536" height="2048" src="images/crawlerblauw.jpg" alt="RC045 Ford crawler op het podium" class="track-photo" loading="lazy" decoding="async">
+            <img width="1536" height="2048" src="images/crawlerblauw.jpg"<?= rc045ResponsiveImageAttrs('images/crawlerblauw.jpg', '(max-width: 700px) 100vw, 33vw') ?> alt="RC045 Ford crawler op het podium" class="track-photo" loading="lazy" decoding="async">
           </button>
           <button type="button" class="track-photo-wrap lightbox-trigger" aria-haspopup="dialog">
-            <img width="1500" height="844" src="images/crawlerobstakel.jpg" alt="RC045 Bronco crawler op het obstakelparcours" class="track-photo" loading="lazy" decoding="async">
+            <img width="1500" height="844" src="images/crawlerobstakel.jpg"<?= rc045ResponsiveImageAttrs('images/crawlerobstakel.jpg', '(max-width: 700px) 100vw, 33vw') ?> alt="RC045 Bronco crawler op het obstakelparcours" class="track-photo" loading="lazy" decoding="async">
           </button>
         </div>
         <div class="track-grid">
           <button type="button" class="track-photo-wrap tall lightbox-trigger" aria-haspopup="dialog">
-            <img width="2048" height="2048" src="images/basherjump.jpg" alt="RC045 auto over de jump" class="track-photo" loading="lazy" decoding="async">
+            <img width="2048" height="2048" src="images/basherjump.jpg"<?= rc045ResponsiveImageAttrs('images/basherjump.jpg', '(max-width: 700px) 100vw, 33vw') ?> alt="RC045 auto over de jump" class="track-photo" loading="lazy" decoding="async">
           </button>
           <button type="button" class="track-photo-wrap lightbox-trigger" aria-haspopup="dialog">
-            <img width="2048" height="2048" src="images/basherbocht2.jpg" alt="RC045 auto in de bocht" class="track-photo" loading="lazy" decoding="async">
+            <img width="2048" height="2048" src="images/basherbocht2.jpg"<?= rc045ResponsiveImageAttrs('images/basherbocht2.jpg', '(max-width: 700px) 100vw, 33vw') ?> alt="RC045 auto in de bocht" class="track-photo" loading="lazy" decoding="async">
           </button>
           <button type="button" class="track-photo-wrap lightbox-trigger" aria-haspopup="dialog">
-            <img width="2048" height="1151" src="images/basherjumpen.jpg" alt="RC045 auto's springen over de jump" class="track-photo" loading="lazy" decoding="async">
+            <img width="2048" height="1151" src="images/basherjumpen.jpg"<?= rc045ResponsiveImageAttrs('images/basherjumpen.jpg', '(max-width: 700px) 100vw, 33vw') ?> alt="RC045 auto's springen over de jump" class="track-photo" loading="lazy" decoding="async">
           </button>
         </div>
       </div>
@@ -319,67 +319,67 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
   <div class="carousel" id="photo-carousel">
     <div class="carousel-slide active">
       <div class="carousel-slide-bg" data-bg="images/crawlerbrug.jpg"></div>
-      <img width="2048" height="1365" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlerbrug.jpg" alt="RC045 Defender crawler op de touwbrug" class="carousel-img" decoding="async">
+      <img width="2048" height="1365" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlerbrug.jpg"<?= rc045ResponsiveImageAttrs('images/crawlerbrug.jpg', '(max-width: 760px) 100vw, 50vw') ?> alt="RC045 Defender crawler op de touwbrug" class="carousel-img" decoding="async">
     </div>
     <div class="carousel-slide">
       <div class="carousel-slide-bg" data-bg="images/crawlervlag.jpg"></div>
-      <img width="2048" height="1365" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlervlag.jpg" alt="RC045 crawler met vlag" class="carousel-img" decoding="async">
+      <img width="2048" height="1365" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlervlag.jpg"<?= rc045ResponsiveImageAttrs('images/crawlervlag.jpg', '(max-width: 760px) 100vw, 50vw') ?> alt="RC045 crawler met vlag" class="carousel-img" decoding="async">
     </div>
     <div class="carousel-slide">
       <div class="carousel-slide-bg" data-bg="images/crawlerduo.jpg"></div>
-      <img width="2048" height="1536" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlerduo.jpg" alt="RC045 crawlers samen" class="carousel-img" decoding="async">
+      <img width="2048" height="1536" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlerduo.jpg"<?= rc045ResponsiveImageAttrs('images/crawlerduo.jpg', '(max-width: 760px) 100vw, 50vw') ?> alt="RC045 crawlers samen" class="carousel-img" decoding="async">
     </div>
     <div class="carousel-slide">
       <div class="carousel-slide-bg" data-bg="images/crawlervijver.jpg"></div>
-      <img width="1200" height="1600" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlervijver.jpg" alt="RC045 crawler bij de vijver" class="carousel-img" decoding="async">
+      <img width="1200" height="1600" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlervijver.jpg"<?= rc045ResponsiveImageAttrs('images/crawlervijver.jpg', '(max-width: 760px) 100vw, 50vw') ?> alt="RC045 crawler bij de vijver" class="carousel-img" decoding="async">
     </div>
     <div class="carousel-slide">
       <div class="carousel-slide-bg" data-bg="images/basherbocht.jpg"></div>
-      <img width="2048" height="2048" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/basherbocht.jpg" alt="RC045 baan, de bocht" class="carousel-img" decoding="async">
+      <img width="2048" height="2048" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/basherbocht.jpg"<?= rc045ResponsiveImageAttrs('images/basherbocht.jpg', '(max-width: 760px) 100vw, 50vw') ?> alt="RC045 baan, de bocht" class="carousel-img" decoding="async">
     </div>
     <div class="carousel-slide">
       <div class="carousel-slide-bg" data-bg="images/crawlerblauw2.jpg"></div>
-      <img width="1825" height="1258" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlerblauw2.jpg" alt="RC045 crawler in actie" class="carousel-img" decoding="async">
+      <img width="1825" height="1258" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlerblauw2.jpg"<?= rc045ResponsiveImageAttrs('images/crawlerblauw2.jpg', '(max-width: 760px) 100vw, 50vw') ?> alt="RC045 crawler in actie" class="carousel-img" decoding="async">
     </div>
     <div class="carousel-slide">
       <div class="carousel-slide-bg" data-bg="images/crawlercamel.jpg"></div>
-      <img width="1206" height="1599" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlercamel.jpg" alt="RC045 crawler op het parcours" class="carousel-img" decoding="async">
+      <img width="1206" height="1599" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlercamel.jpg"<?= rc045ResponsiveImageAttrs('images/crawlercamel.jpg', '(max-width: 760px) 100vw, 50vw') ?> alt="RC045 crawler op het parcours" class="carousel-img" decoding="async">
     </div>
     <div class="carousel-slide">
       <div class="carousel-slide-bg" data-bg="images/crawlerfile.jpg"></div>
-      <img width="2048" height="1536" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlerfile.jpg" alt="RC045 crawlers op een rij" class="carousel-img" decoding="async">
+      <img width="2048" height="1536" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlerfile.jpg"<?= rc045ResponsiveImageAttrs('images/crawlerfile.jpg', '(max-width: 760px) 100vw, 50vw') ?> alt="RC045 crawlers op een rij" class="carousel-img" decoding="async">
     </div>
     <div class="carousel-slide">
       <div class="carousel-slide-bg" data-bg="images/crawlergrijs.jpg"></div>
-      <img width="1141" height="1557" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlergrijs.jpg" alt="RC045 grijze crawler" class="carousel-img" decoding="async">
+      <img width="1141" height="1557" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlergrijs.jpg"<?= rc045ResponsiveImageAttrs('images/crawlergrijs.jpg', '(max-width: 760px) 100vw, 50vw') ?> alt="RC045 grijze crawler" class="carousel-img" decoding="async">
     </div>
     <div class="carousel-slide">
       <div class="carousel-slide-bg" data-bg="images/crawlergroep2.jpg"></div>
-      <img width="2048" height="1170" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlergroep2.jpg" alt="RC045 leden bij elkaar met hun crawlers" class="carousel-img" decoding="async">
+      <img width="2048" height="1170" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlergroep2.jpg"<?= rc045ResponsiveImageAttrs('images/crawlergroep2.jpg', '(max-width: 760px) 100vw, 50vw') ?> alt="RC045 leden bij elkaar met hun crawlers" class="carousel-img" decoding="async">
     </div>
     <div class="carousel-slide">
       <div class="carousel-slide-bg" data-bg="images/crawlerheuvel.jpg"></div>
-      <img width="2048" height="1152" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlerheuvel.jpg" alt="RC045 crawler op de heuvel" class="carousel-img" decoding="async">
+      <img width="2048" height="1152" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlerheuvel.jpg"<?= rc045ResponsiveImageAttrs('images/crawlerheuvel.jpg', '(max-width: 760px) 100vw, 50vw') ?> alt="RC045 crawler op de heuvel" class="carousel-img" decoding="async">
     </div>
     <div class="carousel-slide">
       <div class="carousel-slide-bg" data-bg="images/crawlerjeep.jpg"></div>
-      <img width="1206" height="898" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlerjeep.jpg" alt="RC045 crawler jeep" class="carousel-img" decoding="async">
+      <img width="1206" height="898" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlerjeep.jpg"<?= rc045ResponsiveImageAttrs('images/crawlerjeep.jpg', '(max-width: 760px) 100vw, 50vw') ?> alt="RC045 crawler jeep" class="carousel-img" decoding="async">
     </div>
     <div class="carousel-slide">
       <div class="carousel-slide-bg" data-bg="images/crawlerrood.jpg"></div>
-      <img width="2048" height="2048" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlerrood.jpg" alt="RC045 rode crawler" class="carousel-img" decoding="async">
+      <img width="2048" height="2048" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlerrood.jpg"<?= rc045ResponsiveImageAttrs('images/crawlerrood.jpg', '(max-width: 760px) 100vw, 50vw') ?> alt="RC045 rode crawler" class="carousel-img" decoding="async">
     </div>
     <div class="carousel-slide">
       <div class="carousel-slide-bg" data-bg="images/crawlersamen.jpg"></div>
-      <img width="1206" height="1593" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlersamen.jpg" alt="RC045 leden samen met hun crawlers" class="carousel-img" decoding="async">
+      <img width="1206" height="1593" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlersamen.jpg"<?= rc045ResponsiveImageAttrs('images/crawlersamen.jpg', '(max-width: 760px) 100vw, 50vw') ?> alt="RC045 leden samen met hun crawlers" class="carousel-img" decoding="async">
     </div>
     <div class="carousel-slide">
       <div class="carousel-slide-bg" data-bg="images/crawlersneeuw.jpg"></div>
-      <img width="923" height="2048" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlersneeuw.jpg" alt="RC045 crawler in de sneeuw" class="carousel-img" decoding="async">
+      <img width="923" height="2048" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlersneeuw.jpg"<?= rc045ResponsiveImageAttrs('images/crawlersneeuw.jpg', '(max-width: 760px) 100vw, 50vw') ?> alt="RC045 crawler in de sneeuw" class="carousel-img" decoding="async">
     </div>
     <div class="carousel-slide">
       <div class="carousel-slide-bg" data-bg="images/rc045kerst.jpg"></div>
-      <img width="2048" height="1536" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/rc045kerst.jpg" alt="RC045 kerstsfeer" class="carousel-img" decoding="async">
+      <img width="2048" height="1536" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/rc045kerst.jpg"<?= rc045ResponsiveImageAttrs('images/rc045kerst.jpg', '(max-width: 760px) 100vw, 50vw') ?> alt="RC045 kerstsfeer" class="carousel-img" decoding="async">
     </div>
     <button type="button" class="carousel-arrow carousel-prev" aria-label="Vorige foto">‹</button>
     <button type="button" class="carousel-arrow carousel-next" aria-label="Volgende foto">›</button>
