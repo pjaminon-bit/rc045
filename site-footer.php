@@ -4,12 +4,13 @@ if (!isset($rc045NavPage) || !in_array($rc045NavPage, ['index','aanmelden','beda
     return;
 }
 $rc045FooterPrefix = $rc045NavPage === 'index' ? '' : './';
+require_once __DIR__ . '/site-image.php';
 ?>
 <footer class="footer">
   <div class="footer-inner">
     <div class="footer-top">
       <div class="footer-brand">
-        <img width="400" height="423" src="rc045-logo.png" alt="RC045" loading="lazy" decoding="async">
+        <img width="400" height="423" src="<?= rc045CriticalImage($rc045NavPage === 'index' ? 'logo-home' : 'logo-small') ?>" alt="RC045" loading="lazy" decoding="async">
         <p id="footer-brand-text" data-i18n="footer.brand"><?= rc045I18nText('footer.brand', 'Een gezellige vereniging voor liefhebbers van elektrisch aangedreven RC-auto\'s in de regio Zuid-Limburg. Voor beginners én ervaren rijders.', 'footer-brand-text') ?></p>
         <div class="footer-social">
           <a href="https://www.facebook.com/rc045/" target="_blank" title="Facebook" aria-label="RC045 op Facebook" id="footer-facebook-link">

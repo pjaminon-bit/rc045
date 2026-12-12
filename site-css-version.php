@@ -36,3 +36,11 @@ function rc045CssCacheHeaders(string $relatief): void
     header('Pragma: no-cache');
     header('Expires: 0');
 }
+
+/** De build maakt een subset; andere hosting gebruikt hetzelfde volledige font. */
+function rc045PublicFontPreload(): string
+{
+    $path = 'fonts/InterPublicLatin.woff2';
+    $version = rc045CssVersion($path);
+    return $version !== '' ? $path . '?v=' . $version : 'fonts/InterVariable.woff2';
+}

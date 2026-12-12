@@ -432,6 +432,31 @@ class MultilingualSEO(unittest.TestCase):
         self.assertNotIn("missing.webp",raw)
         self.assertNotIn("../private.webp",raw)
 
+    def test_critical_assets_fallback_and_version(self):
+        import hashlib
+        _, raw = self.render("index","nl")
+        self.assertIn('href="fonts/InterVariable.woff2" as="font"',raw)
+        self.assertIn('src="rc045-logo.png"',raw)
+        generated = self.root / "images" / "optimized"
+        generated.mkdir()
+        (self.root / "fonts").mkdir()
+        content = b"fixture"
+        version = hashlib.sha256(content).hexdigest()[:16]
+        (self.root / "fonts" / "InterPublicLatin.woff2").write_bytes(content)
+        for name in ("logo-144","logo-320","fotoboek-hero-mobile","fotoboek-hero-desktop"):
+            (generated / (name+".webp")).write_bytes(content)
+        _, raw = self.render("index","nl")
+        self.assertIn('href="fonts/InterPublicLatin.woff2?v='+version+'" as="font"',raw)
+        self.assertIn('src="images/optimized/logo-320.webp?v='+version+'"',raw)
+        self.assertIn('class="hero-watermark" fetchpriority="high"',raw)
+        _, raw = self.render("aanmelden","de")
+        self.assertIn('src="images/optimized/logo-144.webp?v='+version+'"',raw)
+        _, raw = self.render("fotoboek","nl")
+        self.assertIn('href="images/optimized/fotoboek-hero-mobile.webp?v='+version+'"',raw)
+        self.assertIn('href="images/optimized/fotoboek-hero-desktop.webp?v='+version+'"',raw)
+        self.assertIn('media="(max-width: 700px)" fetchpriority="high"',raw)
+        self.assertNotIn('href="images/crawlercollage.jpg" as="image"',raw)
+
     def test_announcement_server_rendered(self):
         (self.root / "data" / "actueel.json").write_text(json.dumps({"text":"Fictieve mededeling <test>"}))
         for lang in LANGS:

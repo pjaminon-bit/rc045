@@ -13,11 +13,12 @@ if (!isset($rc045NavPage)) {
     return;
 }
 $rc045NavHome = $rc045NavPage === 'index';
+require_once __DIR__ . '/site-image.php';
 ?>
 <nav class="nav" id="main-nav">
   <div class="nav-inner">
     <a href="<?= $rc045NavHome ? '#' : rc045I18nHref('./') ?>" class="nav-logo">
-      <img width="400" height="423" src="rc045-logo.png" alt="RC045 logo">
+      <img width="400" height="423" src="<?= rc045CriticalImage($rc045NavPage === 'index' ? 'logo-home' : 'logo-small') ?>" alt="RC045 logo">
       <div>
         <span class="nav-logo-text">RC045</span>
       </div>
