@@ -204,6 +204,32 @@ class MultilingualSEO(unittest.TestCase):
         self.assertEqual(doc.value("hp-visit-q1"), "Fictieve vraag")
         self.assertEqual(doc.value("hp-visit-a1"), "Fictief antwoord")
 
+    def test_regional_search_content_is_visible_and_localized(self):
+        for lang in LANGS:
+            for page in ("index", "crawlerbaan", "basherbaan", "jump-track", "gastrijden"):
+                with self.subTest(page=page, lang=lang):
+                    doc, source = self.render(page, lang)
+                    key = "track.regional.search" if page == "index" else "landing.regional.search"
+                    ident = "hp-track-regional-search" if page == "index" else "landing-regional-search"
+                    copy = doc.value(ident)
+                    self.assertEqual(copy, self.dictionaries[page][lang][key])
+                    self.assertIn("Schinnen", copy)
+                    self.assertIn("Eygelshoven", copy)
+                    self.assertIn("RC045", copy)
+                    if page != "jump-track":
+                        self.assertIn("RC Paleis", copy)
+                    self.assertIn('data-i18n="' + key + '"', source)
+                    self.assertIn("Schinnen", doc.tags["meta-description"]["content"])
+        # Regional content remains available even when the existing CMS overrides are set.
+        (self.root / "data" / "homepage.json").write_text(json.dumps({
+            "track_region": {"nl": "Eigen regio-informatie"},
+            "seo_index_meta_description": {"nl": "Eigen SEO-omschrijving"}
+        }))
+        doc, _ = self.render("index", "nl")
+        self.assertIn("RC Paleis", doc.value("hp-track-regional-search"))
+        self.assertEqual(doc.value("hp-track-region"), "Eigen regio-informatie")
+        self.assertEqual(doc.tags["meta-description"]["content"], "Eigen SEO-omschrijving")
+
     def test_landing_pages_discoverability_and_cms(self):
         landings = ("crawlerbaan", "basherbaan", "jump-track", "gastrijden")
         for lang in LANGS:
