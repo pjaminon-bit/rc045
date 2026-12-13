@@ -96,6 +96,7 @@ $beeld = $landings[$rc045LandingPage];
       <p id="landing-trackinfo" data-i18n="landing.trackinfo"><?= $tekst('landing.trackinfo') ?></p>
       <?php endif; ?>
       <p id="landing-region" data-i18n="landing.region"><?= $tekst('landing.region') ?></p>
+      <p id="landing-regional-search" data-i18n="landing.regional.search"><?= $tekst('landing.regional.search') ?></p>
       <p id="landing-route" data-i18n="landing.route"><?= $tekst('landing.route') ?></p>
     </section>
     <div class="landing-actions">
