@@ -185,7 +185,8 @@
       "content.missing": "Dit item is niet (meer) beschikbaar.",
       "content.news.back": "Terug naar nieuws",
       "content.agenda.back": "Terug naar agenda",
-      "content.more": "Meer informatie"
+      "content.more": "Meer informatie",
+      "track.regional.search": "Zoek je RC Paleis in Schinnen of een andere plek om met je RC-auto te rijden in Zuid-Limburg? Ontdek RC045, een zelfstandige RC-vereniging in Eygelshoven (Kerkrade). Ook vanuit Schinnen, Beekdaelen, Nuth, Spaubeek en Sittard-Geleen ben je welkom om met je elektrische RC-auto te crawlen, bashen, offroad te racen of te springen. Bekijk onze banen en de mogelijkheden voor gastrijden."
     },
     "en": {
       "nav.about": "About us",
@@ -372,7 +373,8 @@
       "content.missing": "This item is no longer available.",
       "content.news.back": "Back to news",
       "content.agenda.back": "Back to events",
-      "content.more": "More information"
+      "content.more": "More information",
+      "track.regional.search": "Looking for RC Paleis in Schinnen or another place to drive RC cars in South Limburg? Discover RC045, an independent RC car club in Eygelshoven (Kerkrade). Visitors from Schinnen, Beekdaelen, Nuth, Spaubeek and Sittard-Geleen are welcome for electric RC crawling, bashing, off-road racing and jumping. Explore our tracks and guest driving options."
     },
     "de": {
       "nav.about": "Über uns",
@@ -559,7 +561,8 @@
       "content.missing": "Dieser Eintrag ist nicht mehr verfügbar.",
       "content.news.back": "Zurück zu Neuigkeiten",
       "content.agenda.back": "Zurück zum Kalender",
-      "content.more": "Weitere Informationen"
+      "content.more": "Weitere Informationen",
+      "track.regional.search": "Du suchst RC Paleis in Schinnen oder eine andere Möglichkeit zum RC-Car-Fahren in Süd-Limburg? Entdecke RC045, einen eigenständigen RC-Car-Verein in Eygelshoven (Kerkrade). Auch Fahrer aus Schinnen, Beekdaelen, Nuth, Spaubeek und Sittard-Geleen sind zum Crawlen, Bashen, Offroad-Racing und Springen mit Elektro-RC-Autos willkommen. Informiere dich über unsere Strecken und das Gastfahren."
     }
   },
   "aanmelden": {
@@ -1472,7 +1475,8 @@
       "landing.body": "Het crawlerparcours is speciaal bedoeld voor crawlerauto’s. Probeer verschillende lijnen, rijd beheerst en geef andere rijders voldoende ruimte. Beginners kunnen ervaring opdoen met de obstakels; ervaren rijders kunnen hun techniek verder ontwikkelen.",
       "landing.alt": "RC045 crawler in actie op het parcours",
       "landing.preparation": "Neem je eigen elektrische crawler, accu’s en geschikte laadapparatuur mee. Andere voertuigtypen horen niet op de crawlerbaan. Volg het baanreglement en houd als toeschouwer gepaste afstand.",
-      "landing.location": "Locatie"
+      "landing.location": "Locatie",
+      "landing.regional.search": "Zoek je een RC-crawlerbaan in de omgeving van Schinnen of oriënteer je je op RC Paleis? Bij RC045 in Eygelshoven kun je met je eigen elektrische RC-crawler terecht voor technisch offroad rijden, rock crawling en scale crawling. Of je nu met een 4x4-schaalmodel rijdt of net begint met crawlen: kies je eigen lijn over de hindernissen en bekijk de mogelijkheden voor gastrijden."
     },
     "en": {
       "nav.about": "About us",
@@ -1510,7 +1514,8 @@
       "landing.body": "The course is specifically for crawler vehicles. Try different lines, drive with control and leave space for other drivers. Beginners can learn to tackle obstacles, while experienced drivers can refine their technique.",
       "landing.alt": "RC045 crawler on the course",
       "landing.preparation": "Bring your own electric crawler, batteries and suitable charging equipment. Other vehicle types are not permitted on the crawler course. Follow the track regulations and keep a suitable distance as a spectator.",
-      "landing.location": "Location"
+      "landing.location": "Location",
+      "landing.regional.search": "Looking for an RC crawler course near Schinnen or exploring RC Paleis? At RC045 in Eygelshoven you can bring your own electric RC crawler for technical off-road driving, rock crawling and scale crawling. Whether you drive a scale 4x4 or are new to crawling, choose your line through the obstacles and check our guest driving options."
     },
     "de": {
       "nav.about": "Über uns",
@@ -1548,7 +1553,8 @@
       "landing.body": "Der Parcours ist speziell für Crawler vorgesehen. Probiere verschiedene Linien aus, fahre kontrolliert und lass anderen Fahrern ausreichend Platz. Anfänger können Erfahrungen sammeln, Fortgeschrittene ihre Technik verbessern.",
       "landing.alt": "RC045-Crawler auf dem Parcours",
       "landing.preparation": "Bringe deinen eigenen Elektro-Crawler, Akkus und geeignete Ladegeräte mit. Andere Fahrzeugtypen gehören nicht auf den Crawler-Parcours. Beachte die Streckenordnung und halte als Zuschauer ausreichend Abstand.",
-      "landing.location": "Standort"
+      "landing.location": "Standort",
+      "landing.regional.search": "Du suchst eine RC-Crawler-Strecke im Raum Schinnen oder informierst dich über RC Paleis? Bei RC045 in Eygelshoven kannst du mit deinem eigenen Elektro-Crawler technisch anspruchsvolles Offroad-Fahren, Rock Crawling und Scale Crawling ausprobieren. Ob 4x4-Scale-Modell oder Einsteiger: Wähle deine Linie durch die Hindernisse und informiere dich zum Gastfahren."
     }
   },
   "basherbaan": {
@@ -1588,7 +1594,8 @@
       "landing.body": "De baan is bedoeld voor elektrisch aangedreven RC-auto’s, zoals buggy’s en truggies. Leer de baan kennen voordat je sneller gaat rijden, houd rekening met andere rijders en volg de aanwijzingen van de baanmeester. Er gelden aparte regels voor de crawlerbaan en jump-track.",
       "landing.alt": "RC-auto van RC045 in de bocht",
       "landing.preparation": "Controleer vooraf of je auto technisch in orde is. Nitro- en benzineauto’s zijn niet toegestaan. Laad accu’s buiten op de daarvoor bestemde plek en lees het baanreglement voordat je gaat rijden.",
-      "landing.location": "Locatie"
+      "landing.location": "Locatie",
+      "landing.regional.search": "Wil je met een RC-auto bashen of offroad racen in de regio Schinnen, Beekdaelen en Sittard-Geleen? Ook als je zoekt naar RC Paleis in Schinnen kun je RC045 als zelfstandige vereniging in Eygelshoven ontdekken. Onze offroad basherbaan biedt rijplezier met elektrische buggy’s, truggy’s en andere geschikte RC-auto’s. Controleer de openingstijden en het baanreglement voor je bezoek."
     },
     "en": {
       "nav.about": "About us",
@@ -1626,7 +1633,8 @@
       "landing.body": "The track is for electric RC cars such as buggies and truggies. Learn the layout before increasing speed, consider other drivers and follow the track marshal’s instructions. Separate rules apply to the crawler course and jump track.",
       "landing.alt": "RC045 RC car in a corner",
       "landing.preparation": "Check that your car is in good working order. Nitro and petrol cars are not allowed. Charge batteries outdoors in the designated area and read the track regulations before driving.",
-      "landing.location": "Location"
+      "landing.location": "Location",
+      "landing.regional.search": "Want to go RC bashing or off-road racing in the Schinnen, Beekdaelen and Sittard-Geleen area? If you are searching for RC Paleis in Schinnen, you can also discover RC045, an independent club in Eygelshoven. Our off-road basher track is for electric buggies, truggies and other suitable RC cars. Check opening hours and track rules before visiting."
     },
     "de": {
       "nav.about": "Über uns",
@@ -1664,7 +1672,8 @@
       "landing.body": "Die Strecke ist für Elektro-RC-Autos wie Buggys und Truggys vorgesehen. Lerne den Streckenverlauf kennen, bevor du schneller fährst, nimm Rücksicht und befolge die Anweisungen des Streckenpostens. Für Crawler-Parcours und Jump-Track gelten eigene Regeln.",
       "landing.alt": "RC-Auto von RC045 in einer Kurve",
       "landing.preparation": "Prüfe vorab den technischen Zustand deines Autos. Nitro- und Benzinfahrzeuge sind nicht erlaubt. Lade Akkus draußen am vorgesehenen Ladeplatz und lies vor dem Fahren die Streckenordnung.",
-      "landing.location": "Standort"
+      "landing.location": "Standort",
+      "landing.regional.search": "Du möchtest im Raum Schinnen, Beekdaelen und Sittard-Geleen mit RC-Autos bashen oder Offroad-Rennen fahren? Wer nach RC Paleis in Schinnen sucht, kann auch RC045 als eigenständigen Verein in Eygelshoven kennenlernen. Unsere Offroad-Basher-Strecke bietet Fahrspaß mit Elektro-Buggys, Truggys und anderen geeigneten RC-Autos. Prüfe vor dem Besuch Öffnungszeiten und Bahnordnung."
     }
   },
   "jump-track": {
@@ -1704,7 +1713,8 @@
       "landing.body": "Bouw je sprongen rustig op en stem snelheid af op je auto en ervaring. Alleen aangewezen personen mogen rondom de schans staan. Rijders staan aan de voorzijde en volgen de aanwijzingen van de baanmeester. Stop direct met rijden als de baanmeester een signaal geeft of gaat bewegen.",
       "landing.alt": "RC045 auto boven de schans",
       "landing.preparation": "Zorg dat onderdelen en accu’s goed vastzitten. Is een auto beschadigd of stilgevallen bij de schans? Laat de baanmeester deze ophalen. Lees de volledige veiligheidsregels in het baanreglement.",
-      "landing.location": "Locatie"
+      "landing.location": "Locatie",
+      "landing.regional.search": "Zoek je een plek om met elektrische RC-auto’s te springen en te bashen vanuit Schinnen, Nuth of Beekdaelen? De jump-track van RC045 in Eygelshoven is bedoeld om gecontroleerd te oefenen met RC-sprongen en landingen. Combineer je bezoek met de basherbaan of het crawlerparcours en volg de regels per baan."
     },
     "en": {
       "nav.about": "About us",
@@ -1742,7 +1752,8 @@
       "landing.body": "Build up your jumps gradually and adapt speed to your car and experience. Only designated people may stand around the ramp. Drivers stand at the front and follow the track marshal’s instructions. Stop immediately when the marshal signals or starts moving.",
       "landing.alt": "RC045 car jumping over the ramp",
       "landing.preparation": "Make sure components and batteries are secure. If a car is damaged or stops near the ramp, let the track marshal retrieve it. Read the full safety rules in the track regulations.",
-      "landing.location": "Location"
+      "landing.location": "Location",
+      "landing.regional.search": "Looking for a place for electric RC jumps and bashing from Schinnen, Nuth or Beekdaelen? The RC045 jump track in Eygelshoven is designed for practising controlled RC jumps and landings. Combine your visit with the basher track or crawler course and follow each track’s rules."
     },
     "de": {
       "nav.about": "Über uns",
@@ -1780,7 +1791,8 @@
       "landing.body": "Steigere die Sprünge langsam und passe die Geschwindigkeit deinem Auto und deiner Erfahrung an. Nur eingewiesene Personen dürfen sich um die Schanze aufhalten. Fahrer stehen vorne und befolgen die Anweisungen des Streckenpostens. Halte sofort an, wenn dieser ein Signal gibt oder sich in Bewegung setzt.",
       "landing.alt": "RC045-Auto beim Sprung über die Schanze",
       "landing.preparation": "Achte darauf, dass Bauteile und Akkus fest sitzen. Bleibt ein Auto beschädigt an der Schanze stehen, lass es vom Streckenposten bergen. Lies die vollständigen Sicherheitsregeln in der Streckenordnung.",
-      "landing.location": "Standort"
+      "landing.location": "Standort",
+      "landing.regional.search": "Du suchst von Schinnen, Nuth oder Beekdaelen aus eine Möglichkeit zum Springen und Bashen mit Elektro-RC-Autos? Auf dem Jump-Track von RC045 in Eygelshoven kannst du kontrollierte RC-Sprünge und Landungen üben. Verbinde deinen Besuch mit der Basher-Strecke oder dem Crawler-Parcours und beachte die jeweilige Bahnordnung."
     }
   },
   "gastrijden": {
@@ -1820,7 +1832,8 @@
       "landing.body": "Meld je bij aankomst bij een bestuurslid of sleuteldrager. Het baanreglement wordt met je besproken. Bekijk vooraf de route en neem bij vragen over je auto of het terrein contact met ons op.",
       "landing.alt": "RC045 samen rijden met crawlers",
       "landing.preparation": "Neem je eigen elektrische RC-auto, accu’s en geschikte laadapparatuur mee. Bevalt het rijden? Dan kun je je online aanmelden als lid.",
-      "landing.location": "Locatie"
+      "landing.location": "Locatie",
+      "landing.regional.search": "Zoek je een alternatief voor RC Paleis in Schinnen of wil je kennismaken met een RC-club in de buurt? Bij RC045 in Eygelshoven (Kerkrade) kun je tijdens openbare openingstijden zonder lidmaatschap komen crawlen, bashen en offroad rijden met je eigen elektrische RC-auto. Ook rijders uit Schinnen, Beekdaelen, Nuth en de Westelijke Mijnstreek zijn welkom."
     },
     "en": {
       "nav.about": "About us",
@@ -1858,7 +1871,8 @@
       "landing.body": "On arrival, check in with a board member or keyholder, who will discuss the track rules with you. Check the directions beforehand and contact us if you have questions about your car or the site.",
       "landing.alt": "RC045 group driving crawlers",
       "landing.preparation": "Bring your own electric RC car, batteries and suitable charging equipment. Enjoyed your visit? You can sign up online to become a member.",
-      "landing.location": "Location"
+      "landing.location": "Location",
+      "landing.regional.search": "Looking for an alternative to RC Paleis in Schinnen or hoping to try a nearby RC car club? At RC045 in Eygelshoven (Kerkrade), you can bring your own electric RC car for crawling, bashing and off-road driving during public opening hours without membership. Drivers from Schinnen, Beekdaelen, Nuth and the wider region are welcome."
     },
     "de": {
       "nav.about": "Über uns",
@@ -1896,7 +1910,8 @@
       "landing.body": "Melde dich bei der Ankunft bei einem Vorstandsmitglied oder Schlüsselinhaber; die Streckenordnung wird mit dir besprochen. Prüfe vorab die Anfahrt und kontaktiere uns bei Fragen zu deinem Auto oder dem Gelände.",
       "landing.alt": "Gemeinsames Crawler-Fahren bei RC045",
       "landing.preparation": "Bringe dein eigenes Elektro-RC-Auto, Akkus und geeignete Ladegeräte mit. Gefällt dir das Fahren? Dann kannst du dich online als Mitglied anmelden.",
-      "landing.location": "Standort"
+      "landing.location": "Standort",
+      "landing.regional.search": "Du suchst eine Alternative zu RC Paleis in Schinnen oder möchtest einen RC-Car-Verein in der Umgebung kennenlernen? Bei RC045 in Eygelshoven (Kerkrade) kannst du während der öffentlichen Öffnungszeiten ohne Mitgliedschaft mit deinem Elektro-RC-Auto crawlen, bashen und offroad fahren. Fahrer aus Schinnen, Beekdaelen, Nuth und der weiteren Region sind willkommen."
     }
   }
 }

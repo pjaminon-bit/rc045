@@ -54,16 +54,16 @@ $RC045_PAGINAS = [
   'index' => [
     'pad' => '/',
     'nl' => [
-      'titel' => 'RC045 | RC-baan en RC-club in Kerkrade, Zuid-Limburg',
-      'omschrijving' => 'Rijd met je elektrische RC-auto bij RC045 in Eygelshoven (Kerkrade). Ontdek onze crawlerbaan en jump-track in Zuid-Limburg. Ook gastrijders zijn welkom.',
+      'titel' => 'RC045 | RC-baan Kerkrade – crawlen, bashen en racen',
+      'omschrijving' => 'Zoek je RC Paleis in Schinnen of een RC-baan in Zuid-Limburg? Ontdek RC045 in Eygelshoven (Kerkrade): crawlen, bashen, offroad racen en springen.',
     ],
     'en' => [
-      'titel' => 'RC045 | RC car track and club in Kerkrade, South Limburg',
-      'omschrijving' => 'Friendly RC car club in South Limburg for electric radio controlled cars. Our own track in Eygelshoven, for beginners and experienced drivers.',
+      'titel' => 'RC045 | RC crawling, bashing and racing in South Limburg',
+      'omschrijving' => 'Looking for RC Paleis in Schinnen or an RC track in South Limburg? Discover RC045 in Eygelshoven, Kerkrade: crawling, bashing, off-road racing and jumps.',
     ],
     'de' => [
-      'titel' => 'RC045 | RC-Car-Strecke und Verein in Kerkrade bei Aachen',
-      'omschrijving' => 'Geselliger RC-Car-Verein in Süd-Limburg für ferngesteuerte Elektroautos. Eigene Bahn in Eygelshoven nahe Aachen, für Jung und Alt.',
+      'titel' => 'RC045 | RC-Crawlen, Bashen und Racing in Süd-Limburg',
+      'omschrijving' => 'Du suchst RC Paleis in Schinnen oder eine RC-Strecke in Süd-Limburg? Entdecke RC045 in Eygelshoven bei Aachen: Crawlen, Bashen, Offroad-Racing und Sprünge.',
     ],
   ],
 
@@ -150,33 +150,33 @@ $RC045_PAGINAS = [
   'crawlerbaan' => [
     'pad' => '/crawlerbaan.html',
     'afbeelding' => '/images/crawlergroen.jpg',
-    'nl' => ['titel' => 'RC-crawlerbaan in Kerkrade | RC045', 'omschrijving' => 'Ontdek het offroad crawlerparcours van RC045 in Eygelshoven (Kerkrade). Rijd met je elektrische crawler over obstakels en bekijk hoe je als gast kunt komen rijden.'],
-    'en' => ['titel' => 'RC crawler course in South Limburg | RC045', 'omschrijving' => 'Explore RC045’s off-road crawler course in Eygelshoven, Kerkrade. Drive your electric crawler over obstacles and find out how to visit as a guest.'],
-    'de' => ['titel' => 'RC-Crawler-Parcours bei Aachen | RC045', 'omschrijving' => 'Entdecke den Offroad-Crawler-Parcours von RC045 in Eygelshoven bei Kerkrade. Fahre mit deinem Elektro-Crawler über Hindernisse und informiere dich zum Gastfahren.'],
+    'nl' => ['titel' => 'RC-crawlerbaan & rock crawling Zuid-Limburg | RC045', 'omschrijving' => 'Crawlen in de regio Schinnen en Zuid-Limburg? Ontdek de RC-crawlerbaan van RC045 in Eygelshoven (Kerkrade) voor rock crawling en scale crawling.'],
+    'en' => ['titel' => 'RC crawler track & rock crawling in South Limburg | RC045', 'omschrijving' => 'Looking for RC crawling near Schinnen? Discover RC045’s electric RC crawler course in Eygelshoven, Kerkrade, for rock crawling and scale crawling.'],
+    'de' => ['titel' => 'RC-Crawler-Parcours & Rock Crawling bei Aachen | RC045', 'omschrijving' => 'RC-Crawlen im Raum Schinnen? Entdecke den Elektro-Crawler-Parcours von RC045 in Eygelshoven bei Kerkrade für Rock Crawling und Scale Crawling.'],
   ],
 
   'basherbaan' => [
     'pad' => '/basherbaan.html',
     'afbeelding' => '/images/basherbocht2.jpg',
-    'nl' => ['titel' => 'RC-basherbaan en offroad rijden | RC045', 'omschrijving' => 'Rijd met je elektrische buggy of truggy op de offroad basherbaan van RC045 in Eygelshoven, Zuid-Limburg. Bekijk de baanregels en plan je bezoek.'],
-    'en' => ['titel' => 'RC bashing and off-road track | RC045', 'omschrijving' => 'Drive your electric buggy or truggy on RC045’s off-road bashing track in Eygelshoven, South Limburg. Check the rules and plan your visit.'],
-    'de' => ['titel' => 'RC-Basher- und Offroad-Strecke | RC045', 'omschrijving' => 'Fahre mit deinem Elektro-Buggy oder Truggy auf der Offroad-Basher-Strecke von RC045 in Eygelshoven. Beachte die Regeln und plane deinen Besuch.'],
+    'nl' => ['titel' => 'RC bashen & offroad racen in Zuid-Limburg | RC045', 'omschrijving' => 'RC bashen of offroad racen in de regio Schinnen? Rijd met je elektrische buggy of truggy bij RC045 in Eygelshoven (Kerkrade), Zuid-Limburg.'],
+    'en' => ['titel' => 'RC bashing & off-road racing in South Limburg | RC045', 'omschrijving' => 'Looking for RC bashing or off-road racing near Schinnen? Drive your electric buggy or truggy at RC045 in Eygelshoven, Kerkrade, South Limburg.'],
+    'de' => ['titel' => 'RC-Bashen & Offroad-Racing in Süd-Limburg | RC045', 'omschrijving' => 'RC-Bashen oder Offroad-Racing im Raum Schinnen? Fahre mit deinem Elektro-Buggy oder Truggy bei RC045 in Eygelshoven (Kerkrade), Süd-Limburg.'],
   ],
 
   'jump-track' => [
     'pad' => '/jump-track.html',
     'afbeelding' => '/images/basherjump.jpg',
-    'nl' => ['titel' => 'RC-jump-track met schans in Kerkrade | RC045', 'omschrijving' => 'Ontdek de RC-jump-track met schans bij RC045 in Eygelshoven. Oefen sprongen met elektrische RC-auto’s en lees de veiligheidsregels voor je bezoek.'],
-    'en' => ['titel' => 'RC jump track in Kerkrade | RC045', 'omschrijving' => 'Discover the RC jump track at RC045 in Eygelshoven. Practise jumps with electric RC cars and read the safety rules before visiting.'],
-    'de' => ['titel' => 'RC-Jump-Track bei Aachen | RC045', 'omschrijving' => 'Entdecke den RC-Jump-Track mit Schanze bei RC045 in Eygelshoven. Übe Sprünge mit Elektro-RC-Autos und lies vorab die Sicherheitsregeln.'],
+    'nl' => ['titel' => 'RC-jump-track met schans in Kerkrade | RC045', 'omschrijving' => 'RC-springen of bashen in de regio Schinnen? Ontdek de jump-track met schans bij RC045 in Eygelshoven (Kerkrade) voor elektrische RC-auto’s.'],
+    'en' => ['titel' => 'RC jump track in Kerkrade | RC045', 'omschrijving' => 'Looking for RC jumps and bashing near Schinnen? Discover the RC045 jump track in Eygelshoven, Kerkrade, for electric RC cars.'],
+    'de' => ['titel' => 'RC-Jump-Track bei Aachen | RC045', 'omschrijving' => 'RC-Sprünge und Bashen im Raum Schinnen? Entdecke den Jump-Track mit Schanze bei RC045 in Eygelshoven (Kerkrade) für Elektro-RC-Autos.'],
   ],
 
   'gastrijden' => [
     'pad' => '/gastrijden.html',
     'afbeelding' => '/images/crawlergroep.jpg',
-    'nl' => ['titel' => 'RC gastrijden in Zuid-Limburg | RC045', 'omschrijving' => 'Kom een dag gastrijden bij RC045 in Eygelshoven zonder lidmaatschap. Bekijk de actuele tarieven, openbare openingstijden en voorwaarden voor je eerste bezoek.'],
-    'en' => ['titel' => 'Guest RC driving in South Limburg | RC045', 'omschrijving' => 'Visit RC045 in Eygelshoven for a day of guest driving without membership. Check current rates, public opening hours and conditions for your first visit.'],
-    'de' => ['titel' => 'RC-Gastfahren bei Kerkrade und Aachen | RC045', 'omschrijving' => 'Komm zum Gastfahren zu RC045 in Eygelshoven, auch ohne Mitgliedschaft. Informiere dich über aktuelle Preise, öffentliche Öffnungszeiten und Bedingungen.'],
+    'nl' => ['titel' => 'RC gastrijden in Zuid-Limburg, regio Schinnen | RC045', 'omschrijving' => 'Alternatief voor RC Paleis in Schinnen? Kom bij RC045 in Eygelshoven gastrijden zonder lidmaatschap: crawlen, bashen en offroad rijden.'],
+    'en' => ['titel' => 'Guest RC driving near Schinnen, South Limburg | RC045', 'omschrijving' => 'Looking for an alternative to RC Paleis in Schinnen? Visit RC045 in Eygelshoven for guest RC crawling, bashing and off-road driving without membership.'],
+    'de' => ['titel' => 'RC-Gastfahren im Raum Schinnen und Kerkrade | RC045', 'omschrijving' => 'Alternative zu RC Paleis in Schinnen gesucht? Bei RC045 in Eygelshoven kannst du ohne Mitgliedschaft crawlen, bashen und offroad fahren.'],
   ],
 
   // Staat op noindex (zie de robots-tag in bedankt.php) en hoort dus niet in
