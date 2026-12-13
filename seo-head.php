@@ -54,7 +54,7 @@ $RC045_PAGINAS = [
   'index' => [
     'pad' => '/',
     'nl' => [
-      'titel' => 'RC045 | RC crawlen, bashen en racen in Zuid-Limburg',
+      'titel' => 'RC045 | RC-baan Kerkrade – crawlen, bashen en racen',
       'omschrijving' => 'Zoek je RC Paleis in Schinnen of een RC-baan in Zuid-Limburg? Ontdek RC045 in Eygelshoven (Kerkrade): crawlen, bashen, offroad racen en springen.',
     ],
     'en' => [
