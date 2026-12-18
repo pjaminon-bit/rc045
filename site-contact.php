@@ -19,7 +19,7 @@ function rc045ContactStandaard() {
   ];
 }
 
-function rc045ContactLees($pad = null) {
+function rc045ContactLees($pad = null, $weekreset = true) {
   $standaard = rc045ContactStandaard();
   $pad = $pad ?? (__DIR__ . '/data/contact.json');
   if (!is_file($pad)) return $standaard;
@@ -33,8 +33,30 @@ function rc045ContactLees($pad = null) {
     if (!is_array($invoer)) continue;
     $resultaat['openingstijden'][$dag] = array_replace($waarden, $invoer);
   }
-  return $resultaat;
+  return $weekreset ? rc045Weekrooster($resultaat) : $resultaat;
 }
+
+// Een effectieve weekreset zonder schrijftoegang of aanpassing van de handmatige datum.
+function rc045Weekrooster($contact, $nu = null) {
+  $tz = new DateTimeZone('Europe/Amsterdam');
+  $nu = ($nu ?? new DateTimeImmutable('now', $tz))->setTimezone($tz);
+  $tekst = $contact['openingstijden_bijgewerkt'] ?? '';
+  if (!is_string($tekst) || !preg_match('/^\d{2}-\d{2}-\d{4} \d{2}:\d{2}$/D', $tekst)) return $contact;
+  $bijgewerkt = DateTimeImmutable::createFromFormat('!d-m-Y H:i', $tekst, $tz);
+  if (!$bijgewerkt || $bijgewerkt->format('d-m-Y H:i') !== $tekst) return $contact;
+  $reset = $nu->modify('last sunday')->setTime(20, 0);
+  if ((int)$nu->format('N') === 7 && (int)$nu->format('H') >= 20) $reset = $nu->setTime(20, 0);
+  // Eenmalige vervroegde reset van de op 18 december aangetroffen publicatie.
+  // Een nieuwere handmatige wijziging wordt hierdoor niet overschreven.
+  $eenmalig = $nu >= new DateTimeImmutable('2026-12-18 13:15', $tz)
+    && $bijgewerkt <= new DateTimeImmutable('2026-12-14 09:02', $tz);
+  if (!$eenmalig && $bijgewerkt >= $reset) return $contact;
+  foreach ($contact['openingstijden'] as $dag => $waarden) {
+    $contact['openingstijden'][$dag] = ['van'=>'--:--', 'tot'=>'--:--', 'status'=>'bekend_vrijdag', 'status_tot'=>''];
+  }
+  return $contact;
+}
+
 function rc045ContactStand($dag, $terugval = 'open', $nu = null) {
   $status = $dag['status'] ?? '';
   if (!in_array($status, ['animo','animo_leden','leden','bekend_vrijdag','gesloten','onderhoud','weer'], true)) {
@@ -113,7 +135,10 @@ function rc045TijdblokkenDatumHtml($waarden, $dag) {
 
 function rc045TijdblokkenHtml($waarden, $dag) {
   $blokken = rc045Tijdblokken($waarden, $dag);
-  if (!$blokken) return htmlspecialchars(rc045ContactTijd($waarden));
+  if (!$blokken) {
+    if (($waarden['van'] ?? '') === '--:--' && ($waarden['tot'] ?? '') === '--:--') return '--:--';
+    return htmlspecialchars(rc045ContactTijd($waarden));
+  }
   $labels = [
     'nl' => ['open' => 'Iedereen', 'leden' => 'Alleen voor leden'],
     'en' => ['open' => 'Everyone', 'leden' => 'Members only'],

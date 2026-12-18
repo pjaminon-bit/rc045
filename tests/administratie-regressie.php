@@ -58,6 +58,28 @@ $met2028 = $dec; $met2028['jaarbedragen'][2028] = ['jeugd_jaarbedrag'=>61.5,'sen
 ob_start(); rc045RekentabelToon($met2028,$maandNamen,12); $weergave2028 = ob_get_clean();
 verwacht(strpos($weergave2028,'data-reken-totaal="jeugd">€71,50</td>')!==false && strpos($weergave2028,'data-reken-totaal="volwassenen">€10</td>')!==false,'Vastgesteld 2028-tarief inclusief nul en centen');
 verwacht(strpos($weergave2028,'Voorlopig: de betreffende contributie voor 2028')===false,'Vastgestelde tarieven niet voorlopig');
+$rooster = rc045ContactStandaard();
+$rooster['openingstijden_bijgewerkt'] = '14-12-2026 09:02';
+$tz = new DateTimeZone('Europe/Amsterdam');
+$moment = fn($s) => new DateTimeImmutable($s, $tz);
+$reset = rc045Weekrooster($rooster, $moment('2026-12-18 13:15'));
+verwacht($reset['openingstijden_bijgewerkt'] === '14-12-2026 09:02', 'Vervroegde reset behoudt wijzigingstijd');
+foreach ($reset['openingstijden'] as $waarden) {
+  verwacht($waarden === ['van'=>'--:--','tot'=>'--:--','status'=>'bekend_vrijdag','status_tot'=>''], 'Alle dagen onbekend');
+}
+verwacht(rc045TijdblokkenHtml($reset['openingstijden']['zaterdag'], 'zaterdag') === '--:--', 'Eén placeholder');
+verwacht(rc045OpeningstijdenSchema($reset, $moment('2026-12-19')) === [], 'Geen fictieve uren in SEO');
+$rooster['openingstijden_bijgewerkt'] = '18-12-2026 14:00';
+verwacht(rc045Weekrooster($rooster, $moment('2026-12-20 19:59')) === $rooster, 'Zondag voor 20 uur geen reset');
+$reset = rc045Weekrooster($rooster, $moment('2026-12-20 20:00'));
+verwacht($reset['openingstijden']['zondag']['van'] === '--:--' && $reset['openingstijden_bijgewerkt'] === $rooster['openingstijden_bijgewerkt'], 'Zondag exact 20 uur reset zonder wijzigingstijd');
+verwacht(rc045Weekrooster($rooster, $moment('2026-12-26 10:00')) === $reset, 'Geen herleving oude uren na vrijdag');
+$rooster['openingstijden_bijgewerkt'] = '20-12-2026 20:00';
+verwacht(rc045Weekrooster($rooster, $moment('2026-12-21')) === $rooster, 'Handmatige wijziging op de nieuwe week blijft behouden');
+$rooster['openingstijden_bijgewerkt'] = '27-03-2027 10:00';
+verwacht(rc045Weekrooster($rooster, $moment('2027-03-28 19:59')) === $rooster, 'Zomertijd voor weekgrens');
+verwacht(rc045Weekrooster($rooster, $moment('2027-03-28 20:00'))['openingstijden']['woensdag']['van'] === '--:--', 'Zomertijd na weekgrens');
+
 $contact = rc045ContactStandaard();
 verwacht(count(rc045OpeningstijdenSchema($contact)) === 2, 'Normale weekenduren');
 $contact['openingstijden']['zaterdag']['status'] = 'onderhoud';
