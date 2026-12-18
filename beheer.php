@@ -799,7 +799,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ingelogd) {
         // Alle drie de dagen komen uit een keuzemenu, dus altijd HH:MM. Dat
         // "woensdag alleen bij voldoende animo doorgaat" is geen vrije tekst
         // meer maar een stand, zodat het ook in het Engels en Duits klopt.
-        $tijdOpties = contactTijdOpties();
+        $tijdOpties = array_merge(contactTijdOpties(), ['--:--']);
         $statusOpties = contactStatusOpties();
         $vanTot = function($dag) use ($tijdOpties, $statusOpties) {
           $van = $_POST['openingstijden'][$dag]['van'] ?? '';
@@ -811,7 +811,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ingelogd) {
           // Het vervalmoment wordt bij elke opslag opnieuw bepaald. Dat levert
           // steeds dezelfde datum op zolang die dag nog moet komen, en een
           // verlopen sluiting staat op dat moment toch al weer op open.
-          $statusTot = in_array($status, contactVasteStanden(), true) ? '' : contactVervalMoment($dag, $status);
+          $statusTot = in_array($status, contactVasteStanden(), true) || ($van === '--:--' && $tot === '--:--') ? '' : contactVervalMoment($dag, $status);
           return ['van' => $van, 'tot' => $tot, 'status' => $status, 'status_tot' => $statusTot];
         };
         $contactData = [
@@ -828,15 +828,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ingelogd) {
           'updated' => date('c'),
         ];
         $blokkenFout = [];
+        $urenFout = [];
         foreach (['woensdag', 'zaterdag', 'zondag'] as $dag) {
           $afwijking = rc045TijdblokkenUitFormulier($_POST['tijdblokken'][$dag] ?? [], $dag);
           if ($afwijking === false) { $blokkenFout[] = $dag; continue; }
           if ($afwijking !== null) $contactData['openingstijden'][$dag]['tijdblokken'] = $afwijking;
+          $waarden = $contactData['openingstijden'][$dag];
+          $onbekend = $waarden['van'] === '--:--' && $waarden['tot'] === '--:--';
+          if (!$onbekend && rc045ContactTijd($waarden) === '') $urenFout[] = $dag;
+          if ($onbekend && !in_array($waarden['status'], ['bekend_vrijdag','gesloten','onderhoud','weer'], true)) $urenFout[] = $dag;
         }
         $contactData['openingstijden_bijgewerkt'] = contactUrenBijgewerkt(
           contactBeheerLees($contactBestand), $contactData['openingstijden']
         );
-        if ($blokkenFout) {
+        if ($urenFout) {
+          $melding['contact'] = 'Niet opgeslagen. Vul geldige van/tot-tijden in voor ' . implode(', ', $urenFout) . ', of kies een stand waarbij de tijden nog niet bekend of gesloten zijn.';
+          $meldingType['contact'] = 'fout';
+        } elseif ($blokkenFout) {
           $melding['contact'] = 'Niet opgeslagen. Controleer de eenmalige tijdsblokken voor ' . implode(', ', $blokkenFout) . ': vul twee of drie volledige, chronologische, niet-overlappende tijdsblokken in voor de getoonde datum. Het derde blok mag geheel leeg blijven.';
           $meldingType['contact'] = 'fout';
         } elseif (schrijfJson($contactBestand, $contactData)) {
@@ -1839,7 +1847,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ingelogd) {
           // versie gaat dus niet verloren, ook dit herstel is terug te draaien.
           if ($sleutel === 'contact' && is_array($herstelData)) {
             $herstelData['openingstijden_bijgewerkt'] = contactUrenBijgewerkt(
-              contactBeheerLees($contactBestand), contactBeheerLees($backupPad)['openingstijden']
+              contactBeheerLees($contactBestand), contactBeheerLees($backupPad, false)['openingstijden']
             );
           }
           $gelukt = $info['schrijffunctie'] === 'schrijfGebruikers'
@@ -2864,8 +2872,8 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
         <p class="hint">Per dag: kies de reguliere tijden en de stand. Eenmalige tijdsblokken vervangen het normale rooster alleen op de getoonde datum.</p>
         <details class="cms-uitleg">
           <summary>Hoe werken de standen en automatische vervalmomenten?</summary>
-          <p class="hint">Bij gesloten-standen wordt de reguliere tijd doorgestreept; bij leden- en animo-standen blijft de tijd zichtbaar met een toelichting. Bij de vrijdagmelding staat de tijd nog niet vast. De reguliere tijden blijven altijd bewaard.</p>
-          <p class="hint">Gesloten-standen en alleen voor leden vervallen automatisch na de betreffende dag. De vrijdagmelding vervalt op de eerstvolgende vrijdag om 20:00. De vaste animo-standen blijven staan.</p>
+          <p class="hint">Bij gesloten-standen wordt de reguliere tijd doorgestreept; bij leden- en animo-standen blijft de tijd zichtbaar met een toelichting. Bij de vrijdagmelding staat de tijd nog niet vast. Elke zondag om 20:00 worden de tijden voor de nieuwe week automatisch op --:-- gezet, zonder wijziging van de laatste handmatige wijzigingsdatum.</p>
+          <p class="hint">Gesloten-standen en alleen voor leden vervallen automatisch na de betreffende dag. De vrijdagmelding met bekende reguliere tijden vervalt op de eerstvolgende vrijdag om 20:00. Zolang de tijden onbekend zijn, blijven ze onbekend tot een handmatige aanpassing.</p>
         </details>
 
         <?php $tijdOpties = contactTijdOpties(); ?>
@@ -2875,7 +2883,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
             <div class="veld">
               <label for="contact-<?php echo $dag; ?>-van">Van</label>
               <select id="contact-<?php echo $dag; ?>-van" name="openingstijden[<?php echo $dag; ?>][van]">
-                <?php foreach ($tijdOpties as $optie): ?>
+                <?php foreach (array_merge(['--:--'], $tijdOpties) as $optie): ?>
                   <option value="<?php echo $optie; ?>" <?php if (($contactData['openingstijden'][$dag]['van'] ?? '') === $optie) echo 'selected'; ?>><?php echo $optie; ?></option>
                 <?php endforeach; ?>
               </select>
@@ -2883,7 +2891,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
             <div class="veld">
               <label for="contact-<?php echo $dag; ?>-tot">Tot</label>
               <select id="contact-<?php echo $dag; ?>-tot" name="openingstijden[<?php echo $dag; ?>][tot]">
-                <?php foreach ($tijdOpties as $optie): ?>
+                <?php foreach (array_merge(['--:--'], $tijdOpties) as $optie): ?>
                   <option value="<?php echo $optie; ?>" <?php if (($contactData['openingstijden'][$dag]['tot'] ?? '') === $optie) echo 'selected'; ?>><?php echo $optie; ?></option>
                 <?php endforeach; ?>
               </select>

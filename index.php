@@ -13,6 +13,7 @@ $actueel = is_readable($actueelPad) ? json_decode((string) @file_get_contents($a
 $actueelTekst = is_string($actueel['text'] ?? null) ? trim($actueel['text']) : '';
 $uren = $contact['openingstijden'];
 $urenBijgewerkt = $contact['openingstijden_bijgewerkt'] ?? '';
+$weekendOnbekend = rc045ContactStand($uren['zaterdag']) === 'bekend_vrijdag' || rc045ContactStand($uren['zondag']) === 'bekend_vrijdag';
 require_once __DIR__ . '/paneel-hulp.php';
 $tarief = rekentabelLees();
 $tariefJaar = (int) $tarief['jaar'];
@@ -130,7 +131,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
         <div class="info-hours-note" id="info-hours-note" data-hours-updated<?= $urenBijgewerkt === '' ? ' hidden' : '' ?>>
           <span data-i18n="hours.updated"><?= rc045I18nText('hours.updated', 'laatst bijgewerkt', '') ?></span> <span data-hours-updated-value><?= htmlspecialchars($urenBijgewerkt) ?></span>
         </div>
-        <div class="info-closed-note is-animo info-weekend-unknown" id="info-weekend-unknown" role="status"></div>
+        <div class="info-closed-note is-animo info-weekend-unknown<?= $weekendOnbekend ? ' is-visible' : '' ?>" id="info-weekend-unknown" role="status"><?= $weekendOnbekend ? rc045I18nText('hours.unknown', 'Vrijdag voor 20.00 uur maken we de actuele openingstijden voor het weekend bekend.') : '' ?></div>
       </div>
       <svg class="info-action-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
     </a>
@@ -468,7 +469,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
             <div data-baanstatus class="status-animo"></div>
           </div>
           <p class="hours-intro-note" data-hours-updated<?= $urenBijgewerkt === '' ? ' hidden' : '' ?>><span data-i18n="hours.updated"><?= rc045I18nText('hours.updated', 'laatst bijgewerkt', '') ?></span> <span data-hours-updated-value><?= htmlspecialchars($urenBijgewerkt) ?></span></p>
-          <div class="hours-weekend-note" id="hours-weekend-unknown" role="status"></div>
+          <div class="hours-weekend-note<?= $weekendOnbekend ? ' is-visible' : '' ?>" id="hours-weekend-unknown" role="status"><?= $weekendOnbekend ? rc045I18nText('hours.unknown', 'Vrijdag voor 20.00 uur maken we de actuele openingstijden voor het weekend bekend.') : '' ?></div>
           <div class="actueel-hours" id="actueel-hours"<?= $actueelTekst !== '' ? ' style="display:block;"' : '' ?>>
             <strong id="hp-update-label" data-i18n="update.label"><?= rc045I18nText('update.label', '📣 Actueel:', 'hp-update-label') ?></strong> <span class="actueel-hours-text" id="actueel-hours-text"><?= rc045I18nEscape($actueelTekst) ?></span>
           </div>

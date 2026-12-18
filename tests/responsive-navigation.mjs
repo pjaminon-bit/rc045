@@ -410,7 +410,7 @@ if (!diagnostic) {
     const originalFetch=window.fetch.bind(window);
     window.fetch=(input,options)=>{
       const url=new URL(typeof input==='string'?input:input.url||String(input),location.href);
-      if(url.origin===location.origin&&url.pathname==='/data/contact.json')return Promise.resolve(new Response(JSON.stringify({openingstijden:{
+      if(url.origin===location.origin&&url.pathname==='/data/contact.json')return Promise.resolve(new Response(JSON.stringify({openingstijden_bijgewerkt:'07-12-2026 09:00',openingstijden:{
         woensdag:{van:'19:00',tot:'22:00',status:'animo'},
         zaterdag:{van:'10:00',tot:'15:00',status:'open'},
         zondag:{van:'10:00',tot:'15:00',status:'open',tijdblokken:{datum:'2026-12-13',blokken:[
@@ -465,8 +465,14 @@ if (!diagnostic) {
       }
     }
   }
+  await evaluate("window.rc045TestClock='2026-12-13T18:59:00Z';document.dispatchEvent(new Event('visibilitychange'));");
+  assert.equal(await evaluate("document.querySelectorAll('#hours-sun-time .hours-block').length"),2,'Blokken tot zondag 20 uur');
+  await evaluate("window.rc045TestClock='2026-12-13T19:00:00Z';document.dispatchEvent(new Event('visibilitychange'));");
+  assert.deepEqual(await evaluate("[...document.querySelectorAll('#hours-wed-time,#hours-sat-time,#hours-sun-time,#info-sat-value .info-time,#info-sun-value .info-time')].map(e=>e.textContent)"),Array(5).fill('--:--'),'Zondag 20 uur alle tijden onbekend');
+  assert.deepEqual(await evaluate("[...document.querySelectorAll('[data-hours-updated-value]')].map(e=>e.textContent)"),Array(2).fill('07-12-2026 09:00'),'Handmatige wijzigingstijd behouden');
+  assert.equal(await evaluate("document.querySelectorAll('#hours-weekend-unknown.is-visible,#info-weekend-unknown.is-visible').length"),2,'Vrijdagmelding zichtbaar');
   await evaluate("window.rc045TestClock='2026-12-14T00:00:00Z';document.dispatchEvent(new Event('visibilitychange'));");
-  assert.equal(await evaluate("document.querySelector('#hours-sun-time').textContent"),'10:00 – 15:00','Normale tijden na middernacht');
+  assert.equal(await evaluate("document.querySelector('#hours-sun-time').textContent"),'--:--','Geen herleving oude tijden na middernacht');
   assert.equal(await evaluate("document.querySelectorAll('#info-sun-value .hours-block').length"),0,'Normale infobalk na middernacht');
   assert.equal(await evaluate("document.querySelectorAll('.hours-block-date').length"),0,'Datum verdwijnt na afloop');
 }

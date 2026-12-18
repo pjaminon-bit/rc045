@@ -181,6 +181,28 @@
       return uur * 60 + minuut;
     }
 
+    // Identieke lokale weekgrens als rc045Weekrooster in site-contact.php.
+    // Herbereken ook op een pagina die zondagavond al geopend is.
+    function weekrooster(contact, nu = new Date()) {
+      if (!contact) return {};
+      const uren = contact.openingstijden || {};
+      const match = /^(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2})$/.exec(contact.openingstijden_bijgewerkt || '');
+      if (!match) return uren;
+      const [, dag, maand, jaar, uur, minuut] = match;
+      // UTC is hier uitsluitend een kalenderrekenmachine voor lokale klokvelden.
+      const bijgewerkt = Date.UTC(+jaar, +maand - 1, +dag, +uur, +minuut);
+      const controle = new Date(bijgewerkt);
+      if (controle.getUTCDate() !== +dag || controle.getUTCMonth() !== +maand - 1 || controle.getUTCHours() !== +uur || controle.getUTCMinutes() !== +minuut) return uren;
+      const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/Amsterdam', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).formatToParts(nu).map(x=>[x.type,x.value]));
+      const lokaal = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
+      const reset = new Date(Date.UTC(+p.year, +p.month - 1, +p.day, 20));
+      reset.setUTCDate(reset.getUTCDate() - reset.getUTCDay());
+      if (reset.getTime() > lokaal) reset.setUTCDate(reset.getUTCDate() - 7);
+      const eenmalig = lokaal >= Date.UTC(2026, 11, 18, 13, 15) && bijgewerkt <= Date.UTC(2026, 11, 14, 9, 2);
+      if (!eenmalig && bijgewerkt >= reset.getTime()) return uren;
+      return Object.fromEntries(['woensdag','zaterdag','zondag'].map(d=>[d,{van:'--:--',tot:'--:--',status:'bekend_vrijdag',status_tot:''}]));
+    }
+
     function tijdelijkeBlokken(tijden, dag, nu = new Date()) {
       const afwijking = tijden && tijden.tijdblokken;
       if (!afwijking || !Array.isArray(afwijking.blokken) || afwijking.blokken.length < 2 || afwijking.blokken.length > 3) return [];
@@ -234,7 +256,7 @@
       const klok = Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Amsterdam',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(p=>[p.type,p.value]));
       const day = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(klok.weekday);
       const minuut = Number(klok.hour) * 60 + Number(klok.minute);
-      const oh = (contactData && contactData.openingstijden) || {};
+      const oh = weekrooster(contactData);
       const dagen = [
         { dag: 3, rij: 'hours-wed-row', tijden: oh.woensdag, terugval: 'animo' },
         { dag: 6, rij: 'hours-sat-row', tijden: oh.zaterdag, terugval: 'open' },
@@ -556,6 +578,7 @@
     var contactData = null;
     function vanTotTekst(vanTot) {
       if (!vanTot || !vanTot.van || !vanTot.tot) return '';
+      if (vanTot.van === '--:--' && vanTot.tot === '--:--') return '--:--';
       return vanTot.van + ' – ' + vanTot.tot;
     }
     // De dagstand komt uit beheer.php: 'open', 'leden', 'gesloten', 'onderhoud'
@@ -719,7 +742,7 @@
     // Structured data komt server-side uit dezelfde contactconfiguratie.
     function renderContact() {
       if (!contactData) return;
-      var oh = contactData.openingstijden || {};
+      var oh = weekrooster(contactData);
       var t = i18n[currentLang];
       var bijgewerkt = contactData.openingstijden_bijgewerkt || '';
       document.querySelectorAll('[data-hours-updated]').forEach(function(note) {
@@ -759,7 +782,7 @@
       toonTijdblokken(document.querySelector('#info-sat-value .info-time'), zaterdagBlokken, t, oh.zaterdag?.tijdblokken?.datum);
       toonTijdblokken(document.querySelector('#info-sun-value .info-time'), zondagBlokken, t, oh.zondag?.tijdblokken?.datum);
 
-      zetHoursRij('hours-wed-row', 'hours-wed-closed', 'wed', woensdagTekst ? woensdagStatus : 'open', t);
+      zetHoursRij('hours-wed-row', 'hours-wed-closed', 'wed', woensdagTekst ? woensdagStatus : 'open', t, weekendOnbekend);
       zetHoursRij('hours-sat-row', 'hours-sat-closed', 'sat', zaterdagStatus, t, weekendOnbekend);
       zetHoursRij('hours-sun-row', 'hours-sun-closed', 'sun', zondagStatus, t, weekendOnbekend);
       // Iedere locatie toont de melding één keer, ook na een taalwissel.

@@ -39,8 +39,8 @@ function contactVasteStanden() {
 
 // Vergelijk dezelfde effectieve tijden die het formulier toont, ook bij oude
 // contactbestanden en tijdelijke standen die inmiddels zijn verlopen.
-function contactBeheerLees($pad) {
-  $contact = rc045ContactLees($pad);
+function contactBeheerLees($pad, $weekreset = true) {
+  $contact = rc045ContactLees($pad, $weekreset);
   $standaard = rc045ContactStandaard()['openingstijden'];
   $statusOpties = contactStatusOpties();
   foreach ($contact['openingstijden'] as $dag => $waarden) {
