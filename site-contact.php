@@ -19,19 +19,49 @@ function rc045ContactStandaard() {
   ];
 }
 
+// Een ontbrekende of onbruikbare dag mag nooit standaardtijden publiceren.
+function rc045OnbekendeDaguren() {
+  return ['van'=>'--:--', 'tot'=>'--:--', 'status'=>'bekend_vrijdag', 'status_tot'=>''];
+}
+
+function rc045OnbekendRooster($contact) {
+  foreach (rc045ContactStandaard()['openingstijden'] as $dag => $_) {
+    $contact['openingstijden'][$dag] = rc045OnbekendeDaguren();
+  }
+  return $contact;
+}
+
+function rc045VeiligeDaguren($invoer, $standaard) {
+  if (!is_array($invoer)) return rc045OnbekendeDaguren();
+  $status = array_key_exists('status', $invoer) ? $invoer['status'] : $standaard['status'];
+  $statusTot = array_key_exists('status_tot', $invoer) ? $invoer['status_tot'] : '';
+  if (!in_array($status, ['open','animo','animo_leden','leden','bekend_vrijdag','gesloten','onderhoud','weer'], true) || !is_string($statusTot)) return rc045OnbekendeDaguren();
+  $van = $invoer['van'] ?? '';
+  $tot = $invoer['tot'] ?? '';
+  $onbekend = $van === '--:--' && $tot === '--:--';
+  if ($onbekend) {
+    if (!in_array($status, ['bekend_vrijdag','gesloten','onderhoud','weer'], true)) return rc045OnbekendeDaguren();
+  } elseif (rc045ContactTijd($invoer) === '' || $van >= $tot) {
+    return rc045OnbekendeDaguren();
+  }
+  return array_replace($standaard, $invoer, ['status'=>$status, 'status_tot'=>$onbekend ? '' : $statusTot]);
+}
+
 function rc045ContactLees($pad = null, $weekreset = true) {
   $standaard = rc045ContactStandaard();
   $pad = $pad ?? (__DIR__ . '/data/contact.json');
-  if (!is_file($pad)) return $standaard;
-  $inhoud = @file_get_contents($pad);
+  $inhoud = is_file($pad) ? @file_get_contents($pad) : false;
   $data = is_string($inhoud) ? json_decode($inhoud, true) : null;
-  if (!is_array($data)) return $standaard;
+  if (!is_array($data)) $data = [];
   $resultaat = array_replace($standaard, $data);
-  $resultaat['openingstijden'] = $standaard['openingstijden'];
+  $resultaat['openingstijden'] = [];
+  $invoerRooster = is_array($data['openingstijden'] ?? null) ? $data['openingstijden'] : [];
   foreach ($standaard['openingstijden'] as $dag => $waarden) {
-    $invoer = $data['openingstijden'][$dag] ?? null;
-    if (!is_array($invoer)) continue;
-    $resultaat['openingstijden'][$dag] = array_replace($waarden, $invoer);
+    $resultaat['openingstijden'][$dag] = rc045VeiligeDaguren($invoerRooster[$dag] ?? null, $waarden);
+  }
+  if (isset($resultaat['openingstijden_bijgewerkt']) && !is_string($resultaat['openingstijden_bijgewerkt'])) {
+    $resultaat['openingstijden_bijgewerkt'] = '';
+    $resultaat = rc045OnbekendRooster($resultaat);
   }
   return $weekreset ? rc045Weekrooster($resultaat) : $resultaat;
 }
@@ -51,10 +81,7 @@ function rc045Weekrooster($contact, $nu = null) {
   $eenmalig = $nu >= new DateTimeImmutable('2026-12-18 13:15', $tz)
     && $bijgewerkt <= new DateTimeImmutable('2026-12-14 09:02', $tz);
   if (!$eenmalig && $bijgewerkt >= $reset) return $contact;
-  foreach ($contact['openingstijden'] as $dag => $waarden) {
-    $contact['openingstijden'][$dag] = ['van'=>'--:--', 'tot'=>'--:--', 'status'=>'bekend_vrijdag', 'status_tot'=>''];
-  }
-  return $contact;
+  return rc045OnbekendRooster($contact);
 }
 
 function rc045ContactStand($dag, $terugval = 'open', $nu = null) {
