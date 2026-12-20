@@ -653,7 +653,8 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 <?php require __DIR__ . '/site-footer.php'; ?>
 
 <script src="site-i18n.js?v=<?= rc045CssVersion('site-i18n.js') ?>"></script>
-<script>window.rc045HomepageI18n = <?= rc045I18nJson() ?>; window.rc045HomeContent = <?= rc045ContentJson($homeContent) ?>;</script>
+<script type="application/json" id="rc045-i18n-data"><?= rc045I18nJson() ?></script>
+<script type="application/json" id="rc045-home-content"><?= rc045ContentJson($homeContent) ?></script>
 <script src="homepage.js?v=<?= rc045CssVersion('homepage.js') ?>"></script>
 
 
