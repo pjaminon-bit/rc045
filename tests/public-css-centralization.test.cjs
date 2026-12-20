@@ -58,7 +58,7 @@ test('functionele toestandsstijlen zijn behouden',()=>{
   const homepage=read('page-styles/index.css');
   assert.doesNotMatch(homepage,/\.reveal\b|@keyframes (?:cardDrop|navActivate)/);
   assert.doesNotMatch(read('homepage.js'),/revealObserver|agendaObserver/);
-  for(const name of ['homepage.js','aanmelden.php','baanreglement.php','fotoboek.php','media.php','ontstaan.php','baanreglement-page.js','media-page.js','ontstaan-page.js','landing-page.js','content-detail-page.js'])assert.doesNotMatch(read(name),/heroBg\.style\.transform/,name+' parallax');
+  for(const name of ['homepage.js','aanmelden.php','baanreglement.php','fotoboek.php','media.php','ontstaan.php','baanreglement-page.js','media-page.js','ontstaan-page.js','landing-page.js','content-detail-page.js','aanmelden-page.js','bedankt-page.js','fotoboek-page.js','fotoboek-lightbox.js','fotoboek-legacy.js'])assert.doesNotMatch(read(name),/heroBg\.style\.transform/,name+' parallax');
   assert.match(read('styles.css'),/@keyframes navJoinGlow/);
   assert.match(homepage,/\.carousel-slide-bg/);
   assert.match(homepage,/\.contact-grid/);
@@ -111,7 +111,10 @@ test('publieke pagina’s laden uitvoerbare code extern en houden PHP-data als J
     ['ontstaan','ontstaan-page.js',['rc045-i18n-data']],
     ['media','media-page.js',['rc045-i18n-data','rc045-media-views']],
     ['site-landing','landing-page.js',['rc045-i18n-data','rc045-guest-notes']],
-    ['site-content-detail','content-detail-page.js',['rc045-i18n-data','rc045-content-views']]
+    ['site-content-detail','content-detail-page.js',['rc045-i18n-data','rc045-content-views']],
+    ['aanmelden','aanmelden-page.js',['rc045-i18n-data','rc045-registration-tariffs','rc045-registration-faq']],
+    ['bedankt','bedankt-page.js',['rc045-i18n-data','rc045-payment-year','rc045-payment-years']],
+    ['fotoboek','fotoboek-page.js',['rc045-i18n-data','rc045-album-views','rc045-album-missing']]
   ];
   for(const [page,script,ids] of templates){
     const html=read(page+'.php');
@@ -129,4 +132,14 @@ test('publieke pagina’s laden uitvoerbare code extern en houden PHP-data als J
     }
     assert.doesNotMatch(source,/<\?php|<\?=/,page+': PHP in JavaScript');
   }
+});
+
+
+test('fotoboek behoudt vroege albumredirect en lokale PhotoSwipe-module',()=>{
+  const html=read('fotoboek.php');
+  assert.ok(html.includes('src="fotoboek-legacy.js?v='));
+  assert.ok(html.indexOf('src="fotoboek-legacy.js?v=')<html.indexOf('</head>'));
+  assert.ok(html.includes('<script type="module" src="fotoboek-lightbox.js?v='));
+  assert.match(read('fotoboek-legacy.js'),/window\.location\.replace\(target\.href\)/);
+  assert.ok(read('fotoboek-lightbox.js').includes('./vendor/photoswipe/photoswipe-lightbox.esm.min.js'));
 });

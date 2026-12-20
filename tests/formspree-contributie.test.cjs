@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const { execFileSync } = require('node:child_process');
 
 const root = path.join(__dirname, '..');
-const source = fs.readFileSync(path.join(root, 'aanmelden.php'), 'utf8');
+const source = fs.readFileSync(path.join(root, 'aanmelden-page.js'), 'utf8');
 const start = source.indexOf('  function bedragTekst(');
 // The payment serializer is followed by the date parsing helpers, not an overlay.
 const end = source.indexOf('  function geboortedatumNaarIso(', start);

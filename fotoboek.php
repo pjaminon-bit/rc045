@@ -23,26 +23,7 @@ $albumView = $albumViews[rc045Taal()];
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script>
-// Oude albumlinks onafhankelijk van CSS, externe scripts en PhotoSwipe omzetten.
-// De server bepaalt de taal; bij een latere taalwissel staat die op <html>.
-(function () {
-  function legacyAlbumLink() {
-    const match = /^#album=(.+)$/.exec(window.location.hash);
-    if (!match) return;
-    let slug;
-    try { slug = decodeURIComponent(match[1]); }
-    catch (_) { return; }
-    const target = new URL('fotoboek.html', window.location.href);
-    target.searchParams.set('album', slug);
-    const lang = document.documentElement.lang;
-    if (lang === 'en' || lang === 'de') target.searchParams.set('lang', lang);
-    window.location.replace(target.href);
-  }
-  window.addEventListener('hashchange', legacyAlbumLink);
-  legacyAlbumLink();
-})();
-</script>
+<script src="fotoboek-legacy.js?v=<?= rc045CssVersion('fotoboek-legacy.js') ?>"></script>
 <?php rc045SeoHead('fotoboek', !$albumMissing); ?>
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
@@ -95,84 +76,10 @@ $albumView = $albumViews[rc045Taal()];
 </main>
 <?php require __DIR__ . '/site-footer.php'; ?>
 <script src="site-i18n.js?v=<?= rc045CssVersion('site-i18n.js') ?>"></script>
-  <script>
-const i18n = <?= rc045I18nJson() ?>;
-const albumViews = <?= rc045ContentJson($albumViews) ?>;
-const albumMissing = <?= $albumMissing ? 'true' : 'false' ?>;
-
-let currentLang = getInitialLang();
-function setLang(lang) {
-  currentLang = lang;
-  const t = i18n[lang];
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const key = el.getAttribute('data-i18n');
-    if (t[key]) el.textContent = t[key];
-  });
-  rc045UpdateLanguageMenu(lang);
-  document.documentElement.lang = lang;
-  try { localStorage.setItem('rc045_lang', lang); } catch (_) { /* opslag geblokkeerd */ }
-  const currentUrl = new URL(window.location.href);
-  if (lang === 'nl') currentUrl.searchParams.delete('lang');
-  else currentUrl.searchParams.set('lang', lang);
-  history.replaceState(null, '', currentUrl.pathname + currentUrl.search + currentUrl.hash);
-  updateInternalLinks(lang);
-  renderFotoboekView();
-  renderSponsorCta();
-    renderNavFooterTeksten();
-  renderFotoboekTekst();
-}
-// ===== ONDERTITEL (data/fotoboek-pagina.json, bewerkbaar via beheer.php) =====
-var fotoboekTekstData = null;
-function renderFotoboekTekst() {
-  if (!fotoboekTekstData) return;
-  var bron = fotoboekTekstData.hero_sub;
-  if (!bron) return;
-  var tekst = (bron[currentLang] && String(bron[currentLang]).trim()) ? bron[currentLang] : (bron.nl || '');
-  if (!tekst) return;
-  var el = document.getElementById('ft-hero-sub');
-  if (el) el.textContent = tekst;
-}
-fetch('data/fotoboek-pagina.json', { cache: 'no-store' })
-  .then(function (r) { return r.ok ? r.json() : null; })
-  .then(function (d) {
-    if (!d) return;
-    fotoboekTekstData = d;
-    renderFotoboekTekst();
-  })
-  .catch(function () {});
-document.getElementById('footer-year').textContent = new Date().getFullYear();
-if (currentLang !== 'nl') setLang(currentLang);
-else updateInternalLinks('nl');
-
-function renderFotoboekView() {
-  const view = albumViews[currentLang];
-  if (!view) return;
-  if (Object.hasOwn(view, 'photos')) {
-    document.getElementById('album-hero-title').textContent = view.title;
-    const desc = document.getElementById('album-detail-beschrijving');
-    desc.textContent = view.desc;
-    desc.hidden = !view.desc;
-    document.getElementById('photo-grid').innerHTML = view.photos;
-  } else {
-    const grid = document.getElementById('album-grid');
-    grid.innerHTML = view.grid;
-    if (albumMissing) {
-      const message = document.createElement('p');
-      message.className = 'album-empty';
-      message.textContent = i18n[currentLang]['content.missing'];
-      grid.prepend(message);
-    }
-  }
-}
-</script>
-<script type="module">
-  import PhotoSwipeLightbox from './vendor/photoswipe/photoswipe-lightbox.esm.min.js';
-  var lightbox = new PhotoSwipeLightbox({
-    gallery: '#photo-grid',
-    children: 'a',
-    pswpModule: function() { return import('./vendor/photoswipe/photoswipe.esm.min.js'); }
-  });
-  lightbox.init();
-</script>
+  <script type="application/json" id="rc045-i18n-data"><?= rc045I18nJson() ?></script>
+<script type="application/json" id="rc045-album-views"><?= rc045ContentJson($albumViews) ?></script>
+<script type="application/json" id="rc045-album-missing"><?= $albumMissing ? 'true' : 'false' ?></script>
+<script src="fotoboek-page.js?v=<?= rc045CssVersion('fotoboek-page.js') ?>"></script>
+<script type="module" src="fotoboek-lightbox.js?v=<?= rc045CssVersion('fotoboek-lightbox.js') ?>"></script>
 </body>
 </html>
