@@ -102,3 +102,31 @@ test('landingspagina’s delen één geversioneerde pagina-CSS',()=>{
   assert.ok(css.length>500);
   assert.doesNotMatch(css,/<\?php|<\/style>/i);
 });
+
+
+test('publieke pagina’s laden uitvoerbare code extern en houden PHP-data als JSON',()=>{
+  const templates=[
+    ['index','homepage.js',['rc045-i18n-data','rc045-home-content']],
+    ['baanreglement','baanreglement-page.js',['rc045-i18n-data']],
+    ['ontstaan','ontstaan-page.js',['rc045-i18n-data']],
+    ['media','media-page.js',['rc045-i18n-data','rc045-media-views']],
+    ['site-landing','landing-page.js',['rc045-i18n-data','rc045-guest-notes']],
+    ['site-content-detail','content-detail-page.js',['rc045-i18n-data','rc045-content-views']]
+  ];
+  for(const [page,script,ids] of templates){
+    const html=read(page+'.php');
+    const blocks=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+    for(const [,attrs] of blocks){
+      assert.ok(/\bsrc=/.test(attrs)||/\btype="application\/(?:ld\+)?json"/.test(attrs),page+': uitvoerbaar inline script');
+    }
+    const source=read(script);
+    assert.ok(html.includes('src="'+script+'?v='),page+': extern script ontbreekt');
+    for(const id of ids){
+      const marker='<script type="application/json" id="'+id+'">';
+      assert.equal(html.split(marker).length-1,1,page+': data-eiland '+id);
+      assert.ok(html.indexOf(marker)<html.indexOf('src="'+script+'?v='),page+': data moet eerst beschikbaar zijn');
+      assert.ok(source.includes("JSON.parse(document.getElementById('"+id+"').textContent)"),page+': data niet gelezen uit JSON');
+    }
+    assert.doesNotMatch(source,/<\?php|<\?=/,page+': PHP in JavaScript');
+  }
+});
