@@ -7,6 +7,9 @@
 (function () {
   'use strict';
 
+  window.rc045HomepageI18n = JSON.parse(document.getElementById('rc045-i18n-data').textContent);
+  window.rc045HomeContent = JSON.parse(document.getElementById('rc045-home-content').textContent);
+
   function initHomepage() {
     const i18n = window.rc045HomepageI18n;
 
