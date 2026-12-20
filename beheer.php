@@ -2503,7 +2503,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
           <h1>Nieuws / updates</h1>
           <p class="sub">Het nieuwsblok op de homepage. Laat een Nederlandse titel leeg om die kaart te verbergen. Zonder items blijft het blok op de homepage verborgen.</p>
         </div>
-        <button type="button" class="knop-toevoegen" onclick="itemBlokToevoegen('nieuws-lijst', 'Item')">+ Nieuwsitem toevoegen</button>
+        <button type="button" class="knop-toevoegen" data-item-lijst="nieuws-lijst" data-item-label="Item">+ Nieuwsitem toevoegen</button>
       </div>
 
       <?php if (isset($melding['nieuws'])): ?>
@@ -2601,7 +2601,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
           <h1>Agenda homepage</h1>
           <p class="sub">De evenementenkaarten op de homepage, inclusief de bestaande kaarten. Laat de Nederlandse titel leeg om die kaart te verbergen.</p>
         </div>
-        <button type="button" class="knop-toevoegen" onclick="itemBlokToevoegen('agenda-lijst', 'Kaart')">+ Agenda-item toevoegen</button>
+        <button type="button" class="knop-toevoegen" data-item-lijst="agenda-lijst" data-item-label="Kaart">+ Agenda-item toevoegen</button>
       </div>
 
       <?php if (isset($melding['agenda'])): ?>
@@ -2660,7 +2660,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
             </div>
             <div class="veld">
               <label class="fotoboek-check" style="font-weight:700;">
-                <input type="checkbox" name="agenda[<?php echo $i; ?>][past]" value="1" onchange="agendaAfgelopenBijwerken(this)" <?php if (!empty($ev['past'])) echo 'checked'; ?>>
+                <input type="checkbox" name="agenda[<?php echo $i; ?>][past]" value="1" data-agenda-afgelopen <?php if (!empty($ev['past'])) echo 'checked'; ?>>
                 Evenement is afgelopen
               </label>
               <p class="hint">Vinkje aan: de kaart wordt op de website gedimd getoond met een "afgelopen"-label, automatisch in alle talen.</p>
@@ -2718,7 +2718,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
           <h1>Veelgestelde vragen</h1>
           <p class="sub">De volledige vragenlijst op de aanmeldpagina, inclusief de bestaande vragen. Laat een vraag leeg om die niet te tonen.</p>
         </div>
-        <button type="button" class="knop-toevoegen" onclick="itemBlokToevoegen('faq-lijst', 'Vraag')">+ Vraag toevoegen</button>
+        <button type="button" class="knop-toevoegen" data-item-lijst="faq-lijst" data-item-label="Vraag">+ Vraag toevoegen</button>
       </div>
 
       <?php if (isset($melding['faq'])): ?>
@@ -2790,7 +2790,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
           <h1>Sponsors</h1>
           <p class="sub">De sponsorlogo's onderaan elke pagina. Laat een naam leeg om die sponsor te verbergen.</p>
         </div>
-        <button type="button" class="knop-toevoegen" onclick="itemBlokToevoegen('sponsors-lijst', 'Sponsor')">+ Sponsor toevoegen</button>
+        <button type="button" class="knop-toevoegen" data-item-lijst="sponsors-lijst" data-item-label="Sponsor">+ Sponsor toevoegen</button>
       </div>
 
       <?php if (isset($melding['sponsors'])): ?>
@@ -3045,7 +3045,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
     <div class="kaart">
       <div class="kaart-header">
         <h1>Media-items</h1>
-        <button type="button" class="knop-toevoegen" onclick="itemBlokToevoegen('media-lijst', 'Item')">+ Media-item toevoegen</button>
+        <button type="button" class="knop-toevoegen" data-item-lijst="media-lijst" data-item-label="Item">+ Media-item toevoegen</button>
       </div>
 
       <form method="post" action="beheer.php#media">
@@ -3272,8 +3272,8 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
               <?php foreach ($album['photos'] as $i => $foto): $isVideo = ($foto['type'] ?? 'photo') === 'video'; ?>
                 <div class="fotoboek-foto-blok">
                   <div class="fotoboek-foto-volgorde">
-                    <button type="button" onclick="fotoboekVerplaats(this, -1)" title="Naar voren" aria-label="Foto naar voren verplaatsen">▲</button>
-                    <button type="button" onclick="fotoboekVerplaats(this, 1)" title="Naar achteren" aria-label="Foto naar achteren verplaatsen">▼</button>
+                    <button type="button" data-foto-richting="-1" title="Naar voren" aria-label="Foto naar voren verplaatsen">▲</button>
+                    <button type="button" data-foto-richting="1" title="Naar achteren" aria-label="Foto naar achteren verplaatsen">▼</button>
                   </div>
                   <?php if ($isVideo): ?>
                     <?php if (!empty($foto['poster'])): ?>
@@ -3340,7 +3340,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
 
           <div class="fotoboek-verwijder-blok">
             <label class="fotoboek-check">
-              <input type="checkbox" name="album_verwijderen" value="1" onchange="if(this.checked && !confirm('Album &quot;<?php echo htmlspecialchars($album['title']['nl'] ?? $slug, ENT_QUOTES); ?>&quot; en alle foto\'s hierin definitief verwijderen?')) this.checked=false;">
+              <input type="checkbox" name="album_verwijderen" value="1" data-confirm-check="Album &quot;<?php echo htmlspecialchars($album['title']['nl'] ?? $slug, ENT_QUOTES); ?>&quot; en alle foto's hierin definitief verwijderen?">
               Dit album inclusief alle foto's verwijderen (kan niet ongedaan gemaakt worden)
             </label>
           </div>
@@ -3383,7 +3383,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
                   <span class="gebruiker-sinds">sinds <?php echo htmlspecialchars(date('d-m-Y', strtotime($g['aangemaakt']))); ?></span>
                 <?php endif; ?>
               </div>
-              <form method="post" action="beheer.php#gebruikers" onsubmit="return confirm('Gebruiker &quot;<?php echo htmlspecialchars($g['gebruikersnaam'] ?? '', ENT_QUOTES); ?>&quot; verwijderen?');">
+              <form method="post" action="beheer.php#gebruikers" data-confirm="Gebruiker &quot;<?php echo htmlspecialchars($g['gebruikersnaam'] ?? '', ENT_QUOTES); ?>&quot; verwijderen?">
                 <input type="hidden" name="formulier" value="gebruiker_verwijderen">
                 <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($csrfToken); ?>">
                 <input type="hidden" name="gebruikersnaam" value="<?php echo htmlspecialchars($g['gebruikersnaam'] ?? ''); ?>">
@@ -3523,7 +3523,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
         <?php if (count($getoondeBackups) === 0): ?>
           <p class="hint">Nog geen back-up van dit bestand.</p>
         <?php else: ?>
-          <form method="post" action="beheer.php#backups" class="backup-herstel-form" onsubmit="return confirm('<?php echo htmlspecialchars($info['label'], ENT_QUOTES); ?> terugzetten naar de geselecteerde versie? De huidige versie wordt eerst zelf ook als back-up bewaard.');">
+          <form method="post" action="beheer.php#backups" class="backup-herstel-form" data-confirm="<?php echo htmlspecialchars($info['label'], ENT_QUOTES); ?> terugzetten naar de geselecteerde versie? De huidige versie wordt eerst zelf ook als back-up bewaard.">
             <input type="hidden" name="formulier" value="backup_herstellen">
             <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($csrfToken); ?>">
             <input type="hidden" name="sleutel" value="<?php echo htmlspecialchars($sleutel); ?>">
@@ -3738,7 +3738,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
                         <button type="submit">Opslaan</button>
                       </div>
                     </form>
-                    <form method="post" action="beheer.php#changelog" onsubmit="return confirm('Deze regel definitief verwijderen?');" style="margin-top:8px;">
+                    <form method="post" action="beheer.php#changelog" data-confirm="Deze regel definitief verwijderen?" style="margin-top:8px;">
                       <input type="hidden" name="formulier" value="changelog_verwijderen">
                       <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($csrfToken); ?>">
                       <input type="hidden" name="id" value="<?php echo htmlspecialchars($clId); ?>">
@@ -3770,10 +3770,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
   </div>
 
   <?php if ($ingelogd): ?>
-  <script>
-    // Alleen deze pagina: staat video-upload in het fotoboek aan?
-    var FOTOBOEK_VIDEO_AAN = <?php echo $fotoboekVideoAan ? 'true' : 'false'; ?>;
-  </script>
+  <script type="application/json" id="rc045-fotoboek-video"><?php echo $fotoboekVideoAan ? 'true' : 'false'; ?></script>
   <script src="paneel.js?v=<?php echo @filemtime(__DIR__ . '/paneel.js'); ?>"></script>
   <?php endif; ?>
 </body>
