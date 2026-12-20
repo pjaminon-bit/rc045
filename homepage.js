@@ -200,12 +200,12 @@
       }));
       if (contact?.openingstijden_bijgewerkt != null && typeof contact.openingstijden_bijgewerkt !== 'string') return terugval();
       const match = /^(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2})$/.exec(contact?.openingstijden_bijgewerkt || '');
-      if (!match) return uren;
+      if (!match) return contact?.openingstijden_bijgewerkt ? terugval() : uren;
       const [, dag, maand, jaar, uur, minuut] = match;
       // UTC is hier uitsluitend een kalenderrekenmachine voor lokale klokvelden.
       const bijgewerkt = Date.UTC(+jaar, +maand - 1, +dag, +uur, +minuut);
       const controle = new Date(bijgewerkt);
-      if (controle.getUTCDate() !== +dag || controle.getUTCMonth() !== +maand - 1 || controle.getUTCHours() !== +uur || controle.getUTCMinutes() !== +minuut) return uren;
+      if (controle.getUTCFullYear() !== +jaar || controle.getUTCDate() !== +dag || controle.getUTCMonth() !== +maand - 1 || controle.getUTCHours() !== +uur || controle.getUTCMinutes() !== +minuut) return terugval();
       const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/Amsterdam', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).formatToParts(nu).map(x=>[x.type,x.value]));
       const lokaal = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
       const reset = new Date(Date.UTC(+p.year, +p.month - 1, +p.day, 20));
