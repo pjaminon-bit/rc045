@@ -95,35 +95,8 @@ if ($item && $isNews && $date !== '') {
 </main>
 <?php require __DIR__ . '/site-footer.php'; ?>
 <script src="site-i18n.js?v=<?= rc045CssVersion('site-i18n.js') ?>"></script>
-<script>
-const i18n = <?= rc045I18nJson() ?>;
-const contentViews = <?= rc045ContentJson($views) ?>;
-let currentLang = getInitialLang();
-function setLang(lang) {
-  if (!contentViews[lang]) return;
-  currentLang = lang;
-  const t = i18n[lang], view = contentViews[lang];
-  document.querySelectorAll('[data-i18n]').forEach(el => { if (t[el.dataset.i18n]) el.textContent = t[el.dataset.i18n]; });
-  for (const [id,key] of Object.entries({'content-title':'title','content-description':'desc','content-date':'date','content-tag':'tag','content-past':'past','content-external':'external'})) {
-    const el = document.getElementById(id); if (el) el.textContent = view[key];
-  }
-  document.documentElement.lang = lang;
-  rc045UpdateLanguageMenu(lang);
-  const schema = document.getElementById('content-structured');
-  if (schema) {
-    const data = JSON.parse(schema.textContent);
-    if (data['@type'] === 'Article') { data.headline = view.title; data.mainEntityOfPage = document.getElementById('canonical-link').href; }
-    else { data.name = view.title; data.url = document.getElementById('canonical-link').href; }
-    data.description = view.desc;
-    schema.textContent = JSON.stringify(data);
-  }
-  const url = new URL(window.location.href);
-  if (lang === 'nl') url.searchParams.delete('lang'); else url.searchParams.set('lang',lang);
-  history.replaceState(null,'',url.pathname+url.search+url.hash);
-  updateInternalLinks(lang);
-  renderSponsorCta(); renderNavFooterTeksten();
-}
-document.getElementById('footer-year').textContent = new Date().getFullYear();
-</script>
+<script type="application/json" id="rc045-i18n-data"><?= rc045I18nJson() ?></script>
+<script type="application/json" id="rc045-content-views"><?= rc045ContentJson($views) ?></script>
+<script src="content-detail-page.js?v=<?= rc045CssVersion('content-detail-page.js') ?>"></script>
 </body>
 </html>

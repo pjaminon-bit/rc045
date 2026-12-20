@@ -119,32 +119,8 @@ $beeld = $landings[$rc045LandingPage];
 </main>
 <?php require __DIR__ . '/site-footer.php'; ?>
 <script src="site-i18n.js?v=<?= rc045CssVersion('site-i18n.js') ?>"></script>
-<script>
-const i18n = <?= json_encode($woorden, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) ?>;
-const landingGuestNotes = <?= json_encode($gastNotities, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) ?>;
-let currentLang = getInitialLang();
-function setLang(lang) {
-  if (!['nl','en','de'].includes(lang)) return;
-  currentLang = lang;
-  const t = i18n[lang];
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const key = el.dataset.i18n;
-    if (t[key]) el.textContent = t[key];
-  });
-  const guestNotes = document.getElementById('landing-guest-notes');
-  if (guestNotes) guestNotes.innerHTML = landingGuestNotes[lang];
-  document.getElementById('landing-photo').alt = t['landing.alt'];
-  document.documentElement.lang = lang;
-  rc045UpdateLanguageMenu(lang);
-  const url = new URL(window.location.href);
-  if (lang === 'nl') url.searchParams.delete('lang');
-  else url.searchParams.set('lang', lang);
-  history.replaceState(null, '', url.pathname + url.search + url.hash);
-  updateInternalLinks(lang);
-  renderSponsorCta();
-  renderNavFooterTeksten();
-}
-document.getElementById('footer-year').textContent = new Date().getFullYear();
-</script>
+<script type="application/json" id="rc045-i18n-data"><?= json_encode($woorden, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) ?></script>
+<script type="application/json" id="rc045-guest-notes"><?= json_encode($gastNotities, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) ?></script>
+<script src="landing-page.js?v=<?= rc045CssVersion('landing-page.js') ?>"></script>
 </body>
 </html>
