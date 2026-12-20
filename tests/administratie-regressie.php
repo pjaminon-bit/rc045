@@ -83,6 +83,14 @@ try {
   $deel['openingstijden']['zaterdag'] = ['van'=>'10:00','tot'=>'15:00','status'=>'onbekend'];
   file_put_contents($onbekendPad, json_encode($deel));
   verwacht(rc045ContactLees($onbekendPad)['openingstijden']['zaterdag'] === $onbekendRooster, 'Ongeldige status niet als open beschouwen');
+  $deel['openingstijden']['zaterdag'] = ['van'=>'10:00','tot'=>'15:00','status'=>'open'];
+  foreach (['31-02-2026 10:00', 'geen datum', ['ongeldig']] as $ongeldigeDatum) {
+    $deel['openingstijden_bijgewerkt'] = $ongeldigeDatum;
+    file_put_contents($onbekendPad, json_encode($deel));
+    $gelezen = rc045ContactLees($onbekendPad);
+    verwacht($gelezen['openingstijden']['zaterdag'] === $onbekendRooster, 'Ongeldige publicatiedatum: geen openingstijden');
+    verwacht($gelezen['openingstijden_bijgewerkt'] === '', 'Ongeldige publicatiedatum wordt niet weergegeven door PHP');
+  }
   unlink($onbekendPad);
   $gelezen = rc045ContactLees($onbekendPad);
   foreach ($gelezen['openingstijden'] as $waarden) verwacht($waarden === $onbekendRooster, 'Ontbrekend bestand: tijden onbekend');
