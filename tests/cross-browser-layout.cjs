@@ -308,6 +308,34 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    await daily.click(); await daily.click();
    await page.reload({waitUntil:'domcontentloaded'});
    assert.equal(await daily.getAttribute('aria-expanded'),'true','Menustand onthouden tijdens sessie');
+   // Fictieve beheerevents onder een afdwingende script-CSP; geen echte POST.
+   await page.route(base+'/__csp-admin-fixture',route=>route.fulfill({
+     contentType:'text/html; charset=utf-8',
+     headers:{'Content-Security-Policy':"script-src 'self'; object-src 'none'; form-action 'none'"},
+     body:`<!doctype html><html lang="nl"><head><meta charset="utf-8"></head><body>
+       <button type="button" data-item-lijst="agenda-lijst" data-item-label="Kaart" id="csp-add">Toevoegen</button>
+       <div id="agenda-lijst"><div class="item-blok"><span class="item-blok-nr">Kaart 1</span><input name="agenda[0][titel]"><input type="checkbox" data-agenda-afgelopen name="agenda[0][past]"><span class="afgelopen-badge">Afgelopen</span></div></div>
+       <input id="csp-album" type="checkbox" data-confirm-check="Album O'Connor verwijderen?">
+       <form id="csp-delete" data-confirm="Gebruiker O'Connor verwijderen?"><button type="submit">Verwijderen</button></form>
+       <form id="csp-commission" data-confirm="Commissies verwijderen?" data-confirm-if-checked="1"><input type="checkbox" id="csp-selected"></form>
+       <script src="/paneel.js"></script></body></html>`
+   }));
+   await page.goto(base+'/__csp-admin-fixture',{waitUntil:'domcontentloaded'});
+   await page.locator('#csp-add').click();
+   assert.equal(await page.locator('#agenda-lijst .item-blok').count(),2,'Kaart toevoegen zonder inline JavaScript');
+   await page.locator('#agenda-lijst .item-blok').last().locator('[data-agenda-afgelopen]').check();
+   assert.ok(await page.locator('#agenda-lijst .item-blok').last().evaluate(el=>el.classList.contains('is-afgelopen')),'Gekloonde kaart reageert op wijziging');
+   page.once('dialog',async dialog=>{assert.equal(dialog.message(),"Album O'Connor verwijderen?");await dialog.dismiss();});
+   await page.locator('#csp-album').click();
+   assert.equal(await page.locator('#csp-album').isChecked(),false,'Annuleren maakt albumvinkje ongedaan');
+   page.once('dialog',async dialog=>{assert.equal(dialog.message(),"Gebruiker O'Connor verwijderen?");await dialog.dismiss();});
+   assert.equal(await page.locator('#csp-delete').evaluate(form=>form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))),false,'Geannuleerde verwijderactie wordt gestopt');
+   page.once('dialog',async dialog=>{await dialog.accept();});
+   assert.equal(await page.locator('#csp-delete').evaluate(form=>form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))),true,'Bevestigde verwijderactie blijft toegestaan');
+   assert.equal(await page.locator('#csp-commission').evaluate(form=>form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))),true,'Geen bevestiging zonder aangevinkte commissie');
+   await page.locator('#csp-selected').check();
+   page.once('dialog',async dialog=>{await dialog.dismiss();});
+   assert.equal(await page.locator('#csp-commission').evaluate(form=>form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))),false,'Commissieverwijdering kan worden geannuleerd');
    // Werkelijke referentietabel, fictieve vastgestelde en voorlopige bedragen.
    const rekenMarkup=execFileSync('php',['-r','require "paneel-hulp.php"; define("RC045_BEHEER_MODULES",true); $toegestaneTabs=["rekentabel"]; require "beheer-rekentabel.php"; $rt=rekentabelNormaliseer([],new DateTimeImmutable("2026-12-01")); rc045RekentabelToon($rt,$maandNamen,12);'],{encoding:'utf8'});
    await page.route(base+'/__cms-reken-fixture',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="nl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap"><div class="beheer-layout"><div class="beheer-inhoud">'+rekenMarkup+'</div></div></main></body></html>'}));

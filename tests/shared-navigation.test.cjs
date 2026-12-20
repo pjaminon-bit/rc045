@@ -124,3 +124,59 @@ test('terug naar boven werkt zonder inline event-handler', () => {
     assert.equal(result.behavior,expected);
   }
 });
+
+
+test('CMS en ledenadministratie gebruiken geen uitvoerbare inline handlers',()=>{
+  for(const name of ['beheer.php','leden.php','auth.php','beheer-overzicht.php','beheer-seo.php','beheer-rekentabel.php']){
+    const source=read(name);
+    assert.doesNotMatch(source,/\bon(?:click|change|submit|load|error|input|keydown|mouseover|focus|blur)\s*=\s*['"]/i,name);
+    assert.doesNotMatch(source,/<script\s*>[\s\S]*?<\/script>/i,name);
+  }
+  assert.match(read('beheer.php'),/id="rc045-fotoboek-video"/);
+});
+
+test('gedelegeerde beheerevents behouden bevestigingen en gekloonde velden',()=>{
+  const vm=require('node:vm');
+  const source=read('paneel.js');
+  const start=source.indexOf('// ===== CSP: gedelegeerde beheerevents =====');
+  const end=source.indexOf('// ===== Logboek:',start);
+  assert.ok(start>=0&&end>start);
+  const events={}, calls=[];
+  let accepted=false, questions=0;
+  const document={addEventListener(name,fn){events[name]=fn;}};
+  const window={confirm(){questions++;return accepted;}};
+  const mocks={
+    document,window,
+    itemBlokToevoegen:(id,label)=>calls.push(['add',id,label]),
+    fotoboekVerplaats:(el,richting)=>calls.push(['move',richting]),
+    agendaAfgelopenBijwerken:el=>calls.push(['agenda',el.checked])
+  };
+  vm.runInNewContext(source.slice(start,end),mocks);
+  const button=(dataset)=>({dataset,closest(sel){return sel==='button[data-item-lijst], button[data-foto-richting]'?this:null;}});
+  events.click({target:button({itemLijst:'agenda-lijst',itemLabel:'Kaart'})});
+  events.click({target:button({fotoRichting:'-1'})});
+  events.change({target:{checked:true,matches:sel=>sel==='[data-agenda-afgelopen]'}});
+  assert.equal(JSON.stringify(calls),JSON.stringify([['add','agenda-lijst','Kaart'],['move',-1],['agenda',true]]));
+  const box={checked:true,dataset:{confirmCheck:"Album O'Connor verwijderen?"},matches:sel=>sel==='[data-confirm-check]'};
+  events.change({target:box});
+  assert.equal(box.checked,false);
+  accepted=true;box.checked=true;
+  events.change({target:box});
+  assert.equal(box.checked,true);
+  accepted=false;
+  const form={dataset:{confirm:'Verwijderen?'},matches:()=>true,querySelector:()=>null};
+  let prevented=false,stopped=false;
+  const submit={target:form,defaultPrevented:false,preventDefault(){prevented=true;},stopImmediatePropagation(){stopped=true;}};
+  events.submit(submit);
+  assert.equal(prevented,true);assert.equal(stopped,true);
+  accepted=true;prevented=false;stopped=false;
+  events.submit(submit);
+  assert.equal(prevented,false);assert.equal(stopped,false);
+  accepted=false;form.dataset.confirmIfChecked='1';
+  const before=questions;
+  events.submit(submit);
+  assert.equal(questions,before);assert.equal(prevented,false);
+  form.querySelector=()=>({});
+  events.submit(submit);
+  assert.equal(prevented,true);assert.equal(stopped,true);
+});

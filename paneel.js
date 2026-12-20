@@ -324,7 +324,8 @@
     // thumbnail-generatie niet eens geprobeerd wordt. De server weigert het
     // bestand dan alsnog met een duidelijke melding.
     function fotoboekIsVideo(bestand) {
-      if (!FOTOBOEK_VIDEO_AAN) return false;
+      var videoInstelling = document.getElementById('rc045-fotoboek-video');
+      if (!videoInstelling || videoInstelling.textContent.trim() !== 'true') return false;
       var naam = (bestand.name || '').toLowerCase();
       return naam.endsWith('.mp4') || bestand.type === 'video/mp4';
     }
@@ -666,6 +667,36 @@
       });
       selects[selects.length - 1].value = String(totaal);
     }
+
+    // ===== CSP: gedelegeerde beheerevents =====
+    // Gebruik data-attributen als gegevens, nooit als uitvoerbare code.
+    document.addEventListener('click', function(event) {
+      var knop = event.target.closest('button[data-item-lijst], button[data-foto-richting]');
+      if (!knop || knop.disabled) return;
+      if (knop.dataset.itemLijst) {
+        itemBlokToevoegen(knop.dataset.itemLijst, knop.dataset.itemLabel);
+      } else if (knop.dataset.fotoRichting === '-1' || knop.dataset.fotoRichting === '1') {
+        fotoboekVerplaats(knop, Number(knop.dataset.fotoRichting));
+      }
+    });
+    document.addEventListener('change', function(event) {
+      var veld = event.target;
+      if (veld.matches('[data-agenda-afgelopen]')) agendaAfgelopenBijwerken(veld);
+      if (veld.matches('[data-confirm-check]') && veld.checked && !window.confirm(veld.dataset.confirmCheck)) {
+        veld.checked = false;
+      }
+    });
+    // Capture voorkomt dat een geannuleerde actie alsnog een upload- of
+    // formulierlistener bereikt. De server blijft rechten en CSRF controleren.
+    document.addEventListener('submit', function(event) {
+      var form = event.target;
+      if (event.defaultPrevented || !form.matches('form[data-confirm]')) return;
+      if (form.dataset.confirmIfChecked === '1' && !form.querySelector('input[type=checkbox]:checked')) return;
+      if (!window.confirm(form.dataset.confirm)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }, true);
 
     // ===== Logboek: filter per kolom via een uitklapbaar vinkjeslijstje =====
     // Zelfde idee als een Excel-autofilter: klik op "Filter" bij een

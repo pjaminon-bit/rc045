@@ -2072,7 +2072,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
       </form>
 
       <?php if (!$ledenBewerkNieuw): ?>
-        <form method="post" action="leden.php#leden" onsubmit="return confirm('Dit lid definitief verwijderen? De vorige versie blijft in de back-ups staan.');" style="margin-top:14px;">
+        <form method="post" action="leden.php#leden" data-confirm="Dit lid definitief verwijderen? De vorige versie blijft in de back-ups staan." style="margin-top:14px;">
           <input type="hidden" name="formulier" value="leden_verwijderen">
           <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($csrfToken); ?>">
           <input type="hidden" name="lid_id" value="<?php echo htmlspecialchars($ledenBewerkLid['id']); ?>">
@@ -2169,7 +2169,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
           <label><input type="checkbox" id="leden-select-alles"> Alles selecteren (wat nu zichtbaar is)</label>
         </div>
 
-        <form method="post" action="leden.php#leden" class="leden-bulk-balk" id="leden-bulk-balk" onsubmit="return confirm('Status van de geselecteerde leden aanpassen?');">
+        <form method="post" action="leden.php#leden" class="leden-bulk-balk" id="leden-bulk-balk" data-confirm="Status van de geselecteerde leden aanpassen?">
           <input type="hidden" name="formulier" value="leden_bulk_status">
           <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($csrfToken); ?>">
           <input type="hidden" name="lid_ids" id="leden-bulk-ids">
@@ -2418,7 +2418,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
         <div class="melding <?php echo $meldingType['commissies']; ?>"><?php echo htmlspecialchars($melding['commissies']); ?></div>
       <?php endif; ?>
 
-      <form method="post" action="leden.php#commissies" onsubmit="return this.querySelectorAll('input[type=checkbox]:checked').length === 0 || confirm('Aangevinkte commissies worden verwijderd en ook bij alle leden weggehaald. Doorgaan?');">
+      <form method="post" action="leden.php#commissies" data-confirm="Aangevinkte commissies worden verwijderd en ook bij alle leden weggehaald. Doorgaan?" data-confirm-if-checked="1">
         <input type="hidden" name="formulier" value="commissies_opslaan">
         <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($csrfToken); ?>">
 
@@ -2600,7 +2600,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
         </form>
 
         <?php if (!$vergaderingNieuw): ?>
-          <form method="post" action="leden.php#bestuursvergadering" onsubmit="return confirm('Deze vergadering definitief verwijderen? De vorige versie blijft in de back-ups staan.');" style="margin-top:14px;">
+          <form method="post" action="leden.php#bestuursvergadering" data-confirm="Deze vergadering definitief verwijderen? De vorige versie blijft in de back-ups staan." style="margin-top:14px;">
             <input type="hidden" name="formulier" value="vergadering_verwijderen">
             <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($csrfToken); ?>">
             <input type="hidden" name="vergadering_id" value="<?php echo htmlspecialchars($vergaderingBewerk['id']); ?>">
@@ -2813,7 +2813,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
         </form>
 
         <?php if (!$ledenvergaderingNieuw): ?>
-          <form method="post" action="leden.php#ledenvergadering" onsubmit="return confirm('Deze vergadering definitief verwijderen? De vorige versie blijft in de back-ups staan.');" style="margin-top:14px;">
+          <form method="post" action="leden.php#ledenvergadering" data-confirm="Deze vergadering definitief verwijderen? De vorige versie blijft in de back-ups staan." style="margin-top:14px;">
             <input type="hidden" name="formulier" value="ledenvergadering_verwijderen">
             <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($csrfToken); ?>">
             <input type="hidden" name="vergadering_id" value="<?php echo htmlspecialchars($ledenvergaderingBewerk['id']); ?>">
@@ -2972,7 +2972,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
         </form>
 
         <?php if (!$taakNieuw): ?>
-          <form method="post" action="leden.php#takenlijst" onsubmit="return confirm('Deze taak definitief verwijderen? De vorige versie blijft in de back-ups staan.');" style="margin-top:14px;">
+          <form method="post" action="leden.php#takenlijst" data-confirm="Deze taak definitief verwijderen? De vorige versie blijft in de back-ups staan." style="margin-top:14px;">
             <input type="hidden" name="formulier" value="taak_verwijderen">
             <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($csrfToken); ?>">
             <input type="hidden" name="taak_id" value="<?php echo htmlspecialchars($taakBewerk['id']); ?>">
@@ -3148,7 +3148,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
         </form>
 
         <?php if (!$otaakNieuw): ?>
-          <form method="post" action="leden.php#operationele_taken" onsubmit="return confirm('Deze taak definitief verwijderen? De vorige versie blijft in de back-ups staan.');" style="margin-top:14px;">
+          <form method="post" action="leden.php#operationele_taken" data-confirm="Deze taak definitief verwijderen? De vorige versie blijft in de back-ups staan." style="margin-top:14px;">
             <input type="hidden" name="formulier" value="otaak_verwijderen">
             <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($csrfToken); ?>">
             <input type="hidden" name="otaak_id" value="<?php echo htmlspecialchars($otaakBewerk['id']); ?>">
@@ -3344,7 +3344,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
         </form>
 
         <?php if (!$evenementNieuw): ?>
-          <form method="post" action="leden.php#evenementen" onsubmit="return confirm('Dit evenement definitief verwijderen? De vorige versie blijft in de back-ups staan.');" style="margin-top:14px;">
+          <form method="post" action="leden.php#evenementen" data-confirm="Dit evenement definitief verwijderen? De vorige versie blijft in de back-ups staan." style="margin-top:14px;">
             <input type="hidden" name="formulier" value="evenement_verwijderen">
             <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($csrfToken); ?>">
             <input type="hidden" name="evenement_id" value="<?php echo htmlspecialchars($evenementBewerk['id']); ?>">
