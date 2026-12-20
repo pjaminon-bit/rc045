@@ -58,6 +58,36 @@ $met2028 = $dec; $met2028['jaarbedragen'][2028] = ['jeugd_jaarbedrag'=>61.5,'sen
 ob_start(); rc045RekentabelToon($met2028,$maandNamen,12); $weergave2028 = ob_get_clean();
 verwacht(strpos($weergave2028,'data-reken-totaal="jeugd">€71,50</td>')!==false && strpos($weergave2028,'data-reken-totaal="volwassenen">€10</td>')!==false,'Vastgesteld 2028-tarief inclusief nul en centen');
 verwacht(strpos($weergave2028,'Voorlopig: de betreffende contributie voor 2028')===false,'Vastgestelde tarieven niet voorlopig');
+// Onvolledige of corrupte contactgegevens mogen geen fictieve openingstijden publiceren.
+$onbekendRooster = ['van'=>'--:--','tot'=>'--:--','status'=>'bekend_vrijdag','status_tot'=>''];
+$onbekendPad = tempnam(sys_get_temp_dir(), 'rc045-uren-');
+try {
+  foreach (['', '{ongeldige-json', '{}', '{"openingstijden":null}', '{"openingstijden":"ongeldig"}'] as $inhoud) {
+    file_put_contents($onbekendPad, $inhoud);
+    $gelezen = rc045ContactLees($onbekendPad);
+    foreach ($gelezen['openingstijden'] as $waarden) verwacht($waarden === $onbekendRooster, 'Onbruikbaar rooster: tijden onbekend');
+    verwacht(rc045OpeningstijdenSchema($gelezen) === [], 'Onbruikbaar rooster: geen SEO-uren');
+    verwacht($gelezen['email'] === rc045ContactStandaard()['email'], 'Contactterugval blijft beschikbaar');
+  }
+  $deel = ['openingstijden'=>[
+    'woensdag'=>['van'=>'19:00','tot'=>'22:00','status'=>'animo'],
+    'zaterdag'=>['van'=>'10:00'],
+    'zondag'=>['van'=>'15:00','tot'=>'10:00','status'=>'open']
+  ]];
+  file_put_contents($onbekendPad, json_encode($deel));
+  $gelezen = rc045ContactLees($onbekendPad);
+  verwacht($gelezen['openingstijden']['woensdag']['van'] === '19:00', 'Geldige dag behouden');
+  verwacht($gelezen['openingstijden']['zaterdag'] === $onbekendRooster, 'Ontbrekende eindtijd niet aanvullen');
+  verwacht($gelezen['openingstijden']['zondag'] === $onbekendRooster, 'Omgekeerde tijd onbekend');
+  verwacht(rc045OpeningstijdenSchema($gelezen) === [], 'Geen fictieve weekenduren');
+  $deel['openingstijden']['zaterdag'] = ['van'=>'10:00','tot'=>'15:00','status'=>'onbekend'];
+  file_put_contents($onbekendPad, json_encode($deel));
+  verwacht(rc045ContactLees($onbekendPad)['openingstijden']['zaterdag'] === $onbekendRooster, 'Ongeldige status niet als open beschouwen');
+  unlink($onbekendPad);
+  $gelezen = rc045ContactLees($onbekendPad);
+  foreach ($gelezen['openingstijden'] as $waarden) verwacht($waarden === $onbekendRooster, 'Ontbrekend bestand: tijden onbekend');
+} finally { if (is_file($onbekendPad)) unlink($onbekendPad); }
+
 $rooster = rc045ContactStandaard();
 $rooster['openingstijden_bijgewerkt'] = '14-12-2026 09:02';
 $tz = new DateTimeZone('Europe/Amsterdam');
