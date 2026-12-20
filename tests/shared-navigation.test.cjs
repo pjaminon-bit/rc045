@@ -71,3 +71,27 @@ test('landingspagina’s delen exact één template, navigatie en footer', () =>
   assert.ok(template.includes("rc045CssVersion('styles.css')"));
   assert.equal((template.match(/require __DIR__ \. '\/site-nav\.php';/g) || []).length, 1);
 });
+
+
+test('homepage: ontbrekende of ongeldige uren worden niet ingevuld met fictieve tijden', () => {
+  const vm = require('node:vm');
+  const bron = read('homepage.js');
+  const start = bron.indexOf('    function tijdInMinuten(');
+  const eind = bron.indexOf('    function tijdelijkeBlokken(', start);
+  assert.ok(start >= 0 && eind > start, 'Roosterfuncties aanwezig');
+  const weekrooster = vm.runInNewContext(bron.slice(start, eind) + '\nweekrooster');
+  const onbekend = {van:'--:--',tot:'--:--',status:'bekend_vrijdag',status_tot:''};
+  const gelijk = (a,b) => assert.deepEqual(JSON.parse(JSON.stringify(a)), b);
+  for (const contact of [null, {}, {openingstijden:null}, {openingstijden:'ongeldig'}]) {
+    const uren = weekrooster(contact);
+    for (const dag of ['woensdag','zaterdag','zondag']) gelijk(uren[dag], onbekend);
+  }
+  const uren = weekrooster({openingstijden:{
+    woensdag:{van:'19:00',tot:'22:00',status:'animo'},
+    zaterdag:{van:'10:00'}, zondag:{van:'15:00',tot:'10:00',status:'open'}
+  }});
+  assert.equal(uren.woensdag.van, '19:00');
+  gelijk(uren.zaterdag, onbekend);
+  gelijk(uren.zondag, onbekend);
+  gelijk(weekrooster({openingstijden:{zaterdag:{van:'10:00',tot:'15:00',status:'onbekend'}}}).zaterdag, onbekend);
+});
