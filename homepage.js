@@ -184,9 +184,22 @@
     // Identieke lokale weekgrens als rc045Weekrooster in site-contact.php.
     // Herbereken ook op een pagina die zondagavond al geopend is.
     function weekrooster(contact, nu = new Date()) {
-      if (!contact) return {};
-      const uren = contact.openingstijden || {};
-      const match = /^(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2})$/.exec(contact.openingstijden_bijgewerkt || '');
+      const onbekend = () => ({van:'--:--',tot:'--:--',status:'bekend_vrijdag',status_tot:''});
+      const dagen = ['woensdag','zaterdag','zondag'];
+      const terugval = () => Object.fromEntries(dagen.map(d => [d,onbekend()]));
+      const bron = contact?.openingstijden;
+      const uren = Object.fromEntries(dagen.map(d => {
+        const invoer = bron?.[d];
+        if (!invoer || typeof invoer !== 'object' || Array.isArray(invoer)) return [d,onbekend()];
+        const status = Object.hasOwn(invoer,'status') ? invoer.status : (d === 'woensdag' ? 'animo' : 'open');
+        const statusTot = Object.hasOwn(invoer,'status_tot') ? invoer.status_tot : '';
+        if (!['open','animo','animo_leden','leden','bekend_vrijdag','gesloten','onderhoud','weer'].includes(status) || typeof statusTot !== 'string') return [d,onbekend()];
+        const geenTijden = invoer.van === '--:--' && invoer.tot === '--:--';
+        if (geenTijden ? !['bekend_vrijdag','gesloten','onderhoud','weer'].includes(status) : !(tijdInMinuten(invoer.tot) > tijdInMinuten(invoer.van))) return [d,onbekend()];
+        return [d,{...invoer,status,status_tot:geenTijden ? '' : statusTot}];
+      }));
+      if (contact?.openingstijden_bijgewerkt != null && typeof contact.openingstijden_bijgewerkt !== 'string') return terugval();
+      const match = /^(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2})$/.exec(contact?.openingstijden_bijgewerkt || '');
       if (!match) return uren;
       const [, dag, maand, jaar, uur, minuut] = match;
       // UTC is hier uitsluitend een kalenderrekenmachine voor lokale klokvelden.
@@ -200,7 +213,7 @@
       if (reset.getTime() > lokaal) reset.setUTCDate(reset.getUTCDate() - 7);
       const eenmalig = lokaal >= Date.UTC(2026, 11, 18, 13, 15) && bijgewerkt <= Date.UTC(2026, 11, 14, 9, 2);
       if (!eenmalig && bijgewerkt >= reset.getTime()) return uren;
-      return Object.fromEntries(['woensdag','zaterdag','zondag'].map(d=>[d,{van:'--:--',tot:'--:--',status:'bekend_vrijdag',status_tot:''}]));
+      return terugval();
     }
 
     function tijdelijkeBlokken(tijden, dag, nu = new Date()) {
@@ -744,7 +757,7 @@
       if (!contactData) return;
       var oh = weekrooster(contactData);
       var t = i18n[currentLang];
-      var bijgewerkt = contactData.openingstijden_bijgewerkt || '';
+      var bijgewerkt = typeof contactData.openingstijden_bijgewerkt === 'string' ? contactData.openingstijden_bijgewerkt : '';
       document.querySelectorAll('[data-hours-updated]').forEach(function(note) {
         note.querySelector('[data-hours-updated-value]').textContent = bijgewerkt;
         note.hidden = !bijgewerkt;
