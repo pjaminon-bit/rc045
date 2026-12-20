@@ -143,3 +143,15 @@ test('fotoboek behoudt vroege albumredirect en lokale PhotoSwipe-module',()=>{
   assert.match(read('fotoboek-legacy.js'),/window\.location\.replace\(target\.href\)/);
   assert.ok(read('fotoboek-lightbox.js').includes('./vendor/photoswipe/photoswipe-lightbox.esm.min.js'));
 });
+
+
+test('publieke templates hebben geen inline style-attributen',()=>{
+  for(const name of [...pages,'site-landing','site-content-detail','site-nav','site-footer','site-content','site-image']){
+    assert.doesNotMatch(read(name+'.php'),/\bstyle\s*=\s*['"]/i,name);
+  }
+  const css=read('page-styles/index.css');
+  assert.match(css,/\.announce-bar\.is-hidden\s*[,\s]/);
+  assert.match(css,/\.actueel-hours\.is-visible\s*\{\s*display:\s*block/);
+  assert.match(css,/\.contact-form \.melding\s*\{\s*display:\s*none/);
+  assert.match(read('homepage.js'),/classList\.toggle\('is-hidden',\s*!content\.nieuws\.trim\(\)\)/);
+});
