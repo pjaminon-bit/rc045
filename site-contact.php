@@ -71,9 +71,14 @@ function rc045Weekrooster($contact, $nu = null) {
   $tz = new DateTimeZone('Europe/Amsterdam');
   $nu = ($nu ?? new DateTimeImmutable('now', $tz))->setTimezone($tz);
   $tekst = $contact['openingstijden_bijgewerkt'] ?? '';
-  if (!is_string($tekst) || !preg_match('/^\d{2}-\d{2}-\d{4} \d{2}:\d{2}$/D', $tekst)) return $contact;
-  $bijgewerkt = DateTimeImmutable::createFromFormat('!d-m-Y H:i', $tekst, $tz);
-  if (!$bijgewerkt || $bijgewerkt->format('d-m-Y H:i') !== $tekst) return $contact;
+  // Oudere geldige roosters zonder wijzigingstijd blijven leesbaar.
+  if ($tekst === '') return $contact;
+  $bijgewerkt = is_string($tekst) && preg_match('/^\d{2}-\d{2}-\d{4} \d{2}:\d{2}$/D', $tekst)
+    ? DateTimeImmutable::createFromFormat('!d-m-Y H:i', $tekst, $tz) : false;
+  if (!$bijgewerkt || $bijgewerkt->format('d-m-Y H:i') !== $tekst) {
+    $contact['openingstijden_bijgewerkt'] = '';
+    return rc045OnbekendRooster($contact);
+  }
   $reset = $nu->modify('last sunday')->setTime(20, 0);
   if ((int)$nu->format('N') === 7 && (int)$nu->format('H') >= 20) $reset = $nu->setTime(20, 0);
   // Eenmalige vervroegde reset van de op 18 december aangetroffen publicatie.
