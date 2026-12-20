@@ -488,7 +488,7 @@
     .contact-phone-row { display: flex; gap: 8px; min-width: 0; }
     #landcode { width: 110px; flex-shrink: 0; padding-inline: 8px; }
     #telefoon { min-width: 0; flex: 1; width: 0; }
-    .contact-form .melding { padding: 12px 14px; border: 1px solid currentColor; border-radius: var(--control-radius); font-size: 14px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+    .contact-form .melding { display: none; padding: 12px 14px; border: 1px solid currentColor; border-radius: var(--control-radius); font-size: 14px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
     .contact-form .melding.warning { background: var(--gold-light); color: var(--gold-text); }
     .contact-form .melding.error { background: rgba(239,68,68,.08); color: #B91C1C; }
     .contact-form .melding.success { background: var(--teal-light); color: var(--teal-dark); }
@@ -595,3 +595,7 @@
 /* Titel blijft onderdeel van de bestaande kaart, maar is nu een echte link. */
 .content-card-title { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--teal); }
 .content-card-title:focus-visible { outline: 2px solid var(--teal-dark); outline-offset: 3px; }
+
+/* Initiële serverweergave zonder inline CSS (CSP). */
+.announce-bar.is-hidden, .section.nieuws.is-hidden { display: none; }
+.actueel-hours.is-visible { display: block; }
