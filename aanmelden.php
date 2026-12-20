@@ -177,7 +177,7 @@ $tarieven = [
           <span data-i18n="form.agree1a"><?= rc045I18nText('form.agree1a', 'Ik ga akkoord met het', '') ?></span> <a href="<?= rc045I18nHref('baanreglement.html') ?>" data-i18n="form.agree1link"><?= rc045I18nText('form.agree1link', 'baanreglement', '') ?></a> <span data-i18n="form.agree1b"><?= rc045I18nText('form.agree1b', 'van RC045 en verklaar dit gelezen en begrepen te hebben.', '') ?></span> <span class="agreement-required-mark">*</span>
         </label>
       </div>
-      <div class="akkoord-group" style="margin-top: 10px;">
+      <div class="akkoord-group akkoord-group-betaling">
         <input type="checkbox" id="akkoord-betaling" name="akkoord_betaling" value="ja">
         <label for="akkoord-betaling">
           <span data-i18n="form.agree2"><?= rc045I18nText('form.agree2', 'Ik ga akkoord met de contributieverplichting en zal het verschuldigde bedrag z.s.m. overmaken naar', '') ?></span> <span class="iban-copy-wrap"><strong id="am-iban-number-inline">NL51 RABO 0367 6153 63</strong><button class="iban-copy-btn" type="button" data-i18n="iban.copy"><?= rc045I18nText('iban.copy', '📋 Kopieer', '') ?></button></span> <span data-i18n="form.agree2b"><?= rc045I18nText('form.agree2b', 't.n.v. RC045, onder vermelding van mijn voor- en achternaam + "contributie RC045 {betaaljaren}".', '') ?></span> <span class="agreement-required-mark">*</span>
@@ -185,11 +185,11 @@ $tarieven = [
       </div>
 
       <!-- Meldingen -->
-      <div class="melding warning" id="akkoord-warning" style="margin-top:12px;"><span data-i18n="warn.agree"><?= rc045I18nText('warn.agree', '⚠️ Je dient akkoord te gaan met beide verklaringen om je te kunnen aanmelden.', '') ?></span></div>
-      <div class="melding error" id="form-error" style="margin-top:12px;"><span data-i18n="warn.error"><?= rc045I18nText('warn.error', '❌ Er ging iets mis. Probeer het opnieuw of mail naar bestuur@rc045.nl', '') ?></span></div>
-      <div class="melding success" id="form-success" style="margin-top:12px;">
+      <div class="melding warning" id="akkoord-warning"><span data-i18n="warn.agree"><?= rc045I18nText('warn.agree', '⚠️ Je dient akkoord te gaan met beide verklaringen om je te kunnen aanmelden.', '') ?></span></div>
+      <div class="melding error" id="form-error"><span data-i18n="warn.error"><?= rc045I18nText('warn.error', '❌ Er ging iets mis. Probeer het opnieuw of mail naar bestuur@rc045.nl', '') ?></span></div>
+      <div class="melding success" id="form-success">
         <span id="am-success-title" data-i18n="success.title"><?= rc045I18nText('success.title', '✅ Aanmelding ontvangen! We nemen zo snel mogelijk contact met je op.', 'am-success-title') ?></span><br><br>
-        <span style="font-size:14px; font-weight:400;"><span id="am-success-sub" data-i18n="success.sub"><?= rc045I18nText('success.sub', 'Vergeet niet de contributie over te maken via de betalingsinstructies hierboven.', 'am-success-sub') ?></span></span><br>
+        <span class="aanmelding-success-sub"><span id="am-success-sub" data-i18n="success.sub"><?= rc045I18nText('success.sub', 'Vergeet niet de contributie over te maken via de betalingsinstructies hierboven.', 'am-success-sub') ?></span></span><br>
         <a href="<?= rc045I18nHref('bedankt.html') ?>" data-i18n="bedankt.full"><?= rc045I18nText('bedankt.full', 'Bekijk de volledige betalingsgegevens', '') ?></a>
       </div>
 
