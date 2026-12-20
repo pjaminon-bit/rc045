@@ -98,3 +98,29 @@ test('homepage: ontbrekende of ongeldige uren worden niet ingevuld met fictieve 
     gelijk(weekrooster({openingstijden_bijgewerkt:datum,openingstijden:{zaterdag:{van:'10:00',tot:'15:00',status:'open'}}}).zaterdag, onbekend);
   }
 });
+
+test('terug naar boven werkt zonder inline event-handler', () => {
+  const vm = require('node:vm');
+  const pages = [...publicPages, 'site-landing', 'site-content-detail'];
+  for (const page of pages) {
+    const button = read(page + '.php').match(/<button\b[^>]*\bid="backToTop"[^>]*>/);
+    assert.ok(button, page + ': terugknop ontbreekt');
+    assert.doesNotMatch(button[0], /\bonclick\s*=/i, page + ': inline handler');
+  }
+  const source = read('site-i18n.js');
+  const start = source.indexOf('// ===== TERUG NAAR BOVEN =====');
+  const end = source.indexOf('// ===== SPONSORS IN DE FOOTER', start);
+  assert.ok(start >= 0 && end > start);
+  for (const [behavior, reduced, expected] of [['auto', false, 'auto'], ['smooth', false, 'smooth'], ['smooth', true, 'auto']]) {
+    const events = {};
+    let result;
+    const button = {dataset:{scrollBehavior:behavior}, classList:{toggle(){}}, addEventListener(name, fn){events[name]=fn;}};
+    const window = {addEventListener(){}, matchMedia(){return {matches:reduced};}, scrollTo(options){result=options;}};
+    const document = {readyState:'complete',getElementById(){return button;}};
+    vm.runInNewContext(source.slice(start,end), {window,document});
+    assert.equal(typeof events.click, 'function');
+    events.click();
+    assert.equal(result.top,0);
+    assert.equal(result.behavior,expected);
+  }
+});

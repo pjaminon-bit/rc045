@@ -23,7 +23,7 @@
 <body>
 <a href="#main-content" class="skip-link" data-i18n="skip.main"><?= rc045I18nText("skip.main", "Naar hoofdinhoud") ?></a>
 
-<button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'auto'})" aria-label="Terug naar boven">↑</button>
+<button class="back-to-top" id="backToTop" aria-label="Terug naar boven">↑</button>
 
 <?php $rc045NavPage = 'baanreglement'; require __DIR__ . '/site-nav.php'; ?>
 

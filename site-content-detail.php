@@ -76,7 +76,7 @@ if ($item && $isNews && $date !== '') {
 </head>
 <body>
 <a href="#main-content" class="skip-link" data-i18n="skip.main"><?= rc045I18nText('skip.main','Naar hoofdinhoud') ?></a>
-<button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'auto'})" aria-label="Terug naar boven">↑</button>
+<button class="back-to-top" id="backToTop" aria-label="Terug naar boven">↑</button>
 <?php require __DIR__ . '/site-nav.php'; ?>
 <main id="main-content">
   <div class="page-hero landing-hero"><div class="page-hero-content"><h1 id="content-title"><?= $e($view['title']) ?></h1></div></div>

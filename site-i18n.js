@@ -284,6 +284,11 @@ function updateInternalLinks(lang) {
   function init() {
     var knop = document.getElementById('backToTop');
     if (!knop) return;
+    knop.addEventListener('click', function () {
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var behavior = !reduced && knop.dataset.scrollBehavior === 'smooth' ? 'smooth' : 'auto';
+      window.scrollTo({top: 0, behavior: behavior});
+    });
     window.addEventListener('scroll', function () {
       knop.classList.toggle('visible', window.scrollY > 400);
     }, { passive: true });

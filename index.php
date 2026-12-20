@@ -82,7 +82,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 </dialog>
 
 <!-- ===== TERUG NAAR BOVEN ===== -->
-<button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'auto'})" aria-label="Terug naar boven">↑</button>
+<button class="back-to-top" id="backToTop" aria-label="Terug naar boven">↑</button>
 
 <!-- ===== NAVIGATION ===== -->
 <?php $rc045NavPage = 'index'; require __DIR__ . '/site-nav.php'; ?>
