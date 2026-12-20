@@ -209,6 +209,54 @@ class ApacheTest(unittest.TestCase):
         self.assertEqual(status, 301)
         self.assertEqual(headers["location"], BASE + target)
 
+    def test_csp_report_only_public_and_admin_routes(self):
+        def directives(policy):
+            return dict((part.strip().split()[0], part.strip().split()[1:])
+                        for part in policy.split(";") if part.strip())
+
+        public = ("/", "/aanmelden.html?lang=de", "/bedankt.html?lang=en",
+                  "/fotoboek.html", "/crawlerbaan.html", "/gastrijden.html")
+        for host in ("rc045.nl", "rc045.holox.nl"):
+            for path in public:
+                with self.subTest(host=host, path=path):
+                    status, headers, _ = self.request(path, host=host)
+                    self.assertEqual(status, 200)
+                    self.assertNotIn("content-security-policy", headers)
+                    policy = directives(headers["content-security-policy-report-only"])
+                    self.assertEqual(policy["default-src"], ["'self'"])
+                    self.assertEqual(policy["object-src"], ["'none'"])
+                    self.assertEqual(policy["base-uri"], ["'self'"])
+                    self.assertIn("https://formspree.io", policy["form-action"])
+                    self.assertIn("https://formspree.io", policy["connect-src"])
+                    self.assertIn("https://api.open-meteo.com", policy["connect-src"])
+                    self.assertIn("https://www.openstreetmap.org", policy["frame-src"])
+                    self.assertIn("https://gc.zgo.at", policy["script-src"])
+                    self.assertNotIn("'unsafe-inline'", policy["script-src"])
+                    self.assertNotIn("'unsafe-eval'", policy["script-src"])
+                    self.assertNotIn("report-uri", policy)
+                    self.assertNotIn("report-to", policy)
+
+        for path in ("/beheer", "/beheer.php", "/leden/", "/leden.php"):
+            status, headers, _ = self.request(path)
+            self.assertEqual(status, 200)
+            policy = directives(headers["content-security-policy-report-only"])
+            self.assertEqual(policy["frame-ancestors"], ["'none'"])
+            self.assertEqual(policy["form-action"], ["'self'"])
+            self.assertEqual(policy["connect-src"], ["'self'"])
+            self.assertEqual(policy["worker-src"], ["'self'", "blob:"])
+            self.assertNotIn("https://formspree.io", policy["connect-src"])
+            self.assertNotIn("'unsafe-inline'", policy["script-src"])
+            self.assertNotIn("content-security-policy", headers)
+        # auth.php keeps its separate enforced anti-framing CSP.
+        self.assertIn("Content-Security-Policy: frame-ancestors 'none'",
+                      (ROOT / "auth.php").read_text())
+
+        # No policy change for JSON, scripts, images or the separate radio app.
+        for path in ("/data/contact.json", "/site-i18n.js", "/radio-sw.js",
+                     "/radio.html", "/images/test.jpg", "/sitemap.xml"):
+            _, headers, _ = self.request(path)
+            self.assertNotIn("content-security-policy-report-only", headers, path)
+
     def test_public_asset_cache_and_compression(self):
         import gzip
         status, headers, body = self.request("/site-i18n.js?v=test", extra={"Accept-Encoding":"gzip"})
