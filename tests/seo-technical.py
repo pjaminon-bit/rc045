@@ -137,11 +137,11 @@ class ApacheTest(unittest.TestCase):
         shutil.copyfile(ROOT / ".htaccess", docroot / ".htaccess")
         shutil.copyfile(ROOT / "robots.txt", docroot / "robots.txt")
         shutil.copyfile(ROOT / "sitemap.xml", docroot / "sitemap.xml")
-        for page in (*PAGES, "bedankt", "beheer", "leden"):
+        for page in (*PAGES, "bedankt", "beheer", "leden", "bericht", "activiteit"):
             (docroot / (page + ".php")).write_text("fixture:" + page)
         for directory in ("images", "images/fotoboek", "fonts", "data"):
             (docroot / directory).mkdir(exist_ok=True)
-        for file in ("site-i18n.js", "homepage.js", "payment-confirmation.js", "radio-sw.js", "fonts/fixture.woff2", "images/test.jpg", "images/fotoboek/test.jpg", "data/contact.json"):
+        for file in ("site-i18n.js", "homepage.js", "payment-confirmation.js", "radio-sw.js", "radio.html", "fonts/fixture.woff2", "images/test.jpg", "images/fotoboek/test.jpg", "data/contact.json"):
             (docroot / file).write_text("fixture " * 2048)
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
@@ -214,8 +214,8 @@ class ApacheTest(unittest.TestCase):
             return dict((part.strip().split()[0], part.strip().split()[1:])
                         for part in policy.split(";") if part.strip())
 
-        public = ("/", "/aanmelden.html?lang=de", "/bedankt.html?lang=en",
-                  "/fotoboek.html", "/crawlerbaan.html", "/gastrijden.html")
+        public = (*PAGES.values(), "/aanmelden.html?lang=de", "/bedankt.html?lang=en",
+                  "/bericht.html", "/activiteit.html")
         for host in ("rc045.nl", "rc045.holox.nl"):
             for path in public:
                 with self.subTest(host=host, path=path):
@@ -230,7 +230,12 @@ class ApacheTest(unittest.TestCase):
                     self.assertIn("https://formspree.io", policy["connect-src"])
                     self.assertIn("https://api.open-meteo.com", policy["connect-src"])
                     self.assertIn("https://www.openstreetmap.org", policy["frame-src"])
-                    self.assertIn("https://gc.zgo.at", policy["script-src"])
+                    self.assertEqual(policy["script-src"], ["'self'", "https://gc.zgo.at"])
+                    self.assertIn("https://rc045.goatcounter.com", policy["connect-src"])
+                    self.assertIn("https://fonts.googleapis.com", policy["style-src"])
+                    self.assertIn("https://fonts.gstatic.com", policy["font-src"])
+                    self.assertIn("https://upload.wikimedia.org", policy["img-src"])
+                    self.assertEqual(policy["frame-ancestors"], ["'self'"])
                     self.assertNotIn("'unsafe-inline'", policy["script-src"])
                     self.assertNotIn("'unsafe-eval'", policy["script-src"])
                     self.assertNotIn("report-uri", policy)
@@ -246,6 +251,9 @@ class ApacheTest(unittest.TestCase):
             self.assertEqual(policy["worker-src"], ["'self'", "blob:"])
             self.assertNotIn("https://formspree.io", policy["connect-src"])
             self.assertNotIn("'unsafe-inline'", policy["script-src"])
+            self.assertNotIn("'unsafe-eval'", policy["script-src"])
+            self.assertNotIn("report-uri", policy)
+            self.assertNotIn("report-to", policy)
             self.assertNotIn("content-security-policy", headers)
         # auth.php keeps its separate enforced anti-framing CSP.
         self.assertIn("Content-Security-Policy: frame-ancestors 'none'",
@@ -254,7 +262,8 @@ class ApacheTest(unittest.TestCase):
         # No policy change for JSON, scripts, images or the separate radio app.
         for path in ("/data/contact.json", "/site-i18n.js", "/radio-sw.js",
                      "/radio.html", "/images/test.jpg", "/sitemap.xml"):
-            _, headers, _ = self.request(path)
+            status, headers, _ = self.request(path)
+            self.assertEqual(status, 200, path)
             self.assertNotIn("content-security-policy-report-only", headers, path)
 
     def test_public_asset_cache_and_compression(self):
