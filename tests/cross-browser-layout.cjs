@@ -74,6 +74,13 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
      }
     }
     if(slug==='index'){
+      // Back-to-top is bound externally so a strict script-attribute CSP can allow it.
+      const backTop = page.locator('#backToTop');
+      assert.equal(await backTop.getAttribute('onclick'), null, 'Geen inline terugknop-handler');
+      await page.evaluate(()=>window.scrollTo({top:900,behavior:'instant'}));
+      await page.waitForFunction(()=>window.scrollY>400 && document.getElementById('backToTop').classList.contains('visible'));
+      await backTop.click();
+      await page.waitForFunction(()=>window.scrollY<2);
       // Native FAQ details: keyboard-operable, translated, no layout overflow.
       const visitorQuestions=page.locator('.visit-faq-item');
       assert.equal(await visitorQuestions.count(),5,'Vijf bezoekersvragen');
