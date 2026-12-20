@@ -94,4 +94,7 @@ test('homepage: ontbrekende of ongeldige uren worden niet ingevuld met fictieve 
   gelijk(uren.zaterdag, onbekend);
   gelijk(uren.zondag, onbekend);
   gelijk(weekrooster({openingstijden:{zaterdag:{van:'10:00',tot:'15:00',status:'onbekend'}}}).zaterdag, onbekend);
+  for (const datum of ['31-02-2026 10:00', 'geen datum', ['ongeldig']]) {
+    gelijk(weekrooster({openingstijden_bijgewerkt:datum,openingstijden:{zaterdag:{van:'10:00',tot:'15:00',status:'open'}}}).zaterdag, onbekend);
+  }
 });
