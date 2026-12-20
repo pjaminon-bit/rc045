@@ -77,9 +77,6 @@ RewriteRule ^ https://rc045.nl%{REQUEST_URI} [R=301,L,NE]
 
 
 # ===== Algemene security headers =====
-# Bewust nog geen volledige Content-Security-Policy voor de publieke site:
-# daarvoor moeten eerst alle gebruikte externe bronnen en inline scripts/styles
-# exact worden opgenomen.
 <IfModule mod_headers.c>
 
   # Browser mag een bestand niet zelf als een ander MIME-type proberen uit te
@@ -101,6 +98,24 @@ RewriteRule ^ https://rc045.nl%{REQUEST_URI} [R=301,L,NE]
   # Geen includeSubDomains/preload: die keuzes moeten bewust apart gemaakt worden.
   Header always set Strict-Transport-Security "max-age=31536000"
 
+</IfModule>
+
+
+# ===== CSP fase 2A: uitsluitend observeren, nog niet afdwingen =====
+# Afzonderlijke policies voor publieke documenten en het beheerpaneel.
+# Formspree blijft toegestaan voor POST en fetch. De overige bekende externe
+# bronnen staan expliciet op de lijst. Inline scripts/styles worden bewust
+# nog gemeld: eerst inventariseren, niet versoepelen met unsafe-inline/eval.
+# Geen report-uri/report-to: geen browserrapporten met URL's naar derden.
+# De bestaande afgedwongen anti-framing-CSP in auth.php blijft ongewijzigd.
+# Radio/PWA, API/JSON, uploads en statische assets vallen buiten deze fase.
+<IfModule mod_headers.c>
+  <FilesMatch "^(?:index|aanmelden|ontstaan|baanreglement|media|fotoboek|bedankt|crawlerbaan|basherbaan|jump-track|gastrijden|bericht|activiteit)\.(?:php|html)$">
+    Header always set Content-Security-Policy-Report-Only "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://gc.zgo.at; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://upload.wikimedia.org https://rc045.goatcounter.com; connect-src 'self' https://formspree.io https://api.open-meteo.com https://rc045.goatcounter.com; frame-src https://www.openstreetmap.org; media-src 'self' blob:; worker-src 'self' blob:; form-action 'self' https://formspree.io; frame-ancestors 'self'"
+  </FilesMatch>
+  <FilesMatch "^(?:beheer|leden)\.php$">
+    Header always set Content-Security-Policy-Report-Only "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'none'; media-src 'self' blob:; worker-src 'self' blob:; form-action 'self'; frame-ancestors 'none'"
+  </FilesMatch>
 </IfModule>
 
 
