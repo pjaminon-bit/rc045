@@ -130,7 +130,7 @@ test('CMS en ledenadministratie gebruiken geen uitvoerbare inline handlers',()=>
   for(const name of ['beheer.php','leden.php','auth.php','beheer-overzicht.php','beheer-seo.php','beheer-rekentabel.php']){
     const source=read(name);
     assert.doesNotMatch(source,/\bon(?:click|change|submit|load|error|input|keydown|mouseover|focus|blur)\s*=\s*['"]/i,name);
-    assert.doesNotMatch(source,/<script\s*>/i,name);
+    assert.doesNotMatch(source,/<script\s*>[\s\S]*?<\/script>/i,name);
   }
   assert.match(read('beheer.php'),/id="rc045-fotoboek-video"/);
 });
