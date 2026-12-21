@@ -209,11 +209,29 @@ class ApacheTest(unittest.TestCase):
         self.assertEqual(status, 301)
         self.assertEqual(headers["location"], BASE + target)
 
-    def test_csp_enforced_and_report_only_public_and_admin_routes(self):
+    def test_csp_enforced_public_admin_and_worker_routes(self):
         def directives(policy):
             return dict((part.strip().split()[0], part.strip().split()[1:])
                         for part in policy.split(";") if part.strip())
 
+        public_policy = {
+            "default-src": ["'self'"], "base-uri": ["'self'"], "object-src": ["'none'"],
+            "script-src": ["'self'", "https://gc.zgo.at"],
+            "style-src": ["'self'", "https://fonts.googleapis.com"],
+            "font-src": ["'self'", "https://fonts.gstatic.com"],
+            "img-src": ["'self'", "data:", "blob:", "https://upload.wikimedia.org", "https://rc045.goatcounter.com"],
+            "connect-src": ["'self'", "https://formspree.io", "https://api.open-meteo.com", "https://rc045.goatcounter.com"],
+            "frame-src": ["https://www.openstreetmap.org"],
+            "media-src": ["'self'", "blob:"], "worker-src": ["'self'", "blob:"],
+            "form-action": ["'self'", "https://formspree.io"], "frame-ancestors": ["'self'"],
+        }
+        admin_policy = {
+            "default-src": ["'self'"], "base-uri": ["'self'"], "object-src": ["'none'"],
+            "script-src": ["'self'"], "style-src": ["'self'"], "font-src": ["'self'"],
+            "img-src": ["'self'", "data:", "blob:"], "connect-src": ["'self'"],
+            "frame-src": ["'none'"], "media-src": ["'self'", "blob:"],
+            "worker-src": ["'self'", "blob:"], "form-action": ["'self'"], "frame-ancestors": ["'none'"],
+        }
         public = (*PAGES.values(), "/aanmelden.html?lang=de", "/bedankt.html?lang=en",
                   "/bericht.html", "/activiteit.html")
         for host in ("rc045.nl", "rc045.holox.nl"):
@@ -221,55 +239,19 @@ class ApacheTest(unittest.TestCase):
                 with self.subTest(host=host, path=path):
                     status, headers, _ = self.request(path, host=host)
                     self.assertEqual(status, 200)
-                    enforced = directives(headers["content-security-policy"])
-                    self.assertEqual(enforced, {
-                        "base-uri": ["'self'"], "object-src": ["'none'"],
-                        "script-src": ["'self'", "https://gc.zgo.at"],
-                        "form-action": ["'self'", "https://formspree.io"],
-                        "frame-ancestors": ["'self'"],
-                    })
-                    policy = directives(headers["content-security-policy-report-only"])
-                    self.assertEqual(policy["default-src"], ["'self'"])
-                    self.assertEqual(policy["object-src"], ["'none'"])
-                    self.assertEqual(policy["base-uri"], ["'self'"])
-                    self.assertIn("https://formspree.io", policy["form-action"])
-                    self.assertIn("https://formspree.io", policy["connect-src"])
-                    self.assertIn("https://api.open-meteo.com", policy["connect-src"])
-                    self.assertIn("https://www.openstreetmap.org", policy["frame-src"])
-                    self.assertEqual(policy["script-src"], ["'self'", "https://gc.zgo.at"])
-                    self.assertIn("https://rc045.goatcounter.com", policy["connect-src"])
-                    self.assertIn("https://fonts.googleapis.com", policy["style-src"])
-                    self.assertIn("https://fonts.gstatic.com", policy["font-src"])
-                    self.assertIn("https://upload.wikimedia.org", policy["img-src"])
-                    self.assertEqual(policy["frame-ancestors"], ["'self'"])
-                    self.assertNotIn("'unsafe-inline'", policy["script-src"])
-                    self.assertNotIn("'unsafe-eval'", policy["script-src"])
-                    self.assertNotIn("report-uri", policy)
-                    self.assertNotIn("report-to", policy)
+                    self.assertEqual(directives(headers["content-security-policy"]), public_policy)
+                    self.assertNotIn("content-security-policy-report-only", headers)
+            for path in ("/beheer", "/beheer.php", "/leden/", "/leden.php"):
+                with self.subTest(host=host, path=path):
+                    status, headers, _ = self.request(path, host=host)
+                    self.assertEqual(status, 200)
+                    self.assertEqual(directives(headers["content-security-policy"]), admin_policy)
+                    self.assertNotIn("content-security-policy-report-only", headers)
 
-        for path in ("/beheer", "/beheer.php", "/leden/", "/leden.php"):
-            status, headers, _ = self.request(path)
-            self.assertEqual(status, 200)
-            policy = directives(headers["content-security-policy-report-only"])
-            self.assertEqual(policy["frame-ancestors"], ["'none'"])
-            self.assertEqual(policy["form-action"], ["'self'"])
-            self.assertEqual(policy["connect-src"], ["'self'"])
-            self.assertEqual(policy["worker-src"], ["'self'", "blob:"])
-            self.assertNotIn("https://formspree.io", policy["connect-src"])
-            self.assertNotIn("'unsafe-inline'", policy["script-src"])
-            self.assertNotIn("'unsafe-eval'", policy["script-src"])
-            self.assertNotIn("report-uri", policy)
-            self.assertNotIn("report-to", policy)
-            self.assertEqual(directives(headers["content-security-policy"]), {
-                "base-uri": ["'self'"], "object-src": ["'none'"],
-                "script-src": ["'self'"], "form-action": ["'self'"],
-                "frame-ancestors": ["'none'"],
-            })
         # auth.php keeps its separate enforced anti-framing CSP.
         self.assertIn("Content-Security-Policy: frame-ancestors 'none'",
                       (ROOT / "auth.php").read_text())
 
-        # No policy change for JSON, scripts, images or the separate radio app.
         for path in ("/data/contact.json", "/site-i18n.js", "/radio-sw.js",
                      "/radio.html", "/images/test.jpg", "/sitemap.xml"):
             status, headers, _ = self.request(path)
