@@ -238,3 +238,60 @@ test('ledenfilters houden bulkselectie beperkt tot zichtbare leden',()=>{
   all.checked=false;all.fire('change');
   assert.equal(selected.value,'');assert.equal(bar.style.display,'none');
 });
+
+
+test('ledenpaneel toont actieve menugroep en focust alleen relevante formulierfeedback',()=>{
+  const vm=require('node:vm');
+  const source=read('paneel.js');
+  const start=source.indexOf('      // De lijst met tabbladen komt uit de menuknoppen zelf.');
+  const end=source.indexOf('    })();',start);
+  assert.ok(start>=0&&end>start);
+  function run(hash,mode){
+    let focused=null;
+    function element(id,attrs={}){
+      const events={},classes=new Set();
+      return {id,hidden:false,textContent:id,style:{},classList:{toggle:(k,on)=>{if(on)classes.add(k);else classes.delete(k);},remove:k=>classes.delete(k)},getAttribute:k=>attrs[k]??null,setAttribute:(k,v)=>{attrs[k]=v;},removeAttribute:k=>delete attrs[k],hasAttribute:k=>k in attrs,addEventListener:(k,fn)=>{events[k]=fn;},fire:k=>events[k](),focus(){focused=id;},scrollIntoView(){}};
+    }
+    const names=['mijn','leden'],ids={},btns=[],labels=[],panels=[];
+    for(const [i,name] of names.entries()){
+      const label=element('label-'+name,{'data-groep':String(i),'aria-expanded':'false'});
+      labels.push(label);
+      ids['menu-groep-items-'+i]=element('items-'+name);ids['menu-groep-items-'+i].hidden=true;
+      const btn=element(name,{'data-tab':name});btn.closest=()=>({querySelector:()=>label});btns.push(btn);
+      const panel=element('tab-'+name),heading=element('kop-'+name),feedback=element('feedback-'+name);
+      panel.querySelector=s=>s==='h1,h2'?heading:s==='[data-leden-feedback]'&&(name==='leden'||mode==='hidden')?feedback:null;
+      if(name==='leden'&&mode==='none')panel.querySelector=s=>s==='h1,h2'?heading:null;
+      ids[panel.id]=panel;panels.push(panel);
+    }
+    const global=mode==='csrf'?element('csrf'):null;
+    const nav=element('beheer-menu');ids['beheer-menu']=nav;
+    const document={getElementById:id=>ids[id]||null,querySelectorAll:s=>s==='.menu-item'?btns:s==='.menu-groep-label'?labels:[],querySelector:s=>s==='.wrap > [data-leden-feedback]'?global:null};
+    vm.runInNewContext(source.slice(start,end),{document,location:{hash},history:{replaceState(){}},sessionStorage:{}});
+    return {get focused(){return focused;},btns,labels,ids};
+  }
+  const active=run('#leden','success');
+  assert.equal(active.labels[1].getAttribute('aria-expanded'),'true','Actieve ledengroep wordt geopend');
+  assert.equal(active.ids['menu-groep-items-1'].hidden,false);
+  assert.equal(active.btns[1].getAttribute('aria-current'),'page');
+  assert.equal(active.focused,'feedback-leden');
+  active.btns[0].fire('click');
+  assert.equal(active.focused,'kop-mijn');
+  assert.equal(active.btns[0].getAttribute('aria-current'),'page');
+  assert.equal(active.btns[1].getAttribute('aria-current'),null);
+  const none=run('#leden','none');
+  assert.equal(none.focused,null,'Geen formulierfeedback: geen automatische focus');
+  const other=run('#mijn','success');
+  assert.equal(other.focused,null,'Feedback in verborgen tabblad krijgt geen focus');
+  assert.equal(run('#leden','csrf').focused,'csrf','Globale sessiefout heeft voorrang');
+  assert.equal(run('#onbekend','success').focused,null,'Onbekende hash valt veilig terug');
+});
+
+test('alle servermeldingen in ledenadministratie hebben semantische feedback en zijn focusbaar',()=>{
+  const php=read('leden.php');
+  const meldingen=php.match(/<div class="melding <\?php echo \$meldingType\['[a-z_]+'\][^>]*\?>"[^>]*>/g)||[];
+  assert.equal(meldingen.length,15);
+  for(const melding of meldingen){
+    assert.ok(melding.includes('data-leden-feedback tabindex="-1" role="<?='));
+    assert.ok(melding.includes("=== 'fout' ? 'alert' : 'status'"));
+  }
+});
