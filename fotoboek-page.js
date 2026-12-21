@@ -37,14 +37,17 @@ function renderFotoboekTekst() {
   var el = document.getElementById('ft-hero-sub');
   if (el) el.textContent = tekst;
 }
-fetch('data/fotoboek-pagina.json', { cache: 'no-store' })
-  .then(function (r) { return r.ok ? r.json() : null; })
-  .then(function (d) {
-    if (!d) return;
-    fotoboekTekstData = d;
-    renderFotoboekTekst();
-  })
-  .catch(function () {});
+// Alleen het albumoverzicht toont deze bewerkbare ondertitel.
+if (document.getElementById('ft-hero-sub')) {
+  fetch('data/fotoboek-pagina.json', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (!d) return;
+      fotoboekTekstData = d;
+      renderFotoboekTekst();
+    })
+    .catch(function () {});
+}
 document.getElementById('footer-year').textContent = new Date().getFullYear();
 if (currentLang !== 'nl') setLang(currentLang);
 else updateInternalLinks('nl');
