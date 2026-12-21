@@ -144,8 +144,7 @@
     ];
   }
   // Gebruik uitsluitend de door de server berekende bedragen voor Formspree.
-  function formspreeGegevens(form, q) {
-    const gegevens = new FormData(form);
+  function formspreeGegevens(form, q, gegevens = new FormData(form)) {
     gegevens.set('contributiejaar', q.jaar);
     gegevens.set('contributiejaren', q.jaar + ' en ' + q.volgend_jaar);
     gegevens.set('contributie', Number(q.contributie).toFixed(2));
@@ -413,20 +412,24 @@
 
     // Verzenden
     aanmeldingBezig = true;
+    btn.setAttribute('data-i18n', 'form.sending');
     btn.textContent = (i18n[currentLang] || i18n.nl)['form.sending'];
     btn.disabled = true;
 
     window.RC045PaymentConfirmation?.clear();
     let opgeslagen = false;
     try {
+      // Neem één momentopname: wijzigingen in het formulier tijdens de
+      // lokale opslag mogen niet tot andere persoonsgegevens in de e-mail leiden.
+      const inzending = new FormData(form);
       const lokaal = await fetch('aanmelden-ontvangst.php', {
-        method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' }
+        method: 'POST', body: inzending, headers: { 'Accept': 'application/json' }
       });
       const registratie = await lokaal.json();
       if (!lokaal.ok || !registratie.ok || !registratie.contributie) throw new Error('Opslaan mislukt');
       opgeslagen = true;
       const q = registratie.contributie;
-      const gegevens = formspreeGegevens(form, q);
+      const gegevens = formspreeGegevens(form, q, inzending);
       const res = await fetch(form.action, {
         method: 'POST',
         body: gegevens,
@@ -459,11 +462,14 @@
       if (aanmeldingVerzonden) return;
       const fout = formError.querySelector('span');
       if (fout) {
-        const berichten = {nl:'Je aanmelding is opgeslagen, maar de e-mail aan het bestuur kon niet worden verzonden. Probeer opnieuw of mail bestuur@rc045.nl.',en:'Your registration was saved, but the email to the board could not be sent. Please retry or email bestuur@rc045.nl.',de:'Deine Anmeldung wurde gespeichert, aber die E-Mail an den Vorstand konnte nicht gesendet werden. Bitte erneut versuchen oder an bestuur@rc045.nl schreiben.'};
-        fout.textContent = opgeslagen ? (berichten[currentLang] || berichten.nl) : (i18n[currentLang] || i18n.nl)['warn.error'];
+        const sleutel = opgeslagen ? 'warn.mail_unconfirmed' : 'warn.error';
+        fout.setAttribute('data-i18n', sleutel);
+        fout.textContent = (i18n[currentLang] || i18n.nl)[sleutel];
       }
       formError.style.display = 'block';
-      btn.textContent = (i18n[currentLang] || i18n.nl)['form.submit'];
+      const actie = opgeslagen ? 'form.retry' : 'form.submit';
+      btn.setAttribute('data-i18n', actie);
+      btn.textContent = (i18n[currentLang] || i18n.nl)[actie];
       btn.disabled = false;
       formError.focus();
     } finally {
