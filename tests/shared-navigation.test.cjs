@@ -326,3 +326,60 @@ test('taalkeuze herstelt focus op de zichtbare taalknop',()=>{
   assert.equal(listeners.prevented,true);
   assert.equal(listeners.focused,true);
 });
+
+
+test('formulieren koppelen invoervelden aan hun bestaande foutmeldingen',()=>{
+  const registration=read('aanmelden.php'),contact=read('index.php');
+  for(const id of ['voornaam','achternaam','straat','huisnummer','postcode','stad']){
+    assert.match(registration,new RegExp('<input[^>]*id="'+id+'"[^>]*aria-required="true"[^>]*aria-describedby="'+id+'-error"'));
+  }
+  for(const [source,id,descriptions] of [[registration,'email','email-warning contact-warning'],[registration,'mobiel','mobiel-warning contact-warning'],[contact,'email','email-warning contact-warning'],[contact,'telefoon','phone-warning contact-warning']]){
+    assert.match(source,new RegExp('<input[^>]*id="'+id+'"[^>]*aria-describedby="'+descriptions+'"'));
+  }
+  for(const id of ['akkoord-reglement','akkoord-betaling']){
+    assert.match(registration,new RegExp('<input[^>]*id="'+id+'"[^>]*aria-required="true"[^>]*aria-describedby="akkoord-warning"'));
+  }
+  for(const id of ['email-warning','mobiel-warning','contact-warning','akkoord-warning','form-error']){
+    assert.match(registration,new RegExp('<div[^>]*id="'+id+'"[^>]*role="alert"'));
+  }
+  assert.match(registration,/<div[^>]*id="form-success"[^>]*role="status"/);
+  assert.match(contact,/<div class="channel-icon"><img src="images\/facebook\.svg"/);
+  assert.doesNotMatch(contact,/upload\.wikimedia\.org|class="channel channel-unavailable"/);
+});
+
+test('contactformulier herstelt foutstatus en verwijdert eerder ingevoerd telefoonnummer',async()=>{
+  const vm=require('node:vm');
+  const source=read('homepage.js');
+  const start=source.indexOf('// ===== CONTACTFORMULIER =====');
+  const end=source.indexOf('// ===== WEER =====',start);
+  assert.ok(start>=0&&end>start);
+  let submit,focused=null;
+  const ids=['website','form-btn','form-success','form-error','email','telefoon','landcode','telefoon-combined','contact-warning','email-warning','phone-warning'];
+  const els=Object.fromEntries(ids.map(id=>[id,{value:'',style:{},attrs:{},setAttribute(k,v){this.attrs[k]=v;},removeAttribute(k){delete this.attrs[k];},focus(){focused=id;}}]));
+  els.landcode.value='+31';
+  const form={action:'https://formspree.io/f/fixture',addEventListener(name,fn){if(name==='submit')submit=fn;},reset(){}};
+  const calls=[];
+  const document={getElementById:id=>id==='contact-form'?form:els[id]};
+  class FormData {constructor(){this.phone=els['telefoon-combined'].value;}}
+  const fetch=async(url,options)=>{calls.push(options.body.phone);return {ok:false};};
+  vm.runInNewContext(source.slice(start,end),{document,FormData,fetch,i18n:{nl:{'form.sending':'Verzenden','form.send':'Verstuur'}},currentLang:'nl'});
+  const send=()=>submit({preventDefault(){}});
+  await send();
+  assert.equal(els['contact-warning'].style.display,'block');
+  assert.equal(focused,'email');
+  assert.equal(els.email.attrs['aria-invalid'],'true');
+  els.email.value='test@example.invalid';els.telefoon.value='612345678';
+  await send();
+  assert.deepEqual(calls,['+31 612345678']);
+  els.telefoon.value='';
+  await send();
+  assert.deepEqual(calls,['+31 612345678','']);
+  assert.equal(els.email.attrs['aria-invalid'],'false');
+  assert.equal(els.telefoon.attrs['aria-invalid'],'false');
+  assert.equal(els['contact-warning'].style.display,'none');
+  els.telefoon.value='123';
+  await send();
+  assert.equal(focused,'telefoon');
+  assert.equal(els.telefoon.attrs['aria-invalid'],'true');
+  assert.equal(calls.length,2);
+});

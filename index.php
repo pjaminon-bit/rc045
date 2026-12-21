@@ -573,19 +573,12 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
             </div>
           </a>
           <a href="https://www.facebook.com/rc045/" target="_blank" class="channel" id="contact-facebook-link">
-            <div class="channel-icon"><img src="https://upload.wikimedia.org/wikipedia/commons/b/b9/2023_Facebook_icon.svg" alt="" width="28" height="28" aria-hidden="true" loading="lazy" decoding="async"></div>
+            <div class="channel-icon"><img src="images/facebook.svg" alt="" width="28" height="28" aria-hidden="true" loading="lazy" decoding="async"></div>
             <div>
               <div class="channel-label">Facebook</div>
               <div class="channel-value" id="contact-facebook-value">facebook.com/rc045</div>
             </div>
           </a>
-          <div class="channel channel-unavailable" aria-disabled="true">
-            <div class="channel-icon"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png" alt="" width="28" height="28" aria-hidden="true" loading="lazy" decoding="async"></div>
-            <div>
-              <div class="channel-label">Instagram</div>
-              <div class="channel-value" id="hp-instagram-soon" data-i18n="instagram.soon"><?= rc045I18nText('instagram.soon', 'Binnenkort beschikbaar', 'hp-instagram-soon') ?></div>
-            </div>
-          </div>
         </div>
       </div>
       <form class="contact-form" action="https://formspree.io/f/xbdevlzw" method="POST" id="contact-form">
@@ -595,11 +588,11 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
         </div>
         <div class="form-group">
           <label for="naam" id="hp-form-name" data-i18n="form.name"><?= rc045I18nText('form.name', 'Naam *', 'hp-form-name') ?></label>
-          <input type="text" id="naam" name="naam" required>
+          <input type="text" id="naam" name="naam" autocomplete="name" required>
         </div>
         <div class="form-group">
           <label for="email" id="hp-form-email" data-i18n="form.email"><?= rc045I18nText('form.email', 'E-mailadres', 'hp-form-email') ?></label>
-          <input type="email" id="email" name="email">
+          <input type="email" id="email" name="email" autocomplete="email" aria-describedby="email-warning contact-warning">
         </div>
         <div id="email-warning" data-i18n="warn.email" class="melding warning" role="alert"><?= rc045I18nText('warn.email', '
           ⚠️ Vul een geldig e-mailadres in (bijv. naam@voorbeeld.nl)
@@ -612,7 +605,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
               <option value="+32">🇧🇪 +32</option>
               <option value="+49">🇩🇪 +49</option>
             </select>
-            <input type="tel" id="telefoon"><input type="hidden" id="telefoon-combined" name="telefoon">
+            <input type="tel" id="telefoon" autocomplete="tel-national" aria-describedby="phone-warning contact-warning"><input type="hidden" id="telefoon-combined" name="telefoon">
           </div>
         </div>
         <div id="phone-warning" data-i18n="warn.phone" class="melding warning" role="alert"><?= rc045I18nText('warn.phone', '

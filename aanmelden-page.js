@@ -340,6 +340,7 @@
     // Reset alle meldingen
     [emailWarning, mobielWarning, contactWarning, akkoordWarning, formError, formSuccess].forEach(el => el.style.display = 'none');
     verplichteVelden.forEach(id => setFieldError(id, false));
+    ['email', 'mobiel', 'akkoord-reglement', 'akkoord-betaling'].forEach(id => setInputError(id, false));
 
     let firstErrorEl = null;
 
@@ -365,7 +366,10 @@
 
     if (!email && !mobielInput) {
       contactWarning.style.display = 'block';
+      setInputError('email', true);
+      setInputError('mobiel', true);
       document.getElementById('email').scrollIntoView({ behavior: 'auto', block: 'center' });
+      document.getElementById('email').focus();
       return;
     }
 
@@ -399,7 +403,11 @@
     const akkoordBetaling = document.getElementById('akkoord-betaling').checked;
     if (!akkoordReglement || !akkoordBetaling) {
       akkoordWarning.style.display = 'block';
-      akkoordWarning.scrollIntoView({ behavior: 'auto', block: 'center' });
+      setInputError('akkoord-reglement', !akkoordReglement);
+      setInputError('akkoord-betaling', !akkoordBetaling);
+      const ontbrekend = document.getElementById(!akkoordReglement ? 'akkoord-reglement' : 'akkoord-betaling');
+      ontbrekend.scrollIntoView({ behavior: 'auto', block: 'center' });
+      ontbrekend.focus();
       return;
     }
 
@@ -457,6 +465,7 @@
       formError.style.display = 'block';
       btn.textContent = (i18n[currentLang] || i18n.nl)['form.submit'];
       btn.disabled = false;
+      formError.focus();
     } finally {
       aanmeldingBezig = false;
     }
@@ -543,6 +552,7 @@
   // ===== INPUT ERROR STYLING =====
   function setInputError(id, hasError) {
     const el = document.getElementById(id);
+    el.setAttribute('aria-invalid', hasError ? 'true' : 'false');
     if (hasError) el.classList.add('input-error');
     else el.classList.remove('input-error');
   }
