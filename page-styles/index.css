@@ -559,7 +559,7 @@
 .hero-logo { height: clamp(72px, 13vw, 140px); width: auto; margin-bottom: 24px; filter: drop-shadow(0 4px 16px rgba(0,0,0,0.4)); }
 #hp-about-p1 { color: var(--muted); line-height: 1.8; margin-bottom: 24px; }
 #hp-about-p2 { color: var(--muted); line-height: 1.8; }
-#hp-track-p1, #hp-track-p2 { color: var(--muted); line-height: 1.8; margin-bottom: 28px; }
+.track-intro > p { color: var(--muted); line-height: 1.8; margin-bottom: 24px; }
 .track-feature-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
 .track-feature-list li { display: flex; align-items: center; gap: 10px; font-size: 15px; }
 .track-feature-list li > span:first-child { color: var(--teal-dark); background: var(--teal-light); width: 26px; height: 26px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; font-size: 16px; font-weight: 700; }
