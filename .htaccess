@@ -101,35 +101,17 @@ RewriteRule ^ https://rc045.nl%{REQUEST_URI} [R=301,L,NE]
 </IfModule>
 
 
-# ===== CSP fase 2A: uitsluitend observeren, nog niet afdwingen =====
-# Afzonderlijke policies voor publieke documenten en het beheerpaneel.
-# Formspree blijft toegestaan voor POST en fetch. De overige bekende externe
-# bronnen staan expliciet op de lijst. Inline scripts/styles worden bewust
-# nog gemeld: eerst inventariseren, niet versoepelen met unsafe-inline/eval.
-# Geen report-uri/report-to: geen browserrapporten met URL's naar derden.
-# De bestaande afgedwongen anti-framing-CSP in auth.php blijft ongewijzigd.
-# Radio/PWA, API/JSON, uploads en statische assets vallen buiten deze fase.
+# ===== CSP fase 2C.2: volledige bronpolicy afdwingen =====
+# De eerder geobserveerde bronlijsten blijven ongewijzigd; alleen handhaving
+# wordt geactiveerd. Formspree blijft toegestaan. Geen inline/eval-uitzondering.
+# Geen rapportage-endpoint. Radio/PWA en gewone assets blijven buiten scope.
+# auth.php behoudt de afzonderlijke anti-framing-CSP.
 <IfModule mod_headers.c>
   <FilesMatch "^(?:index|aanmelden|ontstaan|baanreglement|media|fotoboek|bedankt|crawlerbaan|basherbaan|jump-track|gastrijden|bericht|activiteit)\.(?:php|html)$">
-    Header always set Content-Security-Policy-Report-Only "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://gc.zgo.at; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://upload.wikimedia.org https://rc045.goatcounter.com; connect-src 'self' https://formspree.io https://api.open-meteo.com https://rc045.goatcounter.com; frame-src https://www.openstreetmap.org; media-src 'self' blob:; worker-src 'self' blob:; form-action 'self' https://formspree.io; frame-ancestors 'self'"
+    Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://gc.zgo.at; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://upload.wikimedia.org https://rc045.goatcounter.com; connect-src 'self' https://formspree.io https://api.open-meteo.com https://rc045.goatcounter.com; frame-src https://www.openstreetmap.org; media-src 'self' blob:; worker-src 'self' blob:; form-action 'self' https://formspree.io; frame-ancestors 'self'"
   </FilesMatch>
   <FilesMatch "^(?:beheer|leden)\.php$">
-    Header always set Content-Security-Policy-Report-Only "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'none'; media-src 'self' blob:; worker-src 'self' blob:; form-action 'self'; frame-ancestors 'none'"
-  </FilesMatch>
-</IfModule>
-
-
-# ===== CSP fase 2C.1: eerste afdwingende beveiligingslaag =====
-# De volledige bronpolicy hierboven blijft voorlopig report-only. Scripts,
-# objecten, base-URL, formulierbestemmingen en framing zijn nu afdwingend.
-# Geen default-src in deze eerste laag: andere bronnen worden nog geobserveerd.
-# De bestaande anti-framing-CSP van auth.php blijft behouden.
-<IfModule mod_headers.c>
-  <FilesMatch "^(?:index|aanmelden|ontstaan|baanreglement|media|fotoboek|bedankt|crawlerbaan|basherbaan|jump-track|gastrijden|bericht|activiteit)\.(?:php|html)$">
-    Header always set Content-Security-Policy "base-uri 'self'; object-src 'none'; script-src 'self' https://gc.zgo.at; form-action 'self' https://formspree.io; frame-ancestors 'self'"
-  </FilesMatch>
-  <FilesMatch "^(?:beheer|leden)\.php$">
-    Header always set Content-Security-Policy "base-uri 'self'; object-src 'none'; script-src 'self'; form-action 'self'; frame-ancestors 'none'"
+    Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'none'; media-src 'self' blob:; worker-src 'self' blob:; form-action 'self'; frame-ancestors 'none'"
   </FilesMatch>
   <FilesMatch "^rc045-decoder-worker\.js$">
     Header always set Content-Security-Policy "script-src 'self'; object-src 'none'; base-uri 'none'"
