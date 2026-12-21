@@ -1518,7 +1518,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
     </div>
 
     <?php if (isset($melding['csrf'])): ?>
-      <div class="melding <?php echo $meldingType['csrf']; ?>"><?php echo htmlspecialchars($melding['csrf']); ?></div>
+      <div class="melding <?php echo $meldingType['csrf']; ?>" data-leden-feedback tabindex="-1" role="<?= ($meldingType['csrf'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['csrf']); ?></div>
     <?php endif; ?>
 
     <div class="beheer-layout">
@@ -1693,7 +1693,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
       <p class="sub">Waar je je voor kunt inschrijven.</p>
 
       <?php if (isset($melding['mijn'])): ?>
-        <div class="melding <?php echo $meldingType['mijn'] === 'fout' ? 'fout' : 'ok'; ?>"><?php echo htmlspecialchars($melding['mijn']); ?></div>
+        <div class="melding <?php echo $meldingType['mijn'] === 'fout' ? 'fout' : 'ok'; ?>" data-leden-feedback tabindex="-1" role="<?= ($meldingType['mijn'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['mijn']); ?></div>
       <?php endif; ?>
 
       <?php if (count($mijnEvenementen) === 0): ?>
@@ -1778,7 +1778,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
       </div>
 
       <?php if (isset($melding['leden'])): ?>
-        <div class="melding <?php echo $meldingType['leden']; ?>"><?php echo htmlspecialchars($melding['leden']); ?></div>
+        <div class="melding <?php echo $meldingType['leden']; ?>" data-leden-feedback tabindex="-1" role="<?= ($meldingType['leden'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['leden']); ?></div>
       <?php endif; ?>
 
       <form method="post" action="leden.php#leden" autocomplete="off">
@@ -2096,7 +2096,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
       </div>
 
       <?php if (isset($melding['leden']) && $ledenBewerkLid === null): ?>
-        <div class="melding <?php echo $meldingType['leden']; ?>"><?php echo htmlspecialchars($melding['leden']); ?></div>
+        <div class="melding <?php echo $meldingType['leden']; ?>" data-leden-feedback tabindex="-1" role="<?= ($meldingType['leden'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['leden']); ?></div>
       <?php endif; ?>
 
       <?php if (count($ledenDubbeleNummers) > 0): ?>
@@ -2417,7 +2417,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
       </div>
 
       <?php if (isset($melding['commissies'])): ?>
-        <div class="melding <?php echo $meldingType['commissies']; ?>"><?php echo htmlspecialchars($melding['commissies']); ?></div>
+        <div class="melding <?php echo $meldingType['commissies']; ?>" data-leden-feedback tabindex="-1" role="<?= ($meldingType['commissies'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['commissies']); ?></div>
       <?php endif; ?>
 
       <form method="post" action="leden.php#commissies" data-confirm="Aangevinkte commissies worden verwijderd en ook bij alle leden weggehaald. Doorgaan?" data-confirm-if-checked="1">
@@ -2496,7 +2496,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
         </div>
 
         <?php if (isset($melding['bestuursvergadering'])): ?>
-          <div class="melding <?php echo $meldingType['bestuursvergadering']; ?>"><?php echo htmlspecialchars($melding['bestuursvergadering']); ?></div>
+          <div class="melding <?php echo $meldingType['bestuursvergadering']; ?>" data-leden-feedback tabindex="-1" role="<?= ($meldingType['bestuursvergadering'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['bestuursvergadering']); ?></div>
         <?php endif; ?>
 
         <form method="post" action="leden.php#bestuursvergadering">
@@ -2621,7 +2621,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
         </div>
 
         <?php if (isset($melding['bestuursvergadering'])): ?>
-          <div class="melding <?php echo $meldingType['bestuursvergadering']; ?>"><?php echo htmlspecialchars($melding['bestuursvergadering']); ?></div>
+          <div class="melding <?php echo $meldingType['bestuursvergadering']; ?>" data-leden-feedback tabindex="-1" role="<?= ($meldingType['bestuursvergadering'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['bestuursvergadering']); ?></div>
         <?php endif; ?>
 
         <?php if (count($vergaderingenLijst) === 0): ?>
@@ -2683,7 +2683,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
         </div>
 
         <?php if (isset($melding['ledenvergadering'])): ?>
-          <div class="melding <?php echo $meldingType['ledenvergadering']; ?>"><?php echo htmlspecialchars($melding['ledenvergadering']); ?></div>
+          <div class="melding <?php echo $meldingType['ledenvergadering']; ?>" data-leden-feedback tabindex="-1" role="<?= ($meldingType['ledenvergadering'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['ledenvergadering']); ?></div>
         <?php endif; ?>
 
         <form method="post" action="leden.php#ledenvergadering">
@@ -2834,7 +2834,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
         </div>
 
         <?php if (isset($melding['ledenvergadering'])): ?>
-          <div class="melding <?php echo $meldingType['ledenvergadering']; ?>"><?php echo htmlspecialchars($melding['ledenvergadering']); ?></div>
+          <div class="melding <?php echo $meldingType['ledenvergadering']; ?>" data-leden-feedback tabindex="-1" role="<?= ($meldingType['ledenvergadering'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['ledenvergadering']); ?></div>
         <?php endif; ?>
 
         <?php if (count($ledenvergaderingenLijst) === 0): ?>
@@ -2898,7 +2898,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
         </div>
 
         <?php if (isset($melding['takenlijst'])): ?>
-          <div class="melding <?php echo $meldingType['takenlijst']; ?>"><?php echo htmlspecialchars($melding['takenlijst']); ?></div>
+          <div class="melding <?php echo $meldingType['takenlijst']; ?>" data-leden-feedback tabindex="-1" role="<?= ($meldingType['takenlijst'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['takenlijst']); ?></div>
         <?php endif; ?>
 
         <form method="post" action="leden.php#takenlijst">
@@ -2993,7 +2993,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
         </div>
 
         <?php if (isset($melding['takenlijst'])): ?>
-          <div class="melding <?php echo $meldingType['takenlijst']; ?>"><?php echo htmlspecialchars($melding['takenlijst']); ?></div>
+          <div class="melding <?php echo $meldingType['takenlijst']; ?>" data-leden-feedback tabindex="-1" role="<?= ($meldingType['takenlijst'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['takenlijst']); ?></div>
         <?php endif; ?>
 
         <?php if (count($takenLijst) === 0): ?>
@@ -3051,7 +3051,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
         </div>
 
         <?php if (isset($melding['operationele_taken'])): ?>
-          <div class="melding <?php echo $meldingType['operationele_taken']; ?>"><?php echo htmlspecialchars($melding['operationele_taken']); ?></div>
+          <div class="melding <?php echo $meldingType['operationele_taken']; ?>" data-leden-feedback tabindex="-1" role="<?= ($meldingType['operationele_taken'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['operationele_taken']); ?></div>
         <?php endif; ?>
 
         <?php if (!$otaakNieuw): ?>
@@ -3169,7 +3169,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
         </div>
 
         <?php if (isset($melding['operationele_taken'])): ?>
-          <div class="melding <?php echo $meldingType['operationele_taken']; ?>"><?php echo htmlspecialchars($melding['operationele_taken']); ?></div>
+          <div class="melding <?php echo $meldingType['operationele_taken']; ?>" data-leden-feedback tabindex="-1" role="<?= ($meldingType['operationele_taken'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['operationele_taken']); ?></div>
         <?php endif; ?>
 
         <?php if (count($otakenLijst) === 0): ?>
@@ -3233,7 +3233,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
         </div>
 
         <?php if (isset($melding['evenementen'])): ?>
-          <div class="melding <?php echo $meldingType['evenementen']; ?>"><?php echo htmlspecialchars($melding['evenementen']); ?></div>
+          <div class="melding <?php echo $meldingType['evenementen']; ?>" data-leden-feedback tabindex="-1" role="<?= ($meldingType['evenementen'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['evenementen']); ?></div>
         <?php endif; ?>
 
         <form method="post" action="leden.php#evenementen">
@@ -3365,7 +3365,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
         </div>
 
         <?php if (isset($melding['evenementen'])): ?>
-          <div class="melding <?php echo $meldingType['evenementen']; ?>"><?php echo htmlspecialchars($melding['evenementen']); ?></div>
+          <div class="melding <?php echo $meldingType['evenementen']; ?>" data-leden-feedback tabindex="-1" role="<?= ($meldingType['evenementen'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['evenementen']); ?></div>
         <?php endif; ?>
 
         <?php if (count($evenementenLijst) === 0): ?>
