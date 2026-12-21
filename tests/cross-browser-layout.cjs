@@ -619,6 +619,8 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
        <input id="csp-album" type="checkbox" data-confirm-check="Album O'Connor verwijderen?">
        <form id="csp-delete" data-confirm="Gebruiker O'Connor verwijderen?"><button type="submit">Verwijderen</button></form>
        <form id="csp-commission" data-confirm="Commissies verwijderen?" data-confirm-if-checked="1"><input type="checkbox" id="csp-selected"></form>
+       <form id="csp-repeat" method="post"><input type="hidden" name="formulier" value="leden_opslaan"><button type="submit" name="test_submitter" value="save">Opslaan</button></form>
+       <form id="csp-export" method="post"><input type="hidden" name="formulier" value="leden_export"><button type="submit">Download CSV</button></form>
        <script src="/paneel.js"></script></body></html>`
    }));
    await page.goto(base+'/__csp-admin-fixture',{waitUntil:'domcontentloaded'});
@@ -685,6 +687,41 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    assert.equal(await probeAdminSubmit('#csp-commission',null,null),true,'Geen bevestiging zonder aangevinkte commissie');
    await page.locator('#csp-selected').check();
    assert.equal(await probeAdminSubmit('#csp-commission','dismiss','Commissies verwijderen?'),false,'Commissieverwijdering kan worden geannuleerd');
+   // Observeer na de window-listeners; voorkom altijd de echte POST.
+   const repeat=await page.locator('#csp-repeat').evaluate(form=>{
+     const button=form.querySelector('button');
+     function probe(){
+       let allowed=false;
+       const observe=event=>{allowed=!event.defaultPrevented;event.preventDefault();};
+       window.addEventListener('submit',observe,{once:true});
+       try {
+         const event=new SubmitEvent('submit',{bubbles:true,cancelable:true,submitter:button});
+         form.dispatchEvent(event);
+         if(!event.defaultPrevented)throw Error('Fixture mag niet werkelijk verzenden');
+         return allowed;
+       }finally{window.removeEventListener('submit',observe);}
+     }
+     const first=probe(),second=probe();
+     const feedback=form.querySelector('[role="status"]');
+     const state={first,second,disabled:button.disabled,aria:button.getAttribute('aria-disabled'),
+       name:button.name,value:button.value,note:feedback?.textContent};
+     window.dispatchEvent(new Event('pageshow'));
+     state.restored=button.getAttribute('aria-disabled')===null&&!form.querySelector('[role="status"]');
+     state.retry=probe();
+     return state;
+   });
+   assert.deepEqual(repeat,{first:true,second:false,disabled:false,aria:'true',name:'test_submitter',value:'save',note:'Bezig met verwerken… Wacht op de terugmelding.',restored:true,retry:true},'Dubbele POST geweerd, herstel en submitter behouden');
+   const exportsAllowed=await page.locator('#csp-export').evaluate(form=>{
+     const allowed=[];
+     for(let i=0;i<2;i++){
+       const observe=event=>{allowed.push(!event.defaultPrevented);event.preventDefault();};
+       window.addEventListener('submit',observe,{once:true});
+       try{form.dispatchEvent(new SubmitEvent('submit',{bubbles:true,cancelable:true,submitter:form.querySelector('button')}));}
+       finally{window.removeEventListener('submit',observe);}
+     }
+     return allowed;
+   });
+   assert.deepEqual(exportsAllowed,[true,true],'CSV-export blijft herhaalbaar');
    // Werkelijke referentietabel, fictieve vastgestelde en voorlopige bedragen.
    const rekenMarkup=execFileSync('php',['-r','require "paneel-hulp.php"; define("RC045_BEHEER_MODULES",true); $toegestaneTabs=["rekentabel"]; require "beheer-rekentabel.php"; $rt=rekentabelNormaliseer([],new DateTimeImmutable("2026-12-01")); rc045RekentabelToon($rt,$maandNamen,12);'],{encoding:'utf8'});
    await page.route(base+'/__cms-reken-fixture',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="nl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap"><div class="beheer-layout"><div class="beheer-inhoud">'+rekenMarkup+'</div></div></main></body></html>'}));

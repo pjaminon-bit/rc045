@@ -295,3 +295,70 @@ test('alle servermeldingen in ledenadministratie hebben semantische feedback en 
     assert.ok(melding.includes("=== 'fout' ? 'alert' : 'status'"));
   }
 });
+
+
+test('native beheer-POST wordt eenmaal toegelaten en pas na terugkeer weer vrijgegeven',()=>{
+  const vm=require('node:vm');
+  const source=read('paneel.js');
+  const marker='/* Prevent accidental repeat submissions of native administration POST forms. */';
+  const start=source.indexOf(marker);
+  const listeners={};
+  function element(attrs={}){
+    return {getAttribute:key=>attrs[key]??null,setAttribute:(key,value)=>{attrs[key]=value;},removeAttribute:key=>{delete attrs[key];}};
+  }
+  const window={addEventListener:(name,fn,capture)=>{listeners[name+':'+!!capture]=fn;}};
+  const document={createElement:()=>Object.assign(element(),{remove(){this.removed=true;}})};
+  if(start>=0)vm.runInNewContext(source.slice(start),{window,document});
+  function form(action,options={}){
+    const button=Object.assign(element(options.buttonAttrs||{}),{disabled:false,name:'named_action',value:'save'});
+    const form=Object.assign(element(options.target?{target:options.target}:{}),{
+      matches:()=>!options.get,querySelector:()=>action?{value:action}:null,
+      querySelectorAll:()=>[button],appendChild(note){this.note=note;}
+    });
+    return {form,button};
+  }
+  function submit(f,prevented=false){
+    const event={target:f.form,submitter:f.button,defaultPrevented:prevented,
+      preventDefault(){this.defaultPrevented=true;},stopImmediatePropagation(){this.stopped=true;}};
+    listeners['submit:true']?.(event);
+    if(!event.stopped)listeners['submit:false']?.(event);
+    return event;
+  }
+  const a=form('leden_opslaan'),b=form('nieuws'),c=form('leden_export');
+  assert.equal(submit(a).defaultPrevented,false,'Eerste POST gaat door');
+  assert.equal(submit(a).defaultPrevented,true,'Tweede POST wordt geblokkeerd');
+  assert.equal(submit(a).stopped,true,'Geen tweede bevestiging of uploadhandler');
+  assert.equal(a.button.getAttribute('aria-disabled'),'true');
+  assert.equal(a.button.disabled,false,'Named submitter blijft onderdeel van POST');
+  assert.equal(a.button.name,'named_action');assert.equal(a.button.value,'save');
+  assert.equal(a.form.note.getAttribute('role'),'status');
+  assert.match(a.form.note.textContent,/Bezig met verwerken/);
+  assert.equal(submit(b,true).defaultPrevented,true,'Geannuleerde bevestiging');
+  assert.equal(b.button.getAttribute('aria-disabled'),null);
+  assert.equal(submit(b).defaultPrevented,false,'Na annuleren nog verzendbaar');
+  for(const item of [c,form('inloggen'),form('uitloggen'),form('backup_herstellen'),form('leden_opslaan',{get:true}),form('leden_opslaan',{target:'_blank'}),form(null)]){
+    assert.equal(submit(item).defaultPrevented,false);
+    assert.equal(submit(item).defaultPrevented,false);
+    assert.equal(item.button.getAttribute('aria-disabled'),null);
+  }
+  const existing=form('taak_opslaan',{buttonAttrs:{'aria-disabled':'false'}});
+  submit(existing);
+  const note=a.form.note;
+  listeners['pageshow:false']();
+  assert.equal(note.removed,true);
+  assert.equal(a.button.getAttribute('aria-disabled'),null);
+  assert.equal(existing.button.getAttribute('aria-disabled'),'false');
+  assert.equal(submit(a).defaultPrevented,false,'Terug via bfcache: nieuwe verzending mogelijk');
+});
+test('foto-batch negeert nieuwe submit zolang de bestaande upload actief is',()=>{
+  const source=read('paneel.js');
+  const start=source.indexOf("    document.querySelectorAll('.fotoboek-album-form').forEach(function(form) {");
+  const end=source.indexOf('    // ===== Agenda:',start);
+  assert.ok(start>=0&&end>start);
+  let listener;
+  const form={addEventListener(name,fn){listener=fn;},querySelector(){throw Error('Actieve upload mag niet opnieuw worden gestart');}};
+  require('node:vm').runInNewContext(source.slice(start,end),{document:{querySelectorAll:()=>[form]},fotoboekUploadBezig:true});
+  let prevented=false;
+  listener({preventDefault(){prevented=true;}});
+  assert.equal(prevented,true);
+});
