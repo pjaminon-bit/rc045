@@ -35,6 +35,10 @@ class Html(HTMLParser):
         self.text = {}
         self.lang = None
         self.links = []
+        self.head_links = []
+        self.metadata = []
+        self.structured = {}
+        self.title = ""
         self.stack = []
         self.feed(source)
 
@@ -47,6 +51,12 @@ class Html(HTMLParser):
             self.lang = attrs.get("lang")
         if tag == "a":
             self.links.append(attrs)
+        if tag == "link":
+            self.head_links.append(attrs)
+        if tag == "meta":
+            self.metadata.append(attrs)
+        if tag == "script" and ident and attrs.get("type") == "application/ld+json":
+            self.structured[ident] = ""
         if tag not in ("area", "base", "br", "col", "embed", "hr", "img",
                        "input", "link", "meta", "param", "source", "track", "wbr"):
             self.stack.append((tag, ident))
@@ -63,8 +73,15 @@ class Html(HTMLParser):
                 return
 
     def handle_data(self, data):
+        if self.stack and self.stack[-1][0] == "script":
+            ident = self.stack[-1][1]
+            if ident in self.structured:
+                self.structured[ident] += data
+            return
         if any(tag in ("script", "style") for tag, _ in self.stack):
             return
+        if self.stack and self.stack[-1][0] == "title":
+            self.title += data
         for _, ident in self.stack:
             if ident:
                 self.text[ident] = self.text.get(ident, "") + data
@@ -331,6 +348,37 @@ class MultilingualSEO(unittest.TestCase):
                  "photos":[{"file":"image.jpg","width":800,"height":600,"caption":{"nl":"Foto test","en":"Photo test"}},
                            {"file":"clip.mp4","type":"video","poster":"poster.jpg"}]}
         hidden = dict(album,slug="hidden-test",verborgen=True)
+        groups = {}
+        locales = {"nl":"nl_NL","en":"en_GB","de":"de_DE"}
+
+        def check_detail(page, doc, href, lang):
+            # The content ID must survive language switching. Both HTML and XML
+            # must advertise exactly the same reciprocal language destinations.
+            path = href.split("&lang=",1)[0]
+            default = BASE + path
+            expected = {l: default + ("" if l == "nl" else "&lang="+l) for l in LANGS}
+            expected["x-default"] = default
+            self.assertEqual(groups.setdefault(page,expected),expected)
+            self.assertEqual(doc.lang,lang)
+            self.assertEqual([a["href"] for a in doc.head_links if a.get("rel")=="canonical"],[expected[lang]])
+            alternatives = [a for a in doc.head_links if a.get("rel")=="alternate"]
+            self.assertEqual(len(alternatives),4)
+            self.assertEqual({a["hreflang"]:a["href"] for a in alternatives},expected)
+            meta = {a.get("property",a.get("name")):a.get("content") for a in doc.metadata}
+            self.assertTrue(doc.title)
+            self.assertTrue(meta["description"])
+            self.assertEqual(meta["og:url"],expected[lang])
+            self.assertEqual(meta["og:title"],doc.title)
+            self.assertEqual(meta["twitter:title"],doc.title)
+            self.assertEqual(meta["og:description"],meta["description"])
+            self.assertEqual(meta["twitter:description"],meta["description"])
+            self.assertEqual(meta["og:locale"],locales[lang])
+            self.assertCountEqual(
+                [a["content"] for a in doc.metadata if a.get("property")=="og:locale:alternate"],
+                [locales[l] for l in LANGS if l!=lang])
+            self.assertEqual(meta["og:image"],meta["twitter:image"])
+            self.assertTrue(meta["og:image"].startswith(BASE))
+            return expected[lang]
         for file, value in (("nieuws",[news]),("agenda",[agenda]),("fotoboek",{"albums":[album,hidden]}),("media",[dict(news,bron="Fixture bron")])):
             (self.root / "data" / (file+".json")).write_text(json.dumps(value))
         for lang in LANGS:
@@ -342,9 +390,15 @@ class MultilingualSEO(unittest.TestCase):
             for page, href, expected in (("bericht",n,"Article"),("activiteit",a,"Event")):
                 query = urlparse(href).query
                 detail, raw = self.render(page,lang,query)
-                self.assertIn(expected,raw)
-                self.assertEqual(detail.tags["canonical-link"]["href"],BASE+href)
+                canonical = check_detail(page,detail,href,lang)
+                self.assertEqual(detail.tags["canonical-link"]["href"],canonical)
                 self.assertTrue(detail.value("content-title"))
+                structured = json.loads(detail.structured["content-structured"])
+                self.assertEqual(structured["@type"],expected)
+                title_key,url_key = ("headline","mainEntityOfPage") if expected=="Article" else ("name","url")
+                self.assertEqual(structured[title_key],detail.value("content-title"))
+                self.assertEqual(structured[url_key],canonical)
+                self.assertEqual(structured["description"],detail.value("content-description"))
                 flags = [x for x in detail.links if "lang-flag" in x.get("class","").split()]
                 self.assertTrue(all(parse_qs(urlparse(x["href"]).query).get("id")==parse_qs(query).get("id") for x in flags))
             _, media_raw = self.render("media",lang)
@@ -356,23 +410,41 @@ class MultilingualSEO(unittest.TestCase):
             self.assertNotIn('src="fotoboek-lightbox.js?v=',raw)
             href = next(a["href"] for a in overview.links if a.get("href","").startswith("fotoboek.html?album="))
             detail, raw = self.render("fotoboek",lang,urlparse(href).query)
-            self.assertEqual(detail.tags["canonical-link"]["href"],BASE+href)
+            self.assertEqual(detail.tags["canonical-link"]["href"],check_detail("fotoboek",detail,href,lang))
             self.assertIn('data-pswp-caption=',raw)
             self.assertIn('href="vendor/photoswipe/photoswipe.css"',raw)
             self.assertIn('src="fotoboek-lightbox.js?v=',raw)
             self.assertEqual(detail.value("album-hero-title"), "Test album" if lang == "en" else "Testalbum")
             self.assertIn('<video controls',raw)
             self.assertIn("Photo test" if lang == "en" else "Foto test",raw)
-        _, hidden_raw = self.render("fotoboek","nl","album=hidden-test")
+        hidden_doc, hidden_raw = self.render("fotoboek","nl","album=hidden-test")
+        self.assertFalse(any(a.get("rel") in ("canonical","alternate") for a in hidden_doc.head_links))
         self.assertNotIn('id="canonical-link"',hidden_raw)
         self.assertNotIn('href="vendor/photoswipe/photoswipe.css"',hidden_raw)
         self.assertNotIn('src="fotoboek-lightbox.js?v=',hidden_raw)
-        _, unknown_raw = self.render("bericht","nl","id=unknown")
-        self.assertNotIn('id="canonical-link"',unknown_raw)
+        for page in ("bericht","activiteit"):
+            unknown, unknown_raw = self.render(page,"nl","id=unknown")
+            self.assertNotIn('id="canonical-link"',unknown_raw)
+            self.assertFalse(any(a.get("rel") in ("canonical","alternate") for a in unknown.head_links))
+            self.assertNotIn("content-structured",unknown.structured)
         result = subprocess.run(["php","sitemap.php"],cwd=self.root,capture_output=True,text=True,check=True)
         self.assertEqual(result.stderr,"")
-        ns = {"s":"http://www.sitemaps.org/schemas/sitemap/0.9"}
-        locs = [x.text for x in ET.fromstring(result.stdout).findall("s:url/s:loc",ns)]
+        ns = {"s":"http://www.sitemaps.org/schemas/sitemap/0.9","h":"http://www.w3.org/1999/xhtml"}
+        entries = ET.fromstring(result.stdout).findall("s:url",ns)
+        locs = [entry.findtext("s:loc",namespaces=ns) for entry in entries]
+        static_locs = [x.text for x in ET.parse(self.root / "sitemap.xml").findall("s:url/s:loc",ns)]
+        dynamic = {urls[lang]:urls for urls in groups.values() for lang in LANGS}
+        self.assertEqual(len(groups),3)
+        self.assertEqual(len(dynamic),9)
+        self.assertCountEqual(locs,static_locs+list(dynamic))
+        for entry in entries:
+            loc = entry.findtext("s:loc",namespaces=ns)
+            if loc not in dynamic:
+                continue
+            alternatives = entry.findall("h:link",ns)
+            self.assertEqual(len(alternatives),4)
+            self.assertTrue(all(a.attrib["rel"]=="alternate" for a in alternatives))
+            self.assertEqual({a.attrib["hreflang"]:a.attrib["href"] for a in alternatives},dynamic[loc])
         self.assertEqual(len(locs),39)
         self.assertFalse(any("hidden-test" in loc for loc in locs))
         self.assertEqual(sum("bericht.html?id=" in loc for loc in locs),3)
