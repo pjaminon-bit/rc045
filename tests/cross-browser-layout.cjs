@@ -545,14 +545,47 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    page.once('dialog',async dialog=>{assert.equal(dialog.message(),"Album O'Connor verwijderen?");await dialog.dismiss();});
    await page.locator('#csp-album').click();
    assert.equal(await page.locator('#csp-album').isChecked(),false,'Annuleren maakt albumvinkje ongedaan');
-   page.once('dialog',async dialog=>{assert.equal(dialog.message(),"Gebruiker O'Connor verwijderen?");await dialog.dismiss();});
-   assert.equal(await page.locator('#csp-delete').evaluate(form=>form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))),false,'Geannuleerde verwijderactie wordt gestopt');
-   page.once('dialog',async dialog=>{await dialog.accept();});
-   assert.equal(await page.locator('#csp-delete').evaluate(form=>form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))),true,'Bevestigde verwijderactie blijft toegestaan');
-   assert.equal(await page.locator('#csp-commission').evaluate(form=>form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))),true,'Geen bevestiging zonder aangevinkte commissie');
+   // Firefox can perform a real form submission even for a synthetic submit
+   // event. Observe the production capture listener first, then prevent the
+   // default action at the form itself. A rejected confirmation must never
+   // reach that listener. This keeps the complete CSP enabled and tests the
+   // original confirmation path without allowing a navigation or request.
+   async function probeAdminSubmit(selector,decision,message) {
+     const dialogs=[];
+     const handle=async dialog=>{
+       dialogs.push(dialog.message());
+       if(decision==='accept')await dialog.accept();
+       else await dialog.dismiss();
+     };
+     page.on('dialog',handle);
+     try {
+       const result=await page.locator(selector).evaluate(form=>{
+         let reached=false,allowed=false;
+         const observe=event=>{
+           reached=true;
+           allowed=!event.defaultPrevented;
+           event.preventDefault();
+         };
+         form.addEventListener('submit',observe,{once:true});
+         try {
+           const event=new Event('submit',{bubbles:true,cancelable:true});
+           form.dispatchEvent(event);
+           return {reached,allowed,prevented:event.defaultPrevented};
+         } finally {
+           form.removeEventListener('submit',observe);
+         }
+       });
+       assert.equal(result.prevented,true,'Fixture mag nooit echt verzenden');
+       assert.deepEqual(dialogs,message?[message]:[],'Verwachte bevestigingsvensters');
+       assert.equal(page.url(),base+'/__csp-admin-fixture','Geen navigatie door fictieve verzending');
+       return result.reached&&result.allowed;
+     } finally {page.off('dialog',handle);}
+   }
+   assert.equal(await probeAdminSubmit('#csp-delete','dismiss',"Gebruiker O'Connor verwijderen?"),false,'Geannuleerde verwijderactie wordt gestopt');
+   assert.equal(await probeAdminSubmit('#csp-delete','accept',"Gebruiker O'Connor verwijderen?"),true,'Bevestigde verwijderactie blijft toegestaan');
+   assert.equal(await probeAdminSubmit('#csp-commission',null,null),true,'Geen bevestiging zonder aangevinkte commissie');
    await page.locator('#csp-selected').check();
-   page.once('dialog',async dialog=>{await dialog.dismiss();});
-   assert.equal(await page.locator('#csp-commission').evaluate(form=>form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))),false,'Commissieverwijdering kan worden geannuleerd');
+   assert.equal(await probeAdminSubmit('#csp-commission','dismiss','Commissies verwijderen?'),false,'Commissieverwijdering kan worden geannuleerd');
    // Werkelijke referentietabel, fictieve vastgestelde en voorlopige bedragen.
    const rekenMarkup=execFileSync('php',['-r','require "paneel-hulp.php"; define("RC045_BEHEER_MODULES",true); $toegestaneTabs=["rekentabel"]; require "beheer-rekentabel.php"; $rt=rekentabelNormaliseer([],new DateTimeImmutable("2026-12-01")); rc045RekentabelToon($rt,$maandNamen,12);'],{encoding:'utf8'});
    await page.route(base+'/__cms-reken-fixture',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="nl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap"><div class="beheer-layout"><div class="beheer-inhoud">'+rekenMarkup+'</div></div></main></body></html>'}));
