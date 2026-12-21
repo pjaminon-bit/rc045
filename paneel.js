@@ -307,7 +307,7 @@
     // ===== Fotoboek: HEIC omzetten en video-thumbnail maken vóór het uploaden =====
     // HEIC (iPhone-foto's) kan de server niet lezen: er is geen HEIC-decoder in
     // GD en zeker geen Imagick met libheif op gedeelde hosting. Daarom wordt
-    // HEIC hier, in de browser, omgezet naar JPEG met heic2any (WASM, zelf
+    // HEIC hier, in de browser, omgezet naar JPEG met een CSP-veilige libheif-worker (zelf
     // gehost in vendor/heic2any/, geen externe afhankelijkheid).
     // Voor mp4-video's is er geen ffmpeg op de server om automatisch een
     // thumbnail te trekken; die wordt hier gegrabt uit de video zelf via een
@@ -330,20 +330,25 @@
       return naam.endsWith('.mp4') || bestand.type === 'video/mp4';
     }
     function fotoboekHeicScriptLaden() {
-      if (window.heic2any) return Promise.resolve();
-      if (window.__heic2anyLaden) return window.__heic2anyLaden;
-      window.__heic2anyLaden = new Promise(function(resolve, reject) {
+      if (window.rc045HeicToJpeg) return Promise.resolve();
+      if (window.__rc045HeicLaden) return window.__rc045HeicLaden;
+      window.__rc045HeicLaden = new Promise(function(resolve, reject) {
         var script = document.createElement('script');
-        script.src = 'vendor/heic2any/heic2any.min.js';
-        script.onload = resolve;
+        script.src = 'fotoboek-heic.js';
+        script.onload = function() {
+          if (typeof window.rc045HeicToJpeg === 'function') resolve();
+          else reject(new Error('HEIC-converter niet beschikbaar'));
+        };
         script.onerror = reject;
         document.head.appendChild(script);
+      }).catch(function(error) {
+        window.__rc045HeicLaden = null;
+        throw error;
       });
-      return window.__heic2anyLaden;
+      return window.__rc045HeicLaden;
     }
     function fotoboekHeicNaarJpeg(bestand) {
-      return window.heic2any({ blob: bestand, toType: 'image/jpeg', quality: 0.85 }).then(function(resultaat) {
-        var blob = Array.isArray(resultaat) ? resultaat[0] : resultaat;
+      return window.rc045HeicToJpeg(bestand).then(function(blob) {
         var naam = bestand.name.replace(/\.(heic|heif)$/i, '.jpg');
         return new File([blob], naam, { type: 'image/jpeg' });
       });
@@ -489,7 +494,7 @@
       }
       fotoboekVoortgangBijwerken(voortgang, index, totaalBestanden, 'Foto ' + volgnr + ' van ' + totaalBestanden + ' - verwerken...');
       return Promise.all(ruweBatches[index].map(function(bestand) {
-        if (fotoboekIsHeic(bestand) && window.heic2any) {
+        if (fotoboekIsHeic(bestand) && window.rc045HeicToJpeg) {
           return fotoboekHeicNaarJpeg(bestand).catch(function() { return bestand; }).then(function(b) {
             return { bestand: b, poster: null };
           });
@@ -558,7 +563,7 @@
         laadPromise.then(function() {
           return fotoboekVerwerkEnVerstuurBatch(form, knop, voortgang, andereVeldenEerste, andereVeldenVervolg, watermerkAlle, ruweBatches, 0, alleBestanden.length);
         }).catch(function() {
-          // Iets ging structureel mis (bijv. heic2any kon niet laden): toch
+          // Iets ging structureel mis (bijv. de HEIC-converter kon niet laden): toch
           // proberen te versturen met de originele bestanden, dat is beter
           // dan de gebruiker te laten vastlopen.
           fotoboekUploadBezig = false;
