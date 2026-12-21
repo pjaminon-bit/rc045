@@ -547,13 +547,7 @@ if ($ingelogd && !$isMaster && empty($toegestaneTabs)) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Beheer</title>
-  <style>
-    body { font-family: system-ui, sans-serif; background: #FAF6EC; color: #2A3818; margin: 0; padding: 48px 24px; }
-    .kaart { max-width: 460px; margin: 0 auto; background: #fff; border: 1px solid #DDD8C0; border-radius: 12px; padding: 28px; }
-    h1 { font-size: 22px; margin: 0 0 12px; }
-    p { line-height: 1.6; margin: 0 0 16px; }
-    button { background: #3A7A77; color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font: inherit; cursor: pointer; }
-  </style>
+  <link rel="stylesheet" href="beheer-geen-toegang.css?v=<?php echo @filemtime(__DIR__ . '/beheer-geen-toegang.css'); ?>">
 </head>
 <body>
   <div class="kaart">
@@ -2142,7 +2136,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
 
     <div class="ingelogd-balk">
       <span>Ingelogd als <strong><?php echo htmlspecialchars($huidigeGebruiker); ?></strong></span>
-      <form method="post" action="beheer.php" style="display:inline;">
+      <form method="post" action="beheer.php" data-paneel-opmaak="inline-form">
         <input type="hidden" name="formulier" value="uitloggen">
         <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($csrfToken); ?>">
         <button type="submit" class="link-knop">Uitloggen</button>
@@ -2176,7 +2170,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
         <div class="melding <?php echo $meldingType['homepage']; ?>" role="<?= ($meldingType['homepage'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['homepage']); ?></div>
       <?php endif; ?>
 
-      <div class="melding" style="background:var(--gold-light); border:1px solid rgba(200,154,26,0.35); color:var(--rust);">
+      <div class="melding" data-paneel-opmaak="informatie">
         Nederlands is verplicht per veld. Engels en Duits zijn optioneel: laat je die leeg, dan toont de website automatisch de Nederlandse tekst aan Engelse en Duitse bezoekers.
       </div>
     </div>
@@ -2211,9 +2205,9 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
                   <input type="text" class="taal-en" id="hp-<?php echo $veld; ?>-en" name="hp[<?php echo $veld; ?>][en]" maxlength="100" placeholder="English (optioneel)" value="<?php echo htmlspecialchars($hpHuidig['en'] ?? ''); ?>">
                   <input type="text" class="taal-de" id="hp-<?php echo $veld; ?>-de" name="hp[<?php echo $veld; ?>][de]" maxlength="100" placeholder="Deutsch (optional)" value="<?php echo htmlspecialchars($hpHuidig['de'] ?? ''); ?>">
                 <?php else: ?>
-                  <textarea class="taal-nl" id="hp-<?php echo $veld; ?>-nl" name="hp[<?php echo $veld; ?>][nl]" maxlength="600" placeholder="Nederlands" style="min-height:80px;"><?php echo htmlspecialchars($hpHuidig['nl'] ?? ''); ?></textarea>
-                  <textarea class="taal-en" id="hp-<?php echo $veld; ?>-en" name="hp[<?php echo $veld; ?>][en]" maxlength="600" placeholder="English (optioneel)" style="min-height:80px;"><?php echo htmlspecialchars($hpHuidig['en'] ?? ''); ?></textarea>
-                  <textarea class="taal-de" id="hp-<?php echo $veld; ?>-de" name="hp[<?php echo $veld; ?>][de]" maxlength="600" placeholder="Deutsch (optional)" style="min-height:80px;"><?php echo htmlspecialchars($hpHuidig['de'] ?? ''); ?></textarea>
+                  <textarea class="taal-nl" id="hp-<?php echo $veld; ?>-nl" name="hp[<?php echo $veld; ?>][nl]" maxlength="600" placeholder="Nederlands" data-paneel-opmaak="tekst-80"><?php echo htmlspecialchars($hpHuidig['nl'] ?? ''); ?></textarea>
+                  <textarea class="taal-en" id="hp-<?php echo $veld; ?>-en" name="hp[<?php echo $veld; ?>][en]" maxlength="600" placeholder="English (optioneel)" data-paneel-opmaak="tekst-80"><?php echo htmlspecialchars($hpHuidig['en'] ?? ''); ?></textarea>
+                  <textarea class="taal-de" id="hp-<?php echo $veld; ?>-de" name="hp[<?php echo $veld; ?>][de]" maxlength="600" placeholder="Deutsch (optional)" data-paneel-opmaak="tekst-80"><?php echo htmlspecialchars($hpHuidig['de'] ?? ''); ?></textarea>
                 <?php endif; ?>
               </div>
               <?php if (isset($hpInfo[2])): ?>
@@ -2242,7 +2236,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
         <div class="melding <?php echo $meldingType['ontstaan']; ?>" role="<?= ($meldingType['ontstaan'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['ontstaan']); ?></div>
       <?php endif; ?>
 
-      <div class="melding" style="background:var(--gold-light); border:1px solid rgba(200,154,26,0.35); color:var(--rust);">
+      <div class="melding" data-paneel-opmaak="informatie">
         Nederlands is verplicht per veld. Engels en Duits zijn optioneel: laat je die leeg, dan toont de website automatisch de Nederlandse tekst aan Engelse en Duitse bezoekers.
       </div>
     </div>
@@ -2267,9 +2261,9 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
                 <input type="text" class="taal-en" id="ont-<?php echo $veld; ?>-en" name="ont[<?php echo $veld; ?>][en]" maxlength="150" placeholder="English (optioneel)" value="<?php echo htmlspecialchars($ontHuidig['en'] ?? ''); ?>">
                 <input type="text" class="taal-de" id="ont-<?php echo $veld; ?>-de" name="ont[<?php echo $veld; ?>][de]" maxlength="150" placeholder="Deutsch (optional)" value="<?php echo htmlspecialchars($ontHuidig['de'] ?? ''); ?>">
               <?php else: ?>
-                <textarea class="taal-nl" id="ont-<?php echo $veld; ?>-nl" name="ont[<?php echo $veld; ?>][nl]" maxlength="600" placeholder="Nederlands" style="min-height:80px;"><?php echo htmlspecialchars($ontHuidig['nl'] ?? ''); ?></textarea>
-                <textarea class="taal-en" id="ont-<?php echo $veld; ?>-en" name="ont[<?php echo $veld; ?>][en]" maxlength="600" placeholder="English (optioneel)" style="min-height:80px;"><?php echo htmlspecialchars($ontHuidig['en'] ?? ''); ?></textarea>
-                <textarea class="taal-de" id="ont-<?php echo $veld; ?>-de" name="ont[<?php echo $veld; ?>][de]" maxlength="600" placeholder="Deutsch (optional)" style="min-height:80px;"><?php echo htmlspecialchars($ontHuidig['de'] ?? ''); ?></textarea>
+                <textarea class="taal-nl" id="ont-<?php echo $veld; ?>-nl" name="ont[<?php echo $veld; ?>][nl]" maxlength="600" placeholder="Nederlands" data-paneel-opmaak="tekst-80"><?php echo htmlspecialchars($ontHuidig['nl'] ?? ''); ?></textarea>
+                <textarea class="taal-en" id="ont-<?php echo $veld; ?>-en" name="ont[<?php echo $veld; ?>][en]" maxlength="600" placeholder="English (optioneel)" data-paneel-opmaak="tekst-80"><?php echo htmlspecialchars($ontHuidig['en'] ?? ''); ?></textarea>
+                <textarea class="taal-de" id="ont-<?php echo $veld; ?>-de" name="ont[<?php echo $veld; ?>][de]" maxlength="600" placeholder="Deutsch (optional)" data-paneel-opmaak="tekst-80"><?php echo htmlspecialchars($ontHuidig['de'] ?? ''); ?></textarea>
               <?php endif; ?>
             </div>
           </div>
@@ -2291,7 +2285,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
         <div class="melding <?php echo $meldingType['baanreglement']; ?>" role="<?= ($meldingType['baanreglement'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['baanreglement']); ?></div>
       <?php endif; ?>
 
-      <div class="melding" style="background:var(--gold-light); border:1px solid rgba(200,154,26,0.35); color:var(--rust);">
+      <div class="melding" data-paneel-opmaak="informatie">
         Nederlands is verplicht per veld. Engels en Duits zijn optioneel: laat je die leeg, dan toont de website automatisch de Nederlandse tekst aan Engelse en Duitse bezoekers.
       </div>
     </div>
@@ -2321,9 +2315,9 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
                   <input type="text" class="taal-en" id="br-<?php echo $veld; ?>-en" name="br[<?php echo $veld; ?>][en]" maxlength="200" placeholder="English (optioneel)" value="<?php echo htmlspecialchars($brHuidig['en'] ?? ''); ?>">
                   <input type="text" class="taal-de" id="br-<?php echo $veld; ?>-de" name="br[<?php echo $veld; ?>][de]" maxlength="200" placeholder="Deutsch (optional)" value="<?php echo htmlspecialchars($brHuidig['de'] ?? ''); ?>">
                 <?php else: ?>
-                  <textarea class="taal-nl" id="br-<?php echo $veld; ?>-nl" name="br[<?php echo $veld; ?>][nl]" maxlength="3000" placeholder="Nederlands" style="min-height:140px;"><?php echo htmlspecialchars($brHuidig['nl'] ?? ''); ?></textarea>
-                  <textarea class="taal-en" id="br-<?php echo $veld; ?>-en" name="br[<?php echo $veld; ?>][en]" maxlength="3000" placeholder="English (optioneel)" style="min-height:140px;"><?php echo htmlspecialchars($brHuidig['en'] ?? ''); ?></textarea>
-                  <textarea class="taal-de" id="br-<?php echo $veld; ?>-de" name="br[<?php echo $veld; ?>][de]" maxlength="3000" placeholder="Deutsch (optional)" style="min-height:140px;"><?php echo htmlspecialchars($brHuidig['de'] ?? ''); ?></textarea>
+                  <textarea class="taal-nl" id="br-<?php echo $veld; ?>-nl" name="br[<?php echo $veld; ?>][nl]" maxlength="3000" placeholder="Nederlands" data-paneel-opmaak="tekst-140"><?php echo htmlspecialchars($brHuidig['nl'] ?? ''); ?></textarea>
+                  <textarea class="taal-en" id="br-<?php echo $veld; ?>-en" name="br[<?php echo $veld; ?>][en]" maxlength="3000" placeholder="English (optioneel)" data-paneel-opmaak="tekst-140"><?php echo htmlspecialchars($brHuidig['en'] ?? ''); ?></textarea>
+                  <textarea class="taal-de" id="br-<?php echo $veld; ?>-de" name="br[<?php echo $veld; ?>][de]" maxlength="3000" placeholder="Deutsch (optional)" data-paneel-opmaak="tekst-140"><?php echo htmlspecialchars($brHuidig['de'] ?? ''); ?></textarea>
                 <?php endif; ?>
               </div>
             </div>
@@ -2349,7 +2343,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
         <div class="melding <?php echo $meldingType['bedankt']; ?>" role="<?= ($meldingType['bedankt'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['bedankt']); ?></div>
       <?php endif; ?>
 
-      <div class="melding" style="background:var(--gold-light); border:1px solid rgba(200,154,26,0.35); color:var(--rust);">
+      <div class="melding" data-paneel-opmaak="informatie">
         Nederlands is verplicht per veld. Engels en Duits zijn optioneel: laat je die leeg, dan toont de website automatisch de Nederlandse tekst aan Engelse en Duitse bezoekers.
       </div>
     </div>
@@ -2388,9 +2382,9 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
                   <input type="text" class="taal-en" id="bd-<?php echo $veld; ?>-en" name="bd[<?php echo $veld; ?>][en]" maxlength="200" placeholder="English (optioneel)" value="<?php echo htmlspecialchars($bdHuidig['en'] ?? ''); ?>">
                   <input type="text" class="taal-de" id="bd-<?php echo $veld; ?>-de" name="bd[<?php echo $veld; ?>][de]" maxlength="200" placeholder="Deutsch (optional)" value="<?php echo htmlspecialchars($bdHuidig['de'] ?? ''); ?>">
                 <?php else: ?>
-                  <textarea class="taal-nl" id="bd-<?php echo $veld; ?>-nl" name="bd[<?php echo $veld; ?>][nl]" maxlength="500" placeholder="Nederlands" style="min-height:80px;"><?php echo htmlspecialchars($bdHuidig['nl'] ?? ''); ?></textarea>
-                  <textarea class="taal-en" id="bd-<?php echo $veld; ?>-en" name="bd[<?php echo $veld; ?>][en]" maxlength="500" placeholder="English (optioneel)" style="min-height:80px;"><?php echo htmlspecialchars($bdHuidig['en'] ?? ''); ?></textarea>
-                  <textarea class="taal-de" id="bd-<?php echo $veld; ?>-de" name="bd[<?php echo $veld; ?>][de]" maxlength="500" placeholder="Deutsch (optional)" style="min-height:80px;"><?php echo htmlspecialchars($bdHuidig['de'] ?? ''); ?></textarea>
+                  <textarea class="taal-nl" id="bd-<?php echo $veld; ?>-nl" name="bd[<?php echo $veld; ?>][nl]" maxlength="500" placeholder="Nederlands" data-paneel-opmaak="tekst-80"><?php echo htmlspecialchars($bdHuidig['nl'] ?? ''); ?></textarea>
+                  <textarea class="taal-en" id="bd-<?php echo $veld; ?>-en" name="bd[<?php echo $veld; ?>][en]" maxlength="500" placeholder="English (optioneel)" data-paneel-opmaak="tekst-80"><?php echo htmlspecialchars($bdHuidig['en'] ?? ''); ?></textarea>
+                  <textarea class="taal-de" id="bd-<?php echo $veld; ?>-de" name="bd[<?php echo $veld; ?>][de]" maxlength="500" placeholder="Deutsch (optional)" data-paneel-opmaak="tekst-80"><?php echo htmlspecialchars($bdHuidig['de'] ?? ''); ?></textarea>
                 <?php endif; ?>
               </div>
             </div>
@@ -2416,7 +2410,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
         <div class="melding <?php echo $meldingType['aanmelden']; ?>" role="<?= ($meldingType['aanmelden'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['aanmelden']); ?></div>
       <?php endif; ?>
 
-      <div class="melding" style="background:var(--gold-light); border:1px solid rgba(200,154,26,0.35); color:var(--rust);">
+      <div class="melding" data-paneel-opmaak="informatie">
         Nederlands is verplicht per veld. Engels en Duits zijn optioneel: laat je die leeg, dan toont de website automatisch de Nederlandse tekst aan Engelse en Duitse bezoekers.
       </div>
     </div>
@@ -2446,9 +2440,9 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
                   <input type="text" class="taal-en" id="am-<?php echo $veld; ?>-en" name="am[<?php echo $veld; ?>][en]" maxlength="200" placeholder="English (optioneel)" value="<?php echo htmlspecialchars($amHuidig['en'] ?? ''); ?>">
                   <input type="text" class="taal-de" id="am-<?php echo $veld; ?>-de" name="am[<?php echo $veld; ?>][de]" maxlength="200" placeholder="Deutsch (optional)" value="<?php echo htmlspecialchars($amHuidig['de'] ?? ''); ?>">
                 <?php else: ?>
-                  <textarea class="taal-nl" id="am-<?php echo $veld; ?>-nl" name="am[<?php echo $veld; ?>][nl]" maxlength="500" placeholder="Nederlands" style="min-height:80px;"><?php echo htmlspecialchars($amHuidig['nl'] ?? ''); ?></textarea>
-                  <textarea class="taal-en" id="am-<?php echo $veld; ?>-en" name="am[<?php echo $veld; ?>][en]" maxlength="500" placeholder="English (optioneel)" style="min-height:80px;"><?php echo htmlspecialchars($amHuidig['en'] ?? ''); ?></textarea>
-                  <textarea class="taal-de" id="am-<?php echo $veld; ?>-de" name="am[<?php echo $veld; ?>][de]" maxlength="500" placeholder="Deutsch (optional)" style="min-height:80px;"><?php echo htmlspecialchars($amHuidig['de'] ?? ''); ?></textarea>
+                  <textarea class="taal-nl" id="am-<?php echo $veld; ?>-nl" name="am[<?php echo $veld; ?>][nl]" maxlength="500" placeholder="Nederlands" data-paneel-opmaak="tekst-80"><?php echo htmlspecialchars($amHuidig['nl'] ?? ''); ?></textarea>
+                  <textarea class="taal-en" id="am-<?php echo $veld; ?>-en" name="am[<?php echo $veld; ?>][en]" maxlength="500" placeholder="English (optioneel)" data-paneel-opmaak="tekst-80"><?php echo htmlspecialchars($amHuidig['en'] ?? ''); ?></textarea>
+                  <textarea class="taal-de" id="am-<?php echo $veld; ?>-de" name="am[<?php echo $veld; ?>][de]" maxlength="500" placeholder="Deutsch (optional)" data-paneel-opmaak="tekst-80"><?php echo htmlspecialchars($amHuidig['de'] ?? ''); ?></textarea>
                 <?php endif; ?>
               </div>
             </div>
@@ -2510,7 +2504,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
         <div class="melding <?php echo $meldingType['nieuws']; ?>" role="<?= ($meldingType['nieuws'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['nieuws']); ?></div>
       <?php endif; ?>
 
-      <div class="melding" style="background:var(--gold-light); border:1px solid rgba(200,154,26,0.35); color:var(--rust);">
+      <div class="melding" data-paneel-opmaak="informatie">
         Nederlands is verplicht per kaart. Engels en Duits zijn optioneel: laat je die leeg, dan toont de website automatisch de Nederlandse tekst aan Engelse en Duitse bezoekers.
       </div>
 
@@ -2546,7 +2540,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
               </div>
               <div class="veld">
                 <label for="nieuws-desc-nl-<?php echo $i; ?>">Tekst</label>
-                <textarea id="nieuws-desc-nl-<?php echo $i; ?>" name="nieuws[<?php echo $i; ?>][desc_nl]" maxlength="300" style="min-height:60px;"><?php echo htmlspecialchars($ni['desc']['nl'] ?? ''); ?></textarea>
+                <textarea id="nieuws-desc-nl-<?php echo $i; ?>" name="nieuws[<?php echo $i; ?>][desc_nl]" maxlength="300" data-paneel-opmaak="tekst-60"><?php echo htmlspecialchars($ni['desc']['nl'] ?? ''); ?></textarea>
               </div>
               <div class="veld">
                 <label for="nieuws-linktekst-nl-<?php echo $i; ?>">Linktekst</label>
@@ -2560,7 +2554,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
               </div>
               <div class="veld">
                 <label for="nieuws-desc-en-<?php echo $i; ?>">Text</label>
-                <textarea id="nieuws-desc-en-<?php echo $i; ?>" name="nieuws[<?php echo $i; ?>][desc_en]" maxlength="300" style="min-height:60px;"><?php echo htmlspecialchars($ni['desc']['en'] ?? ''); ?></textarea>
+                <textarea id="nieuws-desc-en-<?php echo $i; ?>" name="nieuws[<?php echo $i; ?>][desc_en]" maxlength="300" data-paneel-opmaak="tekst-60"><?php echo htmlspecialchars($ni['desc']['en'] ?? ''); ?></textarea>
               </div>
               <div class="veld">
                 <label for="nieuws-linktekst-en-<?php echo $i; ?>">Link text</label>
@@ -2574,7 +2568,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
               </div>
               <div class="veld">
                 <label for="nieuws-desc-de-<?php echo $i; ?>">Text</label>
-                <textarea id="nieuws-desc-de-<?php echo $i; ?>" name="nieuws[<?php echo $i; ?>][desc_de]" maxlength="300" style="min-height:60px;"><?php echo htmlspecialchars($ni['desc']['de'] ?? ''); ?></textarea>
+                <textarea id="nieuws-desc-de-<?php echo $i; ?>" name="nieuws[<?php echo $i; ?>][desc_de]" maxlength="300" data-paneel-opmaak="tekst-60"><?php echo htmlspecialchars($ni['desc']['de'] ?? ''); ?></textarea>
               </div>
               <div class="veld">
                 <label for="nieuws-linktekst-de-<?php echo $i; ?>">Linktext</label>
@@ -2608,7 +2602,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
         <div class="melding <?php echo $meldingType['agenda']; ?>" role="<?= ($meldingType['agenda'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['agenda']); ?></div>
       <?php endif; ?>
 
-      <div class="melding" style="background:var(--gold-light); border:1px solid rgba(200,154,26,0.35); color:var(--rust);">
+      <div class="melding" data-paneel-opmaak="informatie">
         Nederlands is verplicht per kaart. Engels en Duits zijn optioneel: laat je die leeg, dan toont de website automatisch de Nederlandse tekst aan Engelse en Duitse bezoekers.
       </div>
 
@@ -2623,9 +2617,9 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
             <div class="item-blok-kop">
             <div class="item-blok-nr">
               Kaart <?php echo $i + 1; ?>
-              <span class="afgelopen-badge" style="<?php echo empty($ev['past']) ? 'display:none;' : ''; ?>">Afgelopen</span>
-              <span style="margin-left:auto; display:flex; align-items:center; gap:6px; font-weight:400; text-transform:none; letter-spacing:normal;">
-                <label for="agenda-volgorde-<?php echo $i; ?>" style="margin:0;">Volgorde</label>
+              <span class="afgelopen-badge"<?php if (empty($ev['past'])) echo ' hidden'; ?>>Afgelopen</span>
+              <span data-paneel-opmaak="agenda-volgorde">
+                <label for="agenda-volgorde-<?php echo $i; ?>" data-paneel-opmaak="geen-marge">Volgorde</label>
                 <select id="agenda-volgorde-<?php echo $i; ?>" name="agenda[<?php echo $i; ?>][volgorde]">
                   <?php for ($p = 1; $p <= count($agendaData); $p++): ?>
                     <option value="<?php echo $p; ?>" <?php if ($p === $i + 1) echo 'selected'; ?>><?php echo $p; ?></option>
@@ -2635,7 +2629,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
             </div>
             <span class="taal-toggle-mini"><button type="button" class="auto-vertaal-btn" title="Automatisch vertalen met DeepL">🌐 Vertaal</button><button type="button" class="taal-toggle-btn" data-taal="en" aria-pressed="false">🇬🇧 EN</button><button type="button" class="taal-toggle-btn" data-taal="de" aria-pressed="false">🇩🇪 DE</button></span>
             </div>
-            <p class="hint" style="margin-top:-8px; margin-bottom:12px;">Kies bij welk volgnummer deze kaart moet staan. Kaarten met dezelfde datum die na elkaar staan, komen op de website naast elkaar te staan.</p>
+            <p class="hint" data-paneel-opmaak="hint-compact">Kies bij welk volgnummer deze kaart moet staan. Kaarten met dezelfde datum die na elkaar staan, komen op de website naast elkaar te staan.</p>
             <div class="rij-2">
               <div class="veld">
                 <label for="agenda-date-<?php echo $i; ?>">Datum</label>
@@ -2659,7 +2653,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
               <p class="hint">Tijd wordt niet vertaald, cijfers zijn in elke taal duidelijk.</p>
             </div>
             <div class="veld">
-              <label class="fotoboek-check" style="font-weight:700;">
+              <label class="fotoboek-check" data-paneel-opmaak="vet">
                 <input type="checkbox" name="agenda[<?php echo $i; ?>][past]" value="1" data-agenda-afgelopen <?php if (!empty($ev['past'])) echo 'checked'; ?>>
                 Evenement is afgelopen
               </label>
@@ -2675,7 +2669,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
               </div>
               <div class="veld">
                 <label for="agenda-desc-nl-<?php echo $i; ?>">Omschrijving</label>
-                <textarea id="agenda-desc-nl-<?php echo $i; ?>" name="agenda[<?php echo $i; ?>][desc_nl]" maxlength="200" style="min-height:60px;"><?php echo htmlspecialchars($ev['desc']['nl'] ?? ''); ?></textarea>
+                <textarea id="agenda-desc-nl-<?php echo $i; ?>" name="agenda[<?php echo $i; ?>][desc_nl]" maxlength="200" data-paneel-opmaak="tekst-60"><?php echo htmlspecialchars($ev['desc']['nl'] ?? ''); ?></textarea>
               </div>
             </div><div class="taal-groep taal-en">
               <div class="taal-label">🇬🇧 English <span class="optioneel">(optioneel)</span></div>
@@ -2685,7 +2679,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
               </div>
               <div class="veld">
                 <label for="agenda-desc-en-<?php echo $i; ?>">Description</label>
-                <textarea id="agenda-desc-en-<?php echo $i; ?>" name="agenda[<?php echo $i; ?>][desc_en]" maxlength="200" style="min-height:60px;"><?php echo htmlspecialchars($ev['desc']['en'] ?? ''); ?></textarea>
+                <textarea id="agenda-desc-en-<?php echo $i; ?>" name="agenda[<?php echo $i; ?>][desc_en]" maxlength="200" data-paneel-opmaak="tekst-60"><?php echo htmlspecialchars($ev['desc']['en'] ?? ''); ?></textarea>
               </div>
             </div><div class="taal-groep taal-de">
               <div class="taal-label">🇩🇪 Deutsch <span class="optioneel">(optioneel)</span></div>
@@ -2695,7 +2689,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
               </div>
               <div class="veld">
                 <label for="agenda-desc-de-<?php echo $i; ?>">Beschreibung</label>
-                <textarea id="agenda-desc-de-<?php echo $i; ?>" name="agenda[<?php echo $i; ?>][desc_de]" maxlength="200" style="min-height:60px;"><?php echo htmlspecialchars($ev['desc']['de'] ?? ''); ?></textarea>
+                <textarea id="agenda-desc-de-<?php echo $i; ?>" name="agenda[<?php echo $i; ?>][desc_de]" maxlength="200" data-paneel-opmaak="tekst-60"><?php echo htmlspecialchars($ev['desc']['de'] ?? ''); ?></textarea>
               </div>
             </div></div>
           </div>
@@ -2725,7 +2719,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
         <div class="melding <?php echo $meldingType['faq']; ?>" role="<?= ($meldingType['faq'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['faq']); ?></div>
       <?php endif; ?>
 
-      <div class="melding" style="background:var(--gold-light); border:1px solid rgba(200,154,26,0.35); color:var(--rust);">
+      <div class="melding" data-paneel-opmaak="informatie">
         Nederlands is verplicht per vraag. Engels en Duits zijn optioneel: laat je die leeg, dan toont de website automatisch de Nederlandse tekst aan Engelse en Duitse bezoekers.
       </div>
 
@@ -2801,9 +2795,9 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
         <input type="hidden" name="formulier" value="sponsors">
         <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($csrfToken); ?>">
 
-        <div class="veld" style="border-bottom:1px solid var(--border); padding-bottom:20px; margin-bottom:20px;" data-taal-scope="sponsors-cta">
+        <div class="veld" data-paneel-opmaak="sponsor-cta" data-taal-scope="sponsors-cta">
           <div class="taal-scope-kop"><label>Tekst "sponsor worden" (onderaan elke pagina, onder de sponsorlogo's)</label><span class="taal-toggle-mini"><button type="button" class="auto-vertaal-btn" title="Automatisch vertalen met DeepL">🌐 Vertaal</button><button type="button" class="taal-toggle-btn" data-taal="en" aria-pressed="false">🇬🇧 EN</button><button type="button" class="taal-toggle-btn" data-taal="de" aria-pressed="false">🇩🇪 DE</button></span></div>
-          <p class="hint" style="margin-top:-4px; margin-bottom:10px;">Het woord "contactformulier" (of de vertaling ervan hieronder) wordt op de website automatisch een link naar het contactformulier. Laat dat woord dus letterlijk in de tekst staan.</p>
+          <p class="hint" data-paneel-opmaak="hint-10">Het woord "contactformulier" (of de vertaling ervan hieronder) wordt op de website automatisch een link naar het contactformulier. Laat dat woord dus letterlijk in de tekst staan.</p>
           <div class="taal-rij">
             <div class="veld taal-nl">
               <label for="sponsor-cta-nl">🇳🇱 Tekst</label>
@@ -3017,7 +3011,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
         <div class="melding <?php echo $meldingType['media']; ?>" role="<?= ($meldingType['media'] ?? '') === 'fout' ? 'alert' : 'status' ?>"><?php echo htmlspecialchars($melding['media']); ?></div>
       <?php endif; ?>
 
-      <div class="melding" style="background:var(--gold-light); border:1px solid rgba(200,154,26,0.35); color:var(--rust);">
+      <div class="melding" data-paneel-opmaak="informatie">
         Nederlands is verplicht per kaart. Engels en Duits zijn optioneel: laat je die leeg, dan toont de website automatisch de Nederlandse tekst aan Engelse en Duitse bezoekers.
       </div>
     </div>
@@ -3033,9 +3027,9 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
         <div class="veld" data-taal-scope="media-ondertitel">
           <div class="taal-scope-kop"><label for="mt-hero-sub-nl">Tekst onder de titel "Media"</label><span class="taal-toggle-mini"><button type="button" class="auto-vertaal-btn" title="Automatisch vertalen met DeepL">🌐 Vertaal</button><button type="button" class="taal-toggle-btn" data-taal="en" aria-pressed="false">🇬🇧 EN</button><button type="button" class="taal-toggle-btn" data-taal="de" aria-pressed="false">🇩🇪 DE</button></span></div>
           <div class="taal-rij">
-            <textarea class="taal-nl" id="mt-hero-sub-nl" name="mt[hero_sub][nl]" maxlength="400" placeholder="Nederlands" style="min-height:70px;"><?php echo htmlspecialchars($mediaTekstData['hero_sub']['nl'] ?? ''); ?></textarea>
-            <textarea class="taal-en" id="mt-hero-sub-en" name="mt[hero_sub][en]" maxlength="400" placeholder="English (optioneel)" style="min-height:70px;"><?php echo htmlspecialchars($mediaTekstData['hero_sub']['en'] ?? ''); ?></textarea>
-            <textarea class="taal-de" id="mt-hero-sub-de" name="mt[hero_sub][de]" maxlength="400" placeholder="Deutsch (optional)" style="min-height:70px;"><?php echo htmlspecialchars($mediaTekstData['hero_sub']['de'] ?? ''); ?></textarea>
+            <textarea class="taal-nl" id="mt-hero-sub-nl" name="mt[hero_sub][nl]" maxlength="400" placeholder="Nederlands" data-paneel-opmaak="tekst-70"><?php echo htmlspecialchars($mediaTekstData['hero_sub']['nl'] ?? ''); ?></textarea>
+            <textarea class="taal-en" id="mt-hero-sub-en" name="mt[hero_sub][en]" maxlength="400" placeholder="English (optioneel)" data-paneel-opmaak="tekst-70"><?php echo htmlspecialchars($mediaTekstData['hero_sub']['en'] ?? ''); ?></textarea>
+            <textarea class="taal-de" id="mt-hero-sub-de" name="mt[hero_sub][de]" maxlength="400" placeholder="Deutsch (optional)" data-paneel-opmaak="tekst-70"><?php echo htmlspecialchars($mediaTekstData['hero_sub']['de'] ?? ''); ?></textarea>
           </div>
         </div>
         <button type="submit">Ondertitel opslaan</button>
@@ -3090,7 +3084,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
               </div>
               <div class="veld">
                 <label for="media-desc-nl-<?php echo $i; ?>">Omschrijving</label>
-                <textarea id="media-desc-nl-<?php echo $i; ?>" name="media[<?php echo $i; ?>][desc_nl]" maxlength="300" style="min-height:60px;"><?php echo htmlspecialchars($mi['desc']['nl'] ?? ''); ?></textarea>
+                <textarea id="media-desc-nl-<?php echo $i; ?>" name="media[<?php echo $i; ?>][desc_nl]" maxlength="300" data-paneel-opmaak="tekst-60"><?php echo htmlspecialchars($mi['desc']['nl'] ?? ''); ?></textarea>
               </div>
               <div class="veld">
                 <label for="media-linktekst-nl-<?php echo $i; ?>">Linktekst</label>
@@ -3104,7 +3098,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
               </div>
               <div class="veld">
                 <label for="media-desc-en-<?php echo $i; ?>">Description</label>
-                <textarea id="media-desc-en-<?php echo $i; ?>" name="media[<?php echo $i; ?>][desc_en]" maxlength="300" style="min-height:60px;"><?php echo htmlspecialchars($mi['desc']['en'] ?? ''); ?></textarea>
+                <textarea id="media-desc-en-<?php echo $i; ?>" name="media[<?php echo $i; ?>][desc_en]" maxlength="300" data-paneel-opmaak="tekst-60"><?php echo htmlspecialchars($mi['desc']['en'] ?? ''); ?></textarea>
               </div>
               <div class="veld">
                 <label for="media-linktekst-en-<?php echo $i; ?>">Link text</label>
@@ -3118,7 +3112,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
               </div>
               <div class="veld">
                 <label for="media-desc-de-<?php echo $i; ?>">Beschreibung</label>
-                <textarea id="media-desc-de-<?php echo $i; ?>" name="media[<?php echo $i; ?>][desc_de]" maxlength="300" style="min-height:60px;"><?php echo htmlspecialchars($mi['desc']['de'] ?? ''); ?></textarea>
+                <textarea id="media-desc-de-<?php echo $i; ?>" name="media[<?php echo $i; ?>][desc_de]" maxlength="300" data-paneel-opmaak="tekst-60"><?php echo htmlspecialchars($mi['desc']['de'] ?? ''); ?></textarea>
               </div>
               <div class="veld">
                 <label for="media-linktekst-de-<?php echo $i; ?>">Linktext</label>
@@ -3150,9 +3144,9 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
         <div class="veld" data-taal-scope="fotoboek-ondertitel">
           <div class="taal-scope-kop"><label for="ft-hero-sub-nl">Tekst onder de titel "Fotoboek"</label><span class="taal-toggle-mini"><button type="button" class="auto-vertaal-btn" title="Automatisch vertalen met DeepL">🌐 Vertaal</button><button type="button" class="taal-toggle-btn" data-taal="en" aria-pressed="false">🇬🇧 EN</button><button type="button" class="taal-toggle-btn" data-taal="de" aria-pressed="false">🇩🇪 DE</button></span></div>
           <div class="taal-rij">
-            <textarea class="taal-nl" id="ft-hero-sub-nl" name="ft[hero_sub][nl]" maxlength="400" placeholder="Nederlands" style="min-height:70px;"><?php echo htmlspecialchars($fotoboekTekstData['hero_sub']['nl'] ?? ''); ?></textarea>
-            <textarea class="taal-en" id="ft-hero-sub-en" name="ft[hero_sub][en]" maxlength="400" placeholder="English (optioneel)" style="min-height:70px;"><?php echo htmlspecialchars($fotoboekTekstData['hero_sub']['en'] ?? ''); ?></textarea>
-            <textarea class="taal-de" id="ft-hero-sub-de" name="ft[hero_sub][de]" maxlength="400" placeholder="Deutsch (optional)" style="min-height:70px;"><?php echo htmlspecialchars($fotoboekTekstData['hero_sub']['de'] ?? ''); ?></textarea>
+            <textarea class="taal-nl" id="ft-hero-sub-nl" name="ft[hero_sub][nl]" maxlength="400" placeholder="Nederlands" data-paneel-opmaak="tekst-70"><?php echo htmlspecialchars($fotoboekTekstData['hero_sub']['nl'] ?? ''); ?></textarea>
+            <textarea class="taal-en" id="ft-hero-sub-en" name="ft[hero_sub][en]" maxlength="400" placeholder="English (optioneel)" data-paneel-opmaak="tekst-70"><?php echo htmlspecialchars($fotoboekTekstData['hero_sub']['en'] ?? ''); ?></textarea>
+            <textarea class="taal-de" id="ft-hero-sub-de" name="ft[hero_sub][de]" maxlength="400" placeholder="Deutsch (optional)" data-paneel-opmaak="tekst-70"><?php echo htmlspecialchars($fotoboekTekstData['hero_sub']['de'] ?? ''); ?></textarea>
           </div>
         </div>
         <button type="submit">Ondertitel opslaan</button>
@@ -3198,7 +3192,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
       <div class="kaart">
         <details class="fotoboek-album-details" data-taal-scope="fotoboek-album-<?php echo htmlspecialchars($slug); ?>">
           <summary class="fotoboek-album-kop">
-            <span class="fotoboek-album-titel"><span class="fotoboek-album-volgnummer">#<?php echo htmlspecialchars((string) ($album['volgorde'] ?? 0)); ?></span><?php echo htmlspecialchars($album['title']['nl'] ?? $slug); ?><?php if (!empty($album['verborgen'])): ?> <span class="fotoboek-cover-badge" style="background:var(--rust); color:#fff;">verborgen</span><?php endif; ?></span>
+            <span class="fotoboek-album-titel"><span class="fotoboek-album-volgnummer">#<?php echo htmlspecialchars((string) ($album['volgorde'] ?? 0)); ?></span><?php echo htmlspecialchars($album['title']['nl'] ?? $slug); ?><?php if (!empty($album['verborgen'])): ?> <span class="fotoboek-cover-badge" data-paneel-opmaak="badge-verborgen">verborgen</span><?php endif; ?></span>
             <span class="taal-scope-kop"><span class="hint"><?php echo count($album['photos']); ?> foto('s)</span><span class="taal-toggle-mini"><button type="button" class="auto-vertaal-btn" title="Automatisch vertalen met DeepL">🌐 Vertaal</button><button type="button" class="taal-toggle-btn" data-taal="en" aria-pressed="false">🇬🇧 EN</button><button type="button" class="taal-toggle-btn" data-taal="de" aria-pressed="false">🇩🇪 DE</button></span></span>
           </summary>
           <div class="fotoboek-album-inhoud">
@@ -3241,7 +3235,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
 
           <div class="veld">
             <label>Kort verhaal <span class="optioneel">(optioneel)</span></label>
-            <p class="hint" style="margin-top:-4px; margin-bottom:10px;">Komt onder de titel te staan zodra iemand het album opent. Laat alle drie leeg om niets te tonen.</p>
+            <p class="hint" data-paneel-opmaak="hint-10">Komt onder de titel te staan zodra iemand het album opent. Laat alle drie leeg om niets te tonen.</p>
             <div class="taal-rij">
               <div class="veld taal-nl">
                 <label for="fotoboek-<?php echo $slug; ?>-beschrijving-nl">🇳🇱 Tekst</label>
@@ -3262,12 +3256,12 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
           <?php if (count($album['photos']) > 0): ?>
             <div class="veld">
               <label>Foto's</label>
-              <p class="hint" style="margin-top:-4px; margin-bottom:12px;">Met de pijltjes verplaats je een foto, de volgorde hier is ook de volgorde op de website. Watermerk toevoegen kan niet ongedaan gemaakt worden, het origineel zonder watermerk wordt niet bewaard.</p>
-              <label class="fotoboek-check" style="margin-bottom:12px;">
+              <p class="hint" data-paneel-opmaak="hint-12">Met de pijltjes verplaats je een foto, de volgorde hier is ook de volgorde op de website. Watermerk toevoegen kan niet ongedaan gemaakt worden, het origineel zonder watermerk wordt niet bewaard.</p>
+              <label class="fotoboek-check" data-paneel-opmaak="onder-12">
                 <input type="checkbox" name="album_watermerk_alle" value="1">
                 Watermerk (opnieuw) toevoegen aan alle foto's in dit album
               </label>
-              <p class="hint" style="margin-top:-8px; margin-bottom:12px;">Verwerkt alle foto's in dit album, ook de foto's die al een watermerk-vinkje hebben. Handig als foto's op de server ooit buiten beheer.php om zijn overschreven.</p>
+              <p class="hint" data-paneel-opmaak="hint-compact">Verwerkt alle foto's in dit album, ook de foto's die al een watermerk-vinkje hebben. Handig als foto's op de server ooit buiten beheer.php om zijn overschreven.</p>
               <div class="fotoboek-foto-lijst">
               <?php foreach ($album['photos'] as $i => $foto): $isVideo = ($foto['type'] ?? 'photo') === 'video'; ?>
                 <div class="fotoboek-foto-blok">
@@ -3277,7 +3271,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
                   </div>
                   <?php if ($isVideo): ?>
                     <?php if (!empty($foto['poster'])): ?>
-                      <div class="fotoboek-video-thumb" style="background-image:url('images/fotoboek/<?php echo htmlspecialchars($slug); ?>/thumbs/<?php echo htmlspecialchars($foto['poster']); ?>');">▶</div>
+                      <div class="fotoboek-video-thumb"><img src="images/fotoboek/<?php echo htmlspecialchars($slug, ENT_QUOTES, 'UTF-8'); ?>/thumbs/<?php echo htmlspecialchars($foto['poster'], ENT_QUOTES, 'UTF-8'); ?>" alt=""><span aria-hidden="true">▶</span></div>
                     <?php else: ?>
                       <div class="fotoboek-video-thumb">🎬</div>
                     <?php endif; ?>
@@ -3291,7 +3285,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
                     <input type="text" class="taal-de" name="foto[<?php echo $i; ?>][caption_de]" maxlength="150" placeholder="Bildtext DE (optional)" value="<?php echo htmlspecialchars($foto['caption']['de'] ?? ''); ?>">
                     <div class="fotoboek-foto-rij">
                       <?php if ($isVideo): ?>
-                        <span class="fotoboek-cover-badge" style="background:var(--teal-light); color:var(--teal-dark);">🎬 video<?php echo empty($foto['poster']) ? ' (geen voorbeeldbeeld)' : ''; ?></span>
+                        <span class="fotoboek-cover-badge" data-paneel-opmaak="badge-video">🎬 video<?php echo empty($foto['poster']) ? ' (geen voorbeeldbeeld)' : ''; ?></span>
                       <?php else: ?>
                         <label class="fotoboek-check">
                           <input type="radio" name="cover" value="<?php echo $i; ?>" <?php if (($album['cover'] ?? '') === $foto['file']) echo 'checked'; ?>>
@@ -3299,7 +3293,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
                           <?php if (($album['cover'] ?? '') === $foto['file']): ?><span class="fotoboek-cover-badge">huidige cover</span><?php endif; ?>
                         </label>
                         <?php if (!empty($foto['watermerk'])): ?>
-                          <span class="fotoboek-cover-badge" style="background:var(--gold-light); color:var(--rust);">✓ watermerk</span>
+                          <span class="fotoboek-cover-badge" data-paneel-opmaak="badge-watermerk">✓ watermerk</span>
                         <?php endif; ?>
                         <label class="fotoboek-check">
                           <input type="checkbox" name="foto[<?php echo $i; ?>][watermerk_toevoegen]" value="1">
@@ -3322,7 +3316,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
             <label for="fotoboek-<?php echo $slug; ?>-upload">Nieuwe foto's<?php echo $fotoboekVideoAan ? ' of video\'s' : ''; ?> toevoegen</label>
             <input type="file" id="fotoboek-<?php echo $slug; ?>-upload" name="nieuwe_fotos[]" accept="image/png,image/jpeg,image/webp,image/heic,image/heif,.heic,.heif<?php echo $fotoboekVideoAan ? ',video/mp4,.mp4' : ''; ?>" multiple>
             <p class="hint">Meerdere bestanden tegelijk mogen, ook heel veel: grote uploads worden automatisch in groepjes verstuurd, dat kan even duren, laat het tabblad gewoon open staan. Foto's: JPG, PNG, WEBP of HEIC (iPhone), max <?php echo (int) round($fotoboekMaxFotoBytes / 1024 / 1024); ?> MB per foto. HEIC wordt automatisch omgezet naar JPEG bij het uploaden.<?php echo $fotoboekVideoAan ? ' Video: mp4, max ' . (int) round($fotoboekMaxVideoBytes / 1024 / 1024) . ' MB. Er wordt automatisch een voorbeeldbeeld uit de video gemaakt, geen watermerk mogelijk.' : ' Video-upload staat tijdelijk uit.'; ?></p>
-            <label class="fotoboek-check" style="margin-top:8px;">
+            <label class="fotoboek-check" data-paneel-opmaak="boven-8">
               <input type="checkbox" name="watermerk" value="1" checked>
               Klein watermerk (logo + rc045.nl) toevoegen aan nieuwe foto's (niet op video's)
             </label>
@@ -3333,7 +3327,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
               <input type="checkbox" name="album_verborgen" value="1" <?php if (!empty($album['verborgen'])) echo 'checked'; ?>>
               Album verbergen op de website
             </label>
-            <p class="hint" style="margin-top:2px;">Het album en de foto's blijven bewaard, maar zijn niet zichtbaar op de fotoboekpagina totdat je het vinkje weer uitzet. Wijziging wordt opgeslagen samen met de rest van dit album via "Album opslaan".</p>
+            <p class="hint" data-paneel-opmaak="boven-2">Het album en de foto's blijven bewaard, maar zijn niet zichtbaar op de fotoboekpagina totdat je het vinkje weer uitzet. Wijziging wordt opgeslagen samen met de rest van dit album via "Album opslaan".</p>
           </div>
 
           <button type="submit">Album opslaan</button>
@@ -3654,7 +3648,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
           </div>
           <div class="veld">
             <label for="cl-nieuw-tekst">Toelichting (optioneel)</label>
-            <textarea id="cl-nieuw-tekst" name="tekst" maxlength="500" style="min-height:60px;"></textarea>
+            <textarea id="cl-nieuw-tekst" name="tekst" maxlength="500" data-paneel-opmaak="tekst-60"></textarea>
           </div>
           <button type="submit">Regel toevoegen</button>
         </form>
@@ -3732,13 +3726,13 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
                       </div>
                       <div class="veld">
                         <label for="cl-tekst-<?php echo $clI; ?>">Toelichting</label>
-                        <textarea id="cl-tekst-<?php echo $clI; ?>" name="tekst" maxlength="500" style="min-height:60px;"><?php echo htmlspecialchars($clRegel['tekst'] ?? ''); ?></textarea>
+                        <textarea id="cl-tekst-<?php echo $clI; ?>" name="tekst" maxlength="500" data-paneel-opmaak="tekst-60"><?php echo htmlspecialchars($clRegel['tekst'] ?? ''); ?></textarea>
                       </div>
                       <div class="cl-knoprij">
                         <button type="submit">Opslaan</button>
                       </div>
                     </form>
-                    <form method="post" action="beheer.php#changelog" data-confirm="Deze regel definitief verwijderen?" style="margin-top:8px;">
+                    <form method="post" action="beheer.php#changelog" data-confirm="Deze regel definitief verwijderen?" data-paneel-opmaak="boven-8">
                       <input type="hidden" name="formulier" value="changelog_verwijderen">
                       <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($csrfToken); ?>">
                       <input type="hidden" name="id" value="<?php echo htmlspecialchars($clId); ?>">
