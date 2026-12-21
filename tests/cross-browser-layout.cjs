@@ -124,11 +124,25 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
     await page.waitForFunction(()=>document.querySelector('#footer-facebook-link img')?.naturalWidth>0);
     assert.equal(await social.evaluate(img=>img.currentSrc),base+'/images/facebook.svg','Facebook-icoon wordt lokaal geladen');
     assert.equal(await page.locator('.footer-social-soon').count(),0,'Geen inactieve Instagram-placeholder');
+    const contactIcon=page.locator('#contact-facebook-link img');
+    await contactIcon.evaluate(img=>{img.loading='eager';});
+    await page.waitForFunction(()=>document.querySelector('#contact-facebook-link img')?.naturalWidth>0);
+    assert.equal(await contactIcon.evaluate(img=>img.currentSrc),base+'/images/facebook.svg','Contacticoon is lokaal');
+    assert.equal(await page.locator('.contact-channels .channel-unavailable').count(),0,'Geen inactief Instagram-kanaal');
     await page.locator('#naam').fill('Fictieve CSP-test');
-    await page.locator('#email').fill('csp@example.invalid');
     await page.locator('#bericht').fill('Uitsluitend lokale test');
     await page.locator('#form-btn').click();
+    await page.locator('#contact-warning').waitFor({state:'visible'});
+    assert.equal(await page.locator('#email').getAttribute('aria-invalid'),'true');
+    assert.equal(await page.locator('#telefoon').getAttribute('aria-invalid'),'true');
+    assert.ok(await page.locator('#email').evaluate(el=>document.activeElement===el),'Focus bij ontbrekende contactgegevens');
+    assert.equal(seen.contact,0,'Ongeldig contactformulier wordt niet verzonden');
+    await page.locator('#email').fill('csp@example.invalid');
+    await page.locator('#form-btn').click();
     await page.locator('#form-success').waitFor({state:'visible'});
+    assert.equal(await page.locator('#email').getAttribute('aria-invalid'),'false');
+    assert.equal(await page.locator('#telefoon').getAttribute('aria-invalid'),'false');
+    assert.ok(await page.locator('#contact-warning').isHidden(),'Oude contactmelding verdwenen');
     assert.equal(seen.contact,1,'Contactformulier via gemockte Formspree-request');
     for(const key of ['weather','style','font','analytics','map'])assert.ok(seen[key]>0,'Toegestane bron bereikt: '+key);
 
@@ -150,7 +164,24 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
     await page.goto(base+'/aanmelden.php',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof window.setLang==='function');
     await page.evaluate(()=>{
-      for(const [id,value] of Object.entries({voornaam:'Test',achternaam:'Test',geboortedatum:'01 / 01 / 2000',straat:'Teststraat',huisnummer:'1',postcode:'1234 AB',stad:'Teststad',email:'csp@example.invalid'}))document.getElementById(id).value=value;
+      for(const [id,value] of Object.entries({voornaam:'Test',achternaam:'Test',geboortedatum:'01 / 01 / 2000',straat:'Teststraat',huisnummer:'1',postcode:'1234 AB',stad:'Teststad'}))document.getElementById(id).value=value;
+      document.getElementById('aanmeld-form').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));
+    });
+    await page.locator('#contact-warning').waitFor({state:'visible'});
+    assert.equal(await page.locator('#email').getAttribute('aria-invalid'),'true');
+    assert.equal(await page.locator('#mobiel').getAttribute('aria-invalid'),'true');
+    assert.ok(await page.locator('#email').evaluate(el=>document.activeElement===el),'Aanmelding: focus op ontbrekend contactveld');
+    await page.evaluate(()=>{
+      document.getElementById('email').value='csp@example.invalid';
+      document.getElementById('aanmeld-form').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));
+    });
+    await page.locator('#akkoord-warning').waitFor({state:'visible'});
+    assert.equal(await page.locator('#email').getAttribute('aria-invalid'),'false');
+    assert.equal(await page.locator('#akkoord-reglement').getAttribute('aria-invalid'),'true');
+    assert.ok(await page.locator('#akkoord-reglement').evaluate(el=>document.activeElement===el),'Aanmelding: focus op ontbrekend akkoord');
+    assert.equal(seen.local,0,'Onvolledige aanmelding niet opgeslagen');
+    assert.equal(seen.registration,0,'Onvolledige aanmelding niet gemaild');
+    await page.evaluate(()=>{
       document.getElementById('akkoord-reglement').checked=true;
       document.getElementById('akkoord-betaling').checked=true;
       document.getElementById('aanmeld-form').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));
