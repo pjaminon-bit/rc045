@@ -245,9 +245,14 @@ try{
   assert.equal(await evaluate('RC045PaymentConfirmation.read()'),null);
   for(const lang of ['en','de','nl']){
     await evaluate("setLang("+JSON.stringify(lang)+")");
-    const error=await evaluate("document.querySelector('#form-error span').textContent");
+    // The shared icon renderer replaces the leading emoji with an aria-hidden SVG.
+    // Check both the full message and the actual rendered error icon.
+    const error=await evaluate("(()=>{const el=document.querySelector('#form-error span');const icon=el.querySelector(':scope > svg.rc045-ui-icon');return {text:el.textContent.trim(),icon:icon?.getAttribute('aria-hidden'),path:icon?.querySelector('path')?.getAttribute('d'),key:el.getAttribute('data-i18n')}})()");
     const label=await evaluate("document.getElementById('submit-btn').textContent");
-    assert.equal(error,({"nl":"❌ Je aanmelding is opgeslagen, maar de verzending van de e-mail aan het bestuur kon niet worden bevestigd. Probeer opnieuw of mail naar bestuur@rc045.nl.","en":"❌ Your registration was saved, but delivery of the email to the board could not be confirmed. Please retry or email bestuur@rc045.nl.","de":"❌ Deine Anmeldung wurde gespeichert, aber der Versand der E-Mail an den Vorstand konnte nicht bestätigt werden. Bitte erneut versuchen oder an bestuur@rc045.nl schreiben."})[lang],'Gedeeltelijk geslaagde aanmelding blijft herkenbaar na taalwissel');
+    assert.equal(error.text,({"nl":"Je aanmelding is opgeslagen, maar de verzending van de e-mail aan het bestuur kon niet worden bevestigd. Probeer opnieuw of mail naar bestuur@rc045.nl.","en":"Your registration was saved, but delivery of the email to the board could not be confirmed. Please retry or email bestuur@rc045.nl.","de":"Deine Anmeldung wurde gespeichert, aber der Versand der E-Mail an den Vorstand konnte nicht bestätigt werden. Bitte erneut versuchen oder an bestuur@rc045.nl schreiben."})[lang],'Gedeeltelijk geslaagde aanmelding blijft herkenbaar na taalwissel');
+    assert.equal(error.key,'warn.mail_unconfirmed','Specifieke foutstatus blijft behouden');
+    assert.equal(error.icon,'true','Fouticoon is decoratief voor schermlezers');
+    assert.equal(error.path,'m9 9 6 6m0-6-6 6','Gedeeld fouticoon blijft zichtbaar na taalwisseling');
     assert.equal(label,({"nl":"Opnieuw proberen","en":"Try again","de":"Erneut versuchen"})[lang],'Opnieuw proberen blijft vertaald');
   }
   await evaluate("document.getElementById('voornaam').value='Test'");
