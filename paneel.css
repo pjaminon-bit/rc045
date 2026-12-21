@@ -450,11 +450,11 @@
       .leden-tabel td.lc-select { order: -2; padding: 0 0 6px; }
       .leden-tabel td.lc-select::before { display: none; }
       .leden-tabel td.lc-select input { width: auto; margin: 0; }
-      /* Pijltje als hint dat je op het kaartje kunt tikken om te bewerken.
-         Alleen in de ledenlijst; de rijen in het importoverzicht zijn niet
-         aanklikbaar. */
-      #leden-tabel td.lc-kop::after { content: '\203A'; margin-left: auto; color: var(--muted); font-size: 20px; line-height: 1; }
-      .leden-tabel td.lc-actie { display: none; }
+      /* Behoud de echte actie-link ook op smalle schermen. De rij blijft
+         aanklikbaar, maar de link werkt ook met toetsenbord en zonder JS. */
+      .leden-tabel td.lc-actie { display: flex; justify-content: flex-end; padding: 8px 0 0; }
+      .leden-tabel td.lc-actie::before { display: none; }
+      .leden-tabel td.lc-actie .knop-klein { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; max-width: 100%; }
       .leden-tabel .leden-contact { font-size: 14px; }
       .leden-filters { flex-direction: column; align-items: stretch; }
       .leden-filters input[type="search"], .leden-filters select { flex: 1 1 auto; width: 100%; min-width: 0; }
