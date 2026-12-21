@@ -489,22 +489,41 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
      page.locator('#back-to-albums').click()
    ]);
    assert.equal(await page.locator('.album-card').count(),1);
-   // Oude links openen in afzonderlijke documenten, net als een externe link.
-   // Wacht op het echte album in plaats van een load-event tijdens location.replace.
+   // Test een echte externe albumlink in een schone browsercontext.
+   // Laat lokale HTTP-navigaties rechtstreeks door de browser afhandelen:
+   // onderschep uitsluitend externe resources, zoals bij de HEIC-proef.
    for(const [suffix,canonicalSuffix,title,lang] of [
      ['#album=seo-fixture','?album=seo-fixture','Fictief album','nl'],
      ['?lang=en#album=seo-fixture','?album=seo-fixture&lang=en','Fixture album','en']
    ]){
-     const legacyPage=await context.newPage();
+     const legacyContext=await browser.newContext({...options,reducedMotion:'reduce'});
      try {
-       await legacyPage.goto(base+'/fotoboek.html'+suffix,{waitUntil:'commit'});
-       await legacyPage.locator('#album-hero-title').waitFor({state:'visible'});
-       assert.equal(legacyPage.url(),base+'/fotoboek.html'+canonicalSuffix,'Oude hash leidt naar de echte album-URL');
-       assert.equal(await legacyPage.locator('html').getAttribute('lang'),lang,'Taal blijft behouden');
-       assert.equal(await legacyPage.locator('#album-hero-title').textContent(),title);
-       assert.equal(await legacyPage.locator('#photo-grid a').count(),1,'Oude link toont het album');
-       if(lang==='en') assert.equal(await legacyPage.locator('#photo-grid img').getAttribute('alt'),'Fixture photo');
-     } finally { await legacyPage.close(); }
+       await legacyContext.route(/^https?:\/\/(?!127\.0\.0\.1:8123(?:\/|$))/,route=>route.abort());
+       const legacyPage=await legacyContext.newPage();
+       const canonical=base+'/fotoboek.html'+canonicalSuffix;
+       const navigation=[];
+       legacyPage.on('framenavigated',frame=>{if(frame===legacyPage.mainFrame())navigation.push('commit '+frame.url());});
+       legacyPage.on('response',response=>{if(response.request().isNavigationRequest())navigation.push('HTTP '+response.status()+' '+response.url());});
+       legacyPage.on('requestfailed',request=>{if(request.isNavigationRequest())navigation.push('failed '+request.url()+' '+request.failure()?.errorText);});
+       legacyPage.on('pageerror',error=>navigation.push('pageerror '+String(error).slice(0,200)));
+       try {
+         // Registreer de verwachting vóór de hash-link wordt geopend. De eerste
+         // pagina vervangt zichzelf; wacht expliciet op de uiteindelijke URL.
+         await Promise.all([
+           legacyPage.waitForURL(canonical,{waitUntil:'domcontentloaded'}),
+           legacyPage.goto(base+'/fotoboek.html'+suffix,{waitUntil:'commit'})
+         ]);
+         await legacyPage.locator('#album-hero-title').waitFor({state:'visible'});
+         assert.equal(legacyPage.url(),canonical,'Oude hash leidt naar de echte album-URL');
+         assert.equal(await legacyPage.locator('html').getAttribute('lang'),lang,'Taal blijft behouden');
+         assert.equal(await legacyPage.locator('#album-hero-title').textContent(),title);
+         assert.equal(await legacyPage.locator('#photo-grid a').count(),1,'Oude link toont het album');
+         if(lang==='en') assert.equal(await legacyPage.locator('#photo-grid img').getAttribute('alt'),'Fixture photo');
+       } catch(error) {
+         console.error('Legacy album navigatie '+engine+'/'+name+'/'+lang+': '+JSON.stringify(navigation));
+         throw error;
+       }
+     } finally { await legacyContext.close(); }
    }
    // Alleen synthetische paneelcomponenten; geen login of echte ledengegevens.
    await page.route(base+'/__paneel-design-fixture',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="nl"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap"><div class="kaart"><h1>Testpaneel</h1><div class="melding ok">Fictieve bevestiging</div><div class="melding fout">Fictieve fout</div><div class="leden-filters"><input type="search" placeholder="Zoeken"><select><option>Alle statussen</option></select></div><button class="knop-toevoegen">Toevoegen</button><button class="knop-klein">Verwijderen</button><div class="leden-tabel-wrap"><table class="leden-tabel"><thead><tr><th>Naam</th><th>Status</th></tr></thead><tbody><tr><td class="lc-kop"><span class="lc">Testlid</span></td><td data-label="Status"><span class="lc"><span class="leden-badge lb-actief">Actief</span></span></td></tr></tbody></table></div></div></main></body></html>`}));
