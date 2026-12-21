@@ -35,7 +35,9 @@ $albumView = $albumViews[rc045Taal()];
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<?php if ($album): ?>
 <link rel="stylesheet" href="vendor/photoswipe/photoswipe.css">
+<?php endif; ?>
 <?php if (rc045CriticalImage('fotoboek-mobile') !== 'images/crawlercollage.jpg'): ?>
 <link rel="preload" href="<?= rc045CriticalImage('fotoboek-mobile') ?>" as="image" media="(max-width: 700px)" fetchpriority="high">
 <link rel="preload" href="<?= rc045CriticalImage('fotoboek-desktop') ?>" as="image" media="(min-width: 701px)" fetchpriority="high">
@@ -80,6 +82,8 @@ $albumView = $albumViews[rc045Taal()];
 <script type="application/json" id="rc045-album-views"><?= rc045ContentJson($albumViews) ?></script>
 <script type="application/json" id="rc045-album-missing"><?= $albumMissing ? 'true' : 'false' ?></script>
 <script src="fotoboek-page.js?v=<?= rc045CssVersion('fotoboek-page.js') ?>"></script>
+<?php if ($album): ?>
 <script type="module" src="fotoboek-lightbox.js?v=<?= rc045CssVersion('fotoboek-lightbox.js') ?>"></script>
+<?php endif; ?>
 </body>
 </html>
