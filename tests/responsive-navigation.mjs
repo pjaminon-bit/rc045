@@ -70,6 +70,13 @@ const fridayFixture = await cmd('Page.addScriptToEvaluateOnNewDocument',{source:
   const originalFetch = window.fetch.bind(window);
   window.fetch = (input, options) => {
     const url = new URL(typeof input === 'string' ? input : input.url || String(input), location.href);
+    // A real weather API failure is a supported state, not an icon regression.
+    // The layout/icon scenario must be independent of external network access.
+    if (url.origin === 'https://api.open-meteo.com' && url.pathname === '/v1/forecast') {
+      return Promise.resolve(new Response(JSON.stringify({current:{
+        temperature_2m:12,weathercode:0,windspeed_10m:5,relativehumidity_2m:60
+      }}),{status:200,headers:{'Content-Type':'application/json'}}));
+    }
     if (url.origin === location.origin && url.pathname === '/data/contact.json') {
       return Promise.resolve(new Response(JSON.stringify({openingstijden:{
         woensdag:{van:'18:00',tot:'22:00',status:'animo_leden'},
@@ -96,6 +103,13 @@ if (!diagnostic) {
     await delay(100);
   }
   assert.ok(fridayReady,'Vrijdagmelding niet gerenderd vanuit testgegevens');
+  let weatherReady=false;
+  for(let i=0;i<50;i++){
+    weatherReady=await evaluate("document.getElementById('weather-temp')?.textContent==='12°C' && !!document.querySelector('#weather-icon svg.rc045-ui-icon')");
+    if(weatherReady)break;
+    await delay(100);
+  }
+  assert.ok(weatherReady,'Fictieve weermeting en SVG-icoon niet gerenderd');
 }
 await cmd('Page.removeScriptToEvaluateOnNewDocument',{identifier:fridayFixture.identifier});
 for(const width of widths){
