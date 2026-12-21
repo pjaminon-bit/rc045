@@ -144,10 +144,8 @@
         menuItems.forEach(function(btn) {
           var actief = btn.getAttribute('data-tab') === naam;
           btn.classList.toggle('actief', actief);
-          if (cmsMenu) {
-            if (actief) btn.setAttribute('aria-current','page'); else btn.removeAttribute('aria-current');
-            if (actief) { var groep = btn.closest('.menu-groep'); if (groep) zetGroepOpen(groep.querySelector('.menu-groep-label'), true); }
-          }
+          if (actief) btn.setAttribute('aria-current','page'); else btn.removeAttribute('aria-current');
+          if (actief) { var groep = btn.closest('.menu-groep'); if (groep) zetGroepOpen(groep.querySelector('.menu-groep-label'), true); }
           if (actief && menuHuidigLabel) menuHuidigLabel.textContent = btn.textContent.trim();
         });
       }
@@ -174,15 +172,21 @@
           history.replaceState(null, '', '#' + naam);
           toonTab(naam);
           sluitMobielMenu();
-          if (cmsMenu) {
-            var paneel = document.getElementById('tab-' + naam);
-            var kop = paneel && paneel.querySelector('h1,h2');
-            if (kop) { kop.setAttribute('tabindex','-1'); kop.focus(); kop.scrollIntoView({block:'start'}); }
-          } else btn.scrollIntoView({ block: 'nearest', inline: 'center' });
+          var paneel = document.getElementById('tab-' + naam);
+          var kop = paneel && paneel.querySelector('h1,h2');
+          if (kop) { kop.setAttribute('tabindex','-1'); kop.focus(); kop.scrollIntoView({block:'start'}); }
         });
       });
 
-      toonTab((location.hash || '').replace('#', ''));
+      var startTab = (location.hash || '').replace('#', '');
+      if (tabs.indexOf(startTab) === -1) startTab = tabs[0];
+      toonTab(startTab);
+      // Na een ledenactie is de servermelding de eerste relevante feedback.
+      // Alleen het zichtbare tabblad (of een algemene sessiefout) mag focus krijgen.
+      var actiefPaneel = document.getElementById('tab-' + startTab);
+      var ledenFeedback = document.querySelector('.wrap > [data-leden-feedback]') ||
+        (actiefPaneel && actiefPaneel.querySelector('[data-leden-feedback]'));
+      if (ledenFeedback) ledenFeedback.focus();
     })();
 
     // ===== Multiselect (dropdown met zoekvak en vinkjes) =====

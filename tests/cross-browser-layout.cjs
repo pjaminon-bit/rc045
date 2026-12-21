@@ -558,6 +558,19 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
        assert.equal(await link.getAttribute('data-test-activated'),'1','Native Enter activeert '+label);
      }
    }
+   // Ledenpaneel: de actieve groep blijft bereikbaar en de terugmelding krijgt focus.
+   await page.route(base+'/__leden-feedback-fixture',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:`<!doctype html><html lang="nl"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap"><div class="beheer-layout"><button type="button" class="beheer-menu-knop" id="beheer-menu-knop" aria-expanded="false"><span id="beheer-menu-huidig">Menu</span></button><nav class="menu" id="beheer-menu"><div class="menu-groep"><button type="button" class="menu-groep-label" data-groep="0" aria-expanded="false">Mijn RC045</button><div class="menu-groep-items" id="menu-groep-items-0" hidden><button type="button" class="menu-item" data-tab="mijn">Mijn RC045</button></div></div><div class="menu-groep"><button type="button" class="menu-groep-label" data-groep="1" aria-expanded="false">Ledenadministratie</button><div class="menu-groep-items" id="menu-groep-items-1" hidden><button type="button" class="menu-item" data-tab="leden">Leden</button></div></div></nav><div class="beheer-inhoud"><div class="tab-paneel" id="tab-mijn"><div class="kaart"><h1>Mijn RC045</h1></div></div><div class="tab-paneel" id="tab-leden"><div class="kaart"><h1>Leden</h1><div class="melding ok" role="status" tabindex="-1" data-leden-feedback>Fictieve opslag geslaagd.</div></div></div></div></div></main><script src="/paneel.js"></script></body></html>`}));
+   await page.goto(base+'/__leden-feedback-fixture#leden',{waitUntil:'domcontentloaded'});
+   assert.equal(await page.locator('.menu-groep-label[data-groep="1"]').getAttribute('aria-expanded'),'true','Actieve ledengroep geopend');
+   assert.equal(await page.locator('[data-tab="leden"]').getAttribute('aria-current'),'page');
+   assert.ok(await page.locator('[data-leden-feedback]').evaluate(el=>document.activeElement===el),'Serverfeedback krijgt focus');
+   if(await page.locator('#beheer-menu-knop').isVisible())await page.locator('#beheer-menu-knop').click();
+   await page.locator('.menu-groep-label[data-groep="0"]').click();
+   await page.locator('[data-tab="mijn"]').click();
+   assert.ok(await page.locator('#tab-mijn h1').evaluate(el=>document.activeElement===el),'Focus naar nieuw zichtbaar tabblad');
+   assert.ok(await page.locator('[data-leden-feedback]').isHidden(),'Andere feedback niet zichtbaar');
+   await page.reload({waitUntil:'domcontentloaded'});
+   assert.ok(await page.locator('[data-leden-feedback]').evaluate(el=>document.activeElement!==el),'Verborgen feedback krijgt geen focus');
    // Werkelijke CMS-navigatie en overzicht met beperkte rechten en fictieve inhoud.
    const cmsMarkup=execFileSync('php',['-r','define("RC045_BEHEER_MODULES",true); require "beheer-overzicht.php"; $tabs=["agenda","nieuws"]; rc045BeheerMenu($tabs,["agenda"=>"Agenda","nieuws"=>"Nieuws","seo"=>"SEO","log"=>"Log"]); rc045BeheerOverzicht($tabs,[],"PRIVE-MEDEDELING",[["title"=>["nl"=>"Testbericht"]]],[["title"=>["nl"=>"Testactiviteit"],"date"=>"2099-01-01"]],[["actie"=>"PRIVE-LOG"]]);'],{encoding:'utf8'});
    assert.ok(!cmsMarkup.includes('PRIVE-LOG')&&!cmsMarkup.includes('PRIVE-MEDEDELING')&&!cmsMarkup.includes('data-tab="seo"'),'Overzicht toont geen onbevoegde gegevens of links');
