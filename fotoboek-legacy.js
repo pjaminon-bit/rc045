@@ -14,5 +14,11 @@
     window.location.replace(target.href);
   }
   window.addEventListener('hashchange', legacyAlbumLink);
-  legacyAlbumLink();
+  // Laat de eerste navigatie afronden voordat location.replace een nieuwe
+  // navigatie start. WebKit kan anders het nog parserende document verliezen.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', legacyAlbumLink, { once: true });
+  } else {
+    legacyAlbumLink();
+  }
 })();

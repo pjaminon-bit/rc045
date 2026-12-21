@@ -489,11 +489,13 @@ class MultilingualSEO(unittest.TestCase):
             doc, raw = self.render("index",lang)
             self.assertEqual(doc.value("announce-text"),"Fictieve mededeling <test>")
             self.assertEqual(doc.value("actueel-hours-text"),"Fictieve mededeling <test>")
-            self.assertNotIn('display:none',doc.tags["announce-bar"].get("style",""))
+            self.assertNotIn('is-hidden',doc.tags["announce-bar"].get("class","").split())
+            self.assertIn('is-visible',doc.tags["actueel-hours"].get("class","").split())
             self.assertIn("Fictieve mededeling &lt;test&gt;",raw)
         (self.root / "data" / "actueel.json").write_text(json.dumps({"text":"   "}))
         doc, _ = self.render("index","nl")
-        self.assertIn("display:none",doc.tags["announce-bar"].get("style",""))
+        self.assertIn("is-hidden",doc.tags["announce-bar"].get("class","").split())
+        self.assertNotIn("is-visible",doc.tags["actueel-hours"].get("class","").split())
 
     def test_pricing_notes_and_annual_tokens(self):
         for lang in LANGS:

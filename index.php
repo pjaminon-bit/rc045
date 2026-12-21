@@ -89,7 +89,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 
 <main id="main-content" tabindex="-1">
 <!-- ===== MEDEDELING (inhoud komt uit data/actueel.json, bijwerken via beheer.php) ===== -->
-<div class="announce-bar" id="announce-bar"<?= $actueelTekst === '' ? ' style="display:none;"' : '' ?>>
+<div class="announce-bar<?= $actueelTekst === '' ? ' is-hidden' : '' ?>" id="announce-bar">
   <span class="announce-bar-icon" aria-hidden="true">📣</span>
   <span id="announce-text"><?= rc045I18nEscape($actueelTekst) ?></span>
 </div>
@@ -150,7 +150,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 </div>
 
 <!-- ===== NIEUWS ===== -->
-<section class="section nieuws" id="nieuws"<?= $nieuwsItems ? '' : ' style="display:none;"' ?>>
+<section class="section nieuws<?= $nieuwsItems ? '' : ' is-hidden' ?>" id="nieuws">
   <div class="container">
     <div class="section-header">
       <h2 class="section-title" id="hp-nieuws-title" data-i18n="nieuws.title"><?= rc045I18nText('nieuws.title', 'Nieuws', 'hp-nieuws-title') ?></h2>
@@ -470,7 +470,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
           </div>
           <p class="hours-intro-note" data-hours-updated<?= $urenBijgewerkt === '' ? ' hidden' : '' ?>><span data-i18n="hours.updated"><?= rc045I18nText('hours.updated', 'laatst bijgewerkt', '') ?></span> <span data-hours-updated-value><?= htmlspecialchars($urenBijgewerkt) ?></span></p>
           <div class="hours-weekend-note<?= $weekendOnbekend ? ' is-visible' : '' ?>" id="hours-weekend-unknown" role="status"><?= $weekendOnbekend ? rc045I18nText('hours.unknown', 'Vrijdag voor 20.00 uur maken we de actuele openingstijden voor het weekend bekend.') : '' ?></div>
-          <div class="actueel-hours" id="actueel-hours"<?= $actueelTekst !== '' ? ' style="display:block;"' : '' ?>>
+          <div class="actueel-hours<?= $actueelTekst !== '' ? ' is-visible' : '' ?>" id="actueel-hours">
             <strong id="hp-update-label" data-i18n="update.label"><?= rc045I18nText('update.label', '📣 Actueel:', 'hp-update-label') ?></strong> <span class="actueel-hours-text" id="actueel-hours-text"><?= rc045I18nEscape($actueelTekst) ?></span>
           </div>
           <div class="hours-table">
@@ -601,7 +601,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
           <label for="email" id="hp-form-email" data-i18n="form.email"><?= rc045I18nText('form.email', 'E-mailadres', 'hp-form-email') ?></label>
           <input type="email" id="email" name="email">
         </div>
-        <div id="email-warning" data-i18n="warn.email" class="melding warning" role="alert" style="display:none;"><?= rc045I18nText('warn.email', '
+        <div id="email-warning" data-i18n="warn.email" class="melding warning" role="alert"><?= rc045I18nText('warn.email', '
           ⚠️ Vul een geldig e-mailadres in (bijv. naam@voorbeeld.nl)
         ', 'email-warning') ?></div>
         <div class="form-group">
@@ -615,10 +615,10 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
             <input type="tel" id="telefoon"><input type="hidden" id="telefoon-combined" name="telefoon">
           </div>
         </div>
-        <div id="phone-warning" data-i18n="warn.phone" class="melding warning" role="alert" style="display:none;"><?= rc045I18nText('warn.phone', '
+        <div id="phone-warning" data-i18n="warn.phone" class="melding warning" role="alert"><?= rc045I18nText('warn.phone', '
           ⚠️ Vul een geldig telefoonnummer in (minimaal 9 cijfers)
         ', 'phone-warning') ?></div>
-        <div id="contact-warning" data-i18n="warn.contact" class="melding warning" role="alert" style="display:none;"><?= rc045I18nText('warn.contact', '
+        <div id="contact-warning" data-i18n="warn.contact" class="melding warning" role="alert"><?= rc045I18nText('warn.contact', '
           ⚠️ We hebben een e-mailadres of telefoonnummer van je nodig om contact op te nemen.
         ', 'contact-warning') ?></div>
         <div class="form-group">
@@ -634,10 +634,10 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
           <label for="bericht" id="hp-form-message" data-i18n="form.message"><?= rc045I18nText('form.message', 'Bericht *', 'hp-form-message') ?></label>
           <textarea id="bericht" name="bericht" data-i18n-placeholder="form.message.ph" placeholder="<?= rc045I18nText('form.message.ph', 'Schrijf hier je vraag of bericht...') ?>" required></textarea>
         </div>
-        <div id="form-success" data-i18n="form.success" class="melding success" role="status" style="display:none;"><?= rc045I18nText('form.success', '
+        <div id="form-success" data-i18n="form.success" class="melding success" role="status"><?= rc045I18nText('form.success', '
           ✅ Bericht verzonden! We nemen zo snel mogelijk contact op.
         ', 'form-success') ?></div>
-        <div id="form-error" data-i18n="form.error" class="melding error" role="alert" style="display:none;"><?= rc045I18nText('form.error', '
+        <div id="form-error" data-i18n="form.error" class="melding error" role="alert"><?= rc045I18nText('form.error', '
           ❌ Er ging iets mis. Probeer het opnieuw of mail naar bestuur@rc045.nl
         ', 'form-error') ?></div>
         <div class="form-submit">

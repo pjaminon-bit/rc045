@@ -586,7 +586,7 @@
       const content = window.rc045HomeContent?.[currentLang];
       if (!content) return;
       document.getElementById('nieuws-grid').innerHTML = content.nieuws;
-      document.getElementById('nieuws').style.display = content.nieuws.trim() ? '' : 'none';
+      document.getElementById('nieuws').classList.toggle('is-hidden', !content.nieuws.trim());
     }
 
     // ===== CONTACT & OPENINGSTIJDEN (data/contact.json, bijwerken via beheer.php) =====

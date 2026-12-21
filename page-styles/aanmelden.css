@@ -151,3 +151,8 @@
 .agreement-required-mark { color: var(--teal); font-weight: 700; }
 
 #form-success a { text-decoration: underline; }
+
+/* Bestaande formulierafstanden zonder inline CSS (CSP). */
+.akkoord-group.akkoord-group-betaling { margin-top: 10px; }
+#akkoord-warning, #form-error, #form-success { margin-top: 12px; }
+.aanmelding-success-sub { font-size: 14px; font-weight: 400; }

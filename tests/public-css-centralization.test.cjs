@@ -143,3 +143,40 @@ test('fotoboek behoudt vroege albumredirect en lokale PhotoSwipe-module',()=>{
   assert.match(read('fotoboek-legacy.js'),/window\.location\.replace\(target\.href\)/);
   assert.ok(read('fotoboek-lightbox.js').includes('./vendor/photoswipe/photoswipe-lightbox.esm.min.js'));
 });
+
+
+test('publieke templates hebben geen inline style-attributen',()=>{
+  for(const name of [...pages,'site-landing','site-content-detail','site-nav','site-footer','site-content','site-image']){
+    assert.doesNotMatch(read(name+'.php'),/\bstyle\s*=\s*['"]/i,name);
+  }
+  const css=read('page-styles/index.css');
+  assert.match(css,/\.announce-bar\.is-hidden\s*[,\s]/);
+  assert.match(css,/\.actueel-hours\.is-visible\s*\{\s*display:\s*block/);
+  assert.match(css,/\.contact-form \.melding\s*\{\s*display:\s*none/);
+  assert.match(read('homepage.js'),/classList\.toggle\('is-hidden',\s*!content\.nieuws\.trim\(\)\)/);
+});
+
+
+test('legacy albumredirect wacht tot het oorspronkelijke document gereed is',()=>{
+  const vm=require('node:vm');
+  const source=read('fotoboek-legacy.js');
+  for(const [suffix,lang,expected] of [
+    ['#album=seo-fixture','nl','?album=seo-fixture'],
+    ['?lang=en#album=seo-fixture','en','?album=seo-fixture&lang=en'],
+    ['?lang=de#album=test%20album','de','?album=test+album&lang=de'],
+    ['#album=%ZZ','nl',null],
+    ['?album=seo-fixture','nl',null]
+  ]){
+    const events={}, redirects=[];
+    const location=new URL('https://rc045.nl/fotoboek.html'+suffix);
+    location.replace=target=>redirects.push(target);
+    const document={readyState:'loading',documentElement:{lang},addEventListener:(name,fn)=>{events[name]=fn;}};
+    const window={location,addEventListener:(name,fn)=>{events[name]=fn;}};
+    vm.runInNewContext(source,{URL,document,window});
+    assert.equal(redirects.length,0,'Geen redirect terwijl HTML nog wordt verwerkt');
+    assert.equal(typeof events.DOMContentLoaded,'function');
+    document.readyState='interactive';
+    events.DOMContentLoaded();
+    assert.deepEqual(redirects,expected===null?[]:['https://rc045.nl/fotoboek.html'+expected]);
+  }
+});
