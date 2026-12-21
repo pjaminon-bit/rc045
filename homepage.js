@@ -68,13 +68,19 @@
         const email = document.getElementById('email').value.trim();
         const telefoon = document.getElementById('telefoon').value.trim();
         const landcode = document.getElementById('landcode').value;
-        if (telefoon) {
-          document.getElementById('telefoon-combined').value = landcode + ' ' + telefoon;
+        document.getElementById('telefoon-combined').value = telefoon ? landcode + ' ' + telefoon : '';
+
+        for (const id of ['contact-warning', 'email-warning', 'phone-warning', 'form-success', 'form-error']) {
+          document.getElementById(id).style.display = 'none';
         }
+        for (const id of ['email', 'telefoon']) document.getElementById(id).setAttribute('aria-invalid', 'false');
 
         const warning = document.getElementById('contact-warning');
         if (!email && !telefoon) {
           warning.style.display = 'block';
+          document.getElementById('email').setAttribute('aria-invalid', 'true');
+          document.getElementById('telefoon').setAttribute('aria-invalid', 'true');
+          document.getElementById('email').focus();
           return;
         }
         warning.style.display = 'none';
@@ -82,6 +88,8 @@
         const emailWarning = document.getElementById('email-warning');
         if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
           emailWarning.style.display = 'block';
+          document.getElementById('email').setAttribute('aria-invalid', 'true');
+          document.getElementById('email').focus();
           return;
         }
         emailWarning.style.display = 'none';
@@ -90,6 +98,8 @@
         const telefoonVal = telefoon.replace(/[\s\-()]/g, '');
         if (telefoon && (!/^\d+$/.test(telefoonVal) || telefoonVal.length < 9)) {
           phoneWarning.style.display = 'block';
+          document.getElementById('telefoon').setAttribute('aria-invalid', 'true');
+          document.getElementById('telefoon').focus();
           return;
         }
         phoneWarning.style.display = 'none';
