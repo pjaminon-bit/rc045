@@ -22,18 +22,18 @@ require_once __DIR__ . '/site-image.php';
         <h4 id="footer-nav-title" data-i18n="footer.nav"><?= rc045I18nText('footer.nav', 'Navigatie', 'footer-nav-title') ?></h4>
         <ul>
           <li><a href="<?= $rc045FooterPrefix === '' ? '#over-ons' : rc045I18nHref('./#over-ons') ?>" id="footer-link-about" data-i18n="nav.about"><?= rc045I18nText('nav.about', 'Over ons', 'footer-link-about') ?></a></li>
-          <li><a href="<?= rc045I18nHref('ontstaan.html') ?>" id="footer-link-origin" data-i18n="footer.origin"><?= rc045I18nText('footer.origin', 'Het ontstaan', 'footer-link-origin') ?></a></li>
-          <li><a href="<?= rc045I18nHref('media.html') ?>" id="footer-link-media" data-i18n="footer.media"><?= rc045I18nText('footer.media', 'Media', 'footer-link-media') ?></a></li>
-          <li><a href="<?= rc045I18nHref('fotoboek.html') ?>" id="footer-link-photobook" data-i18n="footer.photobook"><?= rc045I18nText('footer.photobook', 'Fotoboek', 'footer-link-photobook') ?></a></li>
+          <li><a href="<?= rc045I18nHref('ontstaan.html') ?>" id="footer-link-origin" data-i18n="footer.origin"<?= $rc045NavPage === 'ontstaan' ? ' aria-current="page"' : '' ?>><?= rc045I18nText('footer.origin', 'Het ontstaan', 'footer-link-origin') ?></a></li>
+          <li><a href="<?= rc045I18nHref('media.html') ?>" id="footer-link-media" data-i18n="footer.media"<?= $rc045NavPage === 'media' ? ' aria-current="page"' : '' ?>><?= rc045I18nText('footer.media', 'Media', 'footer-link-media') ?></a></li>
+          <li><a href="<?= rc045I18nHref('fotoboek.html') ?>" id="footer-link-photobook" data-i18n="footer.photobook"<?= $rc045NavPage === 'fotoboek' ? ' aria-current="page"' : '' ?>><?= rc045I18nText('footer.photobook', 'Fotoboek', 'footer-link-photobook') ?></a></li>
           <li><a href="<?= $rc045FooterPrefix === '' ? '#activiteiten' : rc045I18nHref('./#activiteiten') ?>" id="footer-link-calendar" data-i18n="footer.calendar"><?= rc045I18nText('footer.calendar', 'Activiteitenkalender', 'footer-link-calendar') ?></a></li>
         </ul>
       </div>
       <div class="footer-col">
         <h4 id="footer-join-title" data-i18n="footer.join"><?= rc045I18nText('footer.join', 'Meedoen', 'footer-join-title') ?></h4>
         <ul>
-          <li><a href="<?= rc045I18nHref('aanmelden.html') ?>" id="footer-link-become" data-i18n="footer.become"><?= rc045I18nText('footer.become', 'Lid worden', 'footer-link-become') ?></a></li>
-          <li><a href="<?= $rc045FooterPrefix === '' ? '#lidmaatschap' : rc045I18nHref('./#lidmaatschap') ?>" id="footer-link-guesttag" data-i18n="guest.tag"><?= rc045I18nText('guest.tag', 'Gastrijden', 'footer-link-guesttag') ?></a></li>
-          <li><a href="<?= rc045I18nHref('baanreglement.html') ?>" id="footer-link-rules" data-i18n="footer.rules"><?= rc045I18nText('footer.rules', 'Baanreglement', 'footer-link-rules') ?></a></li>
+          <li><a href="<?= rc045I18nHref('aanmelden.html') ?>" id="footer-link-become" data-i18n="footer.become"<?= $rc045NavPage === 'aanmelden' ? ' aria-current="page"' : '' ?>><?= rc045I18nText('footer.become', 'Lid worden', 'footer-link-become') ?></a></li>
+          <li><a href="<?= rc045I18nHref('gastrijden.html') ?>" id="footer-link-guesttag" data-i18n="guest.tag"<?= $rc045NavPage === 'gastrijden' ? ' aria-current="page"' : '' ?>><?= rc045I18nText('guest.tag', 'Gastrijden', 'footer-link-guesttag') ?></a></li>
+          <li><a href="<?= rc045I18nHref('baanreglement.html') ?>" id="footer-link-rules" data-i18n="footer.rules"<?= $rc045NavPage === 'baanreglement' ? ' aria-current="page"' : '' ?>><?= rc045I18nText('footer.rules', 'Baanreglement', 'footer-link-rules') ?></a></li>
           <li><a href="<?= $rc045FooterPrefix === '' ? '#contact' : rc045I18nHref('./#contact') ?>" id="footer-link-sponsor" data-i18n="footer.sponsor"><?= rc045I18nText('footer.sponsor', 'Sponsoring', 'footer-link-sponsor') ?></a></li>
           <li><a href="<?= $rc045FooterPrefix === '' ? '#contact' : rc045I18nHref('./#contact') ?>" id="footer-link-contact" data-i18n="nav.contact"><?= rc045I18nText('nav.contact', 'Contact', 'footer-link-contact') ?></a></li>
         </ul>
