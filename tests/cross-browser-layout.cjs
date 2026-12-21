@@ -245,6 +245,10 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
     else assert.ok(['/','/index.html','/index.php'].includes(footerHref.path),slug+' footerlink homepage '+footerHref.path);
     for(const lang of ['nl','en','de']){
      await page.evaluate(lang=>setLang(lang),lang);
+     assert.equal(await page.locator('#footer-link-guesttag').getAttribute('href'),
+       'gastrijden.html'+(lang==='nl'?'':'?lang='+lang),slug+' gastrijdenlink '+lang);
+     const currentPage=await page.locator('.nav-links a[aria-current="page"]').evaluateAll(links=>links.map(link=>link.id));
+     assert.deepEqual(currentPage,slug==='fotoboek'?['nav-photobook']:slug==='aanmelden'?['nav-join']:[],slug+' juiste huidige pagina');
      for(const theme of ['licht','donker']){
       await page.evaluate(theme=>document.documentElement.dataset.thema=theme,theme);
       const m=await page.evaluate(()=>{
@@ -318,6 +322,7 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
       await page.locator('.lang-trigger').click();
       await page.locator('.lang-flag[data-code="DE"]').click();
       assert.equal(await page.locator('html').getAttribute('lang'),'de','Duits via taalmenu');
+      assert.ok(await page.locator('.lang-trigger').evaluate(el=>document.activeElement===el),'Focus hersteld na taalkeuze');
       const themeButton=page.locator('.thema-switch');
       for(let i=0;i<3 && await themeButton.getAttribute('aria-label')!=='Thema: hell';i++)await themeButton.click();
       assert.equal(await themeButton.getAttribute('aria-label'),'Thema: hell','Duitse lichte themastand');
