@@ -63,10 +63,9 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
   // real messages, registrations or financial transactions leave this fixture.
   const integrations=await browser.newContext({viewport:{width:1440,height:900}});
   try {
-    const seen={weather:0,style:0,font:0,analytics:0,icon:0,map:0,contact:0,registration:0,local:0};
+    const seen={weather:0,style:0,font:0,analytics:0,map:0,contact:0,registration:0,local:0};
     const cors={'access-control-allow-origin':'*'};
     const adult={jaar:2026,jeugd:false,contributie:0,inschrijfgeld:10,volgend_jaar:2027,volgend_jeugd:false,volgend_bedrag:115,volgend_nu_te_betalen:true,totaal:125};
-    const icon=fs.readFileSync(path.join(__dirname,'..','images','crawlergroen.jpg'));
     await integrations.route('**/*',async route=>{
       const req=route.request(),url=new URL(req.url());
       const json=(data,status=200)=>route.fulfill({status,contentType:'application/json',headers:cors,body:JSON.stringify(data)});
@@ -91,9 +90,6 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
       }
       if(url.hostname==='rc045.goatcounter.com'){
         seen.analytics++;return route.fulfill({status:200,contentType:'text/plain',headers:cors,body:'fixture'});
-      }
-      if(url.hostname==='upload.wikimedia.org'){
-        seen.icon++;return route.fulfill({contentType:'image/jpeg',body:icon});
       }
       if(url.hostname==='www.openstreetmap.org'){
         seen.map++;return route.fulfill({contentType:'text/html',body:'<!doctype html><title>Kaartfixture</title><p id="csp-map">Fictieve kaart</p>'});
@@ -122,17 +118,19 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
     await page.waitForFunction(()=>typeof window.goatcounter?.count==='function');
     await page.locator('iframe[src*="openstreetmap.org"]').scrollIntoViewIfNeeded();
     await page.frameLocator('iframe[src*="openstreetmap.org"]').locator('#csp-map').waitFor();
-    const social=page.locator('img[src*="upload.wikimedia.org"]').first();
+    const social=page.locator('#footer-facebook-link img');
     await social.scrollIntoViewIfNeeded();
     await social.evaluate(img=>{img.loading='eager';});
-    await page.waitForFunction(()=>Array.from(document.querySelectorAll('img[src*="upload.wikimedia.org"]')).some(img=>img.naturalWidth>0));
+    await page.waitForFunction(()=>document.querySelector('#footer-facebook-link img')?.naturalWidth>0);
+    assert.equal(await social.evaluate(img=>img.currentSrc),base+'/images/facebook.svg','Facebook-icoon wordt lokaal geladen');
+    assert.equal(await page.locator('.footer-social-soon').count(),0,'Geen inactieve Instagram-placeholder');
     await page.locator('#naam').fill('Fictieve CSP-test');
     await page.locator('#email').fill('csp@example.invalid');
     await page.locator('#bericht').fill('Uitsluitend lokale test');
     await page.locator('#form-btn').click();
     await page.locator('#form-success').waitFor({state:'visible'});
     assert.equal(seen.contact,1,'Contactformulier via gemockte Formspree-request');
-    for(const key of ['weather','style','font','analytics','icon','map'])assert.ok(seen[key]>0,'Toegestane bron bereikt: '+key);
+    for(const key of ['weather','style','font','analytics','map'])assert.ok(seen[key]>0,'Toegestane bron bereikt: '+key);
 
     // A non-allowlisted script must be rejected before the route or network.
     const rejected=await page.evaluate(()=>new Promise(resolve=>{
@@ -229,7 +227,7 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
     cmsRequests.length=0;
     const res=await page.goto(base+'/'+slug+'.php',{waitUntil:'domcontentloaded'});
     assert.ok(res.ok(),slug+' HTTP '+res.status());
-    assert.equal(res.headers()['content-security-policy'],"default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://gc.zgo.at; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://upload.wikimedia.org https://rc045.goatcounter.com; connect-src 'self' https://formspree.io https://api.open-meteo.com https://rc045.goatcounter.com; frame-src https://www.openstreetmap.org; media-src 'self' blob:; worker-src 'self' blob:; form-action 'self' https://formspree.io; frame-ancestors 'self'",slug+' afgedwongen CSP');
+    assert.equal(res.headers()['content-security-policy'],"default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://gc.zgo.at; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://rc045.goatcounter.com; connect-src 'self' https://formspree.io https://api.open-meteo.com https://rc045.goatcounter.com; frame-src https://www.openstreetmap.org; media-src 'self' blob:; worker-src 'self' blob:; form-action 'self' https://formspree.io; frame-ancestors 'self'",slug+' afgedwongen CSP');
     await page.waitForFunction(()=>!!document.querySelector("link[href^='site-styles.php?v=']")?.sheet&&!!document.querySelector("link[href^='page-styles.php?page=']")?.sheet);
     await page.waitForFunction(()=>typeof window.setLang==='function');
     if(slug==='index') {

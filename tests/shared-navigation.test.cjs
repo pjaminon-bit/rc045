@@ -262,3 +262,15 @@ test('GoatCounter gebruikt HTTPS ongeacht het protocol van de pagina',()=>{
     }
   }
 });
+
+
+test('sociale footer gebruikt alleen het lokale Facebook-icoon en geen inactief Instagram-item',()=>{
+  const footer=read('site-footer.php');
+  assert.match(footer,/<a href="https:\/\/www\.facebook\.com\/rc045\/"[^>]*id="footer-facebook-link"/);
+  assert.match(footer,/<img src="images\/facebook\.svg" alt="" width="28" height="28"/);
+  assert.doesNotMatch(footer,/upload\.wikimedia\.org|footer-social-soon|Instagram/);
+  const icon=read('images/facebook.svg');
+  assert.match(icon,/<svg\b[^>]*viewBox="0 0 32 32"/);
+  assert.doesNotMatch(icon,/<(?:script|foreignObject)\b|\bon\w+\s*=|\b(?:href|src)\s*=/i);
+  assert.doesNotMatch(read('.htaccess'),/https:\/\/upload\.wikimedia\.org/);
+});

@@ -232,7 +232,7 @@ class ApacheTest(unittest.TestCase):
             "script-src": ["'self'", "https://gc.zgo.at"],
             "style-src": ["'self'", "https://fonts.googleapis.com"],
             "font-src": ["'self'", "https://fonts.gstatic.com"],
-            "img-src": ["'self'", "data:", "blob:", "https://upload.wikimedia.org", "https://rc045.goatcounter.com"],
+            "img-src": ["'self'", "data:", "blob:", "https://rc045.goatcounter.com"],
             "connect-src": ["'self'", "https://formspree.io", "https://api.open-meteo.com", "https://rc045.goatcounter.com"],
             "frame-src": ["https://www.openstreetmap.org"],
             "media-src": ["'self'", "blob:"], "worker-src": ["'self'", "blob:"],
