@@ -74,12 +74,12 @@ $tarieven = [
       <div class="form-grid">
         <div class="form-group">
           <label for="voornaam"><span data-i18n="form.firstname"><?= rc045I18nText('form.firstname', 'Voornaam', '') ?></span> <span class="req">*</span></label>
-          <input type="text" id="voornaam" name="voornaam">
+          <input type="text" id="voornaam" name="voornaam" autocomplete="given-name" aria-required="true" aria-describedby="voornaam-error">
           <div class="field-error" id="voornaam-error" data-i18n="err.required"><?= rc045I18nText('err.required', 'Dit veld is verplicht', 'voornaam-error') ?></div>
         </div>
         <div class="form-group">
           <label for="achternaam"><span data-i18n="form.lastname"><?= rc045I18nText('form.lastname', 'Achternaam', '') ?></span> <span class="req">*</span></label>
-          <input type="text" id="achternaam" name="achternaam">
+          <input type="text" id="achternaam" name="achternaam" autocomplete="family-name" aria-required="true" aria-describedby="achternaam-error">
           <div class="field-error" id="achternaam-error" data-i18n="err.required"><?= rc045I18nText('err.required', 'Dit veld is verplicht', 'achternaam-error') ?></div>
         </div>
         <div class="form-group full">
@@ -101,27 +101,27 @@ $tarieven = [
       <div class="form-grid">
         <div class="form-group">
           <label for="straat"><span data-i18n="form.street"><?= rc045I18nText('form.street', 'Straat', '') ?></span> <span class="req">*</span></label>
-          <input type="text" id="straat" name="straat">
+          <input type="text" id="straat" name="straat" autocomplete="address-line1" aria-required="true" aria-describedby="straat-error">
           <div class="field-error" id="straat-error" data-i18n="err.required"><?= rc045I18nText('err.required', 'Dit veld is verplicht', 'straat-error') ?></div>
         </div>
         <div class="form-group">
           <label for="huisnummer"><span data-i18n="form.number"><?= rc045I18nText('form.number', 'Huisnummer', '') ?></span> <span class="req">*</span></label>
-          <input type="text" id="huisnummer" name="huisnummer">
+          <input type="text" id="huisnummer" name="huisnummer" aria-required="true" aria-describedby="huisnummer-error">
           <div class="field-error" id="huisnummer-error" data-i18n="err.required"><?= rc045I18nText('err.required', 'Dit veld is verplicht', 'huisnummer-error') ?></div>
         </div>
         <div class="form-group">
           <label for="postcode"><span data-i18n="form.postcode"><?= rc045I18nText('form.postcode', 'Postcode', '') ?></span> <span class="req">*</span></label>
-          <input type="text" id="postcode" name="postcode">
+          <input type="text" id="postcode" name="postcode" autocomplete="postal-code" aria-required="true" aria-describedby="postcode-error">
           <div class="field-error" id="postcode-error" data-i18n="err.required"><?= rc045I18nText('err.required', 'Dit veld is verplicht', 'postcode-error') ?></div>
         </div>
         <div class="form-group">
           <label for="stad"><span data-i18n="form.city"><?= rc045I18nText('form.city', 'Woonplaats', '') ?></span> <span class="req">*</span></label>
-          <input type="text" id="stad" name="stad">
+          <input type="text" id="stad" name="stad" autocomplete="address-level2" aria-required="true" aria-describedby="stad-error">
           <div class="field-error" id="stad-error" data-i18n="err.required"><?= rc045I18nText('err.required', 'Dit veld is verplicht', 'stad-error') ?></div>
         </div>
         <div class="form-group full">
           <label for="land"><span data-i18n="form.country"><?= rc045I18nText('form.country', 'Land', '') ?></span> <span class="req">*</span></label>
-          <select id="land" name="land">
+          <select id="land" name="land" autocomplete="country-name" aria-required="true">
             <option value="Nederland" selected>Nederland</option>
             <option value="België">België</option>
             <option value="Duitsland">Duitsland</option>
@@ -135,24 +135,24 @@ $tarieven = [
       <div class="form-grid">
         <div class="form-group full">
           <label for="email"><span data-i18n="form.email"><?= rc045I18nText('form.email', 'E-mailadres', '') ?></span></label>
-          <input type="email" id="email" name="email">
-          <div class="melding warning" id="email-warning"><span data-i18n="warn.email"><?= rc045I18nText('warn.email', '⚠️ Vul een geldig e-mailadres in (bijv. naam@voorbeeld.nl)', '') ?></span></div>
+          <input type="email" id="email" name="email" autocomplete="email" aria-describedby="email-warning contact-warning">
+          <div class="melding warning" id="email-warning" role="alert"><span data-i18n="warn.email"><?= rc045I18nText('warn.email', '⚠️ Vul een geldig e-mailadres in (bijv. naam@voorbeeld.nl)', '') ?></span></div>
         </div>
         <div class="form-group full">
           <label for="mobiel"><span data-i18n="form.mobile"><?= rc045I18nText('form.mobile', 'Mobiel nummer', '') ?></span></label>
           <div class="phone-row">
-            <select id="landcode" name="landcode">
+            <select id="landcode" name="landcode" aria-label="Landcode / Country code / Ländervorwahl" autocomplete="tel-country-code">
               <option value="+31">🇳🇱 +31</option>
               <option value="+32">🇧🇪 +32</option>
               <option value="+49">🇩🇪 +49</option>
             </select>
-            <input type="tel" id="mobiel" name="_mobiel_input">
+            <input type="tel" id="mobiel" name="_mobiel_input" autocomplete="tel-national" aria-describedby="mobiel-warning contact-warning">
             <input type="hidden" id="mobiel-combined" name="mobiel">
           </div>
-          <div class="melding warning" id="mobiel-warning"><span data-i18n="warn.mobile"><?= rc045I18nText('warn.mobile', '⚠️ Vul een geldig mobiel nummer in (minimaal 9 cijfers)', '') ?></span></div>
+          <div class="melding warning" id="mobiel-warning" role="alert"><span data-i18n="warn.mobile"><?= rc045I18nText('warn.mobile', '⚠️ Vul een geldig mobiel nummer in (minimaal 9 cijfers)', '') ?></span></div>
         </div>
         <div class="form-group full">
-          <div class="melding warning" id="contact-warning"><span data-i18n="warn.contact"><?= rc045I18nText('warn.contact', '⚠️ We hebben een e-mailadres of mobiel nummer van je nodig om contact op te nemen', '') ?></span></div>
+          <div class="melding warning" id="contact-warning" role="alert"><span data-i18n="warn.contact"><?= rc045I18nText('warn.contact', '⚠️ We hebben een e-mailadres of mobiel nummer van je nodig om contact op te nemen', '') ?></span></div>
         </div>
       </div>
 
@@ -172,22 +172,22 @@ $tarieven = [
       <!-- Akkoord -->
       <h2 class="form-section-title" id="am-form-agreement" data-i18n="form.agreement"><?= rc045I18nText('form.agreement', 'Akkoordverklaring', 'am-form-agreement') ?></h2>
       <div class="akkoord-group">
-        <input type="checkbox" id="akkoord-reglement" name="akkoord_reglement" value="ja">
+        <input type="checkbox" id="akkoord-reglement" name="akkoord_reglement" value="ja" aria-required="true" aria-describedby="akkoord-warning">
         <label for="akkoord-reglement">
           <span data-i18n="form.agree1a"><?= rc045I18nText('form.agree1a', 'Ik ga akkoord met het', '') ?></span> <a href="<?= rc045I18nHref('baanreglement.html') ?>" data-i18n="form.agree1link"><?= rc045I18nText('form.agree1link', 'baanreglement', '') ?></a> <span data-i18n="form.agree1b"><?= rc045I18nText('form.agree1b', 'van RC045 en verklaar dit gelezen en begrepen te hebben.', '') ?></span> <span class="agreement-required-mark">*</span>
         </label>
       </div>
       <div class="akkoord-group akkoord-group-betaling">
-        <input type="checkbox" id="akkoord-betaling" name="akkoord_betaling" value="ja">
+        <input type="checkbox" id="akkoord-betaling" name="akkoord_betaling" value="ja" aria-required="true" aria-describedby="akkoord-warning">
         <label for="akkoord-betaling">
           <span data-i18n="form.agree2"><?= rc045I18nText('form.agree2', 'Ik ga akkoord met de contributieverplichting en zal het verschuldigde bedrag z.s.m. overmaken naar', '') ?></span> <span class="iban-copy-wrap"><strong id="am-iban-number-inline">NL51 RABO 0367 6153 63</strong><button class="iban-copy-btn" type="button" data-i18n="iban.copy"><?= rc045I18nText('iban.copy', '📋 Kopieer', '') ?></button></span> <span data-i18n="form.agree2b"><?= rc045I18nText('form.agree2b', 't.n.v. RC045, onder vermelding van mijn voor- en achternaam + "contributie RC045 {betaaljaren}".', '') ?></span> <span class="agreement-required-mark">*</span>
         </label>
       </div>
 
       <!-- Meldingen -->
-      <div class="melding warning" id="akkoord-warning"><span data-i18n="warn.agree"><?= rc045I18nText('warn.agree', '⚠️ Je dient akkoord te gaan met beide verklaringen om je te kunnen aanmelden.', '') ?></span></div>
-      <div class="melding error" id="form-error"><span data-i18n="warn.error"><?= rc045I18nText('warn.error', '❌ Er ging iets mis. Probeer het opnieuw of mail naar bestuur@rc045.nl', '') ?></span></div>
-      <div class="melding success" id="form-success">
+      <div class="melding warning" id="akkoord-warning" role="alert"><span data-i18n="warn.agree"><?= rc045I18nText('warn.agree', '⚠️ Je dient akkoord te gaan met beide verklaringen om je te kunnen aanmelden.', '') ?></span></div>
+      <div class="melding error" id="form-error" role="alert" tabindex="-1"><span data-i18n="warn.error"><?= rc045I18nText('warn.error', '❌ Er ging iets mis. Probeer het opnieuw of mail naar bestuur@rc045.nl', '') ?></span></div>
+      <div class="melding success" id="form-success" role="status">
         <span id="am-success-title" data-i18n="success.title"><?= rc045I18nText('success.title', '✅ Aanmelding ontvangen! We nemen zo snel mogelijk contact met je op.', 'am-success-title') ?></span><br><br>
         <span class="aanmelding-success-sub"><span id="am-success-sub" data-i18n="success.sub"><?= rc045I18nText('success.sub', 'Vergeet niet de contributie over te maken via de betalingsinstructies hierboven.', 'am-success-sub') ?></span></span><br>
         <a href="<?= rc045I18nHref('bedankt.html') ?>" data-i18n="bedankt.full"><?= rc045I18nText('bedankt.full', 'Bekijk de volledige betalingsgegevens', '') ?></a>
