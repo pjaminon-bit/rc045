@@ -229,28 +229,23 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
      page.locator('#back-to-albums').click()
    ]);
    assert.equal(await page.locator('.album-card').count(),1);
-   // De oude hash-URL veroorzaakt een tweede navigatie via location.replace.
-   // Wacht niet op het load-event van de pagina die juist wordt verlaten.
-   const legacyPage=await context.newPage();
-   try {
-     const canonicalUrl=base+'/fotoboek.html?album=seo-fixture';
-     await Promise.all([
-       legacyPage.waitForURL(canonicalUrl,{waitUntil:'domcontentloaded'}),
-       legacyPage.goto(base+'/fotoboek.html#album=seo-fixture',{waitUntil:'commit'})
-     ]);
-     assert.equal(legacyPage.url(),canonicalUrl,'Oude hash leidt naar de echte album-URL');
-     await legacyPage.locator('#album-hero-title').waitFor({state:'visible'});
-     assert.equal(await legacyPage.locator('#album-hero-title').textContent(),'Fictief album');
-     assert.equal(await legacyPage.locator('#photo-grid a').count(),1,'Oude link toont het album');
-     // Ook de taalparameter moet behouden blijven bij een oude link.
-     const enUrl=canonicalUrl+'&lang=en';
-     await Promise.all([
-       legacyPage.waitForURL(enUrl,{waitUntil:'domcontentloaded'}),
-       legacyPage.goto(base+'/fotoboek.html?lang=en#album=seo-fixture',{waitUntil:'commit'})
-     ]);
-     assert.equal(await legacyPage.locator('#album-hero-title').textContent(),'Fixture album');
-     assert.equal(await legacyPage.locator('#photo-grid img').getAttribute('alt'),'Fixture photo');
-   } finally { await legacyPage.close(); }
+   // Oude links openen in afzonderlijke documenten, net als een externe link.
+   // Wacht op het echte album in plaats van een load-event tijdens location.replace.
+   for(const [suffix,canonicalSuffix,title,lang] of [
+     ['#album=seo-fixture','?album=seo-fixture','Fictief album','nl'],
+     ['?lang=en#album=seo-fixture','?album=seo-fixture&lang=en','Fixture album','en']
+   ]){
+     const legacyPage=await context.newPage();
+     try {
+       await legacyPage.goto(base+'/fotoboek.html'+suffix,{waitUntil:'commit'});
+       await legacyPage.locator('#album-hero-title').waitFor({state:'visible'});
+       assert.equal(legacyPage.url(),base+'/fotoboek.html'+canonicalSuffix,'Oude hash leidt naar de echte album-URL');
+       assert.equal(await legacyPage.locator('html').getAttribute('lang'),lang,'Taal blijft behouden');
+       assert.equal(await legacyPage.locator('#album-hero-title').textContent(),title);
+       assert.equal(await legacyPage.locator('#photo-grid a').count(),1,'Oude link toont het album');
+       if(lang==='en') assert.equal(await legacyPage.locator('#photo-grid img').getAttribute('alt'),'Fixture photo');
+     } finally { await legacyPage.close(); }
+   }
    // Alleen synthetische paneelcomponenten; geen login of echte ledengegevens.
    await page.route(base+'/__paneel-design-fixture',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="nl"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap"><div class="kaart"><h1>Testpaneel</h1><div class="melding ok">Fictieve bevestiging</div><div class="melding fout">Fictieve fout</div><div class="leden-filters"><input type="search" placeholder="Zoeken"><select><option>Alle statussen</option></select></div><button class="knop-toevoegen">Toevoegen</button><button class="knop-klein">Verwijderen</button><div class="leden-tabel-wrap"><table class="leden-tabel"><thead><tr><th>Naam</th><th>Status</th></tr></thead><tbody><tr><td class="lc-kop"><span class="lc">Testlid</span></td><td data-label="Status"><span class="lc"><span class="leden-badge lb-actief">Actief</span></span></td></tr></tbody></table></div></div></main></body></html>`}));
    await page.goto(base+'/__paneel-design-fixture');
