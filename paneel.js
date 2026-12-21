@@ -573,7 +573,7 @@
       if (!blok) return;
       blok.classList.toggle('is-afgelopen', vinkje.checked);
       var badge = blok.querySelector('.afgelopen-badge');
-      if (badge) badge.style.display = vinkje.checked ? '' : 'none';
+      if (badge) badge.hidden = !vinkje.checked;
     }
 
     // ===== FAQ / sponsors / media: extra leeg blok toevoegen zonder maximum =====
