@@ -319,6 +319,8 @@
 
   let aanmeldingBezig = false;
   let aanmeldingVerzonden = false;
+  let opgeslagenAanmelding = null;
+  let vergrendeldeVelden = [];
   form.addEventListener('submit', async function(e) {
     e.preventDefault();
     if (aanmeldingBezig || aanmeldingVerzonden) return;
@@ -341,73 +343,75 @@
     verplichteVelden.forEach(id => setFieldError(id, false));
     ['email', 'mobiel', 'akkoord-reglement', 'akkoord-betaling'].forEach(id => setInputError(id, false));
 
-    let firstErrorEl = null;
+    if (!opgeslagenAanmelding) {
+      let firstErrorEl = null;
 
-    // Check verplichte tekstvelden
-    verplichteVelden.forEach(id => {
-      const val = document.getElementById(id).value.trim();
-      if (!val || (id === 'geboortedatum' && !synchroniseerGeboortedatum())) {
-        setFieldError(id, true);
-        if (!firstErrorEl) firstErrorEl = document.getElementById(id);
+      // Check verplichte tekstvelden
+      verplichteVelden.forEach(id => {
+        const val = document.getElementById(id).value.trim();
+        if (!val || (id === 'geboortedatum' && !synchroniseerGeboortedatum())) {
+          setFieldError(id, true);
+          if (!firstErrorEl) firstErrorEl = document.getElementById(id);
+        }
+      });
+
+      if (firstErrorEl) {
+        firstErrorEl.scrollIntoView({ behavior: 'auto', block: 'center' });
+        firstErrorEl.focus();
+        return;
       }
-    });
 
-    if (firstErrorEl) {
-      firstErrorEl.scrollIntoView({ behavior: 'auto', block: 'center' });
-      firstErrorEl.focus();
-      return;
-    }
+      // Email + mobiel: minimaal één verplicht, en als ingevuld moet het geldig zijn
+      const email = document.getElementById('email').value.trim();
+      const mobielInput = document.getElementById('mobiel').value.trim();
+      const mobielCijfers = mobielInput.replace(/[\s\-()]/g, '');
 
-    // Email + mobiel: minimaal één verplicht, en als ingevuld moet het geldig zijn
-    const email = document.getElementById('email').value.trim();
-    const mobielInput = document.getElementById('mobiel').value.trim();
-    const mobielCijfers = mobielInput.replace(/[\s\-()]/g, '');
+      if (!email && !mobielInput) {
+        contactWarning.style.display = 'block';
+        setInputError('email', true);
+        setInputError('mobiel', true);
+        document.getElementById('email').scrollIntoView({ behavior: 'auto', block: 'center' });
+        document.getElementById('email').focus();
+        return;
+      }
 
-    if (!email && !mobielInput) {
-      contactWarning.style.display = 'block';
-      setInputError('email', true);
-      setInputError('mobiel', true);
-      document.getElementById('email').scrollIntoView({ behavior: 'auto', block: 'center' });
-      document.getElementById('email').focus();
-      return;
-    }
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        emailWarning.style.display = 'block';
+        setInputError('email', true);
+        document.getElementById('email').scrollIntoView({ behavior: 'auto', block: 'center' });
+        document.getElementById('email').focus();
+        return;
+      }
+      setInputError('email', false);
 
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      emailWarning.style.display = 'block';
-      setInputError('email', true);
-      document.getElementById('email').scrollIntoView({ behavior: 'auto', block: 'center' });
-      document.getElementById('email').focus();
-      return;
-    }
-    setInputError('email', false);
+      if (mobielInput && (!/^\d+$/.test(mobielCijfers) || mobielCijfers.length < 9)) {
+        mobielWarning.style.display = 'block';
+        setInputError('mobiel', true);
+        document.getElementById('mobiel').scrollIntoView({ behavior: 'auto', block: 'center' });
+        document.getElementById('mobiel').focus();
+        return;
+      }
+      setInputError('mobiel', false);
 
-    if (mobielInput && (!/^\d+$/.test(mobielCijfers) || mobielCijfers.length < 9)) {
-      mobielWarning.style.display = 'block';
-      setInputError('mobiel', true);
-      document.getElementById('mobiel').scrollIntoView({ behavior: 'auto', block: 'center' });
-      document.getElementById('mobiel').focus();
-      return;
-    }
-    setInputError('mobiel', false);
+      // Combineer landcode + mobiel
+      document.getElementById('mobiel-combined').value = '';
+      if (mobielInput) {
+        const landcode = document.getElementById('landcode').value;
+        document.getElementById('mobiel-combined').value = landcode + ' ' + mobielInput;
+      }
 
-    // Combineer landcode + mobiel
-    document.getElementById('mobiel-combined').value = '';
-    if (mobielInput) {
-      const landcode = document.getElementById('landcode').value;
-      document.getElementById('mobiel-combined').value = landcode + ' ' + mobielInput;
-    }
-
-    // Akkoord validatie
-    const akkoordReglement = document.getElementById('akkoord-reglement').checked;
-    const akkoordBetaling = document.getElementById('akkoord-betaling').checked;
-    if (!akkoordReglement || !akkoordBetaling) {
-      akkoordWarning.style.display = 'block';
-      setInputError('akkoord-reglement', !akkoordReglement);
-      setInputError('akkoord-betaling', !akkoordBetaling);
-      const ontbrekend = document.getElementById(!akkoordReglement ? 'akkoord-reglement' : 'akkoord-betaling');
-      ontbrekend.scrollIntoView({ behavior: 'auto', block: 'center' });
-      ontbrekend.focus();
-      return;
+      // Akkoord validatie
+      const akkoordReglement = document.getElementById('akkoord-reglement').checked;
+      const akkoordBetaling = document.getElementById('akkoord-betaling').checked;
+      if (!akkoordReglement || !akkoordBetaling) {
+        akkoordWarning.style.display = 'block';
+        setInputError('akkoord-reglement', !akkoordReglement);
+        setInputError('akkoord-betaling', !akkoordBetaling);
+        const ontbrekend = document.getElementById(!akkoordReglement ? 'akkoord-reglement' : 'akkoord-betaling');
+        ontbrekend.scrollIntoView({ behavior: 'auto', block: 'center' });
+        ontbrekend.focus();
+        return;
+      }
     }
 
     // Verzenden
@@ -417,18 +421,22 @@
     btn.disabled = true;
 
     window.RC045PaymentConfirmation?.clear();
-    let opgeslagen = false;
     try {
-      // Neem één momentopname: wijzigingen in het formulier tijdens de
-      // lokale opslag mogen niet tot andere persoonsgegevens in de e-mail leiden.
-      const inzending = new FormData(form);
-      const lokaal = await fetch('aanmelden-ontvangst.php', {
-        method: 'POST', body: inzending, headers: { 'Accept': 'application/json' }
-      });
-      const registratie = await lokaal.json();
-      if (!lokaal.ok || !registratie.ok || !registratie.contributie) throw new Error('Opslaan mislukt');
-      opgeslagen = true;
-      const q = registratie.contributie;
+      if (!opgeslagenAanmelding) {
+        // Leg de invoer vast vóór het uitschakelen van de velden. Bij een
+        // bevestigde lokale opslag mag alleen de oorspronkelijke mail opnieuw.
+        const inzending = new FormData(form);
+        vergrendeldeVelden = Array.from(form.querySelectorAll('input:not([type="hidden"]), select, textarea, #geboortedatum-kalenderknop')).filter(veld => !veld.disabled);
+        vergrendeldeVelden.forEach(veld => { veld.disabled = true; });
+        const lokaal = await fetch('aanmelden-ontvangst.php', {
+          method: 'POST', body: inzending, headers: { 'Accept': 'application/json' }
+        });
+        const registratie = await lokaal.json();
+        if (!lokaal.ok || !registratie.ok || !registratie.contributie) throw new Error('Opslaan mislukt');
+        // Alleen in het geheugen van deze pagina, nooit in browseropslag.
+        opgeslagenAanmelding = { inzending, q: registratie.contributie };
+      }
+      const { inzending, q } = opgeslagenAanmelding;
       const gegevens = formspreeGegevens(form, q, inzending);
       const res = await fetch(form.action, {
         method: 'POST',
@@ -438,6 +446,7 @@
       if (res.ok) {
         // Beide inzendingen zijn geslaagd. Vergrendel vóór statistieken/navigatie.
         aanmeldingVerzonden = true;
+        opgeslagenAanmelding = null;
         window.RC045PaymentConfirmation?.save(q);
         var tt = i18n[currentLang] || i18n.nl;
         btn.setAttribute('data-i18n', 'form.sent');
@@ -460,6 +469,11 @@
     } catch {
       // Een navigatiefout mag een geslaagde aanmelding niet opnieuw activeerbaar maken.
       if (aanmeldingVerzonden) return;
+      const opgeslagen = !!opgeslagenAanmelding;
+      if (!opgeslagen) {
+        vergrendeldeVelden.forEach(veld => { veld.disabled = false; });
+        vergrendeldeVelden = [];
+      }
       const fout = formError.querySelector('span');
       if (fout) {
         const sleutel = opgeslagen ? 'warn.mail_unconfirmed' : 'warn.error';

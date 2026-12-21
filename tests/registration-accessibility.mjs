@@ -237,11 +237,13 @@ try{
   }
   await waitFailure();
   assert.deepEqual(await evaluate('window.testSubmission'),{mode:'local-fail',local:1,mail:0});
+  assert.equal(await evaluate("document.getElementById('voornaam').disabled"),false,'Lokale fout geeft invoer vrij');
   assert.equal(await evaluate('RC045PaymentConfirmation.read()'),null);
   await evaluate("window.testSubmission.mode='mail-fail'; document.getElementById('aanmeld-form').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}))");
   await waitFailure();
   assert.deepEqual(await evaluate('window.testSubmission'),{mode:'mail-fail',local:2,mail:1});
-  assert.equal(await evaluate("document.getElementById('voornaam').value"),'Gewijzigd','Test wijzigt het formulier tijdens lokale opslag');
+  assert.equal(await evaluate("document.getElementById('voornaam').value"),'Gewijzigd','Test wijzigt het formulier programmatisch tijdens lokale opslag');
+  assert.ok(await evaluate("['voornaam','email','geboortedatum','geboortedatum-kalenderknop','land','akkoord-reglement'].every(id=>document.getElementById(id).disabled)"),'Na lokale opslag blijft invoer geblokkeerd');
   assert.equal(await evaluate('RC045PaymentConfirmation.read()'),null);
   for(const lang of ['en','de','nl']){
     await evaluate("setLang("+JSON.stringify(lang)+")");
@@ -249,13 +251,15 @@ try{
     // Check both the full message and the actual rendered error icon.
     const error=await evaluate("(()=>{const el=document.querySelector('#form-error span');const icon=el.querySelector(':scope > svg.rc045-ui-icon');return {text:el.textContent.trim(),icon:icon?.getAttribute('aria-hidden'),path:icon?.querySelector('path')?.getAttribute('d'),key:el.getAttribute('data-i18n')}})()");
     const label=await evaluate("document.getElementById('submit-btn').textContent");
-    assert.equal(error.text,({"nl":"Je aanmelding is opgeslagen, maar de verzending van de e-mail aan het bestuur kon niet worden bevestigd. Probeer opnieuw of mail naar bestuur@rc045.nl.","en":"Your registration was saved, but delivery of the email to the board could not be confirmed. Please retry or email bestuur@rc045.nl.","de":"Deine Anmeldung wurde gespeichert, aber der Versand der E-Mail an den Vorstand konnte nicht bestätigt werden. Bitte erneut versuchen oder an bestuur@rc045.nl schreiben."})[lang],'Gedeeltelijk geslaagde aanmelding blijft herkenbaar na taalwissel');
+    assert.equal(error.text,({"nl":"Je aanmelding is opgeslagen, maar de e-mail aan het bestuur kon niet worden bevestigd. Je kunt alleen de e-mail opnieuw verzenden; mogelijk is die al ontvangen. Neem voor wijzigingen contact op via bestuur@rc045.nl.","en":"Your registration was saved, but delivery of the email to the board could not be confirmed. You can resend only the email; it may already have been received. For changes, contact bestuur@rc045.nl.","de":"Deine Anmeldung wurde gespeichert, aber der Versand der E-Mail an den Vorstand konnte nicht bestätigt werden. Du kannst nur die E-Mail erneut senden; möglicherweise wurde sie bereits empfangen. Für Änderungen wende dich an bestuur@rc045.nl."})[lang],'Gedeeltelijk geslaagde aanmelding blijft herkenbaar na taalwissel');
     assert.equal(error.key,'warn.mail_unconfirmed','Specifieke foutstatus blijft behouden');
     assert.equal(error.icon,'true','Fouticoon is decoratief voor schermlezers');
     assert.equal(error.path,'m9 9 6 6m0-6-6 6','Gedeeld fouticoon blijft zichtbaar na taalwisseling');
-    assert.equal(label,({"nl":"Opnieuw proberen","en":"Try again","de":"Erneut versuchen"})[lang],'Opnieuw proberen blijft vertaald');
+    assert.equal(label,({"nl":"E-mail opnieuw verzenden","en":"Resend email","de":"E-Mail erneut senden"})[lang],'Opnieuw proberen blijft vertaald');
   }
-  await evaluate("document.getElementById('voornaam').value='Test'");
+  // Laat de programmatisch gewijzigde naam staan: retry moet de opgeslagen
+  // gegevens gebruiken, ook als het DOM afwijkt van de oorspronkelijke aanvraag.
+  await evaluate("document.getElementById('email').value='ongeldig'");
   // Dubbele submit tijdens de verwerking mag geen tweede verzoek starten.
   await evaluate("window.testSubmission.mode='success'; const event=()=>new Event('submit',{cancelable:true,bubbles:true}); document.getElementById('aanmeld-form').dispatchEvent(event()); document.getElementById('aanmeld-form').dispatchEvent(event());");
   let betalingReady=false;
@@ -267,7 +271,7 @@ try{
   assert.ok(betalingReady,'Persoonlijke serverbedragen op bedanktpagina na navigatie');
   assert.equal(await evaluate("location.pathname"),'/bedankt.html','Succesvolle aanmelding leidt direct naar publieke bevestigingspagina');
   assert.deepEqual(await evaluate('RC045PaymentConfirmation.read()'),payment,'Uitsluitend bedragen en betaaljaren bewaren');
-  assert.deepEqual(await evaluate("JSON.parse(sessionStorage.getItem('rc045_test_submit_counts'))"),{local:3,mail:2},'Dubbele submit veroorzaakt geen extra verzoek');
+  assert.deepEqual(await evaluate("JSON.parse(sessionStorage.getItem('rc045_test_submit_counts'))"),{local:2,mail:2},'Dubbele submit veroorzaakt geen extra verzoek');
   assert.equal(await evaluate("document.getElementById('bd-confirmation-steps').hidden"),false);
   assert.match(await evaluate("document.querySelector('[data-payment-total]').textContent"),/125,00/);
   assert.ok(await evaluate("document.getElementById('bd-general-payment').hidden && document.getElementById('bd-iban-ref').textContent.includes('2026 / 2027')"));
@@ -285,7 +289,7 @@ try{
     if(reloaded)break;
   }
   assert.ok(reloaded,'Betaalgegevens blijven beschikbaar na herladen');
-  assert.deepEqual(await evaluate("JSON.parse(sessionStorage.getItem('rc045_test_submit_counts'))"),{local:3,mail:2},'Herladen veroorzaakt geen extra verzoek');
+  assert.deepEqual(await evaluate("JSON.parse(sessionStorage.getItem('rc045_test_submit_counts'))"),{local:2,mail:2},'Herladen veroorzaakt geen extra verzoek');
   await evaluate("sessionStorage.removeItem('rc045_test_submit_counts')");
   assert.match(await evaluate("document.querySelector('[data-payment-total]')?.textContent"),/125,00/);
   await evaluate("RC045PaymentConfirmation.clear()");

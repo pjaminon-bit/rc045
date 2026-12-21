@@ -475,3 +475,66 @@ test('carrousel pauzeert bij toetsenbordfocus of handmatige fotokeuze en hervat 
   const dots=[...markup.matchAll(/class="carousel-dot(?: active)?"[^>]*data-index="(\d+)"/g)].map(m=>Number(m[1]));
   assert.deepEqual(dots,Array.from({length:inactive+1},(_,i)=>i));
 });
+
+
+test('opgeslagen aanmelding probeert alleen de oorspronkelijke e-mail opnieuw',async()=>{
+  const vm=require('node:vm');
+  const source=read('aanmelden-page.js');
+  const start=source.indexOf('  let aanmeldingBezig = false;');
+  const end=source.indexOf('  // ===== FAQ',start);
+  assert.ok(start>=0&&end>start);
+  const values={voornaam:'Test',achternaam:'Test',geboortedatum:'01 / 01 / 2000',straat:'Teststraat',huisnummer:'1',postcode:'1234 AB',stad:'Teststad',email:'test@example.invalid',mobiel:'',landcode:'+31'};
+  const ids=['website','submit-btn','email-warning','mobiel-warning','contact-warning','akkoord-warning','form-error','form-success','mobiel-combined','akkoord-reglement','akkoord-betaling','geboortedatum-kalenderknop','geboortedatum-kalender',...Object.keys(values)];
+  const elements=Object.fromEntries(ids.map(id=>[id,{value:values[id]||'',disabled:false,checked:true,style:{},setAttribute(){},focus(){},scrollIntoView(){}}]));
+  const span={setAttribute(){},textContent:''},link={};
+  elements['form-error'].querySelector=()=>span;
+  elements['form-success'].querySelector=()=>link;
+  const controls=[...Object.keys(values), 'akkoord-reglement','akkoord-betaling','geboortedatum-kalenderknop','geboortedatum-kalender'].map(id=>elements[id]);
+  // Een eerder uitgeschakeld veld moet bij een lokale fout uitgeschakeld blijven.
+  elements['geboortedatum-kalender'].disabled=true;
+  let submit;
+  const form={action:'https://formspree.io/f/fixture',addEventListener(name,fn){submit=fn;},querySelectorAll(){return controls;}};
+  class FormData {
+    constructor(){this.data={voornaam:elements.voornaam.value,email:elements.email.value};}
+    set(key,value){this.data[key]=value;}
+  }
+  const q={jaar:2026,totaal:125};
+  let mode='local-fail',redirected='',payment=null;
+  const calls=[];
+  const fetch=async(url,{body})=>{
+    if(url==='aanmelden-ontvangst.php'){
+      calls.push({type:'local',name:body.data.voornaam});
+      assert.ok(elements.voornaam.disabled,'Persoonsgegevens geblokkeerd tijdens verzending');
+      return {ok:mode!=='local-fail',json:async()=>mode==='local-fail'?{ok:false}:{ok:true,contributie:q}};
+    }
+    calls.push({type:'mail',name:body.data.voornaam,total:body.data.totaal});
+    return {ok:mode==='success'};
+  };
+  const ctx={document:{getElementById:id=>elements[id]},form,FormData,fetch,verplichteVelden:Object.keys(values).slice(0,7),
+    setFieldError(){},setInputError(){},synchroniseerGeboortedatum:()=>true,
+    i18n:{nl:{'form.sending':'Verzenden','form.submit':'Aanmelden','form.retry':'E-mail opnieuw verzenden','form.sent':'Verzonden','warn.error':'Opslaan mislukt','warn.mail_unconfirmed':'Opgeslagen'}},currentLang:'nl',
+    formspreeGegevens:(form,q,data)=>{data.set('totaal',q.totaal);return data;},
+    window:{RC045PaymentConfirmation:{clear(){payment=null;},save(value){payment=value;}},location:{replace(url){redirected=url;}}}};
+  vm.runInNewContext(source.slice(start,end),ctx);
+  const send=()=>submit({preventDefault(){}});
+  await send();
+  assert.equal(elements.voornaam.disabled,false,'Lokale fout geeft invoer vrij');
+  assert.equal(elements['geboortedatum-kalender'].disabled,true,'Bestaande disabled-status behouden');
+  mode='mail-fail';
+  await send();
+  assert.equal(elements.voornaam.disabled,true,'Lokale opslag geslaagd: gegevens blijven vastgezet');
+  assert.equal(elements['submit-btn'].disabled,false,'Mailretry blijft mogelijk');
+  assert.equal(payment,null);
+  // Zelfs een programmatische wijziging mag de oorspronkelijke mail niet aanpassen.
+  elements.voornaam.value='Gewijzigd';
+  elements.email.value='ongeldig';
+  mode='success';
+  await Promise.all([send(),send()]);
+  assert.deepEqual(calls.map(c=>c.type),['local','local','mail','mail'],'Geen tweede lokale opslag na bevestiging');
+  assert.equal(calls[3].name,'Test');
+  assert.equal(calls[3].total,125);
+  assert.equal(payment.totaal,125);
+  assert.equal(redirected,'bedankt.html?lang=nl');
+  await send();
+  assert.equal(calls.length,4,'Geen verzending na succes');
+});
