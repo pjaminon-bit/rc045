@@ -460,6 +460,17 @@
         toggle.textContent = autoplay ? 'Ⅱ' : '▶';
         updatePhotoLabels();
       }
+      function pauseAutoplay() {
+        if (!autoplay) return;
+        autoplay = false;
+        stopAutoplay();
+        updateToggle();
+      }
+      // Keyboard users must be able to inspect the current photo without
+      // automatic changes. Pointer focus on Play/Pause must not flip its action.
+      carousel.addEventListener('focusin', e => {
+        if (e.target.matches(':focus-visible')) pauseAutoplay();
+      });
       toggle.addEventListener('click', () => { autoplay = !autoplay; resetAutoplay(); updateToggle(); });
       if (beperkteBeweging) {
         const motionChanged = e => { if (e.matches) { autoplay = false; stopAutoplay(); updateToggle(); } };
@@ -467,9 +478,9 @@
         else if (beperkteBeweging.addListener) beperkteBeweging.addListener(motionChanged);
       }
       updateToggle();
-      carousel.querySelector('.carousel-prev').addEventListener('click', () => { showSlide(carIndex - 1); resetAutoplay(); });
-      carousel.querySelector('.carousel-next').addEventListener('click', () => { showSlide(carIndex + 1); resetAutoplay(); });
-      carDots.forEach(dot => dot.addEventListener('click', () => { showSlide(parseInt(dot.dataset.index)); resetAutoplay(); }));
+      carousel.querySelector('.carousel-prev').addEventListener('click', () => { pauseAutoplay(); showSlide(carIndex - 1); });
+      carousel.querySelector('.carousel-next').addEventListener('click', () => { pauseAutoplay(); showSlide(carIndex + 1); });
+      carDots.forEach(dot => dot.addEventListener('click', () => { pauseAutoplay(); showSlide(parseInt(dot.dataset.index)); }));
 
       // Pas starten als de carousel bijna in beeld is, en pauzeren zodra hij eruit is.
       if ('IntersectionObserver' in window) {
