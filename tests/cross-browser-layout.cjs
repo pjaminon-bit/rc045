@@ -306,20 +306,37 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    // Fictieve beheerevents onder een afdwingende script-CSP; geen echte POST.
    await page.route(base+'/__csp-admin-fixture',route=>route.fulfill({
      contentType:'text/html; charset=utf-8',
-     headers:{'Content-Security-Policy':"script-src 'self'; object-src 'none'; form-action 'none'"},
-     body:`<!doctype html><html lang="nl"><head><meta charset="utf-8"></head><body>
+     headers:{'Content-Security-Policy':"script-src 'self'; style-src 'self'; object-src 'none'; form-action 'none'"},
+     body:`<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body>
        <button type="button" data-item-lijst="agenda-lijst" data-item-label="Kaart" id="csp-add">Toevoegen</button>
-       <div id="agenda-lijst"><div class="item-blok"><span class="item-blok-nr">Kaart 1</span><input name="agenda[0][titel]"><input type="checkbox" data-agenda-afgelopen name="agenda[0][past]"><span class="afgelopen-badge">Afgelopen</span></div></div>
+       <div id="agenda-lijst"><div class="item-blok"><span class="item-blok-nr">Kaart 1</span><input name="agenda[0][titel]"><input type="checkbox" data-agenda-afgelopen name="agenda[0][past]"><span class="afgelopen-badge" hidden>Afgelopen</span></div></div>
+       <textarea id="csp-textarea" data-paneel-opmaak="tekst-60"></textarea>
+       <div class="fotoboek-foto-blok"><div class="fotoboek-video-thumb" id="csp-poster"><img src="/images/crawlergroen.jpg" alt=""><span aria-hidden="true">▶</span></div></div>
        <input id="csp-album" type="checkbox" data-confirm-check="Album O'Connor verwijderen?">
        <form id="csp-delete" data-confirm="Gebruiker O'Connor verwijderen?"><button type="submit">Verwijderen</button></form>
        <form id="csp-commission" data-confirm="Commissies verwijderen?" data-confirm-if-checked="1"><input type="checkbox" id="csp-selected"></form>
        <script src="/paneel.js"></script></body></html>`
    }));
    await page.goto(base+'/__csp-admin-fixture',{waitUntil:'domcontentloaded'});
+   await page.waitForFunction(()=>!!document.querySelector('link[rel=stylesheet]').sheet);
+   assert.equal(await page.locator('#csp-textarea').evaluate(el=>getComputedStyle(el).minHeight),'60px','Externe veldopmaak onder CSP');
+   assert.ok(await page.locator('#agenda-lijst .afgelopen-badge').isHidden(),'Onafgeronde agenda heeft geen badge');
+   await page.waitForFunction(()=>document.querySelector('#csp-poster img').naturalWidth>0);
+   const poster=await page.locator('#csp-poster').evaluate(el=>{
+     const image=el.querySelector('img'),rect=el.getBoundingClientRect(),img=image.getBoundingClientRect();
+     return {width:rect.width,height:rect.height,imageWidth:img.width,imageHeight:img.height,fit:getComputedStyle(image).objectFit};
+   });
+   assert.equal(poster.width,poster.height,'Vierkante videoposter');
+   assert.ok(Math.abs(poster.width-poster.imageWidth)<=2&&Math.abs(poster.height-poster.imageHeight)<=2,'Poster vult dezelfde tegel');
+   assert.equal(poster.fit,'cover','Poster behoudt uitsnede');
    await page.locator('#csp-add').click();
    assert.equal(await page.locator('#agenda-lijst .item-blok').count(),2,'Kaart toevoegen zonder inline JavaScript');
    await page.locator('#agenda-lijst .item-blok').last().locator('[data-agenda-afgelopen]').check();
    assert.ok(await page.locator('#agenda-lijst .item-blok').last().evaluate(el=>el.classList.contains('is-afgelopen')),'Gekloonde kaart reageert op wijziging');
+   const lastAgenda=page.locator('#agenda-lijst .item-blok').last();
+   assert.ok(await lastAgenda.locator('.afgelopen-badge').isVisible(),'Afgelopen-badge wordt zichtbaar');
+   await lastAgenda.locator('[data-agenda-afgelopen]').uncheck();
+   assert.ok(await lastAgenda.locator('.afgelopen-badge').isHidden(),'Afgelopen-badge verdwijnt opnieuw');
    page.once('dialog',async dialog=>{assert.equal(dialog.message(),"Album O'Connor verwijderen?");await dialog.dismiss();});
    await page.locator('#csp-album').click();
    assert.equal(await page.locator('#csp-album').isChecked(),false,'Annuleren maakt albumvinkje ongedaan');

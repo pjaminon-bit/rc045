@@ -180,3 +180,20 @@ test('gedelegeerde beheerevents behouden bevestigingen en gekloonde velden',()=>
   events.submit(submit);
   assert.equal(prevented,true);assert.equal(stopped,true);
 });
+
+
+test('beheer en leden gebruiken externe CSS, inclusief toegangsweigering en videoposter',()=>{
+  const beheer=read('beheer.php'), leden=read('leden.php'), css=read('paneel.css');
+  for(const [name,source] of [['beheer',beheer],['leden',leden]]){
+    assert.doesNotMatch(source,/\bstyle\s*=\s*['"]|<style\b[^>]*>[\s\S]*?<\/style>/i,name);
+    for(const [,value] of source.matchAll(/data-paneel-opmaak="([^"]+)"/g)){
+      assert.ok(css.includes('[data-paneel-opmaak="'+value+'"]'),name+': CSS ontbreekt voor '+value);
+    }
+  }
+  assert.match(beheer,/href="beheer-geen-toegang\.css\?v=/);
+  assert.match(read('beheer-geen-toegang.css'),/\.kaart\s*\{/);
+  assert.match(beheer,/class="fotoboek-video-thumb"[^>]*>\s*<img[^>]*src="images\/fotoboek\//);
+  assert.match(css,/\.fotoboek-video-thumb\s*>\s*img\s*\{/);
+  assert.match(beheer,/class="afgelopen-badge"<\?php/);
+  assert.match(read('paneel.js'),/badge\.hidden = !vinkje\.checked/);
+});

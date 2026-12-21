@@ -1510,7 +1510,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
       <span>
         Ingelogd als <strong><?php echo htmlspecialchars($eigenLid ? ledenVolledigeNaam($eigenLid) : $huidigeGebruiker); ?></strong><?php if (($eigenRolLid['functie'] ?? '') !== ''): ?>, <?php echo htmlspecialchars($eigenRolLid['functie']); ?><?php endif; ?>
       </span>
-      <form method="post" action="leden.php" style="display:inline;">
+      <form method="post" action="leden.php" data-paneel-opmaak="inline-form">
         <input type="hidden" name="formulier" value="uitloggen">
         <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($csrfToken); ?>">
         <button type="submit" class="link-knop">Uitloggen</button>
@@ -1796,9 +1796,9 @@ $documentStatusLabels = vergaderingDocumentStatussen();
                 && ($ledenNummerTelling[(int) $ledenBewerkLid['nummer']] ?? 0) > 1;
             ?>
             <?php if ($ledenBewerkNummerBotst): ?>
-              <div style="display:flex; gap:8px;">
-                <input type="number" id="lid-nummer" name="nummer" min="1" step="1" value="<?php echo htmlspecialchars((string) $ledenBewerkLid['nummer']); ?>" style="flex:1;">
-                <button type="button" class="knop-klein" id="lid-nummer-vrij" data-vrij="<?php echo (int) $ledenVrijNummer; ?>" style="width:auto; flex:0 0 auto;">Gebruik <?php echo (int) $ledenVrijNummer; ?></button>
+              <div data-paneel-opmaak="nummer-rij">
+                <input type="number" id="lid-nummer" name="nummer" min="1" step="1" value="<?php echo htmlspecialchars((string) $ledenBewerkLid['nummer']); ?>" data-paneel-opmaak="nummer-veld">
+                <button type="button" class="knop-klein" id="lid-nummer-vrij" data-vrij="<?php echo (int) $ledenVrijNummer; ?>" data-paneel-opmaak="nummer-knop">Gebruik <?php echo (int) $ledenVrijNummer; ?></button>
               </div>
               <p class="hint">Dit nummer komt ook bij een ander lid voor. Kies een ander nummer, de knop vult het eerstvolgende vrije nummer (<?php echo (int) $ledenVrijNummer; ?>) meteen in.</p>
             <?php else: ?>
@@ -1943,7 +1943,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
               <p class="hint">Voorzitter, penningmeester en secretaris zijn ook bestuurslid. Deze rol bepaalt mede de toegang tot de bestuursdelen.</p>
             <?php else: ?>
               <?php $functieNu = $ledenFunctieLabels[$ledenBewerkLid['bestuursfunctie'] ?? ''] ?? 'Geen bestuursfunctie'; ?>
-              <p style="margin:8px 0 0;"><strong><?php echo htmlspecialchars($functieNu); ?></strong></p>
+              <p data-paneel-opmaak="waarde-marge"><strong><?php echo htmlspecialchars($functieNu); ?></strong></p>
               <p class="hint">Alleen de hoofdbeheerder of iemand met het recht Gebruikers kan de bestuursrol wijzigen.</p>
             <?php endif; ?>
           </div>
@@ -1987,7 +1987,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
               </select>
               <p class="hint">Hiermee weet de ledenpagina welk lid er achter een inlognaam zit. Maak het account eerst aan bij Gebruikers in het beheer.</p>
             <?php else: ?>
-              <p style="margin:8px 0 0;"><strong><?php echo htmlspecialchars($lidAccount !== '' ? $lidAccount : 'Geen koppeling'); ?></strong></p>
+              <p data-paneel-opmaak="waarde-marge"><strong><?php echo htmlspecialchars($lidAccount !== '' ? $lidAccount : 'Geen koppeling'); ?></strong></p>
               <p class="hint">Alleen de hoofdbeheerder of iemand met het recht Gebruikers kan een inlogaccount koppelen of ontkoppelen.</p>
             <?php endif; ?>
           </div>
@@ -1999,7 +1999,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
 
         <div class="veld">
           <label for="lid-opmerking">Opmerking</label>
-          <textarea id="lid-opmerking" name="opmerking" maxlength="1000" style="min-height:70px;"><?php echo htmlspecialchars($ledenBewerkLid['opmerking']); ?></textarea>
+          <textarea id="lid-opmerking" name="opmerking" maxlength="1000" data-paneel-opmaak="tekst-70"><?php echo htmlspecialchars($ledenBewerkLid['opmerking']); ?></textarea>
         </div>
 
         <h2 class="leden-kop">Contributie per jaar</h2>
@@ -2033,7 +2033,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
                 $tabelSenior = rekentabelProRata($rijSenior);
                 $tabelJeugd = rekentabelProRata($rijJeugd);
               ?>
-              <select class="leden-bedrag-snelkeuze" data-jaarveld="lid-c-jaar-<?php echo $ci; ?>" data-tarieven="<?php echo htmlspecialchars(json_encode($snelkeuzeTarieven), ENT_QUOTES, 'UTF-8'); ?>" data-standaardjaar="<?php echo (int) $rekentabelData['jaar']; ?>" data-doel="lid-c-bedrag-<?php echo $ci; ?>" aria-label="Snelkeuze bedrag" style="margin-bottom:6px;">
+              <select class="leden-bedrag-snelkeuze" data-jaarveld="lid-c-jaar-<?php echo $ci; ?>" data-tarieven="<?php echo htmlspecialchars(json_encode($snelkeuzeTarieven), ENT_QUOTES, 'UTF-8'); ?>" data-standaardjaar="<?php echo (int) $rekentabelData['jaar']; ?>" data-doel="lid-c-bedrag-<?php echo $ci; ?>" aria-label="Snelkeuze bedrag" data-paneel-opmaak="onder-6">
                 <option value="">Snelkeuze&hellip;</option>
                 <option data-categorie="senior" data-maand="0" value="<?php echo $rijSenior; ?>"><?php echo euro($rijSenior); ?> (senior, heel jaar)</option>
                 <option data-categorie="jeugd" data-maand="0" value="<?php echo $rijJeugd; ?>"><?php echo euro($rijJeugd); ?> (jeugd, heel jaar)</option>
@@ -2072,7 +2072,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
       </form>
 
       <?php if (!$ledenBewerkNieuw): ?>
-        <form method="post" action="leden.php#leden" data-confirm="Dit lid definitief verwijderen? De vorige versie blijft in de back-ups staan." style="margin-top:14px;">
+        <form method="post" action="leden.php#leden" data-confirm="Dit lid definitief verwijderen? De vorige versie blijft in de back-ups staan." data-paneel-opmaak="boven-14">
           <input type="hidden" name="formulier" value="leden_verwijderen">
           <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($csrfToken); ?>">
           <input type="hidden" name="lid_id" value="<?php echo htmlspecialchars($ledenBewerkLid['id']); ?>">
@@ -2456,7 +2456,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
           <?php endforeach; ?>
         <?php endif; ?>
 
-        <div class="rij-2" style="margin-top:16px;">
+        <div class="rij-2" data-paneel-opmaak="boven-16">
           <div class="veld">
             <label for="commissie-nieuw-1">Nieuwe commissie</label>
             <input type="text" id="commissie-nieuw-1" name="commissie_nieuw[]" maxlength="60" placeholder="Bijvoorbeeld Kantine">
@@ -2576,11 +2576,11 @@ $documentStatusLabels = vergaderingDocumentStatussen();
               </div>
               <div class="veld">
                 <label for="verg-a-toelichting-<?php echo $ai; ?>">Toelichting</label>
-                <textarea id="verg-a-toelichting-<?php echo $ai; ?>" name="agenda[<?php echo $ai; ?>][toelichting]" maxlength="4000" style="min-height:60px;"><?php echo htmlspecialchars((string) $punt['toelichting']); ?></textarea>
+                <textarea id="verg-a-toelichting-<?php echo $ai; ?>" name="agenda[<?php echo $ai; ?>][toelichting]" maxlength="4000" data-paneel-opmaak="tekst-60"><?php echo htmlspecialchars((string) $punt['toelichting']); ?></textarea>
               </div>
               <div class="veld">
                 <label for="verg-a-besluit-<?php echo $ai; ?>">Besluit</label>
-                <textarea id="verg-a-besluit-<?php echo $ai; ?>" name="agenda[<?php echo $ai; ?>][besluit]" maxlength="4000" style="min-height:60px;"><?php echo htmlspecialchars((string) $punt['besluit']); ?></textarea>
+                <textarea id="verg-a-besluit-<?php echo $ai; ?>" name="agenda[<?php echo $ai; ?>][besluit]" maxlength="4000" data-paneel-opmaak="tekst-60"><?php echo htmlspecialchars((string) $punt['besluit']); ?></textarea>
                 <p class="hint">Vul je na afloop in. Zo staat bij elk punt wat er uiteindelijk is afgesproken.</p>
               </div>
               <?php if (trim((string) $punt['onderwerp']) !== ''): ?>
@@ -2592,7 +2592,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
           <div class="sectie-kop">Notulen</div>
           <div class="veld">
             <label for="verg-notulen">Verslag</label>
-            <textarea id="verg-notulen" name="notulen" maxlength="20000" style="min-height:200px;"><?php echo htmlspecialchars($vergaderingBewerk['notulen']); ?></textarea>
+            <textarea id="verg-notulen" name="notulen" maxlength="20000" data-paneel-opmaak="tekst-200"><?php echo htmlspecialchars($vergaderingBewerk['notulen']); ?></textarea>
             <p class="hint">Vrije tekst. Wat per agendapunt is besloten hoort bij dat punt zelf, hier komt de rest van het verslag.</p>
           </div>
 
@@ -2600,7 +2600,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
         </form>
 
         <?php if (!$vergaderingNieuw): ?>
-          <form method="post" action="leden.php#bestuursvergadering" data-confirm="Deze vergadering definitief verwijderen? De vorige versie blijft in de back-ups staan." style="margin-top:14px;">
+          <form method="post" action="leden.php#bestuursvergadering" data-confirm="Deze vergadering definitief verwijderen? De vorige versie blijft in de back-ups staan." data-paneel-opmaak="boven-14">
             <input type="hidden" name="formulier" value="vergadering_verwijderen">
             <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($csrfToken); ?>">
             <input type="hidden" name="vergadering_id" value="<?php echo htmlspecialchars($vergaderingBewerk['id']); ?>">
@@ -2780,11 +2780,11 @@ $documentStatusLabels = vergaderingDocumentStatussen();
               </div>
               <div class="veld">
                 <label for="lverg-a-toelichting-<?php echo $ai; ?>">Toelichting</label>
-                <textarea id="lverg-a-toelichting-<?php echo $ai; ?>" name="agenda[<?php echo $ai; ?>][toelichting]" maxlength="4000" style="min-height:60px;"><?php echo htmlspecialchars((string) $punt['toelichting']); ?></textarea>
+                <textarea id="lverg-a-toelichting-<?php echo $ai; ?>" name="agenda[<?php echo $ai; ?>][toelichting]" maxlength="4000" data-paneel-opmaak="tekst-60"><?php echo htmlspecialchars((string) $punt['toelichting']); ?></textarea>
               </div>
               <div class="veld">
                 <label for="lverg-a-besluit-<?php echo $ai; ?>">Besluit</label>
-                <textarea id="lverg-a-besluit-<?php echo $ai; ?>" name="agenda[<?php echo $ai; ?>][besluit]" maxlength="4000" style="min-height:60px;"><?php echo htmlspecialchars((string) $punt['besluit']); ?></textarea>
+                <textarea id="lverg-a-besluit-<?php echo $ai; ?>" name="agenda[<?php echo $ai; ?>][besluit]" maxlength="4000" data-paneel-opmaak="tekst-60"><?php echo htmlspecialchars((string) $punt['besluit']); ?></textarea>
                 <p class="hint">Vul je na afloop in. Zo staat bij elk punt wat er uiteindelijk is afgesproken.</p>
               </div>
               <?php if (trim((string) $punt['onderwerp']) !== ''): ?>
@@ -2796,7 +2796,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
           <div class="sectie-kop">Notulen</div>
           <div class="veld">
             <label for="lverg-notulen">Verslag</label>
-            <textarea id="lverg-notulen" name="notulen" maxlength="20000" style="min-height:200px;"><?php echo htmlspecialchars($ledenvergaderingBewerk['notulen']); ?></textarea>
+            <textarea id="lverg-notulen" name="notulen" maxlength="20000" data-paneel-opmaak="tekst-200"><?php echo htmlspecialchars($ledenvergaderingBewerk['notulen']); ?></textarea>
             <p class="hint">Vrije tekst. Wat per agendapunt is besloten hoort bij dat punt zelf, hier komt de rest van het verslag.</p>
           </div>
           <div class="veld">
@@ -2813,7 +2813,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
         </form>
 
         <?php if (!$ledenvergaderingNieuw): ?>
-          <form method="post" action="leden.php#ledenvergadering" data-confirm="Deze vergadering definitief verwijderen? De vorige versie blijft in de back-ups staan." style="margin-top:14px;">
+          <form method="post" action="leden.php#ledenvergadering" data-confirm="Deze vergadering definitief verwijderen? De vorige versie blijft in de back-ups staan." data-paneel-opmaak="boven-14">
             <input type="hidden" name="formulier" value="ledenvergadering_verwijderen">
             <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($csrfToken); ?>">
             <input type="hidden" name="vergadering_id" value="<?php echo htmlspecialchars($ledenvergaderingBewerk['id']); ?>">
@@ -2965,14 +2965,14 @@ $documentStatusLabels = vergaderingDocumentStatussen();
 
           <div class="veld">
             <label for="taak-toelichting">Toelichting</label>
-            <textarea id="taak-toelichting" name="toelichting" maxlength="4000" style="min-height:100px;"><?php echo htmlspecialchars($taakBewerk['toelichting']); ?></textarea>
+            <textarea id="taak-toelichting" name="toelichting" maxlength="4000" data-paneel-opmaak="tekst-100"><?php echo htmlspecialchars($taakBewerk['toelichting']); ?></textarea>
           </div>
 
           <button type="submit">Taak opslaan</button>
         </form>
 
         <?php if (!$taakNieuw): ?>
-          <form method="post" action="leden.php#takenlijst" data-confirm="Deze taak definitief verwijderen? De vorige versie blijft in de back-ups staan." style="margin-top:14px;">
+          <form method="post" action="leden.php#takenlijst" data-confirm="Deze taak definitief verwijderen? De vorige versie blijft in de back-ups staan." data-paneel-opmaak="boven-14">
             <input type="hidden" name="formulier" value="taak_verwijderen">
             <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($csrfToken); ?>">
             <input type="hidden" name="taak_id" value="<?php echo htmlspecialchars($taakBewerk['id']); ?>">
@@ -3055,7 +3055,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
         <?php if (!$otaakNieuw): ?>
           <div class="veld">
             <label>Laatst uitgevoerd</label>
-            <p class="hint" style="margin-top:0;">
+            <p class="hint" data-paneel-opmaak="boven-0">
               <?php if ($otaakBewerk['laatst_uitgevoerd'] !== ''): ?>
                 <?php echo htmlspecialchars(datumWeergave($otaakBewerk['laatst_uitgevoerd'])); ?><?php if ($otaakBewerk['laatst_uitgevoerd_door'] !== ''): ?> door <?php echo htmlspecialchars($otaakBewerk['laatst_uitgevoerd_door']); ?><?php endif; ?>
                 <?php if ($otaakBewerk['volgende_uitvoering'] !== ''): ?>, volgende keer rond <?php echo htmlspecialchars(datumWeergave($otaakBewerk['volgende_uitvoering'])); ?><?php endif; ?>
@@ -3065,7 +3065,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
             </p>
           </div>
 
-          <form method="post" action="leden.php#operationele_taken" style="margin-bottom:18px;">
+          <form method="post" action="leden.php#operationele_taken" data-paneel-opmaak="onder-18">
             <input type="hidden" name="formulier" value="otaak_uitgevoerd">
             <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($csrfToken); ?>">
             <input type="hidden" name="otaak_id" value="<?php echo htmlspecialchars($otaakBewerk['id']); ?>">
@@ -3075,7 +3075,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
           <?php if (count($otaakBewerk['geschiedenis']) > 0): ?>
             <div class="veld">
               <label>Eerdere keren</label>
-              <p class="hint" style="margin-top:0;">
+              <p class="hint" data-paneel-opmaak="boven-0">
                 <?php
                   $geschRegels = [];
                   foreach (array_slice($otaakBewerk['geschiedenis'], 0, 10) as $g) {
@@ -3126,7 +3126,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
                 </select>
               <?php else: ?>
                 <label>Zichtbaar voor</label>
-                <p class="hint" style="margin-top:8px;">Leden (alleen bestuursleden kunnen een taak op "Bestuursleden" zetten).</p>
+                <p class="hint" data-paneel-opmaak="boven-8">Leden (alleen bestuursleden kunnen een taak op "Bestuursleden" zetten).</p>
               <?php endif; ?>
             </div>
           </div>
@@ -3136,19 +3136,19 @@ $documentStatusLabels = vergaderingDocumentStatussen();
               <input type="checkbox" name="actief" value="1"<?php echo !empty($otaakBewerk['actief']) ? ' checked' : ''; ?>>
               Actief
             </label>
-            <p class="hint" style="margin-top:2px;">Staat de taak tijdelijk stil, bijvoorbeeld buiten het seizoen? Vink dan uit. De taak blijft bewaard en kun je later weer aanzetten.</p>
+            <p class="hint" data-paneel-opmaak="boven-2">Staat de taak tijdelijk stil, bijvoorbeeld buiten het seizoen? Vink dan uit. De taak blijft bewaard en kun je later weer aanzetten.</p>
           </div>
 
           <div class="veld">
             <label for="otaak-toelichting">Toelichting</label>
-            <textarea id="otaak-toelichting" name="toelichting" maxlength="4000" style="min-height:100px;"><?php echo htmlspecialchars($otaakBewerk['toelichting']); ?></textarea>
+            <textarea id="otaak-toelichting" name="toelichting" maxlength="4000" data-paneel-opmaak="tekst-100"><?php echo htmlspecialchars($otaakBewerk['toelichting']); ?></textarea>
           </div>
 
           <button type="submit">Taak opslaan</button>
         </form>
 
         <?php if (!$otaakNieuw): ?>
-          <form method="post" action="leden.php#operationele_taken" data-confirm="Deze taak definitief verwijderen? De vorige versie blijft in de back-ups staan." style="margin-top:14px;">
+          <form method="post" action="leden.php#operationele_taken" data-confirm="Deze taak definitief verwijderen? De vorige versie blijft in de back-ups staan." data-paneel-opmaak="boven-14">
             <input type="hidden" name="formulier" value="otaak_verwijderen">
             <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($csrfToken); ?>">
             <input type="hidden" name="otaak_id" value="<?php echo htmlspecialchars($otaakBewerk['id']); ?>">
@@ -3224,7 +3224,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
               <?php endif; ?>
             </p>
             <?php if (!$evenementNieuw && ($evenementBewerk['zichtbaarheid'] ?? 'leden') === 'leden' && !evenementZichtbaarVoorLeden($evenementBewerk)): ?>
-              <p class="hint" style="margin-top:6px;">Nog niet zichtbaar voor leden: dat gebeurt vanaf <?php echo htmlspecialchars(datumWeergave($evenementBewerk['inschrijving_begin'])); ?>.</p>
+              <p class="hint" data-paneel-opmaak="boven-6">Nog niet zichtbaar voor leden: dat gebeurt vanaf <?php echo htmlspecialchars(datumWeergave($evenementBewerk['inschrijving_begin'])); ?>.</p>
             <?php endif; ?>
           </div>
           <a class="knop-klein" href="leden.php#evenementen">Terug naar het overzicht</a>
@@ -3302,7 +3302,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
                 </select>
               <?php else: ?>
                 <label>Zichtbaar voor</label>
-                <p class="hint" style="margin-top:8px;">Leden (alleen bestuursleden kunnen een evenement op "Bestuursleden" zetten).</p>
+                <p class="hint" data-paneel-opmaak="boven-8">Leden (alleen bestuursleden kunnen een evenement op "Bestuursleden" zetten).</p>
               <?php endif; ?>
             </div>
           </div>
@@ -3320,7 +3320,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
 
           <div class="veld">
             <label for="ev-omschrijving">Omschrijving</label>
-            <textarea id="ev-omschrijving" name="omschrijving" maxlength="4000" style="min-height:100px;"><?php echo htmlspecialchars($evenementBewerk['omschrijving']); ?></textarea>
+            <textarea id="ev-omschrijving" name="omschrijving" maxlength="4000" data-paneel-opmaak="tekst-100"><?php echo htmlspecialchars($evenementBewerk['omschrijving']); ?></textarea>
           </div>
 
           <div class="sectie-kop">Aanmeldingen</div>
@@ -3344,7 +3344,7 @@ $documentStatusLabels = vergaderingDocumentStatussen();
         </form>
 
         <?php if (!$evenementNieuw): ?>
-          <form method="post" action="leden.php#evenementen" data-confirm="Dit evenement definitief verwijderen? De vorige versie blijft in de back-ups staan." style="margin-top:14px;">
+          <form method="post" action="leden.php#evenementen" data-confirm="Dit evenement definitief verwijderen? De vorige versie blijft in de back-ups staan." data-paneel-opmaak="boven-14">
             <input type="hidden" name="formulier" value="evenement_verwijderen">
             <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($csrfToken); ?>">
             <input type="hidden" name="evenement_id" value="<?php echo htmlspecialchars($evenementBewerk['id']); ?>">
