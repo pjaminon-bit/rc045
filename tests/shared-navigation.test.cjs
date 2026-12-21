@@ -250,3 +250,15 @@ test('HEIC-worker decodeert zonder dynamische codegeneratie en met gelijkblijven
   assert.match(read('paneel.js'),/window\.rc045HeicToJpeg\(bestand\)/);
   assert.match(read('fotoboek-heic.js'),/worker\.terminate\(\)/);
 });
+
+
+test('GoatCounter gebruikt HTTPS ongeacht het protocol van de pagina',()=>{
+  for(const name of [...publicPages,'site-landing','site-content-detail']){
+    const source=read(name+'.php');
+    const script=source.match(/src="([^"]*gc\.zgo\.at\/count\.js)"/);
+    assert.ok(script,name+' analytics-script aanwezig');
+    for(const origin of ['http://127.0.0.1:8123/','https://rc045.nl/']){
+      assert.equal(new URL(script[1],origin).href,'https://gc.zgo.at/count.js',name+' HTTPS blijft verplicht');
+    }
+  }
+});
