@@ -526,7 +526,7 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
      } finally { await legacyContext.close(); }
    }
    // Alleen synthetische paneelcomponenten; geen login of echte ledengegevens.
-   await page.route(base+'/__paneel-design-fixture',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="nl"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap"><div class="kaart"><h1>Testpaneel</h1><div class="melding ok">Fictieve bevestiging</div><div class="melding fout">Fictieve fout</div><div class="leden-filters"><input type="search" placeholder="Zoeken"><select><option>Alle statussen</option></select></div><button class="knop-toevoegen">Toevoegen</button><button class="knop-klein">Verwijderen</button><div class="leden-tabel-wrap"><table class="leden-tabel"><thead><tr><th>Naam</th><th>Status</th></tr></thead><tbody><tr><td class="lc-kop"><span class="lc">Testlid</span></td><td data-label="Status"><span class="lc"><span class="leden-badge lb-actief">Actief</span></span></td></tr></tbody></table></div></div></main></body></html>`}));
+   await page.route(base+'/__paneel-design-fixture',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="nl"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap"><div class="kaart"><h1>Testpaneel</h1><div class="melding ok">Fictieve bevestiging</div><div class="melding fout">Fictieve fout</div><div class="leden-filters"><input type="search" placeholder="Zoeken"><select><option>Alle statussen</option></select></div><button class="knop-toevoegen">Toevoegen</button><button class="knop-klein">Verwijderen</button><div class="leden-tabel-wrap"><table class="leden-tabel"><thead><tr><th>Naam</th><th>Status</th><th></th></tr></thead><tbody><tr data-href="#testlid-bewerken"><td class="lc-kop"><span class="lc">Testlid</span></td><td data-label="Status"><span class="lc"><span class="leden-badge lb-actief">Actief</span></span></td><td class="lc-actie"><a class="knop-klein" href="#testlid-bewerken">Bewerken</a></td></tr><tr data-href="#testtaak-openen"><td class="lc-kop"><span class="lc">Testtaak</span></td><td data-label="Status"><span class="lc">Open</span></td><td class="lc-actie"><a class="knop-klein" href="#testtaak-openen">Openen</a></td></tr></tbody></table></div></div></main></body></html>`}));
    await page.goto(base+'/__paneel-design-fixture');
    await page.waitForFunction(()=>!!document.querySelector('link[rel=stylesheet]').sheet);
    const loadedFonts=await page.evaluate(async()=>{const fonts=await Promise.all([document.fonts.load('400 16px Inter'),document.fonts.load('700 20px Poppins')]);return fonts.map(list=>list.some(f=>f.status==='loaded'))});
@@ -545,6 +545,18 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
      assert.equal(state.radius,'10px','Zoekveld gedeelde radius');
      assert.ok(state.add>=4.5&&state.remove>=4.5,'Paneel actiecontrast '+theme+JSON.stringify(state));
      assert.equal(state.row,state.width<=760?'flex':'table-row','Mobiele tabelkaarten behouden');
+     for(const [label,href] of [['Bewerken','#testlid-bewerken'],['Openen','#testtaak-openen']]){
+       const link=page.getByRole('link',{name:label,exact:true});
+       assert.ok(await link.isVisible(),engine+'/'+name+'/'+theme+' '+label+' zichtbaar op alle schermen');
+       assert.equal(await link.getAttribute('href'),href,'Actie blijft een echte link');
+       const box=await link.boundingBox();
+       if(state.width<=760)assert.ok(box.height>=43.5&&box.width>=43.5,'Mobiel aanraakdoel '+label);
+       await link.evaluate(el=>{el.dataset.testActivated='0';el.addEventListener('click',event=>{event.preventDefault();el.dataset.testActivated='1';},{once:true});});
+       await link.focus();
+       assert.ok(await link.evaluate(el=>document.activeElement===el),'Actie kan toetsenbordfocus krijgen');
+       await link.press('Enter');
+       assert.equal(await link.getAttribute('data-test-activated'),'1','Native Enter activeert '+label);
+     }
    }
    // Werkelijke CMS-navigatie en overzicht met beperkte rechten en fictieve inhoud.
    const cmsMarkup=execFileSync('php',['-r','define("RC045_BEHEER_MODULES",true); require "beheer-overzicht.php"; $tabs=["agenda","nieuws"]; rc045BeheerMenu($tabs,["agenda"=>"Agenda","nieuws"=>"Nieuws","seo"=>"SEO","log"=>"Log"]); rc045BeheerOverzicht($tabs,[],"PRIVE-MEDEDELING",[["title"=>["nl"=>"Testbericht"]]],[["title"=>["nl"=>"Testactiviteit"],"date"=>"2099-01-01"]],[["actie"=>"PRIVE-LOG"]]);'],{encoding:'utf8'});
