@@ -46,7 +46,7 @@ $albumView = $albumViews[rc045Taal()];
   <link rel="stylesheet" href="site-styles.php?v=<?= rc045CssVersion('styles.css') ?>">
   <link rel="stylesheet" href="page-styles.php?page=fotoboek&amp;v=<?= rc045CssVersion('page-styles/fotoboek.css') ?>">
   <script data-goatcounter="https://rc045.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
+        async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <a href="#main-content" class="skip-link" data-i18n="skip.main"><?= rc045I18nText("skip.main", "Naar hoofdinhoud") ?></a>
