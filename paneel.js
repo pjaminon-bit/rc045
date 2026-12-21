@@ -535,6 +535,7 @@
 
     document.querySelectorAll('.fotoboek-album-form').forEach(function(form) {
       form.addEventListener('submit', function(event) {
+        if (fotoboekUploadBezig) { event.preventDefault(); return; }
         var input = form.querySelector('input[name="nieuwe_fotos[]"]');
         if (!input || !input.files || input.files.length === 0) return;
 
@@ -1502,4 +1503,52 @@
     });
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initCmsDirty);else initCmsDirty();
+})();
+
+
+/* Prevent accidental repeat submissions of native administration POST forms. */
+(function(){
+  const pending=new Map();
+  function managed(form,event){
+    if(!form || !form.matches('form[method="post"]'))return false;
+    const action=form.querySelector('input[type="hidden"][name="formulier"]');
+    if(!action || !action.value)return false;
+    // Downloads do not navigate. Auth and backup restoration retain their own behavior.
+    if(['leden_export','inloggen','uitloggen','backup_herstellen'].includes(action.value))return false;
+    const target=(event.submitter && event.submitter.getAttribute('formtarget')) || form.getAttribute('target');
+    return !target || target.toLowerCase()==='_self';
+  }
+  // Window capture runs before confirmation and asynchronous form handlers.
+  window.addEventListener('submit',event=>{
+    if(!pending.has(event.target))return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  },true);
+  // Window bubble runs after native validation, confirmations and custom upload handlers.
+  window.addEventListener('submit',event=>{
+    const form=event.target;
+    if(event.defaultPrevented || !managed(form,event))return;
+    const controls=Array.from(form.querySelectorAll('button[type="submit"],input[type="submit"]'));
+    const previous=controls.map(control=>[control,control.getAttribute('aria-disabled')]);
+    const note=document.createElement('p');
+    note.className='hint';
+    note.setAttribute('role','status');
+    note.textContent='Bezig met verwerken… Wacht op de terugmelding.';
+    pending.set(form,{previous,note});
+    // Keep successful form controls (including a named submitter) in the native POST.
+    // The capture guard above enforces the disabled state without removing form data.
+    controls.forEach(control=>control.setAttribute('aria-disabled','true'));
+    form.appendChild(note);
+  });
+  // Returning through the back/forward cache must not leave the form locked.
+  window.addEventListener('pageshow',()=>{
+    pending.forEach(({previous,note})=>{
+      previous.forEach(([control,value])=>{
+        if(value===null)control.removeAttribute('aria-disabled');
+        else control.setAttribute('aria-disabled',value);
+      });
+      note.remove();
+    });
+    pending.clear();
+  });
 })();
