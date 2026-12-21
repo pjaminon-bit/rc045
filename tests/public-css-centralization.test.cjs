@@ -180,3 +180,61 @@ test('legacy albumredirect wacht tot het oorspronkelijke document gereed is',()=
     assert.deepEqual(redirects,expected===null?[]:['https://rc045.nl/fotoboek.html'+expected]);
   }
 });
+
+
+test('ledenfilters houden bulkselectie beperkt tot zichtbare leden',()=>{
+  const vm=require('node:vm');
+  const source=read('paneel.js');
+  const start=source.indexOf('    // ===== Zoeken en filteren in de ledenlijst =====');
+  const end=source.indexOf('      // ===== "Gebruik X" knop bij het lidnummer =====',start);
+  assert.ok(start>=0&&end>start,'Ledenlijstblok aanwezig');
+  const block=source.slice(start,end)+'    })();';
+  function element(value=''){
+    const events={};
+    return {value,checked:false,hidden:false,disabled:false,indeterminate:false,style:{},textContent:'',
+      addEventListener(name,fn){events[name]=fn;},fire(name){events[name]();}};
+  }
+  const attrs=[
+    {'data-zoek':'test anna','data-status':'actief','data-contributie':'betaald','data-rol':' bestuur '},
+    {'data-zoek':'test bob','data-status':'actief','data-contributie':'open','data-rol':' geen '},
+    {'data-zoek':'test charlie','data-status':'nieuw','data-contributie':'open','data-rol':' geen '}
+  ];
+  const rows=attrs.map(a=>({hidden:false,getAttribute:key=>a[key]||''}));
+  const checks=rows.map((row,i)=>Object.assign(element('fixture-'+i),{closest:()=>row}));
+  const ids={'leden-zoek':element(),'leden-filter-status':element(),'leden-filter-contributie':element(),
+    'leden-filter-rol':element(),'leden-geen-resultaat':element(),'leden-filter-telling':element(),
+    'leden-select-alles':element(),'leden-bulk-balk':element(),'leden-bulk-telling':element(),'leden-bulk-ids':element()};
+  ids['leden-tabel']={querySelectorAll:s=>s==='tbody tr'?rows:s==='.leden-select-vink'?checks:[],
+    querySelector:()=>({addEventListener(){},appendChild(){}})};
+  const document={getElementById:id=>ids[id]||null,querySelectorAll:()=>[]};
+  vm.runInNewContext(block,{document,localStorage:{getItem:()=>null},window:{}});
+  const all=ids['leden-select-alles'],selected=ids['leden-bulk-ids'],bar=ids['leden-bulk-balk'];
+  all.checked=true;all.fire('change');
+  assert.equal(selected.value,'fixture-0,fixture-1,fixture-2');
+  ids['leden-filter-status'].value='actief';ids['leden-filter-status'].fire('change');
+  assert.equal(selected.value,'fixture-0,fixture-1','Verborgen lid mag niet in bulkverzoek zitten');
+  assert.equal(checks[2].checked,false);
+  assert.equal(all.checked,true);
+  checks[0].checked=false;checks[0].fire('change');
+  assert.equal(all.checked,false);assert.equal(all.indeterminate,true);
+  checks[0].checked=true;checks[0].fire('change');
+  assert.equal(all.checked,true);assert.equal(all.indeterminate,false);
+  ids['leden-filter-status'].value='';ids['leden-filter-status'].fire('change');
+  assert.equal(all.indeterminate,true,'Herstelde rij blijft ongeselecteerd');
+  assert.equal(selected.value,'fixture-0,fixture-1');
+  ids['leden-filter-contributie'].value='betaald';ids['leden-filter-contributie'].fire('change');
+  assert.equal(selected.value,'fixture-0');
+  ids['leden-filter-rol'].value='geen';ids['leden-filter-rol'].fire('change');
+  assert.equal(selected.value,'');assert.equal(bar.style.display,'none');
+  assert.equal(all.checked,false);assert.equal(all.indeterminate,false);assert.equal(all.disabled,true);
+  assert.equal(ids['leden-geen-resultaat'].hidden,false);
+  ids['leden-filter-rol'].value='';ids['leden-filter-contributie'].value='';
+  ids['leden-filter-contributie'].fire('change');
+  assert.equal(all.disabled,false);assert.equal(selected.value,'');
+  all.checked=true;all.fire('change');
+  ids['leden-zoek'].value='charlie';ids['leden-zoek'].fire('input');
+  assert.equal(selected.value,'fixture-2');assert.equal(all.checked,true);
+  assert.equal(ids['leden-filter-telling'].textContent,'1 van 3 leden zichtbaar');
+  all.checked=false;all.fire('change');
+  assert.equal(selected.value,'');assert.equal(bar.style.display,'none');
+});

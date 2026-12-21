@@ -2165,8 +2165,10 @@ $documentStatusLabels = vergaderingDocumentStatussen();
           </div>
         </div>
 
+        <p class="hint" id="leden-filter-telling" role="status"><?php echo count($ledenLijst); ?> van <?php echo count($ledenLijst); ?> leden zichtbaar</p>
         <div class="leden-select-rij">
-          <label><input type="checkbox" id="leden-select-alles"> Alles selecteren (wat nu zichtbaar is)</label>
+          <label><input type="checkbox" id="leden-select-alles" aria-describedby="leden-select-uitleg"> Alles selecteren (zichtbare leden)</label>
+          <p class="hint" id="leden-select-uitleg">Bij filteren vervalt de selectie van leden die niet meer zichtbaar zijn.</p>
         </div>
 
         <form method="post" action="leden.php#leden" class="leden-bulk-balk" id="leden-bulk-balk" data-confirm="Status van de geselecteerde leden aanpassen?">
