@@ -377,7 +377,10 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
       await toggle.click();
       assert.equal(await toggle.getAttribute('data-paused'),'true','Pauzeren mogelijk');
       const dots=await carousel.locator('.carousel-dot').evaluateAll(ds=>ds.map(d=>({w:d.offsetWidth,h:d.offsetHeight})));
-      assert.equal(dots.length,17,'Alle foto’s direct selecteerbaar');
+      assert.equal(dots.length,await carousel.locator('.carousel-slide').count(),'Precies één selectieknop per bestaande foto');
+      assert.equal(dots.length,16,'Alle bestaande foto’s direct selecteerbaar');
+      const dotIndexes=await carousel.locator('.carousel-dot').evaluateAll(ds=>ds.map(d=>Number(d.dataset.index)));
+      assert.deepEqual(dotIndexes,Array.from({length:dots.length},(_,i)=>i),'Geen verweesde of ontbrekende fotoknop');
       for(const d of dots)assert.ok(d.w>=24&&d.h>=24,'Carrousel aanraakdoel');
       await carousel.locator('.carousel-prev').click();
       assert.equal(await carousel.locator('.carousel-slide').evaluateAll(slides=>slides.findIndex(s=>s.classList.contains('active'))),current,'Carrousel terug');

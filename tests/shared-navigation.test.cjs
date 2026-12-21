@@ -425,3 +425,53 @@ test('weerkaart toont vertaalde laad- en foutstatus, wist ongeldige waarden en h
   assert.equal(els['weather-humid'].textContent,'0%');
   assert.match(read('index.php'),/<div[^>]*id="weather-desc"[^>]*role="status"[^>]*>[^\n]*weather\.loading/);
 });
+
+// Simulate the exact carousel block with a deterministic clock and synthetic DOM.
+test('carrousel pauzeert bij toetsenbordfocus of handmatige fotokeuze en hervat alleen expliciet',()=>{
+  const vm=require('node:vm');
+  const source=read('homepage.js');
+  const start=source.indexOf('    // ===== CAROUSEL =====');
+  const end=source.indexOf('    // ===== LIGHTBOX =====',start);
+  assert.ok(start>=0&&end>start);
+  const exercise=function(run,assert){
+  function control(index=0){
+    const attrs={},listeners={},classes=new Set();
+    return {attrs,listeners,dataset:{index:String(index)},classList:{toggle:(k,on)=>on?classes.add(k):classes.delete(k)},setAttribute:(k,v)=>attrs[k]=v,removeAttribute:k=>delete attrs[k],addEventListener:(k,fn)=>listeners[k]=fn,querySelector:()=>null,matches:()=>false};
+  }
+  const slides=[control(),control(),control()],dots=[control(0),control(1),control(2)];
+  const prev=control(),next=control(),toggle=control(),events={},docEvents={};let tick=null,observe,mediaChange,labels=0;
+  const carousel={querySelector:s=>({'.carousel-prev':prev,'.carousel-next':next,'.carousel-toggle':toggle})[s],querySelectorAll:s=>s==='.carousel-slide'?slides:dots,addEventListener:(k,fn)=>events[k]=fn};
+  const media={matches:false,addEventListener:(k,fn)=>mediaChange=fn};
+  const document={hidden:false,getElementById:()=>carousel,addEventListener:(k,fn)=>docEvents[k]=fn};
+  class IntersectionObserver {constructor(fn){observe=fn;} observe(){}}
+  run({document,window:{IntersectionObserver,matchMedia:()=>media},IntersectionObserver,setInterval:fn=>{tick=fn;return 1;},clearInterval:()=>{tick=null;},updatePhotoLabels:()=>{labels++;}});
+  observe([{isIntersecting:true}]);assert.equal(typeof tick,'function');
+  assert.equal(toggle.dataset.paused,'false');
+  const current=()=>dots.findIndex(d=>d.attrs['aria-current']==='true');
+  assert.equal(current(),0);
+  assert.equal(typeof events.focusin,'function','Keyboard focus must stop automatic rotation');
+  events.focusin({target:{matches:()=>true}});
+  assert.equal(toggle.dataset.paused,'true');assert.equal(tick,null);
+  assert.equal(toggle.textContent,'▶');
+  next.listeners.click();assert.equal(current(),1);assert.equal(tick,null);
+  observe([{isIntersecting:false}]);observe([{isIntersecting:true}]);assert.equal(tick,null);
+  document.hidden=true;docEvents.visibilitychange();document.hidden=false;docEvents.visibilitychange();assert.equal(tick,null);
+  toggle.listeners.click();assert.equal(toggle.dataset.paused,'false');assert.equal(typeof tick,'function');
+  events.focusin({target:toggle});assert.equal(toggle.dataset.paused,'false','Pointer focus does not change toggle action');
+  tick();assert.equal(current(),2);
+  prev.listeners.click();assert.equal(current(),1);assert.equal(tick,null);
+  toggle.listeners.click();assert.equal(typeof tick,'function');
+  dots[2].listeners.click();assert.equal(current(),2);assert.equal(toggle.dataset.paused,'true');assert.equal(tick,null);
+  toggle.listeners.click();assert.equal(typeof tick,'function');
+  mediaChange({matches:true});assert.equal(tick,null);assert.equal(toggle.dataset.paused,'true');
+  mediaChange({matches:false});assert.equal(tick,null);assert.ok(labels>=5);
+  for(let i=0;i<slides.length;i++)assert.equal(slides[i].attrs['aria-hidden'],String(i!==2));
+};
+  exercise(globals=>vm.runInNewContext(source.slice(start,end),globals),assert);
+  const markup=read('index.php');
+  const inactive=(markup.match(/<div class="carousel-slide" aria-hidden="true">/g)||[]).length;
+  assert.equal(inactive,15);
+  assert.match(markup,/<div class="carousel-slide active" aria-hidden="false">/);
+  const dots=[...markup.matchAll(/class="carousel-dot(?: active)?"[^>]*data-index="(\d+)"/g)].map(m=>Number(m[1]));
+  assert.deepEqual(dots,Array.from({length:inactive+1},(_,i)=>i));
+});
