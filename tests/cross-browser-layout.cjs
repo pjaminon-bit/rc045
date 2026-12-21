@@ -470,6 +470,7 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    assert.equal(await page.locator('#content-title').textContent(),'Fixture open day');
    await page.goto(base+'/fotoboek.php?lang=en',{waitUntil:'domcontentloaded'});
    assert.equal(await page.locator('.album-card').count(),1);
+   assert.equal(await page.locator('link[href="vendor/photoswipe/photoswipe.css"],script[src^="fotoboek-lightbox.js"]').count(),0,'Geen lightbox-assets op albumoverzicht');
    await Promise.all([
      page.waitForURL(base+'/fotoboek.html?album=seo-fixture&lang=en',{waitUntil:'domcontentloaded'}),
      page.locator('.album-card').click()
@@ -477,6 +478,7 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    await page.waitForFunction(()=>typeof window.setLang==='function');
    assert.equal(await page.locator('#album-hero-title').textContent(),'Fixture album');
    assert.equal(await page.locator('#photo-grid a').count(),1);
+   assert.equal(await page.locator('link[href="vendor/photoswipe/photoswipe.css"],script[src^="fotoboek-lightbox.js"]').count(),2,'Lightbox-assets aanwezig in albumdetail');
    assert.ok(await page.evaluate(()=>{const image=document.querySelector('#photo-grid img');setLang('en');return image===document.querySelector('#photo-grid img');}),'Dezelfde taal behoudt bestaande albumafbeelding');
    await page.evaluate(()=>setLang('de'));
    assert.equal(await page.locator('#photo-grid img').getAttribute('alt'),'Testfoto');
