@@ -26,6 +26,9 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
       const errors=[];
       page.on('pageerror',error=>errors.push(String(error).slice(0,250)));
       page.on('console',message=>{if(message.type()==='error')errors.push(message.text().slice(0,250));});
+      const workerResponse=await probe.request.get(base+'/vendor/heic2any/rc045-decoder-worker.js');
+      assert.ok(workerResponse.ok(),'HEIC-worker HTTP');
+      assert.equal(workerResponse.headers()['content-security-policy'],"script-src 'self'; object-src 'none'; base-uri 'none'",'Worker heeft eigen afgedwongen CSP');
       const response=await page.goto(base+'/tests/heic-csp-fixture.php?mode='+mode,{waitUntil:'domcontentloaded'});
       assert.ok(response.ok(),'HEIC fixture HTTP '+response.status());
       if(mode==='strict') assert.match(response.headers()['content-security-policy']||'',/script-src 'self';/,'Strikte CSP daadwerkelijk actief');
@@ -68,6 +71,7 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
     cmsRequests.length=0;
     const res=await page.goto(base+'/'+slug+'.php',{waitUntil:'domcontentloaded'});
     assert.ok(res.ok(),slug+' HTTP '+res.status());
+    assert.equal(res.headers()['content-security-policy'],"base-uri 'self'; object-src 'none'; script-src 'self' https://gc.zgo.at; form-action 'self' https://formspree.io; frame-ancestors 'self'",slug+' afgedwongen CSP');
     await page.waitForFunction(()=>!!document.querySelector("link[href^='site-styles.php?v=']")?.sheet&&!!document.querySelector("link[href^='page-styles.php?page=']")?.sheet);
     await page.waitForFunction(()=>typeof window.setLang==='function');
     if(slug==='index') {
