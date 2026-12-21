@@ -17,6 +17,7 @@ BASE = "https://rc045.nl"
 PAGES = {"index": "/", **{p: f"/{p}.html" for p in
          ("aanmelden", "ontstaan", "baanreglement", "media", "fotoboek", "crawlerbaan", "basherbaan", "jump-track", "gastrijden")}}
 LANGS = ("nl", "en", "de")
+INTERNAL_HELPERS = ("site-contact.php", "site-footer.php", "site-nav.php", "site-css-version.php", "standby.php", "beheer-standaarden.php", "beheer-hulp.php", "leden-hulp.php")
 
 
 def url(page, lang):
@@ -139,6 +140,8 @@ class ApacheTest(unittest.TestCase):
         shutil.copyfile(ROOT / "sitemap.xml", docroot / "sitemap.xml")
         for page in (*PAGES, "bedankt", "beheer", "leden", "bericht", "activiteit"):
             (docroot / (page + ".php")).write_text("fixture:" + page)
+        for name in INTERNAL_HELPERS:
+            (docroot / name).write_text("private helper fixture")
         for directory in ("images", "images/fotoboek", "fonts", "data", "vendor", "vendor/heic2any"):
             (docroot / directory).mkdir(exist_ok=True)
         for file in ("site-i18n.js", "homepage.js", "payment-confirmation.js", "radio-sw.js", "radio.html", "fonts/fixture.woff2", "images/test.jpg", "images/fotoboek/test.jpg", "data/contact.json", "vendor/heic2any/rc045-decoder-worker.js"):
@@ -208,6 +211,16 @@ class ApacheTest(unittest.TestCase):
         status, headers, _ = self.request(path, **kwargs)
         self.assertEqual(status, 301)
         self.assertEqual(headers["location"], BASE + target)
+
+    def test_internal_helpers_are_not_http_endpoints(self):
+        for host in ("rc045.nl", "rc045.holox.nl"):
+            for name in INTERNAL_HELPERS:
+                for route in ("/" + name, "/" + name.replace(".php", ".html")):
+                    for method in ("GET", "HEAD", "POST"):
+                        with self.subTest(host=host, path=route, method=method):
+                            status, _, body = self.request(route, host=host, method=method)
+                            self.assertEqual(status, 403)
+                            self.assertNotIn(b"private helper fixture", body)
 
     def test_csp_enforced_public_admin_and_worker_routes(self):
         def directives(policy):
