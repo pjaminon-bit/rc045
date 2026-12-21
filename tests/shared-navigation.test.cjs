@@ -545,14 +545,15 @@ test('fotoboek behoudt servermarkup bij start en bij dezelfde taal',()=>{
   const source=read('fotoboek-page.js');
   const translations=Object.fromEntries(['nl','en','de'].map(lang=>[lang,{'content.missing':'Missing '+lang}]));
   for(const initial of ['nl','en','de'])for(const detail of [true,false]){
-    let replacements=0,prepends=0;
+    let replacements=0,prepends=0,subtitleRequests=0;
     const views=Object.fromEntries(['nl','en','de'].map(lang=>[lang,detail?{title:'Title '+lang,desc:'Description '+lang,photos:'Photos '+lang}:{grid:'Grid '+lang}]));
     const grid={set innerHTML(value){replacements++;this.html=value;},prepend(){prepends++;}};
-    const nodes={'rc045-i18n-data':{textContent:JSON.stringify(translations)},'rc045-album-views':{textContent:JSON.stringify(views)},'rc045-album-missing':{textContent:JSON.stringify(!detail)},'footer-year':{},'album-hero-title':{},'album-detail-beschrijving':{},'photo-grid':grid,'album-grid':grid};
+    const nodes={'rc045-i18n-data':{textContent:JSON.stringify(translations)},'rc045-album-views':{textContent:JSON.stringify(views)},'rc045-album-missing':{textContent:JSON.stringify(!detail)},'footer-year':{},'album-hero-title':{},'album-detail-beschrijving':{},'photo-grid':grid,'album-grid':grid,'ft-hero-sub':detail?null:{}};
     const document={documentElement:{lang:initial},getElementById:id=>nodes[id],querySelectorAll:()=>[],createElement:()=>({})};
-    const ctx={document,getInitialLang:()=>initial,rc045UpdateLanguageMenu(){},updateInternalLinks(){},renderSponsorCta(){},renderNavFooterTeksten(){},localStorage:{setItem(){}},window:{location:{href:'https://rc045.nl/fotoboek.html'}},URL,history:{replaceState(){}},fetch:()=>({then(){return this;},catch(){return this;}})};
+    const ctx={document,getInitialLang:()=>initial,rc045UpdateLanguageMenu(){},updateInternalLinks(){},renderSponsorCta(){},renderNavFooterTeksten(){},localStorage:{setItem(){}},window:{location:{href:'https://rc045.nl/fotoboek.html'}},URL,history:{replaceState(){}},fetch:()=>{subtitleRequests++;return {then(){return this;},catch(){return this;}};}};
     const setLanguage=vm.runInNewContext(source+'\n;setLang;',ctx);
     assert.equal(replacements,0,'Servermarkup behouden bij eerste '+initial+'-weergave');
+    assert.equal(subtitleRequests,detail?0:1,'CMS-ondertitel alleen ophalen in albumoverzicht');
     setLanguage(initial);
     assert.equal(replacements,0,'Dezelfde taal vervangt geen bestaande media');
     const next=initial==='en'?'de':'en';
