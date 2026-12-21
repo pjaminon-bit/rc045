@@ -320,67 +320,67 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 <!-- ===== FOTOSTROOK CAROUSEL ===== -->
 <section class="photo-strip">
   <div class="carousel" id="photo-carousel">
-    <div class="carousel-slide active">
+    <div class="carousel-slide active" aria-hidden="false">
       <div class="carousel-slide-bg" data-bg="images/crawlerbrug.jpg"></div>
       <img width="2048" height="1365" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlerbrug.jpg" alt="RC045 Defender crawler op de touwbrug" class="carousel-img" decoding="async">
     </div>
-    <div class="carousel-slide">
+    <div class="carousel-slide" aria-hidden="true">
       <div class="carousel-slide-bg" data-bg="images/crawlervlag.jpg"></div>
       <img width="2048" height="1365" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlervlag.jpg" alt="RC045 crawler met vlag" class="carousel-img" decoding="async">
     </div>
-    <div class="carousel-slide">
+    <div class="carousel-slide" aria-hidden="true">
       <div class="carousel-slide-bg" data-bg="images/crawlerduo.jpg"></div>
       <img width="2048" height="1536" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlerduo.jpg" alt="RC045 crawlers samen" class="carousel-img" decoding="async">
     </div>
-    <div class="carousel-slide">
+    <div class="carousel-slide" aria-hidden="true">
       <div class="carousel-slide-bg" data-bg="images/crawlervijver.jpg"></div>
       <img width="1200" height="1600" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlervijver.jpg" alt="RC045 crawler bij de vijver" class="carousel-img" decoding="async">
     </div>
-    <div class="carousel-slide">
+    <div class="carousel-slide" aria-hidden="true">
       <div class="carousel-slide-bg" data-bg="images/basherbocht.jpg"></div>
       <img width="2048" height="2048" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/basherbocht.jpg" alt="RC045 baan, de bocht" class="carousel-img" decoding="async">
     </div>
-    <div class="carousel-slide">
+    <div class="carousel-slide" aria-hidden="true">
       <div class="carousel-slide-bg" data-bg="images/crawlerblauw2.jpg"></div>
       <img width="1825" height="1258" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlerblauw2.jpg" alt="RC045 crawler in actie" class="carousel-img" decoding="async">
     </div>
-    <div class="carousel-slide">
+    <div class="carousel-slide" aria-hidden="true">
       <div class="carousel-slide-bg" data-bg="images/crawlercamel.jpg"></div>
       <img width="1206" height="1599" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlercamel.jpg" alt="RC045 crawler op het parcours" class="carousel-img" decoding="async">
     </div>
-    <div class="carousel-slide">
+    <div class="carousel-slide" aria-hidden="true">
       <div class="carousel-slide-bg" data-bg="images/crawlerfile.jpg"></div>
       <img width="2048" height="1536" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlerfile.jpg" alt="RC045 crawlers op een rij" class="carousel-img" decoding="async">
     </div>
-    <div class="carousel-slide">
+    <div class="carousel-slide" aria-hidden="true">
       <div class="carousel-slide-bg" data-bg="images/crawlergrijs.jpg"></div>
       <img width="1141" height="1557" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlergrijs.jpg" alt="RC045 grijze crawler" class="carousel-img" decoding="async">
     </div>
-    <div class="carousel-slide">
+    <div class="carousel-slide" aria-hidden="true">
       <div class="carousel-slide-bg" data-bg="images/crawlergroep2.jpg"></div>
       <img width="2048" height="1170" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlergroep2.jpg" alt="RC045 leden bij elkaar met hun crawlers" class="carousel-img" decoding="async">
     </div>
-    <div class="carousel-slide">
+    <div class="carousel-slide" aria-hidden="true">
       <div class="carousel-slide-bg" data-bg="images/crawlerheuvel.jpg"></div>
       <img width="2048" height="1152" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlerheuvel.jpg" alt="RC045 crawler op de heuvel" class="carousel-img" decoding="async">
     </div>
-    <div class="carousel-slide">
+    <div class="carousel-slide" aria-hidden="true">
       <div class="carousel-slide-bg" data-bg="images/crawlerjeep.jpg"></div>
       <img width="1206" height="898" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlerjeep.jpg" alt="RC045 crawler jeep" class="carousel-img" decoding="async">
     </div>
-    <div class="carousel-slide">
+    <div class="carousel-slide" aria-hidden="true">
       <div class="carousel-slide-bg" data-bg="images/crawlerrood.jpg"></div>
       <img width="2048" height="2048" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlerrood.jpg" alt="RC045 rode crawler" class="carousel-img" decoding="async">
     </div>
-    <div class="carousel-slide">
+    <div class="carousel-slide" aria-hidden="true">
       <div class="carousel-slide-bg" data-bg="images/crawlersamen.jpg"></div>
       <img width="1206" height="1593" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlersamen.jpg" alt="RC045 leden samen met hun crawlers" class="carousel-img" decoding="async">
     </div>
-    <div class="carousel-slide">
+    <div class="carousel-slide" aria-hidden="true">
       <div class="carousel-slide-bg" data-bg="images/crawlersneeuw.jpg"></div>
       <img width="923" height="2048" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/crawlersneeuw.jpg" alt="RC045 crawler in de sneeuw" class="carousel-img" decoding="async">
     </div>
-    <div class="carousel-slide">
+    <div class="carousel-slide" aria-hidden="true">
       <div class="carousel-slide-bg" data-bg="images/rc045kerst.jpg"></div>
       <img width="2048" height="1536" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="images/rc045kerst.jpg" alt="RC045 kerstsfeer" class="carousel-img" decoding="async">
     </div>
@@ -404,7 +404,6 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
       <button type="button" class="carousel-dot" data-index="13" aria-label="Foto 14"></button>
       <button type="button" class="carousel-dot" data-index="14" aria-label="Foto 15"></button>
       <button type="button" class="carousel-dot" data-index="15" aria-label="Foto 16"></button>
-      <button type="button" class="carousel-dot" data-index="16" aria-label="Foto 17"></button>
     </div>
   </div>
 </section>
