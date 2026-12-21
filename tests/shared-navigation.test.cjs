@@ -226,8 +226,13 @@ test('HEIC-worker decodeert zonder dynamische codegeneratie en met gelijkblijven
           onmessage:null
         };
         context.self=context;
-        vm.runInNewContext(source,context,{contextCodeGeneration:{strings:allowStrings,wasm:false}});
-        context.onmessage({data:{id:'fixture',buffer:input.buffer}});
+        context.fixtureBytes=Array.from(input);
+        // Een echte Worker ontvangt een ArrayBuffer uit zijn eigen realm.
+        // De oude Embind-decoder controleert instanceof ArrayBuffer/Uint8Array.
+        // Maak de buffer daarom binnen de VM, niet in de Node-hostcontext.
+        const sandbox=vm.createContext(context,{codeGeneration:{strings:allowStrings,wasm:false}});
+        vm.runInContext(source,sandbox);
+        vm.runInContext("onmessage({data:{id:'fixture',buffer:Uint8Array.from(fixtureBytes).buffer}})",sandbox);
       });
     }finally{clearTimeout(timer);}
   }
