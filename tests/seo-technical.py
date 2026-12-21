@@ -139,9 +139,9 @@ class ApacheTest(unittest.TestCase):
         shutil.copyfile(ROOT / "sitemap.xml", docroot / "sitemap.xml")
         for page in (*PAGES, "bedankt", "beheer", "leden", "bericht", "activiteit"):
             (docroot / (page + ".php")).write_text("fixture:" + page)
-        for directory in ("images", "images/fotoboek", "fonts", "data"):
+        for directory in ("images", "images/fotoboek", "fonts", "data", "vendor", "vendor/heic2any"):
             (docroot / directory).mkdir(exist_ok=True)
-        for file in ("site-i18n.js", "homepage.js", "payment-confirmation.js", "radio-sw.js", "radio.html", "fonts/fixture.woff2", "images/test.jpg", "images/fotoboek/test.jpg", "data/contact.json"):
+        for file in ("site-i18n.js", "homepage.js", "payment-confirmation.js", "radio-sw.js", "radio.html", "fonts/fixture.woff2", "images/test.jpg", "images/fotoboek/test.jpg", "data/contact.json", "vendor/heic2any/rc045-decoder-worker.js"):
             (docroot / file).write_text("fixture " * 2048)
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
@@ -209,7 +209,7 @@ class ApacheTest(unittest.TestCase):
         self.assertEqual(status, 301)
         self.assertEqual(headers["location"], BASE + target)
 
-    def test_csp_report_only_public_and_admin_routes(self):
+    def test_csp_enforced_and_report_only_public_and_admin_routes(self):
         def directives(policy):
             return dict((part.strip().split()[0], part.strip().split()[1:])
                         for part in policy.split(";") if part.strip())
@@ -221,7 +221,13 @@ class ApacheTest(unittest.TestCase):
                 with self.subTest(host=host, path=path):
                     status, headers, _ = self.request(path, host=host)
                     self.assertEqual(status, 200)
-                    self.assertNotIn("content-security-policy", headers)
+                    enforced = directives(headers["content-security-policy"])
+                    self.assertEqual(enforced, {
+                        "base-uri": ["'self'"], "object-src": ["'none'"],
+                        "script-src": ["'self'", "https://gc.zgo.at"],
+                        "form-action": ["'self'", "https://formspree.io"],
+                        "frame-ancestors": ["'self'"],
+                    })
                     policy = directives(headers["content-security-policy-report-only"])
                     self.assertEqual(policy["default-src"], ["'self'"])
                     self.assertEqual(policy["object-src"], ["'none'"])
@@ -254,7 +260,11 @@ class ApacheTest(unittest.TestCase):
             self.assertNotIn("'unsafe-eval'", policy["script-src"])
             self.assertNotIn("report-uri", policy)
             self.assertNotIn("report-to", policy)
-            self.assertNotIn("content-security-policy", headers)
+            self.assertEqual(directives(headers["content-security-policy"]), {
+                "base-uri": ["'self'"], "object-src": ["'none'"],
+                "script-src": ["'self'"], "form-action": ["'self'"],
+                "frame-ancestors": ["'none'"],
+            })
         # auth.php keeps its separate enforced anti-framing CSP.
         self.assertIn("Content-Security-Policy: frame-ancestors 'none'",
                       (ROOT / "auth.php").read_text())
@@ -265,6 +275,15 @@ class ApacheTest(unittest.TestCase):
             status, headers, _ = self.request(path)
             self.assertEqual(status, 200, path)
             self.assertNotIn("content-security-policy-report-only", headers, path)
+            self.assertNotIn("content-security-policy", headers, path)
+
+        # A worker has its own execution policy, independent of the document.
+        status, headers, _ = self.request("/vendor/heic2any/rc045-decoder-worker.js")
+        self.assertEqual(status, 200)
+        self.assertEqual(directives(headers["content-security-policy"]), {
+            "script-src": ["'self'"], "object-src": ["'none'"], "base-uri": ["'none'"],
+        })
+        self.assertNotIn("content-security-policy-report-only", headers)
 
     def test_public_asset_cache_and_compression(self):
         import gzip
