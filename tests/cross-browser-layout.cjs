@@ -1,6 +1,7 @@
 // Echte browserengines met desktop- en telefoonemulatie, zonder externe requests.
 const assert=require('node:assert/strict');
 const path=require('node:path');
+const fs=require('node:fs');
 const {execFileSync}=require('node:child_process');
 const {chromium,firefox,webkit,devices}=require(path.join(process.env.RC045_BROWSER_TOOLS,'node_modules','playwright'));
 const base='http://127.0.0.1:8123';
@@ -58,6 +59,88 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
   assert.equal(heicResults.baseline.ok,true,'HEIC zonder CSP moet een echte 32x32 JPEG opleveren: '+JSON.stringify(heicResults.baseline));
   assert.equal(heicResults.strict.ok,true,'HEIC onder strikte CSP moet een echte 32x32 JPEG opleveren: '+JSON.stringify(heicResults.strict));
 
+  // Actual browser requests under the complete policy. No external traffic,
+  // real messages, registrations or financial transactions leave this fixture.
+  const integrations=await browser.newContext({viewport:{width:1440,height:900}});
+  try {
+    const seen={weather:0,style:0,font:0,analytics:0,icon:0,map:0,contact:0,registration:0,local:0};
+    const cors={'access-control-allow-origin':'*'};
+    const adult={jaar:2026,jeugd:false,contributie:0,inschrijfgeld:10,volgend_jaar:2027,volgend_jeugd:false,volgend_bedrag:115,volgend_nu_te_betalen:true,totaal:125};
+    const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jf5sAAAAASUVORK5CYII=','base64');
+    await integrations.route('**/*',async route=>{
+      const req=route.request(),url=new URL(req.url());
+      const json=(data,status=200)=>route.fulfill({status,contentType:'application/json',headers:cors,body:JSON.stringify(data)});
+      if(url.origin===base){
+        if(req.method()==='POST'){
+          if(url.pathname==='/aanmelden-ontvangst.php'){seen.local++;return json({ok:true,contributie:adult});}
+          return route.abort();
+        }
+        return route.continue();
+      }
+      if(url.hostname==='api.open-meteo.com'){
+        seen.weather++;return json({current:{temperature_2m:12,weathercode:0,windspeed_10m:5,relativehumidity_2m:60}});
+      }
+      if(url.hostname==='fonts.googleapis.com'){
+        seen.style++;return route.fulfill({contentType:'text/css',headers:cors,body:'@font-face{font-family:RC045CspFixtureFont;src:url(https://fonts.gstatic.com/rc045-csp-fixture.woff2) format("woff2");font-weight:100 900;}'});
+      }
+      if(url.hostname==='fonts.gstatic.com'){
+        seen.font++;return route.fulfill({contentType:'font/woff2',headers:cors,body:fs.readFileSync(path.join(__dirname,'..','fonts','InterVariable.woff2'))});
+      }
+      if(url.hostname==='gc.zgo.at'){
+        return route.fulfill({contentType:'application/javascript',body:"window.goatcounter={count:function(){fetch('https://rc045.goatcounter.com/count',{mode:'cors'}).catch(function(){});}};window.goatcounter.count();"});
+      }
+      if(url.hostname==='rc045.goatcounter.com'){
+        seen.analytics++;return route.fulfill({status:200,contentType:'text/plain',headers:cors,body:'fixture'});
+      }
+      if(url.hostname==='upload.wikimedia.org'){
+        seen.icon++;return route.fulfill({contentType:'image/png',body:png});
+      }
+      if(url.hostname==='www.openstreetmap.org'){
+        seen.map++;return route.fulfill({contentType:'text/html',body:'<!doctype html><title>Kaartfixture</title><p id="csp-map">Fictieve kaart</p>'});
+      }
+      if(url.hostname==='formspree.io'&&req.method()==='POST'){
+        if(url.pathname==='/f/xbdevlzw')seen.contact++;
+        else if(url.pathname==='/f/mgobjlkl')seen.registration++;
+        else return route.abort();
+        return json({ok:true});
+      }
+      return route.abort();
+    });
+    const page=await integrations.newPage();
+    await page.goto(base+'/index.php',{waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>document.getElementById('weather-temp')?.textContent==='12°C');
+    await page.evaluate(()=>document.fonts.load('400 16px RC045CspFixtureFont'));
+    assert.ok(await page.evaluate(()=>Array.from(document.fonts).some(f=>f.family==='RC045CspFixtureFont'&&f.status==='loaded')),'Toegestane externe stylesheet en font');
+    await page.waitForFunction(()=>typeof window.goatcounter?.count==='function');
+    await page.locator('iframe[src*="openstreetmap.org"]').scrollIntoViewIfNeeded();
+    await page.frameLocator('iframe[src*="openstreetmap.org"]').locator('#csp-map').waitFor();
+    const social=page.locator('img[src*="upload.wikimedia.org"]').first();
+    await social.scrollIntoViewIfNeeded();
+    await social.evaluate(img=>{img.loading='eager';});
+    await page.waitForFunction(()=>Array.from(document.querySelectorAll('img[src*="upload.wikimedia.org"]')).some(img=>img.naturalWidth>0));
+    await page.locator('#naam').fill('Fictieve CSP-test');
+    await page.locator('#email').fill('csp@example.invalid');
+    await page.locator('#bericht').fill('Uitsluitend lokale test');
+    await page.locator('#form-btn').click();
+    await page.locator('#form-success').waitFor({state:'visible'});
+    assert.equal(seen.contact,1,'Contactformulier via gemockte Formspree-request');
+    for(const key of ['weather','style','font','analytics','icon','map'])assert.ok(seen[key]>0,'Toegestane bron bereikt: '+key);
+
+    await page.goto(base+'/aanmelden.php',{waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>typeof window.setLang==='function');
+    await page.evaluate(()=>{
+      for(const [id,value] of Object.entries({voornaam:'Test',achternaam:'Test',geboortedatum:'01 / 01 / 2000',straat:'Teststraat',huisnummer:'1',postcode:'1234 AB',stad:'Teststad',email:'csp@example.invalid'}))document.getElementById(id).value=value;
+      document.getElementById('akkoord-reglement').checked=true;
+      document.getElementById('akkoord-betaling').checked=true;
+      document.getElementById('aanmeld-form').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));
+    });
+    await page.locator('[data-payment-total]').waitFor({state:'visible'});
+    assert.equal(new URL(page.url()).pathname,'/bedankt.html','Aanmelding bereikt betalingsbevestiging onder volledige CSP');
+    assert.equal(seen.local,1,'Lokale registratie gemockt');
+    assert.equal(seen.registration,1,'Aanmelding via gemockte Formspree-request');
+    console.log(engine+' volledige CSP: gemockte externe bronnen, contact en aanmelding geslaagd');
+  } finally {await integrations.close();}
+
   const cases=[{name:'desktop',options:{viewport:{width:1440,height:900}}},{name:'smal',options:{viewport:{width:320,height:720}}},{name:'tablet',options:{viewport:{width:1000,height:800}}}];
   if(engine==='webkit')cases.push({name:'iPhone',options:{...devices['iPhone 13']}});
   if(engine==='chromium')cases.push({name:'Android',options:{...devices['Pixel 7']}});
@@ -71,7 +154,7 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
     cmsRequests.length=0;
     const res=await page.goto(base+'/'+slug+'.php',{waitUntil:'domcontentloaded'});
     assert.ok(res.ok(),slug+' HTTP '+res.status());
-    assert.equal(res.headers()['content-security-policy'],"base-uri 'self'; object-src 'none'; script-src 'self' https://gc.zgo.at; form-action 'self' https://formspree.io; frame-ancestors 'self'",slug+' afgedwongen CSP');
+    assert.equal(res.headers()['content-security-policy'],"default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://gc.zgo.at; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://upload.wikimedia.org https://rc045.goatcounter.com; connect-src 'self' https://formspree.io https://api.open-meteo.com https://rc045.goatcounter.com; frame-src https://www.openstreetmap.org; media-src 'self' blob:; worker-src 'self' blob:; form-action 'self' https://formspree.io; frame-ancestors 'self'",slug+' afgedwongen CSP');
     await page.waitForFunction(()=>!!document.querySelector("link[href^='site-styles.php?v=']")?.sheet&&!!document.querySelector("link[href^='page-styles.php?page=']")?.sheet);
     await page.waitForFunction(()=>typeof window.setLang==='function');
     if(slug==='index') {
@@ -353,7 +436,7 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    // Fictieve beheerevents onder een afdwingende script-CSP; geen echte POST.
    await page.route(base+'/__csp-admin-fixture',route=>route.fulfill({
      contentType:'text/html; charset=utf-8',
-     headers:{'Content-Security-Policy':"script-src 'self'; style-src 'self'; object-src 'none'; form-action 'none'"},
+     headers:{'Content-Security-Policy':"default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'none'; media-src 'self' blob:; worker-src 'self' blob:; form-action 'self'; frame-ancestors 'none'"},
      body:`<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body>
        <button type="button" data-item-lijst="agenda-lijst" data-item-label="Kaart" id="csp-add">Toevoegen</button>
        <div id="agenda-lijst"><div class="item-blok"><span class="item-blok-nr">Kaart 1</span><input name="agenda[0][titel]"><input type="checkbox" data-agenda-afgelopen name="agenda[0][past]"><span class="afgelopen-badge" hidden>Afgelopen</span></div></div>
