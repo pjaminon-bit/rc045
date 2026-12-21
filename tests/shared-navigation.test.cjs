@@ -197,3 +197,51 @@ test('beheer en leden gebruiken externe CSS, inclusief toegangsweigering en vide
   assert.match(beheer,/class="afgelopen-badge"<\?php/);
   assert.match(read('paneel.js'),/badge\.hidden = !vinkje\.checked/);
 });
+
+
+test('HEIC-worker decodeert zonder dynamische codegeneratie en met gelijkblijvende pixeldata', async()=>{
+  const vm=require('node:vm');
+  const vendor=read('vendor/heic2any/heic2any.min.js');
+  const worker=read('vendor/heic2any/rc045-decoder-worker.js');
+  const start=vendor.indexOf("var r=new Blob(['\\nvar Module");
+  const end=vendor.indexOf("'],{type:\"application/javascript\"});window.__heic2any__worker",start);
+  assert.ok(start>=0&&end>start,'Oorspronkelijke decoder is beschikbaar');
+  const literal=vendor.slice(start+"var r=new Blob([".length,end+1);
+  assert.match(literal,/^'(?:[^'\\]|\\[\s\S])*'$/);
+  const original=vm.runInNewContext(literal);
+  const fixture=read('tests/cross-browser-layout.cjs').match(/const heicFixture='([^']+)'/)[1];
+  const bytes=Uint8Array.from(Buffer.from(fixture,'base64'));
+  async function decode(source,allowStrings,input){
+    let timer;
+    try{
+      return await new Promise((resolve,reject)=>{
+        timer=setTimeout(()=>reject(new Error('HEIC-worker antwoordt niet')),15000);
+        const context={
+          console:{log(){},warn(){},error(){}},
+          importScripts(){throw new Error('Geen externe scripts toegestaan');},
+          setTimeout,clearTimeout,
+          atob:value=>Buffer.from(value,'base64').toString('binary'),
+          ImageData:class {constructor(w,h){this.width=w;this.height=h;this.data=new Uint8ClampedArray(w*h*4);}},
+          postMessage:resolve,
+          onmessage:null
+        };
+        context.self=context;
+        vm.runInNewContext(source,context,{contextCodeGeneration:{strings:allowStrings,wasm:false}});
+        context.onmessage({data:{id:'fixture',buffer:input.buffer}});
+      });
+    }finally{clearTimeout(timer);}
+  }
+  assert.doesNotMatch(worker,/new Function\(|He\(Function,d\)|\beval\s*\(/);
+  const originalImage=await decode(original,true,bytes.slice());
+  const strictImage=await decode(worker,false,bytes.slice());
+  assert.equal(originalImage.error,'');
+  assert.equal(strictImage.error,'');
+  const a=originalImage.imageDataArr[0], b=strictImage.imageDataArr[0];
+  assert.equal(b.width,32);
+  assert.equal(b.height,32);
+  assert.deepEqual(Array.from(b.data),Array.from(a.data),'Alle RGBA-pixels blijven identiek');
+  const bad=await decode(worker,false,Uint8Array.from([0,1,2,3]));
+  assert.ok(bad.error,'Beschadigde HEIC wordt afgewezen');
+  assert.match(read('paneel.js'),/window\.rc045HeicToJpeg\(bestand\)/);
+  assert.match(read('fotoboek-heic.js'),/worker\.terminate\(\)/);
+});
