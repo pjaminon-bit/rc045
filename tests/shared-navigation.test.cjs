@@ -274,3 +274,55 @@ test('sociale footer gebruikt alleen het lokale Facebook-icoon en geen inactief 
   assert.doesNotMatch(icon,/<(?:script|foreignObject)\b|\bon\w+\s*=|\b(?:href|src)\s*=/i);
   assert.doesNotMatch(read('.htaccess'),/https:\/\/upload\.wikimedia\.org/);
 });
+
+
+test('actieve homepagesectie houdt aria-current gelijk aan visuele toestand',()=>{
+  const vm=require('node:vm');
+  const source=read('homepage.js');
+  const start=source.indexOf('// ===== ACTIVE NAV =====');
+  const end=source.indexOf('// De labels volgen',start);
+  assert.ok(start>=0&&end>start);
+  const items=['over-ons','lidmaatschap','baan','locatie','contact'].map(id=>{
+    const attrs=new Map(),classes=new Set();
+    const link={setAttribute:(k,v)=>attrs.set(k,v),removeAttribute:k=>attrs.delete(k)};
+    return {dataset:{section:id},querySelector:()=>link,attrs,classes,
+      classList:{toggle:(name,on)=>on?classes.add(name):classes.delete(name),remove:name=>classes.delete(name),add:name=>classes.add(name)}};
+  });
+  const sections=items.map(li=>({id:li.dataset.section}));
+  let callback;
+  const document={querySelectorAll:selector=>selector==='section[id]'?sections:items,
+    querySelector:selector=>items.find(li=>selector.includes('"'+li.dataset.section+'"')),
+    getElementById:id=>sections.find(s=>s.id===id)};
+  class IntersectionObserver {constructor(fn){callback=fn;} observe(){}}
+  vm.runInNewContext(source.slice(start,end),{document,window:{IntersectionObserver},IntersectionObserver});
+  const check=expected=>{
+    assert.deepEqual(items.filter(li=>li.classes.has('active')).map(li=>li.dataset.section),expected);
+    assert.deepEqual(items.filter(li=>li.attrs.get('aria-current')==='location').map(li=>li.dataset.section),expected);
+  };
+  const entry=(i,isIntersecting)=>({target:sections[i],isIntersecting});
+  callback([entry(0,true)]); check(['over-ons']);
+  callback([entry(1,true),entry(0,false)]); check(['lidmaatschap']);
+  callback([entry(2,true)]); check(['baan']);
+  callback([entry(2,false)]); check(['lidmaatschap']);
+  callback([entry(1,false)]); check([]);
+});
+
+test('taalkeuze herstelt focus op de zichtbare taalknop',()=>{
+  const vm=require('node:vm');
+  const source=read('site-i18n.js');
+  const start=source.indexOf('// Crawlbare taallinks;');
+  const end=source.indexOf('// ===== THEMAKEUZE',start);
+  const listeners={},trigger={addEventListener(){},setAttribute(){},focus(){listeners.focused=true;}};
+  const flag={innerHTML:''},code={textContent:''};
+  const item={dataset:{code:'DE'},getAttribute:()=> 'DE',querySelector:()=>flag,addEventListener:(name,fn)=>listeners.select=fn};
+  const wrap={classList:{add(){},toggle(){}},querySelector:sel=>({
+    '.lang-trigger':trigger,'.lang-trigger-flag':flag,'.lang-trigger-code':code,'.lang-flag.active':item
+  })[sel],querySelectorAll:()=>[item]};
+  const document={readyState:'complete',documentElement:{lang:'de'},getElementById:()=>wrap,addEventListener(){}};
+  const window={setLang:lang=>listeners.lang=lang};
+  vm.runInNewContext(source.slice(start,end),{document,window,updateLiveDocumentTitle(){}});
+  listeners.select({button:0,preventDefault(){listeners.prevented=true;}});
+  assert.equal(listeners.lang,'de');
+  assert.equal(listeners.prevented,true);
+  assert.equal(listeners.focused,true);
+});
