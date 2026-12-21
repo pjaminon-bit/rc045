@@ -66,7 +66,7 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
     const seen={weather:0,style:0,font:0,analytics:0,icon:0,map:0,contact:0,registration:0,local:0};
     const cors={'access-control-allow-origin':'*'};
     const adult={jaar:2026,jeugd:false,contributie:0,inschrijfgeld:10,volgend_jaar:2027,volgend_jeugd:false,volgend_bedrag:115,volgend_nu_te_betalen:true,totaal:125};
-    const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jf5sAAAAASUVORK5CYII=','base64');
+    const icon=fs.readFileSync(path.join(__dirname,'..','images','crawlergroen.jpg'));
     await integrations.route('**/*',async route=>{
       const req=route.request(),url=new URL(req.url());
       const json=(data,status=200)=>route.fulfill({status,contentType:'application/json',headers:cors,body:JSON.stringify(data)});
@@ -93,7 +93,7 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
         seen.analytics++;return route.fulfill({status:200,contentType:'text/plain',headers:cors,body:'fixture'});
       }
       if(url.hostname==='upload.wikimedia.org'){
-        seen.icon++;return route.fulfill({contentType:'image/png',body:png});
+        seen.icon++;return route.fulfill({contentType:'image/jpeg',body:icon});
       }
       if(url.hostname==='www.openstreetmap.org'){
         seen.map++;return route.fulfill({contentType:'text/html',body:'<!doctype html><title>Kaartfixture</title><p id="csp-map">Fictieve kaart</p>'});
@@ -126,6 +126,21 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
     assert.equal(seen.contact,1,'Contactformulier via gemockte Formspree-request');
     for(const key of ['weather','style','font','analytics','icon','map'])assert.ok(seen[key]>0,'Toegestane bron bereikt: '+key);
 
+    // A non-allowlisted script must be rejected before the route or network.
+    const rejected=await page.evaluate(()=>new Promise(resolve=>{
+      const script=document.createElement('script');
+      const timer=setTimeout(()=>{document.removeEventListener('securitypolicyviolation',onViolation);resolve(false);},5000);
+      function onViolation(event){
+        if(!event.blockedURI.startsWith('https://csp-fixture.invalid'))return;
+        clearTimeout(timer);
+        document.removeEventListener('securitypolicyviolation',onViolation);
+        resolve(event.effectiveDirective.startsWith('script-src'));
+      }
+      document.addEventListener('securitypolicyviolation',onViolation);
+      script.src='https://csp-fixture.invalid/blocked.js';
+      document.head.appendChild(script);
+    }));
+    assert.equal(rejected,true,'Niet-toegestane scriptbron wordt door de browser geweigerd');
     await page.goto(base+'/aanmelden.php',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof window.setLang==='function');
     await page.evaluate(()=>{
