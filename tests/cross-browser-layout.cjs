@@ -141,6 +141,54 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
     console.log(engine+' volledige CSP: gemockte externe bronnen, contact en aanmelding geslaagd');
   } finally {await integrations.close();}
 
+  // Render the actual login and authenticated templates with a fictitious
+  // master session in an isolated temporary copy of tracked PHP source.
+  // Never read configuration, user files, backups or production data.
+  const adminDir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'rc045-csp-admin-'));
+  const adminContext=await browser.newContext({viewport:{width:1440,height:900}});
+  try {
+    const root=path.join(__dirname,'..');
+    const tracked=execFileSync('git',['ls-files','-z','--','*.php'],{cwd:root,encoding:'utf8'}).split('\0');
+    for(const file of tracked.filter(file=>/^[^/]+\.php$/.test(file)&&!/(?:-data|-config)\.php$/.test(file))){
+      fs.copyFileSync(path.join(root,file),path.join(adminDir,file));
+    }
+    for(const dir of ['data','data-backups','images','images/fotoboek','images/sponsors','sessions'])fs.mkdirSync(path.join(adminDir,dir),{recursive:true});
+    for(const file of fs.readdirSync(path.join(root,'tests','seo-content-fixtures')).filter(name=>name.endsWith('.json'))){
+      fs.copyFileSync(path.join(root,'tests','seo-content-fixtures',file),path.join(adminDir,'data',file));
+    }
+    fs.writeFileSync(path.join(adminDir,'beheer-config.php'),"<?php $BEHEER_WACHTWOORD = 'Uitsluitend-CSP-fixture-123';\n");
+    const render=(name,loggedIn)=>execFileSync('php',['-d','session.save_path='+path.join(adminDir,'sessions'),'-d','display_errors=0','-r',
+      '$_SERVER["REQUEST_METHOD"]="GET"; $_SERVER["SCRIPT_NAME"]="/".$argv[1]; $_SERVER["REQUEST_URI"]=$_SERVER["SCRIPT_NAME"]; $_SERVER["HTTP_HOST"]="localhost"; $_SERVER["DOCUMENT_ROOT"]=getcwd(); session_id(bin2hex(random_bytes(16))); session_start(); if ($argv[2]==="1") { $_SESSION["gebruiker"]="beheerder"; $_SESSION["is_master"]=true; } session_write_close(); require $argv[1];',
+      name,loggedIn?'1':'0'],{cwd:adminDir,encoding:'utf8',maxBuffer:8*1024*1024});
+    const adminPolicy="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'none'; media-src 'self' blob:; worker-src 'self' blob:; form-action 'self'; frame-ancestors 'none'";
+    const rendered=new Map();
+    for(const name of ['beheer.php','leden.php'])for(const state of ['login','master']){
+      const html=render(name,state==='master');
+      assert.ok(html.includes('</html>'),name+' volledig gerenderd');
+      rendered.set('/'+name+'?csp-fixture='+state,html);
+    }
+    await adminContext.route('**/*',route=>{
+      const url=new URL(route.request().url()),key=url.pathname+url.search;
+      if(url.origin!==base||route.request().method()!=='GET')return route.abort();
+      if(rendered.has(key))return route.fulfill({contentType:'text/html; charset=utf-8',headers:{'Content-Security-Policy':adminPolicy},body:rendered.get(key)});
+      if(/\.(?:css|js|woff2|ttf|png|jpg|jpeg|webp|svg|ico)$/i.test(url.pathname))return route.continue();
+      return route.abort();
+    });
+    const page=await adminContext.newPage();
+    await page.addInitScript(()=>{window.rc045CspViolations=[];document.addEventListener('securitypolicyviolation',e=>window.rc045CspViolations.push({directive:e.violatedDirective,uri:e.blockedURI}));});
+    for(const [name,tab] of [['beheer.php','homepage'],['leden.php','leden']]){
+      await page.goto(base+'/'+name+'?csp-fixture=login',{waitUntil:'domcontentloaded'});
+      await page.locator('#login-wachtwoord').waitFor({state:'visible'});
+      await page.waitForFunction(()=>!!document.querySelector('link[href^="paneel.css"]')?.sheet);
+      await page.goto(base+'/'+name+'?csp-fixture=master',{waitUntil:'domcontentloaded'});
+      await page.waitForFunction(()=>!!document.querySelector('link[href^="paneel.css"]')?.sheet);
+      await page.locator('.menu-item[data-tab="'+tab+'"]').evaluate(button=>button.click());
+      await page.locator('#tab-'+tab).waitFor({state:'visible'});
+      assert.deepEqual(await page.evaluate(()=>window.rc045CspViolations),[],name+' geen CSP-blokkades bij echte beheertemplate');
+    }
+    console.log(engine+' volledige CSP: login en beheertemplates met fictieve mastersessie geslaagd');
+  } finally {await adminContext.close();fs.rmSync(adminDir,{recursive:true,force:true});}
+
   const cases=[{name:'desktop',options:{viewport:{width:1440,height:900}}},{name:'smal',options:{viewport:{width:320,height:720}}},{name:'tablet',options:{viewport:{width:1000,height:800}}}];
   if(engine==='webkit')cases.push({name:'iPhone',options:{...devices['iPhone 13']}});
   if(engine==='chromium')cases.push({name:'Android',options:{...devices['Pixel 7']}});
