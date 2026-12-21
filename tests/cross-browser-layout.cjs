@@ -477,6 +477,7 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    await page.waitForFunction(()=>typeof window.setLang==='function');
    assert.equal(await page.locator('#album-hero-title').textContent(),'Fixture album');
    assert.equal(await page.locator('#photo-grid a').count(),1);
+   assert.ok(await page.evaluate(()=>{const image=document.querySelector('#photo-grid img');setLang('en');return image===document.querySelector('#photo-grid img');}),'Dezelfde taal behoudt bestaande albumafbeelding');
    await page.evaluate(()=>setLang('de'));
    assert.equal(await page.locator('#photo-grid img').getAttribute('alt'),'Testfoto');
    assert.ok((await page.locator('#canonical-link').getAttribute('href')).endsWith('album=seo-fixture&lang=de'));
