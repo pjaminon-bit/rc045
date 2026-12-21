@@ -132,6 +132,7 @@ function updateInternalLinks(lang) {
         zetOpen(false);
         toonKeuze();
         updateLiveDocumentTitle(document.documentElement.lang || 'nl');
+        trigger.focus();
       });
     });
 

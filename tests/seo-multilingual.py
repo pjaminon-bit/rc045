@@ -140,6 +140,20 @@ class MultilingualSEO(unittest.TestCase):
                                      BASE + "aanmelden.html" + suffix)
                     self.assertEqual(urljoin(current_url, doc.tags["footer-link-origin"]["href"]),
                                      BASE + "ontstaan.html" + suffix)
+                    self.assertEqual(urljoin(current_url, doc.tags["footer-link-guesttag"]["href"]),
+                                     BASE + "gastrijden.html" + suffix)
+                    expected_current = {"fotoboek": "nav-photobook", "aanmelden": "nav-join"}.get(page)
+                    nav_ids = ("nav-about", "nav-membership", "nav-track", "nav-location", "nav-contact",
+                               "nav-photobook", "nav-join")
+                    self.assertEqual([ident for ident in nav_ids
+                                      if doc.tags[ident].get("aria-current") == "page"],
+                                     [expected_current] if expected_current else [])
+                    footer_pages = {"ontstaan": "footer-link-origin", "media": "footer-link-media",
+                                    "fotoboek": "footer-link-photobook", "aanmelden": "footer-link-become",
+                                    "gastrijden": "footer-link-guesttag", "baanreglement": "footer-link-rules"}
+                    self.assertEqual([ident for ident in footer_pages.values()
+                                      if doc.tags[ident].get("aria-current") == "page"],
+                                     [footer_pages[page]] if page in footer_pages else [])
                     self.assertIn("site-i18n.js?", source)
         for lang in ("bare", "unknown"):
             doc, _ = self.render("index", lang)

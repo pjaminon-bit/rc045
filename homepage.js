@@ -331,18 +331,30 @@
     // renderhelpers en hun gedeelde variabelen zijn geïnitialiseerd.
 
     // ===== ACTIVE NAV =====
-    const navItems = document.querySelectorAll('.nav-links li[data-section]');
+    const navItems = Array.from(document.querySelectorAll('.nav-links li[data-section]'));
     if ('IntersectionObserver' in window) {
-    const navObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          navItems.forEach(li => li.classList.remove('active'));
-          const active = document.querySelector(`.nav-links li[data-section="${entry.target.id}"]`);
-          if (active) active.classList.add('active');
+      // Keep track of all sections crossing the reading band, not just the
+      // most recent callback entries. On a gap or an unlinked section there
+      // is no current navigation location. Never leave stale ARIA state.
+      const visibleSections = new Set();
+      const navObserver = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visibleSections.add(entry.target.id);
+          else visibleSections.delete(entry.target.id);
         }
-      });
-    }, { rootMargin: '-40% 0px -50% 0px' });
-    document.querySelectorAll('section[id]').forEach(s => navObserver.observe(s));
+        const current = navItems.filter(li => visibleSections.has(li.dataset.section)).pop();
+        for (const li of navItems) {
+          const active = li === current;
+          li.classList.toggle('active', active);
+          const link = li.querySelector('a');
+          if (active) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        }
+      }, { rootMargin: '-40% 0px -50% 0px' });
+      for (const li of navItems) {
+        const section = document.getElementById(li.dataset.section);
+        if (section) navObserver.observe(section);
+      }
     }
 
     // De labels volgen de gekozen taal, ook wanneer autoplay gepauzeerd is.

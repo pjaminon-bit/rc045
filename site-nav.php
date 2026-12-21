@@ -28,9 +28,9 @@ require_once __DIR__ . '/site-image.php';
       <li<?= $rc045NavHome ? ' data-section="lidmaatschap"' : '' ?>><a href="<?= $rc045NavHome ? '#lidmaatschap' : rc045I18nHref('./#lidmaatschap') ?>" id="nav-membership" data-i18n="nav.membership"><?= rc045I18nText('nav.membership', 'Lidmaatschap', 'nav-membership') ?></a></li>
       <li<?= $rc045NavHome ? ' data-section="baan"' : '' ?>><a href="<?= $rc045NavHome ? '#baan' : rc045I18nHref('./#baan') ?>" id="nav-track" data-i18n="nav.track"><?= rc045I18nText('nav.track', 'De baan', 'nav-track') ?></a></li>
       <li<?= $rc045NavHome ? ' data-section="locatie"' : '' ?>><a href="<?= $rc045NavHome ? '#locatie' : rc045I18nHref('./#locatie') ?>" id="nav-location" data-i18n="nav.location"><?= rc045I18nText('nav.location', 'Locatie', 'nav-location') ?></a></li>
-      <li<?= $rc045NavPage === 'fotoboek' ? ' class="nav-active"' : '' ?>><a href="<?= rc045I18nHref('fotoboek.html') ?>" id="nav-photobook" data-i18n="nav.photobook"><?= rc045I18nText('nav.photobook', 'Fotoboek', 'nav-photobook') ?></a></li>
+      <li<?= $rc045NavPage === 'fotoboek' ? ' class="nav-active"' : '' ?>><a href="<?= rc045I18nHref('fotoboek.html') ?>" id="nav-photobook" data-i18n="nav.photobook"<?= $rc045NavPage === 'fotoboek' ? ' aria-current="page"' : '' ?>><?= rc045I18nText('nav.photobook', 'Fotoboek', 'nav-photobook') ?></a></li>
       <li class="nav-cta"<?= $rc045NavHome ? ' data-section="contact"' : '' ?>><a href="<?= $rc045NavHome ? '#contact' : rc045I18nHref('./#contact') ?>" id="nav-contact" data-i18n="nav.contact"><?= rc045I18nText('nav.contact', 'Contact', 'nav-contact') ?></a></li>
-      <li class="nav-lid<?= $rc045NavPage === 'aanmelden' ? ' nav-active' : '' ?>"><a href="<?= rc045I18nHref('aanmelden.html') ?>" id="nav-join" data-i18n="nav.join"><?= rc045I18nText('nav.join', 'Lid worden', 'nav-join') ?></a></li>
+      <li class="nav-lid<?= $rc045NavPage === 'aanmelden' ? ' nav-active' : '' ?>"><a href="<?= rc045I18nHref('aanmelden.html') ?>" id="nav-join" data-i18n="nav.join"<?= $rc045NavPage === 'aanmelden' ? ' aria-current="page"' : '' ?>><?= rc045I18nText('nav.join', 'Lid worden', 'nav-join') ?></a></li>
     </ul>
     <div class="lang-switch" id="lang-switch">
       <button class="lang-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Taal / Language / Sprache">
