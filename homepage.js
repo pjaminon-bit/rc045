@@ -153,19 +153,40 @@
       95: 'Gewitter', 96: 'Gewitter mit Hagel', 99: 'Schweres Gewitter'
     };
     let weatherData = null;
+    let weatherState = 'loading';
     async function fetchWeather() {
       if (document.hidden) return;
       try {
         const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=50.889&longitude=6.072&current=temperature_2m,weathercode,windspeed_10m,relativehumidity_2m&wind_speed_unit=kmh&timezone=Europe/Amsterdam');
+        if (!res.ok) throw new Error('Weather request failed');
         const data = await res.json();
-        weatherData = data.current;
-        updateWeatherDisplay();
+        const current = data?.current;
+        if (!current || !['temperature_2m', 'weathercode', 'windspeed_10m', 'relativehumidity_2m'].every(key => Number.isFinite(current[key]))) {
+          throw new Error('Weather data incomplete');
+        }
+        weatherData = current;
+        weatherState = 'ready';
       } catch(e) {
-        document.getElementById('weather-desc').textContent = '—';
+        weatherData = null;
+        weatherState = 'unavailable';
       }
+      updateWeatherDisplay();
+    }
+    function setWeatherDescription(text) {
+      const description = document.getElementById('weather-desc');
+      if (description.textContent !== text) description.textContent = text;
     }
     function updateWeatherDisplay() {
-      if (!weatherData) return;
+      if (!weatherData) {
+        setWeatherDescription(i18n[currentLang]['weather.' + weatherState]);
+        if (weatherState === 'unavailable') {
+          for (const id of ['weather-icon', 'weather-temp', 'weather-wind', 'weather-humid']) {
+            const element = document.getElementById(id);
+            if (element) element.textContent = '—';
+          }
+        }
+        return;
+      }
       const code = weatherData.weathercode;
       const temp = Math.round(weatherData.temperature_2m);
       const wind = Math.round(weatherData.windspeed_10m);
@@ -175,7 +196,7 @@
       const desc = currentLang === 'en' ? descEN : currentLang === 'de' ? descDE : descNL;
       document.getElementById('weather-icon').textContent = icon;
       document.getElementById('weather-temp').textContent = temp + '°C';
-      document.getElementById('weather-desc').textContent = desc;
+      setWeatherDescription(desc);
       const windEl = document.getElementById('weather-wind');
       const humidEl = document.getElementById('weather-humid');
       if (windEl) windEl.textContent = wind + ' km/h';
