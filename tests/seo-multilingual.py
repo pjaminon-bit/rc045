@@ -230,8 +230,11 @@ class MultilingualSEO(unittest.TestCase):
                     self.assertIn("Schinnen", copy)
                     self.assertIn("Eygelshoven", copy)
                     self.assertIn("RC045", copy)
-                    if page != "jump-track":
-                        self.assertIn("RC Paleis", copy)
+                    self.assertNotIn("rc paleis", copy.lower())
+                    # The existing meta descriptions may still serve as search snippets.
+                    # They are not a guarantee of ranking for the other club's name.
+                    if page in ("index", "gastrijden"):
+                        self.assertIn("RC Paleis", doc.tags["meta-description"]["content"])
                     self.assertIn('data-i18n="' + key + '"', source)
                     self.assertIn("Schinnen", doc.tags["meta-description"]["content"])
         # Regional content remains available even when the existing CMS overrides are set.
@@ -240,7 +243,8 @@ class MultilingualSEO(unittest.TestCase):
             "seo_index_meta_description": {"nl": "Eigen SEO-omschrijving"}
         }))
         doc, _ = self.render("index", "nl")
-        self.assertIn("RC Paleis", doc.value("hp-track-regional-search"))
+        self.assertIn("Schinnen", doc.value("hp-track-regional-search"))
+        self.assertNotIn("rc paleis", doc.value("hp-track-regional-search").lower())
         self.assertEqual(doc.value("hp-track-region"), "Eigen regio-informatie")
         self.assertEqual(doc.tags["meta-description"]["content"], "Eigen SEO-omschrijving")
 
