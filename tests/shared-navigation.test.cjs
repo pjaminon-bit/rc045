@@ -383,3 +383,45 @@ test('contactformulier herstelt foutstatus en verwijdert eerder ingevoerd telefo
   assert.equal(els.telefoon.attrs['aria-invalid'],'true');
   assert.equal(calls.length,2);
 });
+
+
+test('weerkaart toont vertaalde laad- en foutstatus, wist ongeldige waarden en herstelt na een volgende meting',async()=>{
+  const vm=require('node:vm');
+  const source=read('homepage.js');
+  const start=source.indexOf('// ===== WEER =====');
+  const end=source.indexOf('// ===== STATUS =====',start);
+  assert.ok(start>=0&&end>start);
+  const i18n=JSON.parse(read('site-translations.json')).index;
+  const ids=['weather-icon','weather-temp','weather-desc','weather-wind','weather-humid'];
+  const els=Object.fromEntries(ids.map(id=>[id,{textContent:'—'}]));
+  let response={ok:true,json:async()=>({current:{temperature_2m:12,weathercode:0,windspeed_10m:5,relativehumidity_2m:60}})};
+  const document={hidden:true,getElementById:id=>els[id],addEventListener(){}};
+  const fetch=async()=>{if(response instanceof Error)throw response;return response;};
+  const ctx=vm.createContext({document,fetch,i18n,currentLang:'nl',setInterval(){}});
+  vm.runInContext(source.slice(start,end),ctx);
+  const lang=value=>{ctx.currentLang=value;ctx.updateWeatherDisplay();};
+  const description=()=>els['weather-desc'].textContent;
+  lang('en');assert.equal(description(),'Loading...');
+  lang('de');assert.equal(description(),'Wird geladen...');
+  document.hidden=false;
+  await ctx.fetchWeather();
+  assert.equal(els['weather-temp'].textContent,'12°C');
+  assert.equal(els['weather-wind'].textContent,'5 km/h');
+  assert.equal(els['weather-humid'].textContent,'60%');
+  assert.equal(description(),'Klar');
+  for(const bad of [{ok:false,json:async()=>({current:{temperature_2m:12,weathercode:0,windspeed_10m:5,relativehumidity_2m:60}})},{ok:true,json:async()=>({})},{ok:true,json:async()=>({current:{temperature_2m:null,weathercode:0,windspeed_10m:5,relativehumidity_2m:60}})},new Error('offline')]){
+    response=bad;
+    await ctx.fetchWeather();
+    assert.equal(description(),'Wetterinformationen nicht verfügbar');
+    for(const id of ids.filter(id=>id!=='weather-desc'))assert.equal(els[id].textContent,'—');
+  }
+  lang('nl');assert.equal(description(),'Weerinformatie niet beschikbaar');
+  lang('en');assert.equal(description(),'Weather information unavailable');
+  response={ok:true,json:async()=>({current:{temperature_2m:0,weathercode:0,windspeed_10m:0,relativehumidity_2m:0}})};
+  await ctx.fetchWeather();
+  assert.equal(description(),'Clear');
+  assert.equal(els['weather-temp'].textContent,'0°C');
+  assert.equal(els['weather-wind'].textContent,'0 km/h');
+  assert.equal(els['weather-humid'].textContent,'0%');
+  assert.match(read('index.php'),/<div[^>]*id="weather-desc"[^>]*role="status"[^>]*>[^\n]*weather\.loading/);
+});

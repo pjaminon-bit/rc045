@@ -495,7 +495,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
           <div>
             <div class="weather-label" id="hp-info-weather" data-i18n="info.weather"><?= rc045I18nText('info.weather', 'Weer in Eygelshoven', 'hp-info-weather') ?></div>
             <div class="weather-temp-big" id="weather-temp">—</div>
-            <div class="weather-desc-text" id="weather-desc">Laden...</div>
+            <div class="weather-desc-text" id="weather-desc" role="status"><?= rc045I18nText('weather.loading', 'Laden...') ?></div>
             <div class="weather-details">
               <div class="weather-detail">💨 <span id="weather-wind">—</span></div>
               <div class="weather-detail">💧 <span id="weather-humid">—</span></div>
