@@ -782,3 +782,40 @@
 .cms-reken-voorlopig { display:block; font-size:12px; font-weight:400; color:var(--muted); line-height:1.4; }
 .cms-reken-bedragen th { overflow-wrap:anywhere; }
 @media (max-width:480px) { .cms-reken-bedragen th:first-child { width:43%; } .cms-reken-bedragen thead th { font-size:12px; } .cms-reken-voorlopig { font-size:11px; } }
+
+/* Bestaande lokale opmaak van beheervelden, zonder inline CSS (CSP). */
+body [data-paneel-opmaak="inline-form"] { display:inline; }
+body [data-paneel-opmaak="informatie"] { background:var(--gold-light); border:1px solid rgba(200,154,26,0.35); color:var(--rust); }
+body [data-paneel-opmaak="tekst-80"] { min-height:80px; }
+body [data-paneel-opmaak="tekst-140"] { min-height:140px; }
+body [data-paneel-opmaak="tekst-60"] { min-height:60px; }
+body [data-paneel-opmaak="agenda-volgorde"] { margin-left:auto; display:flex; align-items:center; gap:6px; font-weight:400; text-transform:none; letter-spacing:normal; }
+body [data-paneel-opmaak="geen-marge"] { margin:0; }
+body [data-paneel-opmaak="hint-compact"] { margin-top:-8px; margin-bottom:12px; }
+body [data-paneel-opmaak="vet"] { font-weight:700; }
+body [data-paneel-opmaak="sponsor-cta"] { border-bottom:1px solid var(--border); padding-bottom:20px; margin-bottom:20px; }
+body [data-paneel-opmaak="hint-10"] { margin-top:-4px; margin-bottom:10px; }
+body [data-paneel-opmaak="tekst-70"] { min-height:70px; }
+body [data-paneel-opmaak="badge-verborgen"] { background:var(--rust); color:#fff; }
+body [data-paneel-opmaak="hint-12"] { margin-top:-4px; margin-bottom:12px; }
+body [data-paneel-opmaak="onder-12"] { margin-bottom:12px; }
+body [data-paneel-opmaak="badge-video"] { background:var(--teal-light); color:var(--teal-dark); }
+body [data-paneel-opmaak="badge-watermerk"] { background:var(--gold-light); color:var(--rust); }
+body [data-paneel-opmaak="boven-8"] { margin-top:8px; }
+body [data-paneel-opmaak="boven-2"] { margin-top:2px; }
+body [data-paneel-opmaak="nummer-rij"] { display:flex; gap:8px; }
+body [data-paneel-opmaak="nummer-veld"] { flex:1; }
+body [data-paneel-opmaak="nummer-knop"] { width:auto; flex:0 0 auto; }
+body [data-paneel-opmaak="waarde-marge"] { margin:8px 0 0; }
+body [data-paneel-opmaak="onder-6"] { margin-bottom:6px; }
+body [data-paneel-opmaak="boven-14"] { margin-top:14px; }
+body [data-paneel-opmaak="boven-16"] { margin-top:16px; }
+body [data-paneel-opmaak="tekst-200"] { min-height:200px; }
+body [data-paneel-opmaak="tekst-100"] { min-height:100px; }
+body [data-paneel-opmaak="boven-0"] { margin-top:0; }
+body [data-paneel-opmaak="onder-18"] { margin-bottom:18px; }
+body [data-paneel-opmaak="boven-6"] { margin-top:6px; }
+.afgelopen-badge[hidden] { display: none; }
+.fotoboek-video-thumb { position: relative; overflow: hidden; }
+.fotoboek-video-thumb > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.fotoboek-video-thumb > span { position: relative; }
