@@ -3,6 +3,9 @@ const albumViews = JSON.parse(document.getElementById('rc045-album-views').textC
 const albumMissing = JSON.parse(document.getElementById('rc045-album-missing').textContent);
 
 let currentLang = getInitialLang();
+// PHP levert de albuminhoud al in de taal van de URL. Vervang media alleen
+// bij een echte taalwisseling, niet bij initialisatie of dezelfde taal.
+let renderedAlbumLang = document.documentElement.lang;
 function setLang(lang) {
   currentLang = lang;
   const t = i18n[lang];
@@ -48,7 +51,7 @@ else updateInternalLinks('nl');
 
 function renderFotoboekView() {
   const view = albumViews[currentLang];
-  if (!view) return;
+  if (!view || renderedAlbumLang === currentLang) return;
   if (Object.hasOwn(view, 'photos')) {
     document.getElementById('album-hero-title').textContent = view.title;
     const desc = document.getElementById('album-detail-beschrijving');
@@ -65,4 +68,5 @@ function renderFotoboekView() {
       grid.prepend(message);
     }
   }
+  renderedAlbumLang = currentLang;
 }
