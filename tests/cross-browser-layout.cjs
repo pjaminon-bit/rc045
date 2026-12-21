@@ -107,6 +107,14 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
       return route.abort();
     });
     const page=await integrations.newPage();
+    const diagnostics=[];
+    page.on('pageerror',error=>diagnostics.push('JS: '+String(error).slice(0,200)));
+    page.on('requestfailed',request=>diagnostics.push('Request: '+request.url()+' '+(request.failure()?.errorText||'')));
+    await page.addInitScript(()=>document.addEventListener('securitypolicyviolation',event=>{
+      console.warn('CSP fixture: '+event.effectiveDirective+' '+event.blockedURI);
+    }));
+    page.on('console',message=>{if(message.text().startsWith('CSP fixture:'))diagnostics.push(message.text());});
+    try {
     await page.goto(base+'/index.php',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>document.getElementById('weather-temp')?.textContent==='12°C');
     await page.evaluate(()=>document.fonts.load('400 16px RC045CspFixtureFont'));
@@ -154,6 +162,10 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
     assert.equal(seen.local,1,'Lokale registratie gemockt');
     assert.equal(seen.registration,1,'Aanmelding via gemockte Formspree-request');
     console.log(engine+' volledige CSP: gemockte externe bronnen, contact en aanmelding geslaagd');
+    } catch(error) {
+      console.error(engine+' CSP integratie: '+JSON.stringify({seen,diagnostics:diagnostics.slice(-20)}));
+      throw error;
+    }
   } finally {await integrations.close();}
 
   // Render the actual login and authenticated templates with a fictitious
