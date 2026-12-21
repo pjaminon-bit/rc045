@@ -920,6 +920,8 @@
       if (zoek && filter && tabel) {
       var rijen = tabel.querySelectorAll('tbody tr');
       var geenResultaat = document.getElementById('leden-geen-resultaat');
+      var filterTelling = document.getElementById('leden-filter-telling');
+      var selectieBijwerken = function () {};
       var statusBadges = document.querySelectorAll('.leden-badge-status');
       var contributieBadges = document.querySelectorAll('.leden-badge-contributie');
 
@@ -952,7 +954,12 @@
           if (toon) zichtbaar++;
         });
         if (geenResultaat) geenResultaat.hidden = zichtbaar !== 0;
+        if (filterTelling) {
+          var tekst = zichtbaar + ' van ' + rijen.length + ' leden zichtbaar';
+          if (filterTelling.textContent !== tekst) filterTelling.textContent = tekst;
+        }
         badgesBijwerken();
+        selectieBijwerken();
       }
 
       zoek.addEventListener('input', filteren);
@@ -1105,12 +1112,23 @@
         var bulkIds = document.getElementById('leden-bulk-ids');
         if (vinkjes.length === 0 || !bulkBalk) return;
 
-        function geselecteerd() {
-          return Array.prototype.filter.call(vinkjes, function (v) { return v.checked; });
+        function zichtbaar(vinkje) {
+          var rij = vinkje.closest('tr');
+          return rij && !rij.hidden;
         }
 
         function bulkBijwerken() {
-          var lijst = geselecteerd();
+          var zichtbareVinkjes = Array.prototype.filter.call(vinkjes, zichtbaar);
+          // Een filter mag nooit ongemerkt verborgen leden in de bulkactie laten staan.
+          Array.prototype.forEach.call(vinkjes, function (vinkje) {
+            if (!zichtbaar(vinkje)) vinkje.checked = false;
+          });
+          var lijst = zichtbareVinkjes.filter(function (vinkje) { return vinkje.checked; });
+          if (allesVinkje) {
+            allesVinkje.disabled = zichtbareVinkjes.length === 0;
+            allesVinkje.checked = zichtbareVinkjes.length > 0 && lijst.length === zichtbareVinkjes.length;
+            allesVinkje.indeterminate = lijst.length > 0 && lijst.length < zichtbareVinkjes.length;
+          }
           bulkBalk.style.display = lijst.length > 0 ? 'flex' : 'none';
           if (bulkTelling) {
             bulkTelling.textContent = lijst.length + (lijst.length === 1 ? ' lid geselecteerd' : ' leden geselecteerd');
@@ -1121,23 +1139,20 @@
         }
 
         Array.prototype.forEach.call(vinkjes, function (vinkje) {
-          vinkje.addEventListener('change', function () {
-            if (allesVinkje && !vinkje.checked) allesVinkje.checked = false;
-            bulkBijwerken();
-          });
+          vinkje.addEventListener('change', bulkBijwerken);
         });
 
         if (allesVinkje) {
           allesVinkje.addEventListener('change', function () {
             Array.prototype.forEach.call(vinkjes, function (vinkje) {
-              var rij = vinkje.closest('tr');
-              if (rij && rij.hidden) return;
-              vinkje.checked = allesVinkje.checked;
+              if (zichtbaar(vinkje)) vinkje.checked = allesVinkje.checked;
             });
             bulkBijwerken();
           });
         }
+        selectieBijwerken = bulkBijwerken;
       })();
+      filteren();
       }
 
       // ===== "Gebruik X" knop bij het lidnummer =====
