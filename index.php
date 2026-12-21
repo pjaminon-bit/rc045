@@ -274,7 +274,7 @@ $kaartTariefJaar = rekentabelPresentatieJaar($tarief);
 <section class="section track" id="baan">
   <div class="container">
     <div class="track-layout">
-      <div>
+      <div class="track-intro">
         <div class="section-label" id="hp-track-label" data-i18n="track.label"><?= rc045I18nText('track.label', 'Onze locatie', 'hp-track-label') ?></div>
         <h2 class="section-title" id="hp-track-title" data-i18n="track.title"><?= rc045I18nText('track.title', 'De baan in Eygelshoven', 'hp-track-title') ?></h2>
         <p id="hp-track-p1" data-i18n="track.p1"><?= rc045I18nText('track.p1', 'Ons terrein bevindt zich op het perceel van Kok Lexmond in Eygelshoven (Kerkrade). We beschikken over meerdere banen: een race-circuit, een crawler-parcours, en een jump-track voor de echte thrill-seekers.', 'hp-track-p1') ?></p>
