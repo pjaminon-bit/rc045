@@ -12,6 +12,49 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
 (async()=>{
  const browser=await browserType.launch({headless:true});
  try {
+
+  // HEIC-proef met een zelfgemaakte 32×32 afbeelding, zonder EXIF of echte foto's.
+  // Geen upload of externe verbinding. Gebruik echte lokale HTTP-responses,
+  // zodat WebKit de worker niet vanuit een gemockt document hoeft te starten.
+  const heicFixture='AAAAGGZ0eXBoZWljAAAAAG1pZjFoZWljAAABSm1ldGEAAAAAAAAAL2hkbHIAAAAAAAAAAHBpY3QAAAAAAAAAAAAAAABQaWN0dXJlSGFuZGxlcgAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAFqAAAAMgAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGh2YzFJbWFnZQAAAAC7aXBycAAAAJ1pcGNvAAAAcWh2Y0MBBAgAAACfqAAAAAAe8AD8/fj4AAAPA6AAAQAXQAEMAf//BAgAAAMAn6gAAAMAAB66AkChAAEAJkIBAQQIAAADAJ+oAAADAAAeoEIIWW6uTK5oCAAAAwAIAAADAMhAogABAAZEAcFzwIkAAAAUaXNwZQAAAAAAAAAgAAAAIAAAABBwaXhpAAAAAAMICAgAAAAWaXBtYQAAAAAAAAABAAEDgYIDAAAAOm1kYXQAAAAuKAGveMZ2Uos9vx40yzE3v92tsS09iM/4FXUdrNP5/sS/0iqT8jf13tckrdFX/g==';
+  const heicResults={};
+  for(const mode of ['baseline','strict']){
+    const probe=await browser.newContext();
+    try{
+      await probe.route(/^https?:\/\/(?!127\.0\.0\.1:8123(?:\/|$))/,route=>route.abort());
+      const page=await probe.newPage();
+      const errors=[];
+      page.on('pageerror',error=>errors.push(String(error).slice(0,250)));
+      page.on('console',message=>{if(message.type()==='error')errors.push(message.text().slice(0,250));});
+      const response=await page.goto(base+'/tests/heic-csp-fixture.php?mode='+mode,{waitUntil:'domcontentloaded'});
+      assert.ok(response.ok(),'HEIC fixture HTTP '+response.status());
+      if(mode==='strict') assert.match(response.headers()['content-security-policy']||'',/script-src 'self';/,'Strikte CSP daadwerkelijk actief');
+      const result=await page.evaluate(async encoded=>{
+        const data=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+        const convert=async()=>{
+          if(typeof window.rc045HeicToJpeg!=='function')return {ok:false,reason:'converter unavailable'};
+          try{
+            const jpeg=await window.rc045HeicToJpeg(new Blob([data],{type:'image/heic'}));
+            const bytes=new Uint8Array(await jpeg.arrayBuffer());
+            const url=URL.createObjectURL(jpeg);
+            try{
+              const image=new Image();
+              await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;image.src=url;});
+              return {ok:jpeg.type==='image/jpeg'&&bytes[0]===255&&bytes[1]===216&&image.naturalWidth===32&&image.naturalHeight===32,type:jpeg.type,width:image.naturalWidth,height:image.naturalHeight};
+            }finally{URL.revokeObjectURL(url);}
+          }catch(error){return {ok:false,reason:String(error?.message||error).slice(0,250)};}
+        };
+        let timer;
+        try{return await Promise.race([convert(),new Promise(resolve=>{timer=setTimeout(()=>resolve({ok:false,reason:'conversion timed out'}),45000);})]);}
+        finally{clearTimeout(timer);}
+      },heicFixture);
+      heicResults[mode]={...result,errors:errors.slice(0,6)};
+      console.log('HEIC CSP '+engine+' '+mode+' '+JSON.stringify(heicResults[mode]));
+    }finally{await probe.close();}
+  }
+  assert.equal(heicResults.baseline.ok,true,'HEIC zonder CSP moet een echte 32x32 JPEG opleveren: '+JSON.stringify(heicResults.baseline));
+  assert.equal(heicResults.strict.ok,true,'HEIC onder strikte CSP moet een echte 32x32 JPEG opleveren: '+JSON.stringify(heicResults.strict));
+
   const cases=[{name:'desktop',options:{viewport:{width:1440,height:900}}},{name:'smal',options:{viewport:{width:320,height:720}}},{name:'tablet',options:{viewport:{width:1000,height:800}}}];
   if(engine==='webkit')cases.push({name:'iPhone',options:{...devices['iPhone 13']}});
   if(engine==='chromium')cases.push({name:'Android',options:{...devices['Pixel 7']}});
