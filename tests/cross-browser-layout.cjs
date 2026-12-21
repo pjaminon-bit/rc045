@@ -291,7 +291,25 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
       assert.ok(m.scroll<=m.width+2,label+' horizontale overflow '+JSON.stringify(m));
       assert.ok(m.navScroll<=m.navWidth+2,label+' menu te breed');
       assert.equal(m.sticky,'sticky',label+' sticky menu');
-      if(slug==='index'){assert.ok(m.phone>=45,label+' telefoonveld');assert.ok(m.location<=m.locationClient+2,label+' locatiepaneel');}
+      if(slug==='index'){
+        assert.ok(m.phone>=45,label+' telefoonveld');assert.ok(m.location<=m.locationClient+2,label+' locatiepaneel');
+        const intro=await page.evaluate(()=>{
+          const paragraphs=[...document.querySelectorAll('.track-intro > p')];
+          const styles=paragraphs.map(p=>{const c=getComputedStyle(p);return {color:c.color,font:c.fontFamily,size:c.fontSize,weight:c.fontWeight,line:c.lineHeight,margin:c.marginBottom}});
+          const list=document.querySelector('.track-feature-list');
+          const boxes=[...paragraphs,list].map(el=>el.getBoundingClientRect());
+          const gaps=boxes.slice(1).map((box,i)=>box.top-boxes[i].bottom);
+          return {ids:paragraphs.map(p=>p.id),styles,gaps,overflow:document.querySelector('.track-intro').scrollWidth-document.querySelector('.track-intro').clientWidth,links:list.querySelectorAll('a.landing-inline-link').length};
+        });
+        assert.deepEqual(intro.ids,['hp-track-p1','hp-track-p2','hp-track-region','hp-track-regional-search'],label+' alle locatiealinea’s behouden');
+        for(const style of intro.styles){
+          assert.deepEqual(style,intro.styles[0],label+' uniforme locatie-typografie');
+          assert.equal(style.margin,'24px',label+' consistente alinea-afstand');
+        }
+        assert.ok(intro.gaps.every(g=>Math.abs(g-24)<=1),label+' witruimte tussen alinea’s en banenlijst '+JSON.stringify(intro.gaps));
+        assert.ok(intro.overflow<=1,label+' locatie-intro past binnen kolom');
+        assert.equal(intro.links,3,label+' alle baanlinks behouden');
+      }
       const touch=await page.evaluate(()=>['.lang-trigger','.thema-switch','#hamburger','.iban-copy-btn'].flatMap(s=>[...document.querySelectorAll(s)].filter(el=>el.getClientRects().length).map(el=>({selector:s,height:el.getBoundingClientRect().height,width:el.getBoundingClientRect().width}))));
       for(const target of touch) assert.ok(target.height>=43.5 && target.width>=43.5,label+' aanraakdoel '+JSON.stringify(target));
       if(landingPages.includes(slug)){
