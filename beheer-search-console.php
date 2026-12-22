@@ -120,7 +120,7 @@ function rc045GscRows($data, bool $dimension): ?array {
         $metrics = rc045GscMetrics($row);
         if ($metrics===null) return null;
         if ($dimension) {
-            if (!is_string($row['keys'][0] ?? null) || count($row['keys'])!==1) return null;
+            if (!is_array($row['keys'] ?? null) || !array_is_list($row['keys']) || count($row['keys'])!==1 || !is_string($row['keys'][0])) return null;
             $metrics['label'] = substr(trim(preg_replace('/[\x00-\x1f\x7f]/',' ',$row['keys'][0])),0,320);
         }
         $result[] = $metrics;
