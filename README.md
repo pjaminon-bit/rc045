@@ -78,3 +78,6 @@ Zie [Coolify-documentatie](docs/coolify.md) voor de hostingopzet en
 [onderhoudsafspraken](docs/architectuur.md) voor de technische architectuur.
 De oude migratie- en replicatie-instructies zijn geen opdracht om opnieuw
 een migratie uit te voeren.
+
+Zie [integrale eindcontrole (22 december 2026)](docs/eindcontrole.md)
+voor het controlebewijs en de resterende operationele acceptatiepunten.
