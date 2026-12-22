@@ -27,18 +27,41 @@ function rc045StatsToken($value): ?string {
     return is_string($value) && preg_match('/^[A-Za-z0-9._~+\/=-]{1,512}$/D',$value) ? $value : null;
 }
 
-// Alleen vaste, leesbare API-routes. Nooit een URL of header uit de browser.
+// GoatCounter staat vier verzoeken per seconde toe. Houd de totalen in
+// de eerste groep, en wacht tussen groepen. Geen onbeperkte retries.
+function rc045StatsFetchBatches(array $requests, callable $fetch, callable $pause): array {
+    $result = []; $errors = [];
+    foreach (array_chunk($requests,3,true) as $index=>$batch) {
+        if ($index>0) $pause();
+        $received = $fetch($batch);
+        $errors += $received['_errors'] ?? [];
+        unset($received['_errors']);
+        $result += $received;
+        if (in_array($errors['current'] ?? '', ['unauthorized','forbidden'],true)) break;
+    }
+    $result['_errors'] = $errors;
+    return $result;
+}
+
 function rc045StatsFetch(string $token, array $requests): array {
-    if (rc045StatsToken($token) === null || !function_exists('curl_multi_init')) return [];
+    if (rc045StatsToken($token) === null) return ['_errors'=>['current'=>'unauthorized']];
+    if (!function_exists('curl_multi_init')) return ['_errors'=>['current'=>'curl_missing']];
+    return rc045StatsFetchBatches($requests,
+        static fn($batch)=>rc045StatsFetchBatch($token,$batch),
+        static fn()=>usleep(1100000));
+}
+
+// Alleen vaste, leesbare API-routes. Nooit een URL of header uit de browser.
+function rc045StatsFetchBatch(string $token, array $requests): array {
     $allowed = ['total','hits','toprefs','locations','sizes','languages','systems'];
     $multi = curl_multi_init();
-    $handles = []; $bodies = [];
+    $handles = []; $bodies = []; $errors = [];
     try {
         foreach ($requests as $key=>$request) {
             [$endpoint,$query] = $request;
             if (!in_array($endpoint,$allowed,true)) continue;
             $handle = curl_init('https://rc045.goatcounter.com/api/v0/stats/'.$endpoint.'?'.http_build_query($query,'','&',PHP_QUERY_RFC3986));
-            if ($handle === false) continue;
+            if ($handle === false) { $errors[$key] = 'transport'; continue; }
             $bodies[$key] = '';
             $ok = curl_setopt_array($handle,[
                 CURLOPT_HTTPGET=>true,
@@ -57,6 +80,7 @@ function rc045StatsFetch(string $token, array $requests): array {
             ]);
             if (!$ok || curl_multi_add_handle($multi,$handle)!==CURLM_OK) {
                 curl_close($handle);
+                $errors[$key] = 'transport';
                 continue;
             }
             $handles[$key] = $handle;
@@ -68,11 +92,29 @@ function rc045StatsFetch(string $token, array $requests): array {
             if ($running && curl_multi_select($multi,0.2)===-1) usleep(10000);
         } while ($running);
         $result = [];
+        $completed = [];
+        while ($info = curl_multi_info_read($multi)) {
+            if ($info['msg']===CURLMSG_DONE) $completed[spl_object_id($info['handle'])] = $info['result'];
+        }
         foreach ($handles as $key=>$handle) {
-            if ($status!==CURLM_OK || curl_errno($handle)!==0 || curl_getinfo($handle,CURLINFO_RESPONSE_CODE)!==200) continue;
+            $code = $completed[spl_object_id($handle)] ?? curl_errno($handle);
+            if ($status!==CURLM_OK || $code!==CURLE_OK) {
+                $errors[$key] = $code===CURLE_OPERATION_TIMEDOUT ? 'timeout' : 'transport';
+                continue;
+            }
+            $http = curl_getinfo($handle,CURLINFO_RESPONSE_CODE);
+            if ($http!==200) {
+                $errors[$key] = match ($http) {
+                    400=>'bad_request', 401=>'unauthorized', 403=>'forbidden', 429=>'rate_limit',
+                    default=>$http>=500?'provider_error':'transport',
+                };
+                continue;
+            }
             $decoded = json_decode($bodies[$key],true);
             if (is_array($decoded)) $result[$key] = $decoded;
+            else $errors[$key] = 'invalid_response';
         }
+        $result['_errors'] = $errors;
         return $result;
     } finally {
         foreach ($handles as $handle) {
@@ -142,6 +184,7 @@ function rc045StatsData(int $days, callable $fetch, ?DateTimeImmutable $now = nu
     $before = rc045StatsCount($previous['total'] ?? null);
     $result = [
         'periods'=>$periods, 'total'=>$total, 'previous'=>$before,
+        'total_error'=>$total===null ? ($raw['_errors']['current'] ?? (is_array($current)?'invalid_response':'transport')) : null,
         'change'=>$total!==null && $before!==null && $before>0 ? 100.0*($total-$before)/$before : null,
         'trend'=>rc045StatsTrend($current,$days),
     ];
@@ -150,6 +193,22 @@ function rc045StatsData(int $days, callable $fetch, ?DateTimeImmutable $now = nu
         $result[$name] = rc045StatsRows($raw[$name] ?? null,$paths?'hits':'stats',$paths?'path':'name',$paths);
     }
     return $result;
+}
+
+// Alleen vaste, veilige meldingen. Nooit de providerresponse, headers,
+// sleutel, of een curl-fouttekst opnemen in de pagina of logs.
+function rc045StatsErrorMessage(?string $error): string {
+    return match ($error) {
+        'unauthorized'=>'GoatCounter weigert de API-sleutel (HTTP 401). Controleer of de actuele sleutel in Coolify staat.',
+        'forbidden'=>'GoatCounter weigert de toegang (HTTP 403). Controleer de leesrechten voor Statistics en toegang tot RC045.',
+        'rate_limit'=>'GoatCounter ontvangt te veel verzoeken (HTTP 429). Probeer het over enkele seconden opnieuw.',
+        'bad_request'=>'GoatCounter weigert het statistiekverzoek (HTTP 400).',
+        'provider_error'=>'GoatCounter is tijdelijk niet beschikbaar (serverfout).',
+        'timeout'=>'GoatCounter reageert niet binnen de ingestelde tijd.',
+        'curl_missing'=>'De PHP-cURL-extensie is niet beschikbaar in de container.',
+        'invalid_response'=>'GoatCounter gaf een onverwacht gegevensformaat terug.',
+        default=>'Er kon geen verbinding met GoatCounter worden gemaakt. Controleer de verbinding vanuit de container.',
+    };
 }
 
 function rc045StatsEscape($value): string {
@@ -222,7 +281,7 @@ function rc045StatsRender(bool $configured, int $days, ?array $data, bool $inval
             <div><dt>Verschil</dt><dd id="stats-change"><?= $data['change']===null?'Niet berekenbaar':rc045StatsEscape(($data['change']>0?'+':'').number_format($data['change'],1,',','.').'%') ?></dd></div>
           </dl>
           <?php if ($data['total']===null): ?>
-            <div class="melding fout" role="alert">Het totaal kon niet worden opgehaald. Controleer de verbinding en leesrechten bij GoatCounter.</div>
+            <div class="melding fout" role="alert">Het totaal kon niet worden opgehaald. <?= rc045StatsEscape(rc045StatsErrorMessage($data['total_error'] ?? null)) ?></div>
           <?php endif; ?>
           <p class="hint">De telling van GoatCounter is geen telling van unieke personen over de hele periode. Verwijzers, landen, schermformaten en browsertaal kunnen een andere telling hebben. De taal betreft de browser, niet de gekozen taalversie van RC045.</p>
         </div>
