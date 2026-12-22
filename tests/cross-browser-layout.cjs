@@ -753,6 +753,20 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    }
    await page.locator('#stats-days').focus();
    assert.ok(await page.locator('#stats-days').evaluate(el=>document.activeElement===el),'Statistiekfilter toetsenbordtoegang');
+   // Google Search Console: dezelfde bestaande CMS-stijl, uitsluitend fixtures.
+   const gscMarkup=execFileSync('php',['-r','define("RC045_BEHEER_MODULES",true); $toegestaneTabs=["statistieken"]; require "beheer-statistieken.php"; $data=rc045GscData(30,static fn($request)=>["data"=>["rows"=>[["clicks"=>12,"impressions"=>240,"ctr"=>0.05,"position"=>4.2]+(isset($request["dimensions"])?["keys"=>[str_repeat("test",100)]]:[])]]]); rc045GscRender(true,30,$data);'],{encoding:'utf8'});
+   await page.route(base+'/__gsc-fixture',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="nl"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap">'+gscMarkup+'</main></body></html>'}));
+   await page.goto(base+'/__gsc-fixture',{waitUntil:'domcontentloaded'});
+   assert.equal(await page.locator('#gsc-clicks').textContent(),'12');
+   assert.equal(await page.locator('#gsc-ctr').textContent(),'5,00%');
+   assert.equal(await page.locator('#gsc-days').inputValue(),'30');
+   assert.equal(await page.locator('.gsc-table').count(),3);
+   for(const theme of ['licht','donker']){
+     await page.evaluate(theme=>document.documentElement.dataset.thema=theme,theme);
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),'Search Console overflow '+theme);
+   }
+   await page.locator('#gsc-days').focus();
+   assert.ok(await page.locator('#gsc-days').evaluate(el=>document.activeElement===el),'Google-filter toetsenbordtoegang');
    // Render the actual SEO CMS component with synthetic CI data, no login or live data.
    const seoFixturePhp='require "seo-head.php"; require "site-content.php"; define("RC045_BEHEER_MODULES",true); $toegestaneTabs=["seo"]; $homepageBestand=__DIR__."/data/homepage.json"; $csrfToken="fixture"; ';
    const seoMarkup=execFileSync('php',['-r',seoFixturePhp+'require "beheer-seo.php";'],{encoding:'utf8'});

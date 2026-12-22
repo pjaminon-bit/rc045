@@ -170,3 +170,50 @@ mobiel/desktopclassificatie. Zoekopdrachten en zoekmachinevertoningen
 vereisen een afzonderlijke Search Console-koppeling. Er is geen
 verandering aan de publieke meetcode of privacyverklaring; actuele
 data en tokenrechten moeten na deployment apart gecontroleerd worden.
+
+
+### Google Search Console (fase 9B)
+
+De afzonderlijke Google-sectie in Statistieken gebruikt hetzelfde expliciete
+CMS-leesrecht. Beide diensten hebben een eigen periodeformulier; normaal
+wordt uitsluitend de via het formulier gekozen dienst benaderd.
+Google vraagt 7, 30, 90 of 365 dagen op in Pacific Time, met einddatum drie
+kalenderdagen voor vandaag en dataState=final. Google kan ook oudere dagen
+nog niet volledig rapporteren. Totalen voor klikken, vertoningen, CTR en
+gemiddelde positie komen uit een ongedimensioneerd verzoek; de maximaal
+tien zoekopdrachten, landingspagina's en apparaatcategorieën worden los
+opgevraagd. Apparaatcijfers gaan alleen over Google-zoekverkeer.
+
+**Eenmalige configuratie, pas na geslaagde CI en merge:**
+
+1. Maak in Google Cloud een project/serviceaccount aan en activeer de
+   Google Search Console API. Geen Cloud IAM-projectrol nodig voor deze
+   Search Console-leesactie.
+2. Geef het serviceaccount (client_email) bij Search Console > Instellingen
+   > Gebruikers en rechten minimaal de benodigde leesrechten op de bestaande
+   RC045-property. Begin met beperkte gebruiker; geen eigenaar maken.
+3. Maak, als de organisatie dit toestaat, een JSON-sleutel voor dit specifieke
+   serviceaccount. Bewaar deze alleen in de bestaande beveiligde omgeving.
+   Zet de volledige inhoud als runtimevariabele RC045_GSC_SERVICE_ACCOUNT_JSON
+   in Coolify, letterlijk zonder interpolatie en niet beschikbaar tijdens build.
+   De JSON-escape-sequenties in private_key moeten intact blijven. Geen bestand
+   in de repository, chat, logs, openbare documentroot of CI.
+4. De standaardproperty is sc-domain:rc045.nl. Als de bestaande Search
+   Console-property een URL-prefix is, zet RC045_GSC_PROPERTY op
+   https://rc045.nl/. Alleen deze twee waarden zijn toegestaan.
+5. Herdeploy de bestaande Coolify-app. Controleer de Google-sectie in het
+   CMS en vergelijk een periode met de Search Console-interface.
+
+De serviceaccount-JWT gebruikt native OpenSSL (RSA SHA-256), alleen de scope
+webmasters.readonly, een geldigheid van vijf minuten, geen impersonatie en
+het vaste Google OAuth-tokenendpoint. De tijdelijke bearer-token blijft
+alleen in het geheugen van één PHP-request. Maximaal één tokenuitwisseling
+en vier Search Analytics-verzoeken per Google-opvraging, elk met een
+timeout van vier seconden, TLS-verificatie, geen redirects, begrensde
+response en vaste veilige fouten. Geen achtergrondjob of opslag van
+zoektermen, extra trackingdienst, nieuwe dependency of publieke API-route.
+Bij uitgeschakelde sleutelgeneratie geen beleid versoepelen; beoordeel dan
+een afzonderlijke OAuth-oplossing.
+
+Documentatie: https://developers.google.com/identity/protocols/oauth2/service-account
+en https://developers.google.com/webmaster-tools/v1/searchanalytics/query.

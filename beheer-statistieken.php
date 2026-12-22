@@ -5,6 +5,8 @@ if (!defined('RC045_BEHEER_MODULES') || !in_array('statistieken', $toegestaneTab
     exit;
 }
 
+require_once __DIR__ . '/beheer-search-console.php';
+
 // Volledige UTC-dagen, dus geen vergelijking met een onvolledige vandaag.
 function rc045StatsDays($value): ?int {
     return is_string($value) && in_array($value, ['1','7','30','365'], true) ? (int)$value : null;
@@ -241,7 +243,7 @@ function rc045StatsTable(string $title, ?array $rows, bool $trend = false): void
     <?php
 }
 
-function rc045StatsRender(bool $configured, int $days, ?array $data, bool $invalid = false): void {
+function rc045StatsRender(bool $configured, int $days, ?array $data, bool $invalid = false, bool $showSearchConsole = false): void {
     ?>
     <section class="tab-paneel" id="tab-statistieken" aria-labelledby="statistieken-kop">
       <div class="kaart">
@@ -291,6 +293,7 @@ function rc045StatsRender(bool $configured, int $days, ?array $data, bool $inval
             rc045StatsTable($label,$data[$key]); ?>
         </div>
       <?php endif; ?>
+      <?php if ($showSearchConsole) rc045GscDashboard(); ?>
     </section>
     <?php
 }
@@ -303,5 +306,5 @@ function rc045StatsDashboard(): void {
     $days = rc045StatsDays($_GET['stats_days'] ?? null);
     $data = $token!==null && $requested && $days!==null && ($_SERVER['REQUEST_METHOD'] ?? '')==='GET'
         ? rc045StatsData($days,static fn($queries)=>rc045StatsFetch($token,$queries)) : null;
-    rc045StatsRender($token!==null,$days ?? 30,$data,$requested && $days===null);
+    rc045StatsRender($token!==null,$days ?? 30,$data,$requested && $days===null,true);
 }

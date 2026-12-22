@@ -839,3 +839,14 @@ body [data-paneel-opmaak="boven-6"] { margin-top:6px; }
 .stats-table meter { display:block; width:100%; height:12px; margin-top:3px; accent-color:var(--teal); }
 @media (max-width:760px) { .stats-grid { grid-template-columns:minmax(0,1fr); } }
 @media (max-width:480px) { .stats-filter,.stats-totals { grid-template-columns:minmax(0,1fr); } }
+
+
+/* Zoekprestaties: vier kerncijfers en leesbare, begrensde tabellen. */
+.gsc-totals { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.gsc-table { table-layout:fixed; }
+.gsc-table th { overflow-wrap:anywhere; }
+.gsc-table th:nth-child(2),.gsc-table th:nth-child(3) { width:27%; }
+.gsc-table tbody th { color:var(--text); font-weight:400; border-bottom:1px solid var(--border); }
+.gsc-table td { overflow-wrap:anywhere; }
+@media (max-width:760px) { .gsc-totals { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:360px) { .gsc-totals { grid-template-columns:minmax(0,1fr); } }

@@ -97,7 +97,7 @@ class MultilingualSEO(unittest.TestCase):
         self.root = Path(temp.name)
         dependencies = ("seo-head.php", "site-seo.php", "site-translations.php", "site-translations.json",
                         "site-css-version.php", "site-image.php", "site-contact.php", "paneel-hulp.php",
-                        "data-slot.php", "standby.php", "site-nav.php", "site-footer.php", "site-landing.php", "site-content.php", "site-content-detail.php", "beheer-seo.php", "beheer-statistieken.php", "bericht.php", "activiteit.php", "sitemap.php", "sitemap.xml")
+                        "data-slot.php", "standby.php", "site-nav.php", "site-footer.php", "site-landing.php", "site-content.php", "site-content-detail.php", "beheer-seo.php", "beheer-statistieken.php", "beheer-search-console.php", "bericht.php", "activiteit.php", "sitemap.php", "sitemap.xml")
         for file in (*dependencies, *(p + ".php" for p in PAGES)):
             shutil.copyfile(ROOT / file, self.root / file)
         (self.root / "data").mkdir()
@@ -569,6 +569,8 @@ class MultilingualSEO(unittest.TestCase):
     def test_statistics_module_access_and_configuration(self):
         for command in (
             'require "beheer-statistieken.php";',
+            'require "beheer-search-console.php";',
+            'define("RC045_BEHEER_MODULES",true); $toegestaneTabs=["seo"]; require "beheer-search-console.php";',
             'define("RC045_BEHEER_MODULES",true); $toegestaneTabs=["seo"]; require "beheer-statistieken.php";',
         ):
             blocked = subprocess.run(["php","-r",
