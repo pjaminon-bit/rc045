@@ -261,4 +261,39 @@ foreach (['unauthorized'=>'401','forbidden'=>'403','rate_limit'=>'429','bad_requ
     verwacht(str_contains($failedMarkup,'HTTP '.$code),'Herkenbare providerfout');
 }
 verwacht(!str_contains(rc045StatsErrorMessage('fixture-secret'),'fixture-secret'),'Onbekende fout geeft nooit onbewerkte tekst');
+// Search Console: vaste property, read-only JWT en fictieve Google-data.
+verwacht(rc045GscProperty(false)==='sc-domain:rc045.nl' && rc045GscProperty('https://rc045.nl/')==='https://rc045.nl/' && rc045GscProperty('https://example.test/')===null,'Alleen eigen Search Console-property');
+verwacht(rc045GscDays('90')===90 && rc045GscDays('1')===null && rc045GscDays([])===null,'Google-periode gevalideerd');
+$gscNow = new DateTimeImmutable('2026-01-02T03:00:00Z');
+verwacht(rc045GscPeriod(7,$gscNow)===['startDate'=>'2025-12-23','endDate'=>'2025-12-29'],'Pacific Time en drie overgeslagen kalenderdagen');
+$key = openssl_pkey_new(['private_key_type'=>OPENSSL_KEYTYPE_RSA,'private_key_bits'=>2048]);
+verwacht($key!==false && openssl_pkey_export($key,$pem),'Fictieve RSA-sleutel');
+$fakeCredentials = ['type'=>'service_account','client_email'=>'fixture@rc045-test.iam.gserviceaccount.com','private_key'=>$pem,'token_uri'=>'https://oauth2.googleapis.com/token'];
+$creds = rc045GscCredentials(json_encode($fakeCredentials));
+verwacht($creds!==null && rc045GscCredentials(json_encode(array_replace($fakeCredentials,['token_uri'=>'https://example.test/'])))===null,'Vaste OAuth-doelhost');
+$jwt = rc045GscAssertion($creds,1700000000);
+verwacht(is_string($jwt),'JWT ondertekend');
+[$h,$p,$sig] = explode('.',$jwt);
+$decode = static fn($s)=>base64_decode(strtr($s,'-_','+/'),true);
+$claim = json_decode($decode($p),true);
+verwacht($claim['scope']==='https://www.googleapis.com/auth/webmasters.readonly' && $claim['aud']==='https://oauth2.googleapis.com/token' && $claim['exp']-$claim['iat']===300 && !isset($claim['sub']),'Korte read-only JWT zonder impersonatie');
+verwacht(openssl_verify($h.'.'.$p,$decode($sig),openssl_pkey_get_details($key)['key'],OPENSSL_ALGO_SHA256)===1,'JWT-handtekening correct');
+$gscRequests = [];
+$gscMetrics = ['clicks'=>12.0,'impressions'=>240.0,'ctr'=>0.05,'position'=>4.2];
+$gscData = rc045GscData(7,static function($request) use (&$gscRequests,$gscMetrics) {
+    $gscRequests[] = $request;
+    return ['data'=>['rows'=>[isset($request['dimensions']) ? $gscMetrics+['keys'=>['<script>fixture</script>']] : $gscMetrics]]];
+},$gscNow);
+verwacht(count($gscRequests)===4 && !isset($gscRequests[0]['dimensions']) && $gscRequests[0]['rowLimit']===1 && $gscRequests[0]['dataState']==='final' && $gscRequests[1]['dimensions']===['query'] && $gscRequests[2]['dimensions']===['page'] && $gscRequests[3]['dimensions']===['device'],'Losse totalen en beperkte toplijsten');
+verwacht($gscData['total']===$gscMetrics && $gscData['queries'][0]['label']==='<script>fixture</script>','Google-getallen en labels behouden');
+ob_start(); rc045GscRender(true,7,$gscData); $gscMarkup=ob_get_clean();
+verwacht(str_contains($gscMarkup,'id="gsc-clicks">12</dd>') && str_contains($gscMarkup,'id="gsc-ctr">5,00%</dd>') && str_contains($gscMarkup,'id="gsc-position">4,2</dd>'),'Google-kerncijfers');
+verwacht(str_contains($gscMarkup,'&lt;script&gt;fixture') && !str_contains($gscMarkup,'<script>fixture'),'Veilige zoektermen');
+$gscFailed = rc045GscData(30,static fn($request)=>['error'=>'forbidden'],$gscNow);
+verwacht($gscFailed['total']===null && $gscFailed['errors']===['total'=>'forbidden'],'Stop na geweigerde toegang');
+$gscEmpty = rc045GscData(30,static fn($request)=>['data'=>[]],$gscNow);
+verwacht($gscEmpty['total']===[] && $gscEmpty['queries']===[],'Lege Google-response geen fictieve nul');
+verwacht(rc045GscMetrics(['clicks'=>0,'impressions'=>0,'ctr'=>0,'position'=>0])!==null && rc045GscMetrics(['clicks'=>0])===null,'Nul en ontbrekend onderscheiden');
+ob_start(); rc045GscRender(false,30,null); $gscMarkup=ob_get_clean();
+verwacht(str_contains($gscMarkup,'Search Console-koppeling is nog niet ingesteld') && !str_contains($gscMarkup,'id="gsc-clicks"'),'Onafhankelijke configuratiemelding');
 echo "Administratieregressietests geslaagd.\n";
