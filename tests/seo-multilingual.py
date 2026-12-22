@@ -121,6 +121,38 @@ class MultilingualSEO(unittest.TestCase):
         self.assertEqual(result.stderr, "", f"{page}/{lang}: PHP warnings")
         return Html(result.stdout), result.stdout
 
+    def test_shared_url_generation(self):
+        php = r'''require "seo-head.php";
+        $paths = ["/", "/fotoboek.html?album=Test%20%26%20RC",
+                  "index.html#baan", "bericht.html?id=fixture#inhoud"];
+        $result = [];
+        foreach ($paths as $path) foreach (["nl","en","de"] as $lang) {
+            $result[$path][$lang] = [rc045I18nUrl($path,$lang),rc045I18nHref($path,$lang)];
+        }
+        $result["canonical"] = rc045CanonicalUrl($paths[1],"de");
+        $result["page"] = rc045Url("index","en");
+        echo json_encode($result,JSON_THROW_ON_ERROR);'''
+        result = subprocess.run(["php","-r",php],cwd=self.root,capture_output=True,text=True,check=True)
+        self.assertEqual(result.stderr,"")
+        urls = json.loads(result.stdout)
+        expected = {
+            "/": ["/","/?lang=en","/?lang=de"],
+            "/fotoboek.html?album=Test%20%26%20RC": [
+                "/fotoboek.html?album=Test%20%26%20RC",
+                "/fotoboek.html?album=Test%20%26%20RC&lang=en",
+                "/fotoboek.html?album=Test%20%26%20RC&lang=de"],
+            "index.html#baan": ["./#baan","./?lang=en#baan","./?lang=de#baan"],
+            "bericht.html?id=fixture#inhoud": [
+                "bericht.html?id=fixture#inhoud",
+                "bericht.html?id=fixture&lang=en#inhoud",
+                "bericht.html?id=fixture&lang=de#inhoud"],
+        }
+        for path, values in expected.items():
+            for lang, value in zip(LANGS, values):
+                self.assertEqual(urls[path][lang],[value,value.replace("&","&amp;")])
+        self.assertEqual(urls["canonical"],BASE.rstrip("/")+expected["/fotoboek.html?album=Test%20%26%20RC"][2])
+        self.assertEqual(urls["page"],BASE+"?lang=en")
+
     def test_dictionary_keys_and_raw_html(self):
         self.assertEqual(set(self.dictionaries), set(PAGES))
         for page in PAGES:
