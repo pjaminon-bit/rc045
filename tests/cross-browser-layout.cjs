@@ -576,7 +576,7 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
    assert.ok(await page.locator('[data-leden-feedback]').evaluate(el=>document.activeElement!==el),'Verborgen feedback krijgt geen focus');
    // Werkelijke CMS-navigatie en overzicht met beperkte rechten en fictieve inhoud.
    const cmsMarkup=execFileSync('php',['-r','define("RC045_BEHEER_MODULES",true); require "beheer-overzicht.php"; $tabs=["agenda","nieuws"]; rc045BeheerMenu($tabs,["agenda"=>"Agenda","nieuws"=>"Nieuws","seo"=>"SEO","log"=>"Log"]); rc045BeheerOverzicht($tabs,[],"PRIVE-MEDEDELING",[["title"=>["nl"=>"Testbericht"]]],[["title"=>["nl"=>"Testactiviteit"],"date"=>"2099-01-01"]],[["actie"=>"PRIVE-LOG"]]);'],{encoding:'utf8'});
-   assert.ok(!cmsMarkup.includes('PRIVE-LOG')&&!cmsMarkup.includes('PRIVE-MEDEDELING')&&!cmsMarkup.includes('data-tab="seo"'),'Overzicht toont geen onbevoegde gegevens of links');
+   assert.ok(!cmsMarkup.includes('PRIVE-LOG')&&!cmsMarkup.includes('PRIVE-MEDEDELING')&&!cmsMarkup.includes('data-tab="seo"')&&!cmsMarkup.includes('data-tab="statistieken"'),'Overzicht toont geen onbevoegde gegevens of links');
    await page.route(base+'/__cms-overzicht-fixture',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="nl"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap"><div class="beheer-layout"><button id="beheer-menu-knop" class="beheer-menu-knop"><span id="beheer-menu-huidig">Menu</span></button>'+cmsMarkup.replace('</nav>','</nav><div class="beheer-inhoud">')+'<div class="tab-paneel" id="tab-agenda"><h1>Agenda</h1><form method="post"><label for="cms-test-agenda">Activiteit</label><input id="cms-test-agenda" name="title" value="Oorspronkelijk"><button type="submit">Agenda opslaan</button></form></div><div class="tab-paneel" id="tab-nieuws"><h1>Nieuws</h1><form method="post"><input name="title" value="Nieuws"><button type="submit">Nieuws opslaan</button></form></div></div></div></main><script src="/paneel.js"></script></body></html>'}));
    await page.goto(base+'/__cms-overzicht-fixture',{waitUntil:'domcontentloaded'});
    assert.ok(await page.locator('#tab-overzicht').isVisible(),'Overzicht is startpagina');
@@ -737,6 +737,22 @@ const pages=['index','aanmelden','baanreglement','fotoboek','media','ontstaan','
      await page.evaluate(theme=>document.documentElement.dataset.thema=theme,theme);
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),'Referentietabel overflow '+theme);
    }
+   // Werkelijke statistiekencomponent, zonder een API-sleutel of externe requests.
+   const statsMarkup=execFileSync('php',['-r','define("RC045_BEHEER_MODULES",true); $toegestaneTabs=["statistieken"]; require "beheer-statistieken.php"; $data=rc045StatsData(7,static fn($q)=>["current"=>["total"=>12,"stats"=>[["day"=>"2026-01-01","daily"=>12]]],"previous"=>["total"=>8],"hits"=>["hits"=>[["path"=>"/".str_repeat("lang",100),"count"=>12]]],"toprefs"=>["stats"=>[]]]); rc045StatsRender(true,7,$data);'],{encoding:'utf8'});
+   await page.route(base+'/__stats-fixture',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="nl"><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/paneel.css"></head><body><main class="wrap">'+statsMarkup.replace('class="tab-paneel"','class="tab-paneel" style="display:flex"')+'</main></body></html>'}));
+   await page.goto(base+'/__stats-fixture',{waitUntil:'domcontentloaded'});
+   assert.equal(await page.locator('#stats-total').textContent(),'12');
+   assert.equal(await page.locator('#stats-change').textContent(),'+50,0%');
+   assert.equal(await page.locator('#stats-days').inputValue(),'7');
+   assert.equal(await page.locator('#stats-days option').count(),4);
+   assert.ok(await page.getByText('Geen gegevens voor deze periode.',{exact:true}).isVisible());
+   assert.ok(await page.getByText('Niet beschikbaar. Probeer de statistieken opnieuw op te halen.',{exact:true}).first().isVisible());
+   for(const theme of ['licht','donker']){
+     await page.evaluate(theme=>document.documentElement.dataset.thema=theme,theme);
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),'Statistieken overflow '+theme);
+   }
+   await page.locator('#stats-days').focus();
+   assert.ok(await page.locator('#stats-days').evaluate(el=>document.activeElement===el),'Statistiekfilter toetsenbordtoegang');
    // Render the actual SEO CMS component with synthetic CI data, no login or live data.
    const seoFixturePhp='require "seo-head.php"; require "site-content.php"; define("RC045_BEHEER_MODULES",true); $toegestaneTabs=["seo"]; $homepageBestand=__DIR__."/data/homepage.json"; $csrfToken="fixture"; ';
    const seoMarkup=execFileSync('php',['-r',seoFixturePhp+'require "beheer-seo.php";'],{encoding:'utf8'});

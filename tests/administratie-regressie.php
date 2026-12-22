@@ -193,4 +193,46 @@ try {
   if (is_file($map . '/intern.php')) unlink($map . '/intern.php');
   rmdir($map);
 }
+// Website-statistieken: uitsluitend een fictieve providerresponse.
+$toegestaneTabs = ['statistieken'];
+require __DIR__.'/../beheer-statistieken.php';
+verwacht(rc045StatsDays('1')===1 && rc045StatsDays('7')===7 && rc045StatsDays('30')===30 && rc045StatsDays('365')===365, 'Alle vier statistiekperiodes');
+foreach (['0','-1','366','30.0',[],null] as $input) verwacht(rc045StatsDays($input)===null,'Ongeldige periode niet opvragen');
+verwacht(rc045StatsToken('fixture-token')==='fixture-token' && rc045StatsToken("fixture\r\nHeader: injected")===null && rc045StatsToken(false)===null, 'Tokenvalidatie');
+$statsNow = new DateTimeImmutable('2026-01-02T18:00:00+01:00');
+$statsRanges = rc045StatsPeriods(7,$statsNow);
+verwacht($statsRanges['current']===['start'=>'2025-12-26T00:00:00Z','end'=>'2026-01-01T23:00:00Z'], 'Volledige UTC-dagen over de jaargrens');
+verwacht($statsRanges['previous']===['start'=>'2025-12-19T00:00:00Z','end'=>'2025-12-25T23:00:00Z'], 'Even lange vorige periode zonder overlap');
+$statsCalls = 0;
+$statsFixture = [
+  'current'=>['total'=>12,'stats'=>[['day'=>'2025-12-31','daily'=>5],['day'=>'2026-01-01','daily'=>7]]],
+  'previous'=>['total'=>8],
+  'hits'=>['hits'=>[['path'=>'/<script>alert(1)</script>?private=fixture','count'=>6],['path'=>'event','event'=>true,'count'=>2]]],
+  'toprefs'=>['stats'=>[['name'=>'https://example.test/?secret=fixture','count'=>4]]],
+  'locations'=>['stats'=>[]], 'sizes'=>['stats'=>[['name'=>'320','count'=>0]]],
+  'languages'=>['stats'=>[['name'=>'nl','count'=>6]]],
+  'systems'=>['stats'=>[['name'=>'broken','count'=>'bad']]],
+];
+$statsData = rc045StatsData(7,static function($queries) use (&$statsCalls,$statsFixture,$statsRanges) {
+    $statsCalls++;
+    verwacht(count($queries)===8 && $queries['current']===['total',$statsRanges['current']] && $queries['previous']===['total',$statsRanges['previous']], 'Vaste providerqueries');
+    verwacht($queries['hits'][1]['limit']===10 && $queries['languages'][0]==='languages', 'Begrensde detailqueries');
+    return $statsFixture;
+},$statsNow);
+verwacht($statsCalls===1 && $statsData['total']===12 && $statsData['previous']===8 && $statsData['change']===50.0,'Totaal en vergelijking');
+verwacht(count($statsData['hits'])===1 && $statsData['hits'][0]['label']==='/<script>alert(1)</script>', 'Events en querywaarden niet tonen');
+verwacht($statsData['toprefs'][0]['label']==='https://example.test/' && $statsData['locations']===[] && $statsData['systems']===null,'Verwijzerquery, lege en ongeldige response');
+verwacht($statsData['sizes'][0]['count']===0 && count($statsData['trend'])===2,'Nul blijft nul; trend uit providerdata');
+$statsZero = rc045StatsData(1,static fn($q)=>['current'=>['total'=>0,'stats'=>[]],'previous'=>['total'=>0]],$statsNow);
+verwacht($statsZero['total']===0 && $statsZero['change']===null && $statsZero['trend']===[],'Geen fictieve groei bij nul');
+$statsMissing = rc045StatsData(30,static fn($q)=>[],$statsNow);
+verwacht($statsMissing['total']===null && $statsMissing['trend']===null && $statsMissing['hits']===null,'Providerfout is onbekend, geen nul');
+$statsYear = rc045StatsTrend(['stats'=>[['day'=>'2026-01-01','daily'=>2],['day'=>'2026-01-02','daily'=>3]]],365);
+verwacht($statsYear===[['label'=>'2026-01','count'=>5]],'Jaartrend per maand');
+ob_start(); rc045StatsRender(true,7,$statsData); $statsMarkup = ob_get_clean();
+verwacht(str_contains($statsMarkup,'id="stats-total">12</dd>') && str_contains($statsMarkup,'+50,0%'),'Echte cijfers in dashboard');
+verwacht(str_contains($statsMarkup,'&lt;script&gt;') && !str_contains($statsMarkup,'<script>alert') && !str_contains($statsMarkup,'secret=fixture'),'Providertekst veilig weergegeven');
+verwacht(str_contains($statsMarkup,'Geen gegevens voor deze periode.') && str_contains($statsMarkup,'Niet beschikbaar.'),'Afzonderlijke leeg- en foutstatus');
+ob_start(); rc045StatsRender(false,30,null); $statsMarkup = ob_get_clean();
+verwacht(str_contains($statsMarkup,'koppeling is nog niet ingesteld') && !str_contains($statsMarkup,'id="stats-total"'),'Geen sleutel: geen fictieve cijfers');
 echo "Administratieregressietests geslaagd.\n";

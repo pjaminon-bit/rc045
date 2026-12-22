@@ -12,7 +12,7 @@ function rc045BeheerMenu(array $tabs, array $labels): void {
         'dagelijks'=>['Dagelijks beheer',['contact','mededeling','nieuws','agenda']],
         'website'=>['Website',['homepage','ontstaan','baanreglement','aanmelden','bedankt','faq']],
         'media'=>['Media en sponsors',['fotoboek','media','sponsors']],
-        'instellingen'=>['Website-instellingen',['seo','rekentabel']],
+        'instellingen'=>['Website-instellingen',['seo','statistieken','rekentabel']],
         'systeem'=>['Systeembeheer',['gebruikers','changelog','log','backups']],
     ];
     $e = static fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');
@@ -63,6 +63,7 @@ function rc045BeheerOverzicht(array $tabs, array $contact, $mededeling, array $n
         'nieuws'=>['Nieuws',$nieuwsAantal.' ingestelde berichten.'],
         'agenda'=>['Agenda',count($komend).' komende activiteiten met datum.'],
         'seo'=>['SEO','Metadata en aandachtspunten bekijken.'],
+        'statistieken'=>['Statistieken','Websitebezoek bekijken via GoatCounter.'],
     ];
     ?>
     <section class="tab-paneel" id="tab-overzicht" aria-labelledby="cms-overzicht-kop">
