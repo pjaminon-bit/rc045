@@ -17,8 +17,9 @@
 - Radio.html en de bijbehorende radiocode vallen buiten deze audit; behoud de afzonderlijke radioworkflows.
 - Wijzig de intervalberekening voor terugkerende taken pas nadat is vastgesteld
   of kalendermaanden of vaste dagintervallen de bedoelde bedrijfsregel zijn.
-- Serverbeheer: scherm ook de nieuwe interne CMS-modules af in de server-side
-  .htaccess als die handmatig wordt bijgewerkt. De modules hebben een eigen guard.
+- Serverbeheer: houd de interne CMS-modules afgeschermd in de actuele
+  .htaccess. De modules hebben een eigen guard. Coolify neemt de Git-versie
+  van .htaccess mee; de oude FTPS-workflow niet. Zie [Coolify](coolify.md).
 
 - Publieke vertalingen staan in `site-translations.json`; `site-translations.php` gebruikt hetzelfde woordenboek server-side en levert het aan de bestaande JavaScript-taalwissel. Voeg nieuwe sleutels in alle drie de talen toe. De URL is leidend: zonder taalparameter Nederlands, `?lang=en` Engels, `?lang=de` Duits. CMS-tekst heeft voorrang met dezelfde Nederlandse fallback als de bestaande browserweergave. Gebruik `rc045I18nText()` voor tekst en `rc045I18nHref()` voor publieke links; nieuws-, agenda- en fotoboekgegevens worden server-side gerenderd uit hun bestaande CMS-bestanden en hergebruikt bij taalwisseling.
 - `python3 tests/seo-multilingual.py` controleert de oorspronkelijke HTML met geïsoleerde fictieve CMS-data (zonder JavaScript).
@@ -39,7 +40,20 @@
 
 - De fontbuild meet meerdere dekkingniveaus vóór publicatie: eerst Latin Extended-A, vervolgens Latin-1, daarna de vereiste publieke NL/EN/DE-tekens en gangbare naamaccenten. Standaard OpenType-vormgeving en tabellarische cijfers blijven aanwezig; ongebruikte stilistische varianten worden niet geforceerd meegenomen. Alleen als laatste poging mogen legacy-hints wegvallen, zonder wijziging van de variabele assen. De grens van 130.000 bytes blijft hard. Elke poging logt de werkelijke grootte. Unicode-ranges van subset en volledige fallback zijn gebaseerd op de werkelijke cmap, zodat ontbrekende emoji niet onnodig het volledige font laten laden. Geen wijzigingen aan de originele OFL-fontbron of CMS-styles.
 
-## Content Security Policy (fase 2A)
+## Content Security Policy — huidige status en historie
+
+De actuele bronpolicy is volledig afdwingend (fase 2C.2), met afzonderlijke
+policies voor publieke documenten, beheer/leden en de HEIC-worker. Er is
+geen report-only-policy meer. De latere fase 3B heeft de Wikimedia-bron
+verwijderd. De precieze toegestane bronnen staan in `.htaccess`; de
+lokale Apache- en browserregressies gebruiken deze configuratie.
+De daadwerkelijke productieheaders blijven een afzonderlijk verificatiepunt.
+Coolify synchroniseert `.htaccess` vanuit de image; FTPS sluit deze uit.
+
+De onderstaande fasen zijn historische ontwikkelstappen, niet de huidige
+instructie om de CSP terug te zetten.
+
+### Content Security Policy (historische fase 2A)
 
 - `.htaccess` levert uitsluitend `Content-Security-Policy-Report-Only` aan de publieke HTML/PHP-documenten en afzonderlijk aan beheer/leden. De bestaande afgedwongen anti-framing-CSP in `auth.php` blijft ongewijzigd. De afzonderlijke radiotoepassing, API-responses, JSON, uploads en statische bestanden vallen buiten de nieuwe policy.
 - Publiek: lokale bronnen, bestaande Formspree-formulieren (form-action en connect-src), Open-Meteo, OpenStreetMap, Google Fonts, GoatCounter en Wikimedia-iconen zijn expliciet opgenomen. Beheer/leden gebruiken een beperktere lokale policy, met blob-URL's voor de bestaande beeldverwerking. Geen brede externe wildcard en geen `unsafe-inline` of `unsafe-eval` als oplossing. Bestaande inline scripts/styles en eventueel ontbrekende dynamische externe bronnen zullen daarom browserwaarschuwingen geven; dat is bedoeld. Report-only verandert de toegestane functionaliteit nog niet.
@@ -84,3 +98,29 @@
 - De publieke footer laadt één lokaal, zelfstandig SVG-icoon voor de bestaande Facebook-link. Het inactieve Instagram-item is verwijderd; de bestaande link, toegankelijke naam, afmetingen en footeropmaak blijven behouden. De SVG is een kleine lokale hertekening van het herkenbare blauwe Facebook-symbool, geen bytekopie van de voormalige Wikimedia-afbeelding. Het merk dient uitsluitend ter identificatie van de gelinkte Facebook-pagina.
 - De publieke CSP staat Wikimedia niet meer toe als afbeeldingsbron. Andere eerder toegestane bronnen, Formspree en de beheercode blijven ongewijzigd. Geen externe verbinding voor het footericoon; Facebook wordt pas geopend wanneer de bezoeker op de bestaande link klikt.
 - De regressiecontrole verifieert het lokale bestand, de bestaande link, afwezigheid van het inactieve item en de beperktere CSP. De bestaande browsermatrix controleert de echte lokale afbeelding (gedecodeerd en same-origin) in plaats van de voormalige Wikimedia-mock. Alle overige integratie- en beveiligingschecks blijven actief.
+
+## Onderhoudsstatus en resterende verificatie
+
+- Fase 5: de ledenlijst beperkt bulkselecties tot zichtbare rijen; de mobiele
+  bewerkacties en formulierfeedback zijn toegankelijker. Native beheer-POST's
+  blokkeren herhaalde verzending binnen hetzelfde document, niet over meerdere
+  tabbladen of op serverniveau. Bij een bevestigde lokale aanmelding herhaalt
+  het formulier alleen de e-mail met de oorspronkelijke gegevens en berekening.
+  De tijdelijke retry-status vervalt bij herladen; Formspree kan bij een
+  onbevestigde ontvangst alsnog een dubbele mail ontvangen. Geen nieuwe
+  persistente browseropslag of gewijzigde dataschema's.
+- Fase 6: het fotoalbum behoudt bestaande servermarkup bij dezelfde taal,
+  laadt PhotoSwipe alleen bij een geopend album en haalt de overzichtsondertitel
+  alleen op waar die wordt getoond. De meertalige SEO-regressie controleert
+  dynamische canonicals, wederkerige hreflang, metadata, structured data en
+  exacte sitemaplidmaatschappen. Zoekmachine-indexering en veldmetingen worden
+  hiermee niet bewezen.
+- Afhankelijkheden: de HEIC-worker blijft de aangepaste bestaande decoder.
+  De exacte upstream codecversie en volledige bron- en licentie-inventaris
+  zijn nog niet vastgesteld; zie [RC045-worker.md](../vendor/heic2any/RC045-worker.md).
+  Beschouw dit niet als afgeronde licentie-audit. Vervang of herdistribueer
+  geen andere decoder zonder afzonderlijke compatibiliteits- en licentiereview.
+- Open: productie-CSP/previewheaders, vertrouwde proxyconfiguratie,
+  bestuursbevestiging van privacygegevens, Search Console en veldmetingen,
+  en de afgeschermde productie-eindcontrole. Geen wijzigingen aan deze
+  instellingen op basis van uitsluitend een broncode- of CI-controle.
