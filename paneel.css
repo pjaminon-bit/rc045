@@ -819,3 +819,23 @@ body [data-paneel-opmaak="boven-6"] { margin-top:6px; }
 .fotoboek-video-thumb { position: relative; overflow: hidden; }
 .fotoboek-video-thumb > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .fotoboek-video-thumb > span { position: relative; }
+
+
+/* Statistieken: bestaande CMS-kaarten, tabellarische cijfers en native meter. */
+.stats-filter { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; align-items:end; margin-bottom:12px; }
+.stats-filter .veld { margin:0; min-width:0; }
+.stats-totals { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0 0 16px; }
+.stats-totals > div { background:var(--bg); border:1px solid var(--border); border-radius:var(--control-radius); padding:12px; min-width:0; }
+.stats-totals dt { font-size:13px; color:var(--muted); line-height:1.5; }
+.stats-totals dd { margin:6px 0 0; color:var(--dark); font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.stats-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.stats-grid > .kaart { min-width:0; }
+.stats-table { table-layout:fixed; }
+.stats-table th { overflow-wrap:anywhere; }
+.stats-table th:last-child { width:42%; }
+.stats-table tbody th { color:var(--text); font-weight:400; border-bottom:1px solid var(--border); }
+.stats-table td { min-width:0; }
+.stats-count { display:block; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.stats-table meter { display:block; width:100%; height:12px; margin-top:3px; accent-color:var(--teal); }
+@media (max-width:760px) { .stats-grid { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:480px) { .stats-filter,.stats-totals { grid-template-columns:minmax(0,1fr); } }
