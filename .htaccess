@@ -226,7 +226,7 @@ RewriteRule ^data-backups(?:/|$) - [F,L,NC]
 #
 # paneel.css, paneel.js en paneel-thema.js staan hier bewust NIET tussen,
 # omdat de browser die rechtstreeks moet kunnen downloaden.
-<FilesMatch "^(auth\.php|paneel-hulp\.php|data-slot\.php|seo-head\.php|site-translations\.php|site-landing\.php|site-content\.php|site-content-detail\.php|site-seo\.php|beheer-seo\.php|beheer-statistieken\.php|beheer-overzicht\.php|beheer-rekentabel\.php|site-image\.php|site-contact\.php|site-footer\.php|site-nav\.php|site-css-version\.php|standby\.php|beheer-standaarden\.php|beheer-hulp\.php|leden-hulp\.php)$">
+<FilesMatch "^(auth\.php|paneel-hulp\.php|data-slot\.php|seo-head\.php|site-translations\.php|site-landing\.php|site-content\.php|site-content-detail\.php|site-seo\.php|beheer-seo\.php|beheer-statistieken\.php|beheer-search-console\.php|beheer-overzicht\.php|beheer-rekentabel\.php|site-image\.php|site-contact\.php|site-footer\.php|site-nav\.php|site-css-version\.php|standby\.php|beheer-standaarden\.php|beheer-hulp\.php|leden-hulp\.php)$">
   Require all denied
 </FilesMatch>
 
