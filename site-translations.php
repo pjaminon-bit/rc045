@@ -139,13 +139,17 @@ function rc045I18nText($sleutel, $fallback = '', $id = '') {
     return rc045I18nEscape($tekst);
 }
 
-function rc045I18nHref($href, $taal = null) {
-    $taal = $taal ?? rc045Taal();
+// Bouw eerst de ruwe URL. HTML- en XML-escaping horen bij de uitvoer.
+function rc045I18nUrl($href, $taal) {
     $delen = explode('#', $href, 2);
     $pad = $delen[0] === 'index.html' ? './' : $delen[0];
     $url = $pad . ($taal === 'nl' ? '' : (strpos($pad, '?') === false ? '?' : '&') . 'lang=' . $taal);
     if (isset($delen[1])) $url .= '#' . $delen[1];
-    return rc045I18nEscape($url);
+    return $url;
+}
+
+function rc045I18nHref($href, $taal = null) {
+    return rc045I18nEscape(rc045I18nUrl($href, $taal ?? rc045Taal()));
 }
 
 function rc045I18nLanguageHref($taal) {
