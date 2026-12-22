@@ -116,8 +116,10 @@ instructie om de CSP terug te zetten.
   exacte sitemaplidmaatschappen. Zoekmachine-indexering en veldmetingen worden
   hiermee niet bewezen.
 - Afhankelijkheden: de HEIC-worker blijft de aangepaste bestaande decoder.
-  De exacte upstream codecversie en volledige bron- en licentie-inventaris
-  zijn nog niet vastgesteld; zie [RC045-worker.md](../vendor/heic2any/RC045-worker.md).
+  De oorspronkelijke wrapperbundel is herleid tot heic2any 0.0.4;
+  de MIT-notices voor heic2any en gifshot zijn toegevoegd. De exacte upstream
+  codecversie en volledige bron- en licentie-inventaris zijn nog niet
+  vastgesteld; zie [RC045-worker.md](../vendor/heic2any/RC045-worker.md).
   Beschouw dit niet als afgeronde licentie-audit. Vervang of herdistribueer
   geen andere decoder zonder afzonderlijke compatibiliteits- en licentiereview.
 - Open: productie-CSP/previewheaders, vertrouwde proxyconfiguratie,
