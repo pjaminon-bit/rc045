@@ -142,7 +142,7 @@ function rc045StatsData(int $days, callable $fetch, ?DateTimeImmutable $now = nu
     $before = rc045StatsCount($previous['total'] ?? null);
     $result = [
         'periods'=>$periods, 'total'=>$total, 'previous'=>$before,
-        'change'=>$total!==null && $before!==null && $before>0 ? 100*($total-$before)/$before : null,
+        'change'=>$total!==null && $before!==null && $before>0 ? 100.0*($total-$before)/$before : null,
         'trend'=>rc045StatsTrend($current,$days),
     ];
     foreach (['hits','toprefs','locations','sizes','languages','systems'] as $name) {
