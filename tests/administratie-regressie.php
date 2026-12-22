@@ -235,4 +235,30 @@ verwacht(str_contains($statsMarkup,'&lt;script&gt;') && !str_contains($statsMark
 verwacht(str_contains($statsMarkup,'Geen gegevens voor deze periode.') && str_contains($statsMarkup,'Niet beschikbaar.'),'Afzonderlijke leeg- en foutstatus');
 ob_start(); rc045StatsRender(false,30,null); $statsMarkup = ob_get_clean();
 verwacht(str_contains($statsMarkup,'koppeling is nog niet ingesteld') && !str_contains($statsMarkup,'id="stats-total"'),'Geen sleutel: geen fictieve cijfers');
+// GoatCounter: maximaal drie parallelle verzoeken en een pauze per groep.
+// De tests gebruiken geen echte token, netwerk of wachttijd.
+$statsBatches = []; $statsPauses = 0;
+$batchRequests = array_fill_keys(['current','previous','hits','toprefs','locations','sizes','languages','systems'],['total',[]]);
+$batchResult = rc045StatsFetchBatches($batchRequests,
+    static function($batch) use (&$statsBatches) {
+        $statsBatches[] = array_keys($batch);
+        $result = array_fill_keys(array_keys($batch),['total'=>0]);
+        if (isset($batch['toprefs'])) { unset($result['toprefs']); $result['_errors'] = ['toprefs'=>'rate_limit']; }
+        return $result;
+    },
+    static function() use (&$statsPauses) { $statsPauses++; });
+verwacht($statsBatches===[['current','previous','hits'],['toprefs','locations','sizes'],['languages','systems']] && $statsPauses===2,'Providerlimiet: groepen van maximaal drie, twee pauzes en totalen eerst');
+verwacht(isset($batchResult['current'],$batchResult['systems']) && $batchResult['_errors']===['toprefs'=>'rate_limit'],'Succesvolle groepen behouden bij gedeeltelijke fout');
+$statsBatches = []; $statsPauses = 0;
+$rejected = rc045StatsFetchBatches($batchRequests,
+    static function($batch) use (&$statsBatches) { $statsBatches[]=array_keys($batch); return ['_errors'=>['current'=>'forbidden']]; },
+    static function() use (&$statsPauses) { $statsPauses++; });
+verwacht(count($statsBatches)===1 && $statsPauses===0 && $rejected['_errors']['current']==='forbidden','Stop na ontbrekende leesrechten');
+foreach (['unauthorized'=>'401','forbidden'=>'403','rate_limit'=>'429','bad_request'=>'400'] as $error=>$code) {
+    $failed = rc045StatsData(7,static fn($q)=>['_errors'=>['current'=>$error]],$statsNow);
+    verwacht($failed['total']===null && $failed['total_error']===$error,'Veilige foutcode behouden');
+    ob_start(); rc045StatsRender(true,7,$failed); $failedMarkup = ob_get_clean();
+    verwacht(str_contains($failedMarkup,'HTTP '.$code),'Herkenbare providerfout');
+}
+verwacht(!str_contains(rc045StatsErrorMessage('fixture-secret'),'fixture-secret'),'Onbekende fout geeft nooit onbewerkte tekst');
 echo "Administratieregressietests geslaagd.\n";
