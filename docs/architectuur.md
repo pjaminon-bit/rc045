@@ -126,3 +126,42 @@ instructie om de CSP terug te zetten.
   bestuursbevestiging van privacygegevens, Search Console en veldmetingen,
   en de afgeschermde productie-eindcontrole. Geen wijzigingen aan deze
   instellingen op basis van uitsluitend een broncode- of CI-controle.
+
+
+## Website-statistieken (GoatCounter)
+
+Het CMS heeft een afzonderlijk leesrecht 'Statistieken'. Het masteraccount
+heeft toegang; andere accounts krijgen dit alleen na expliciete toewijzing
+in Gebruikers. De module heeft zowel een include-guard als de bestaande
+Apache-afscherming. Geen nieuwe publieke API-route of trackingcode.
+
+In GoatCounter (https://rc045.goatcounter.com/) maak je bij je account onder
+API een token aan met uitsluitend leesrechten voor Statistics. Voeg dit
+in de bestaande Coolify-app toe als **runtime**-omgevingsvariabele
+**RC045_GOATCOUNTER_TOKEN**. Geen buildvariabele, repositorybestand,
+browseropslag of sleutel in de URL. Deel de sleutel niet in een chat of PR.
+Herstart/herdeploy de app via de bestaande procedure nadat de runtime-
+variabele is ingesteld. De code wijzigt zelf geen hostinginstellingen.
+Op de oude FTPS-host is geen token nodig. Zonder geldig geconfigureerd
+token toont het tabblad een melding en maakt het geen API-verzoeken.
+
+Via het tabblad wordt op verzoek een periode van 1, 7, 30 of 365 volledige
+UTC-dagen (exclusief vandaag) opgehaald, inclusief even lange vorige
+periode. Er worden maximaal acht GET-verzoeken aan het vaste GoatCounter-
+domein gedaan, parallel, met TLS, maximaal 6 seconden per verzoek,
+geen redirects en een begrensde response. De API-sleutel blijft in de
+server-side Authorization-header. Er is geen permanente statistiekenopslag
+of nieuw gegevensschema. De view is no-store via auth.php. Fouten,
+ontbrekende gegevens en echte nul worden onderscheiden.
+
+Bron: https://www.goatcounter.com/help/api en
+https://www.goatcounter.com/api.html. De totals tellen bezoeken inclusief
+events volgens GoatCounter, niet unieke personen over de hele periode.
+De trend gebruikt de aangeleverde dagtotalen, bij 365 dagen gegroepeerd
+per maand. De detailtabellen tonen maximaal tien resultaten, geen
+exhaustieve verdeling; browsertaal is niet de gekozen taalversie.
+Schermformaten en besturingssystemen zijn geen betrouwbare exacte
+mobiel/desktopclassificatie. Zoekopdrachten en zoekmachinevertoningen
+vereisen een afzonderlijke Search Console-koppeling. Er is geen
+verandering aan de publieke meetcode of privacyverklaring; actuele
+data en tokenrechten moeten na deployment apart gecontroleerd worden.
