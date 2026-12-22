@@ -148,8 +148,13 @@ token toont het tabblad een melding en maakt het geen API-verzoeken.
 Via het tabblad wordt op verzoek een periode van 1, 7, 30 of 365 volledige
 UTC-dagen (exclusief vandaag) opgehaald, inclusief even lange vorige
 periode. Er worden maximaal acht GET-verzoeken aan het vaste GoatCounter-
-domein gedaan, parallel, met TLS, maximaal 6 seconden per verzoek,
-geen redirects en een begrensde response. De API-sleutel blijft in de
+domein gedaan, in groepen van maximaal drie parallelle verzoeken met
+minimaal 1,1 seconde pauze tussen groepen (GoatCounter: vier verzoeken
+per seconde). TLS, maximaal 6 seconden per verzoek, geen redirects en
+een begrensde response. Geen globale limiter over gelijktijdige sessies;
+een HTTP 429 blijft mogelijk. Veilige vaste foutmeldingen onderscheiden
+401, 403, 429, ongeldige requests, transport- en providerfouten. Geen
+ruwe providerresponse of sleutel in de foutmelding. De API-sleutel blijft in de
 server-side Authorization-header. Er is geen permanente statistiekenopslag
 of nieuw gegevensschema. De view is no-store via auth.php. Fouten,
 ontbrekende gegevens en echte nul worden onderscheiden.
