@@ -162,6 +162,7 @@ require_once __DIR__ . '/beheer-hulp.php';
 $beheerTabsAlle = [
   'homepage'   => 'Homepage',
   'seo'        => 'SEO',
+  'statistieken' => 'Statistieken',
   'ontstaan'   => 'Ontstaan',
   'baanreglement' => 'Baanreglement',
   'bedankt'    => 'Bedankt-pagina',
@@ -2158,6 +2159,7 @@ if (in_array('log', $toegestaneTabs, true) && file_exists($logBestand)) {
     <?php rc045BeheerOverzicht($toegestaneTabs, $contactData, $huidigeTekst, $nieuwsData, $agendaData, $logRegels); ?>
 
     <?php if (in_array('seo', $toegestaneTabs, true)) require __DIR__ . '/beheer-seo.php'; ?>
+    <?php if (in_array('statistieken', $toegestaneTabs, true)) { require __DIR__ . '/beheer-statistieken.php'; rc045StatsDashboard(); } ?>
 
     <?php if (in_array('homepage', $toegestaneTabs, true)): ?>
     <div class="tab-paneel" id="tab-homepage">
