@@ -97,7 +97,7 @@ class MultilingualSEO(unittest.TestCase):
         self.root = Path(temp.name)
         dependencies = ("seo-head.php", "site-seo.php", "site-translations.php", "site-translations.json",
                         "site-css-version.php", "site-image.php", "site-contact.php", "paneel-hulp.php",
-                        "data-slot.php", "standby.php", "site-nav.php", "site-footer.php", "site-landing.php", "site-content.php", "site-content-detail.php", "beheer-seo.php", "bericht.php", "activiteit.php", "sitemap.php", "sitemap.xml")
+                        "data-slot.php", "standby.php", "site-nav.php", "site-footer.php", "site-landing.php", "site-content.php", "site-content-detail.php", "beheer-seo.php", "beheer-statistieken.php", "bericht.php", "activiteit.php", "sitemap.php", "sitemap.xml")
         for file in (*dependencies, *(p + ".php" for p in PAGES)):
             shutil.copyfile(ROOT / file, self.root / file)
         (self.root / "data").mkdir()
@@ -565,6 +565,32 @@ class MultilingualSEO(unittest.TestCase):
         blocked = subprocess.run(["php","-r",command.replace('$toegestaneTabs=["seo"]','$toegestaneTabs=[]')],cwd=self.root,capture_output=True,text=True,check=True)
         self.assertNotIn('id="tab-seo"',blocked.stdout)
         self.assertEqual(blocked.stderr,"")
+
+    def test_statistics_module_access_and_configuration(self):
+        for command in (
+            'require "beheer-statistieken.php";',
+            'define("RC045_BEHEER_MODULES",true); $toegestaneTabs=["seo"]; require "beheer-statistieken.php";',
+        ):
+            blocked = subprocess.run(["php","-r",
+                'register_shutdown_function(static fn()=>print(http_response_code())); '+command],
+                cwd=self.root,capture_output=True,text=True,check=True)
+            self.assertEqual(blocked.stdout,"404")
+            self.assertEqual(blocked.stderr,"")
+
+        authorized = 'define("RC045_BEHEER_MODULES",true); $toegestaneTabs=["statistieken"]; require "beheer-statistieken.php"; '
+        command = authorized+'putenv("RC045_GOATCOUNTER_TOKEN=fixture-secret-token"); $_GET=[]; rc045StatsDashboard();'
+        result = subprocess.run(["php","-r",command],cwd=self.root,capture_output=True,text=True,check=True)
+        self.assertEqual(result.stderr,"")
+        self.assertIn('id="tab-statistieken"',result.stdout)
+        self.assertIn('name="stats_days"',result.stdout)
+        self.assertNotIn("fixture-secret-token",result.stdout)
+        self.assertNotIn('id="stats-total"',result.stdout)
+
+        invalid = authorized+'putenv("RC045_GOATCOUNTER_TOKEN=fixture-secret-token"); $_SERVER["REQUEST_METHOD"]="GET"; $_GET=["stats_days"=>["7"]]; rc045StatsDashboard();'
+        result = subprocess.run(["php","-r",invalid],cwd=self.root,capture_output=True,text=True,check=True)
+        self.assertEqual(result.stderr,"")
+        self.assertIn("Kies een geldige periode.",result.stdout)
+        self.assertNotIn('id="stats-total"',result.stdout)
 
     def test_responsive_image_fallback(self):
         _, raw = self.render("crawlerbaan","nl")
