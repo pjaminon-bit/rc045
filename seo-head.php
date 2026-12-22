@@ -202,10 +202,14 @@ $RC045_PAGINAS = [
 
 // De volledige URL van een pagina in een taal. Nederlands is de kale URL
 // zonder parameter, zodat de bestaande, geindexeerde adressen niet wijzigen.
+function rc045CanonicalUrl($pad, $taal) {
+  global $RC045_SITE;
+  return $RC045_SITE . rc045I18nUrl($pad, $taal);
+}
+
 function rc045Url($pagina, $taal) {
-  global $RC045_SITE, $RC045_PAGINAS;
-  $pad = $RC045_PAGINAS[$pagina]['pad'];
-  return $RC045_SITE . $pad . ($taal === 'nl' ? '' : (strpos($pad, '?') === false ? '?' : '&') . 'lang=' . $taal);
+  global $RC045_PAGINAS;
+  return rc045CanonicalUrl($RC045_PAGINAS[$pagina]['pad'], $taal);
 }
 
 // Schrijft titel, meta description, de og- en twitter-tags, de canonical en de
