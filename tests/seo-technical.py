@@ -17,7 +17,7 @@ BASE = "https://rc045.nl"
 PAGES = {"index": "/", **{p: f"/{p}.html" for p in
          ("aanmelden", "ontstaan", "baanreglement", "media", "fotoboek", "crawlerbaan", "basherbaan", "jump-track", "gastrijden")}}
 LANGS = ("nl", "en", "de")
-INTERNAL_HELPERS = ("site-contact.php", "site-footer.php", "site-nav.php", "site-css-version.php", "standby.php", "beheer-standaarden.php", "beheer-hulp.php", "leden-hulp.php")
+INTERNAL_HELPERS = ("site-contact.php", "site-footer.php", "site-nav.php", "site-css-version.php", "standby.php", "beheer-standaarden.php", "beheer-hulp.php", "leden-hulp.php", "beheer-statistieken.php")
 
 
 def url(page, lang):
