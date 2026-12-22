@@ -96,3 +96,34 @@ van kracht. Zie [architectuur](architectuur.md).
 De ontwikkelronde wordt hiermee administratief afgesloten met bovenstaande
 open punten. Alleen nieuwe aantoonbare bevindingen of expliciete opdrachten
 rechtvaardigen verdere runtimewijzigingen. Geen automatische merge.
+
+
+## Aanvullende operationele controle — 22 december 2026 (na fase 9)
+
+Baseline main `ca0d31190201b8e93918dc4fddbdd83fd2c9b887`, na merge van
+[PR #167](https://github.com/pjaminon-bit/rc045/pull/167). De vier
+PR-workflows op head `8d6470e55e734d5036bfb4b3163fe1ea7a6b4527` zijn
+als success gecontroleerd: [administratie](https://github.com/pjaminon-bit/rc045/actions/runs/51087724844),
+[container](https://github.com/pjaminon-bit/rc045/actions/runs/51087724665),
+[publieke navigatie](https://github.com/pjaminon-bit/rc045/actions/runs/51087724972)
+en [Lighthouse](https://github.com/pjaminon-bit/rc045/actions/runs/51087724839).
+GoatCounter werkt volgens terugmelding van de beheerder na #166.
+Google Search Console is toegevoegd op codeniveau, maar niet geconfigureerd
+of live getest; de beheerder heeft ingebruikname uitgesteld.
+
+Een nieuwe externe, uitsluitend lezende steekproef leverde de homepage
+op beide hostnamen en het aanmeldformulier. Beide publieke pagina's op
+rc045.nl hebben geen link naar een privacyverklaring. Beheer en leden
+tonen zonder authenticatie uitsluitend hun inloginterface met
+noindex/nofollow in de HTML-metadata. Geen formulieren verstuurd, geen
+accounts gebruikt. Deze controle zegt niets over de volledige
+server-side autorisatie, actieve CSP-headers, cookies of proxyroute.
+Rechtstreekse curl-opvraging vanuit de testruntime kon beide hostnamen
+niet resolven. De uitleestool biedt geen raw HTTP-responseheaders.
+
+De bestaande [privacyverklaring](privacyverklaring-concept.md) bevat nu
+ook een concreet voorgesteld bewaarbeleid ter besluitvorming. Het blijft
+intern en wordt niet gepubliceerd vóór bestuursvaststelling. Gebruik
+voor de resterende productiecontrole het
+[controleprotocol](productie-acceptatie.md); geen herinrichting of
+beveiligingswijziging uitsluitend op basis van een ontbrekende meting.

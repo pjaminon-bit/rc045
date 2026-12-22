@@ -1,6 +1,6 @@
 # Privacyverklaring RC045 — concept ter vaststelling
 
-**Status: intern werkdocument, niet publiceren.** Opgesteld op 21 december 2026 op basis van de applicatiebron na PR #143 (main `5bcd1a07a44210f576baeb52b79d0c47fe5875eb`) en de hieronder vermelde openbare documentatie. Het document stelt geen nieuw bewaarbeleid vast en bevestigt geen contracten met leveranciers. Tekst tussen vierkante haken vereist een bestuursbesluit of feitelijke controle. De website en de gegevensverwerking blijven in deze PR ongewijzigd.
+**Status: intern werkdocument, niet publiceren.** Opgesteld op 21 december 2026 op basis van de applicatiebron na PR #143 (main `5bcd1a07a44210f576baeb52b79d0c47fe5875eb`) en de hieronder vermelde openbare documentatie. Het document stelt geen nieuw bewaarbeleid vast en bevestigt geen contracten met leveranciers. Tekst tussen vierkante haken vereist een bestuursbesluit of feitelijke controle. De website en de gegevensverwerking blijven ongewijzigd. Aanvulling 22 december 2026: GoatCounter-dashboard in gebruik volgens de beheerder; de optionele Google Search Console-koppeling is op codeniveau toegevoegd, maar de configuratie is uitgesteld. De verdere uitwerking hieronder blijft een voorstel voor het bestuur.
 
 ## 1. Concepttekst voor bezoekers en leden
 
@@ -31,6 +31,7 @@ Voor het functioneren van de website wordt gebruikgemaakt van de volgende dienst
 - **Formspree:** ontvangt de ingevulde contactformulieren en de aanmeldgegevens, inclusief de berekende contributiegegevens, voor verdere verwerking en e-mailnotificatie. Een online aanmelding wordt eerst in de eigen ledenadministratie opgeslagen. [BEVESTIGEN: daadwerkelijke notificatieontvangers, accountinstellingen, verwerkersovereenkomst en bewaartermijn.]
 - **Hosting en netwerkbeveiliging:** de website wordt via hosting- en netwerkdiensten aangeboden, waaronder Cloudflare. Hierbij kunnen verkeers- en verbindingsgegevens worden verwerkt. [BEVESTIGEN: verantwoordelijke hosting- en mailleveranciers, locaties, logging en contracten.]
 - **GoatCounter:** verzorgt websitebezoekstatistieken, waaronder tellingen van bezochte pagina's en een registratie-event bij een geslaagde aanmelding. Volgens de eigen documentatie gebruikt de bezoekersmeting geen cookies of permanente browseridentificatoren. [BEVESTIGEN: de daadwerkelijk ingeschakelde statistieken en accountinstellingen; geen absolute anonimiteitsclaim.]
+- **Google Search Console (optioneel):** de CMS-code kan na afzonderlijke serverconfiguratie samengevoegde zoekprestaties voor de eigen website ophalen met leesrechten. Deze koppeling voegt geen trackingcode bij bezoekers toe. [BEVESTIGEN: alleen opnemen als de koppeling werkelijk in gebruik is; zoektermen kunnen incidenteel persoonsgegevens bevatten. Beoordeel toegang, noodzakelijkheid en bewaartermijn.]
 - **Google Fonts:** publieke pagina's laden lettertypen bij Google. Hierbij maakt uw browser verbinding met deze dienst.
 - **Open-Meteo:** de homepage haalt weerinformatie voor de vaste baanlocatie op. De applicatie vraagt daarvoor niet om de GPS-locatie van de bezoeker; de dienst ontvangt wel de technische gegevens die bij een webverzoek horen.
 - **OpenStreetMap:** de website toont een kaart van de baanlocatie. Uw browser maakt daarvoor verbinding met de kaartdienst.
@@ -53,6 +54,35 @@ De afgeschermde leden- en beheeromgeving gebruikt een sessiecookie voor inloggen
 Wij willen persoonsgegevens niet langer bewaren dan nodig voor het betreffende doel en toepasselijke verplichtingen. [BEVESTIGEN EN INVULLEN: bewaartermijn of concrete criteria voor contactberichten, afgewezen en onafgeronde aanvragen, actieve en voormalige leden, financiële administratie, foto's, vergadergegevens, mailboxen, Formspree en overige dienstverleners.]
 
 De software heeft voor sommige technische gegevens bestaande opruimvensters. Dit vervangt geen vastgesteld bewaarbeleid voor de ledenadministratie of externe diensten.
+
+### Voorstel bewaarbeleid ter besluitvorming (niet publiceren als feit)
+
+Voor onderstaande termijnen is nog geen bestuursbesluit of ingerichte
+automatische verwijdering vastgesteld. De termijnen zijn een voorstel,
+geen algemene wettelijke verplichting. Wettelijke verplichtingen en
+concrete lopende geschillen kunnen een afzonderlijke bewaarbehoefte
+rechtvaardigen. Bewaar daarvoor uitsluitend de benodigde gegevens.
+
+| Categorie | Voorgestelde termijn / criterium | Uitvoering te bevestigen |
+| --- | --- | --- |
+| Contactberichten | 12 maanden na afhandeling, tenzij een lopende zaak meer vereist | Ook mailbox en Formspree |
+| Afgewezen of niet afgeronde aanmeldingen | 3 maanden na afsluiting of laatste opvolging | Ook lokale aanmelding, Formspree en mail |
+| Actief lid | Gedurende het lidmaatschap voor zover nodig | Periodiek gegevens actualiseren |
+| Voormalig lid | Administratieve afsluiting, daarna uiterlijk 12 maanden voor niet meer noodzakelijke gegevens | Scheid gegevens die verplicht langer moeten blijven |
+| Financiële en wettelijk verplichte administratie | Wettelijke bewaartermijn; voor verenigingsadministratie in beginsel minstens 7 jaar | Penningmeester bepaalt welke stukken onder de verplichting vallen; geen algemene 7-jaarsregel voor alle ledenprofielen |
+| Foto's / video's | Zolang een vastgesteld publicatiedoel en passende grondslag bestaan; jaarlijks beoordelen | Werkwijze voor bezwaar, verwijderverzoeken en minderjarigen |
+| Technische beveiligingslogs | Korte, aantoonbaar noodzakelijke termijn vaststellen per logsoort | Werkelijke Apache-, Cloudflare- en loginlogretentie controleren |
+| Back-ups en externe kopieën | Werkelijk ingestelde roulatie en maximale bewaartermijn vaststellen | Verwijdering bij afloop, voorkomen dat verwijderde gegevens na herstel onbedoeld terugkeren |
+
+Besluit ook wie verantwoordelijk is voor de controle en verwijdering.
+Voorstel: per kwartaal controleren en bij beëindiging van een lidmaatschap
+direct autorisaties intrekken. Geen automatische verwijdering of
+back-upwijziging uitvoeren op basis van dit voorstel.
+
+Bron bewaarplicht: https://stichtingenvereniging.belastingdienst.nl/bijzondere-onderwerpen/administratie/de-bewaarplicht/
+en voor opslagbeperking AVG art. 5 en informatieplicht art. 13. De
+Autoriteit Persoonsgegevens geeft aan dat de AVG niet voor alle gegevens
+een vaste termijn voorschrijft.
 
 ### Beveiliging en uw rechten
 
